@@ -35,5 +35,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 4: Metodología para la resolución de problemas (simulador de casos de prueba).
 - Capítulo 5: Introducción a PSeInt (simulador de ejecución paso a paso).
 - Capítulo 6: Datos, variables, constantes y tipos de datos (explorador de tipos y representación de valores).
+- Capítulo 7: Declaración y asignación de variables (visualizador de memoria paso a paso).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

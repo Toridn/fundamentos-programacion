@@ -33,6 +33,7 @@
       <p class="nav-heading">Parte II · PSeInt</p>
       <a href="#capitulo-5" class="nav-chapter"><span>05</span> Introducción a PSeInt</a>
       <a href="#capitulo-6" class="nav-chapter"><span>06</span> Datos, variables, constantes y tipos de datos</a>
+      <a href="#capitulo-7" class="nav-chapter"><span>07</span> Declaración y asignación de variables</a>
       <p class="nav-heading">Parte III · Python</p><p class="nav-future">En preparación</p>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
@@ -55,6 +56,7 @@
       <section class="chapter-list" aria-labelledby="pseint-title"><p class="eyebrow">Parte II</p><h2 id="pseint-title">Introducción a la programación con PSeInt</h2>
       <a class="chapter-card" href="#capitulo-5"><div class="chapter-number">05</div><div><h3>Introducción a PSeInt</h3><p>Entorno de trabajo, perfiles, estructura de un algoritmo y ejecución del primer programa.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-6"><div class="chapter-number">06</div><div><h3>Datos, variables, constantes y tipos de datos</h3><p>Representación de información, almacenamiento de valores y elección de tipos adecuados.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-7"><div class="chapter-number">07</div><div><h3>Declaración y asignación de variables</h3><p>Identificadores, Definir, asignación, inicialización y seguimiento de valores.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -380,7 +382,177 @@ FinProceso</code></pre><p>En este algoritmo, PSeInt ejecutará la primera instru
 <p>Comprender estas diferencias facilitará la creación de variables y la posterior implementación de operaciones, decisiones y validaciones.</p>
 <section class="summary" aria-labelledby="c6-resumen"><h2 id="c6-resumen">Síntesis del capítulo</h2><ul><li>Los datos representan características, cantidades, mediciones y estados que un programa utiliza para generar información.</li><li>Una variable simple almacena un valor que puede cambiar durante la ejecución y posee un nombre, un tipo y un valor actual.</li><li>Los tipos Entero y Real permiten representar datos numéricos; Real admite una parte decimal.</li><li>El tipo Caracter permite representar texto y el tipo Logico representa Verdadero o Falso.</li><li>Los valores literales se escriben directamente en el pseudocódigo; los textos se delimitan con comillas dobles.</li><li>Un valor constante permanece fijo según el diseño de la solución.</li><li>El significado de los datos y su uso determinan qué tipo es apropiado.</li><li>Un valor puede pertenecer al tipo adecuado y aun así incumplir las restricciones de un problema.</li></ul></section>
 <section class="source-links" aria-labelledby="c6-fuentes"><h3 id="c6-fuentes">Recursos oficiales de PSeInt</h3><ul><li><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Pseudocódigo: tipos de datos, constantes y observaciones sintácticas</a></li><li><a href="https://pseint.sourceforge.net/index.php?page=cambios.php" target="_blank" rel="noopener noreferrer">Historial de cambios: tipos de datos y denominaciones equivalentes</a></li></ul></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-5">← Capítulo 5 · Introducción a PSeInt</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-5">← Capítulo 5 · Introducción a PSeInt</a><a href="#capitulo-7">Capítulo 7 · Declaración y asignación →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-7" data-view="capitulo-7" aria-labelledby="titulo-7">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 7</p><h1 id="titulo-7">Declaración y asignación de variables</h1><p class="intro">Aprender a crear variables en PSeInt, almacenar valores, actualizar su contenido y utilizarlo en un algoritmo.</p></header>
+<h2 id="c7-1">7.1. De la representación conceptual a las instrucciones</h2>
+<p>En el capítulo anterior estudiamos que una variable permite almacenar información durante la ejecución de un programa. Identificamos tres elementos: el nombre, el tipo de dato y el valor actual.</p>
+<p>Ahora aprenderemos a expresar estos elementos mediante instrucciones concretas de PSeInt. Para ello, debemos distinguir dos acciones que se relacionan estrechamente, pero tienen propósitos diferentes: declarar una variable y asignarle un valor.</p>
+<div class="contrast"><div><h4>Declaración</h4><p>Establecer el nombre y el tipo de dato de la variable que utilizaremos.</p></div><div><h4>Asignación</h4><p>Almacenar un valor en una variable para poder utilizarlo durante el algoritmo.</p></div></div>
+<p>Estas acciones no son equivalentes. Indicar que necesitamos una variable destinada a almacenar una edad no significa necesariamente que ya hayamos establecido la edad que debe contener.</p>
+<h2 id="c7-2">7.2. Identificadores y nombres de variables</h2>
+<p>Un identificador es un nombre que permite referirse a un elemento dentro de un programa. En nuestro trabajo, utilizaremos identificadores para distinguir las variables y los procesos.</p>
+<p>Al elegir el nombre de una variable debemos respetar las reglas del pseudolenguaje. Para mantener la compatibilidad con el perfil de referencia del manual, utilizaremos las siguientes convenciones:</p>
+<ul><li>Comenzar el nombre con una letra.</li><li>Utilizar letras sin tildes ni otros caracteres especiales y números cuando sea necesario.</li><li>No incluir espacios.</li><li>No utilizar palabras reservadas como nombres.</li><li>Utilizar nombres distintos para los elementos que representan datos diferentes.</li></ul>
+<div class="table-scroll"><table><thead><tr><th scope="col">Nombre</th><th scope="col">Observación</th></tr></thead><tbody><tr><td><code>edad</code></td><td>Nombre válido y relacionado con la información.</td></tr><tr><td><code>notaFinal</code></td><td>Nombre válido formado por dos palabras unidas.</td></tr><tr><td><code>nota2</code></td><td>Nombre válido que incluye un número después de una letra.</td></tr><tr><td><code>2nota</code></td><td>No sigue nuestra convención de comenzar con una letra.</td></tr><tr><td><code>nota final</code></td><td>Contiene un espacio.</td></tr><tr><td><code>precio$</code></td><td>Incluye un símbolo especial.</td></tr><tr><td><code>Escribir</code></td><td>Es una palabra reservada del pseudolenguaje.</td></tr></tbody></table></div>
+<h3>Nombres significativos</h3>
+<p>Además de ser válidos, los nombres deben ayudarnos a reconocer el propósito de una variable. Esto es importante para comprender el programa, detectar errores y realizar modificaciones.</p>
+<div class="contrast"><div><h4>Nombres poco descriptivos</h4><ul><li><code>x</code></li><li><code>n</code></li><li><code>v1</code></li></ul><p>Son identificadores que pueden ser válidos, pero no explican por sí mismos qué datos representan.</p></div><div class="good"><h4>Nombres significativos</h4><ul><li><code>precioProducto</code></li><li><code>cantidad</code></li><li><code>totalCompra</code></li></ul><p>Permiten comprender el propósito de cada variable con mayor facilidad.</p></div></div>
+<p>Cuando un nombre está formado por varias palabras, emplearemos habitualmente una convención conocida como <em>camelCase</em>: comenzaremos con una palabra en minúsculas y escribiremos con mayúscula inicial las palabras siguientes, como <code>cantidadProductos</code> o <code>nombreEstudiante</code>.</p>
+<p>Lo importante no es utilizar esta convención como única alternativa posible, sino ser coherentes y mantener nombres claros a lo largo de un mismo programa.</p>
+<h2 id="c7-3">7.3. Declaración de variables con Definir</h2>
+<p>Declarar una variable consiste en establecer su identificador y el tipo de dato que está destinada a almacenar. En el perfil estricto que utilizamos como referencia, la declaración debe realizarse antes de utilizar la variable.</p>
+<p>En PSeInt utilizamos la instrucción <code>Definir</code> con la siguiente estructura:</p>
+<pre><code class="language-pseint">Definir nombreVariable Como TipoDeDato;</code></pre>
+<p>Esta línea representa la estructura general de la instrucción. <code>nombreVariable</code> y <code>TipoDeDato</code> son elementos que debemos sustituir por un identificador y un tipo válidos.</p>
+<div class="syntax-anatomy" aria-label="Partes de la declaración de una variable"><div><code>Definir</code><span>Instrucción</span></div><div><code>edad</code><span>Nombre</span></div><div><code>Como</code><span>Enlace</span></div><div><code>Entero;</code><span>Tipo y cierre</span></div></div>
+<p>Veamos algunos ejemplos de declaraciones:</p>
+<pre><code class="language-pseint">// Variable para una cantidad de productos
+Definir cantidad Como Entero;
+
+// Variable para una calificación con decimales
+Definir nota Como Real;
+
+// Variable para el nombre de una persona
+Definir nombre Como Caracter;
+
+// Variable para representar un estado
+Definir disponible Como Logico;</code></pre>
+<p>En todos estos casos, la instrucción <code>Definir</code> establece el tipo de dato de la variable. Aún no hemos indicado los valores que queremos almacenar en ellas.</p>
+<h3>Declarar varias variables del mismo tipo</h3>
+<p>Si necesitamos dos o más variables de un mismo tipo, podemos incluir sus identificadores separados por comas en una sola instrucción.</p>
+<pre><code class="language-pseint">Definir cantidad, edad Como Entero;
+Definir nota1, nota2 Como Real;</code></pre>
+<p>También es posible escribir una declaración para cada variable. Ambas formas permiten establecer tipos correctamente.</p>
+<p>Si las variables corresponden a diferentes tipos de datos, debemos distinguirlas mediante declaraciones apropiadas para cada tipo.</p>
+<h2 id="c7-4">7.4. Asignación de valores</h2>
+<p>Asignar un valor significa almacenarlo en una variable. Para representar esta acción utilizaremos el operador de asignación de PSeInt, formado por los símbolos <code>&lt;-</code>.</p>
+<pre><code class="language-pseint">variable &lt;- valor;</code></pre>
+<p>El elemento situado a la izquierda identifica dónde queremos almacenar la información. El elemento situado a la derecha representa el valor que queremos guardar.</p>
+<div class="example">
+  <div class="flow assignment-visual" aria-label="El valor 25 se almacena en la variable edad"><div class="flow-node accent-bg"><p class="label">Destino</p><strong>edad</strong><span>Variable</span></div><span class="flow-arrow" aria-hidden="true">←</span><div class="flow-node"><p class="label">Valor</p><strong>25</strong><span>Dato entero</span></div></div>
+  <pre><code class="language-pseint">edad &lt;- 25;</code></pre>
+  <div class="memory-cell assignment-memory"><span class="memory-label">edad · Entero</span><span class="memory-value">25</span><span class="memory-caption">Valor almacenado</span></div>
+</div>
+<p>La instrucción se puede leer como «asignar el valor 25 a la variable edad» o «edad recibe el valor 25».</p>
+<p>La flecha ayuda a reconocer visualmente la dirección en la que se transfiere el valor. La asignación va del lado derecho al lado izquierdo.</p>
+<div class="callout"><strong>Importante:</strong> la asignación no es una comparación matemática de igualdad. Es una acción que almacena un valor. Más adelante estudiaremos cómo comparar valores mediante operadores relacionales.</div>
+<h3>Asignación de distintos tipos de datos</h3>
+<p>El valor que asignamos debe ser apropiado para el tipo de dato de la variable. En los siguientes ejemplos declaramos una variable de cada tipo y posteriormente le asignamos un valor correspondiente.</p>
+<pre><code class="language-pseint">Proceso DatosEjemplo
+    // Declarar las variables que utilizaremos
+    Definir edad Como Entero;
+    Definir nota Como Real;
+    Definir nombre Como Caracter;
+    Definir disponible Como Logico;
+
+    // Almacenar un valor en cada variable
+    edad &lt;- 25;
+    nota &lt;- 5.8;
+    nombre &lt;- "Camila";
+    disponible &lt;- Verdadero;
+FinProceso</code></pre>
+<p>Observe que el número entero se escribe sin comillas, el decimal utiliza punto, el texto se delimita con comillas dobles y el valor lógico se escribe sin comillas.</p>
+<h2 id="c7-5">7.5. Inicialización de variables</h2>
+<p>La inicialización consiste en establecer un valor inicial para una variable antes de utilizarla en el procedimiento.</p>
+<p>Por ejemplo, si un algoritmo comenzará registrando eventos y todavía no ha ocurrido ninguno, podemos establecer que la cantidad inicial sea cero.</p>
+<pre><code class="language-pseint">Definir cantidadEventos Como Entero;
+cantidadEventos &lt;- 0;</code></pre>
+<p>La primera instrucción declara la variable. La segunda establece explícitamente su valor inicial.</p>
+<p>No debemos confundir el valor cero con la ausencia de una asignación explícita. El cero representa un valor numérico definido, mientras que una variable que todavía no ha recibido el valor que necesita nuestro algoritmo no está preparada para ese uso.</p>
+<p>Según el perfil de lenguaje, pueden existir diferencias en el tratamiento de variables no inicializadas. Para evitar depender de valores predeterminados y mantener una lógica clara, estableceremos explícitamente el valor necesario antes de utilizar cada variable.</p>
+<h3>Ejemplos de valores iniciales</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Variable</th><th scope="col">Tipo</th><th scope="col">Posible valor inicial</th><th scope="col">Motivo</th></tr></thead><tbody><tr><td>cantidadEventos</td><td>Entero</td><td>0</td><td>Todavía no se han registrado eventos.</td></tr><tr><td>total</td><td>Real</td><td>0.0</td><td>Aún no se ha calculado un importe.</td></tr><tr><td>nombre</td><td>Caracter</td><td>""</td><td>Indica que el texto se ha establecido como vacío.</td></tr><tr><td>registroCompleto</td><td>Logico</td><td>Falso</td><td>Todavía no se ha completado el registro.</td></tr></tbody></table></div>
+<p>Estos valores son ejemplos, no reglas que deban aplicarse siempre. El valor inicial correcto depende de lo que representa cada variable y del comportamiento que necesita la solución.</p>
+<h2 id="c7-6">7.6. Modificación del valor de una variable</h2>
+<p>Como estudiamos en el capítulo anterior, una variable puede cambiar de valor a lo largo de la ejecución. Para modificar su contenido utilizamos nuevamente el operador de asignación, sin necesidad de volver a declararla.</p>
+<pre><code class="language-pseint">Proceso ActualizarEdad
+    Definir edad Como Entero;
+    edad &lt;- 25;
+    edad &lt;- 26;
+FinProceso</code></pre>
+<div class="example"><h3>¿Qué sucede con la variable edad?</h3><div class="flow"><div class="flow-node"><p class="label">Primera asignación</p><strong>25</strong><span>edad</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node good"><p class="label">Segunda asignación</p><strong>26</strong><span>edad</span></div></div><p>Después de ejecutar la segunda asignación, el valor almacenado será 26. El valor anterior se sobrescribe y no se conserva automáticamente en otra variable.</p></div>
+<p>Debemos prestar especial atención al orden de las instrucciones. Al recorrer un algoritmo, una variable tendrá el valor que recibió en su asignación más reciente.</p>
+<h2 id="c7-7">7.7. Asignar el valor de una variable a otra</h2>
+<p>Hasta ahora hemos almacenado valores escritos directamente en el pseudocódigo. También podemos utilizar el valor almacenado en una variable para asignarlo a otra.</p>
+<pre><code class="language-pseint">Proceso CopiarValor
+    Definir edad, copia Como Entero;
+    edad &lt;- 25;
+    copia &lt;- edad;
+FinProceso</code></pre>
+<p>Al ejecutar <code>copia &lt;- edad;</code>, PSeInt obtiene el valor que contiene <code>edad</code> en ese momento y lo almacena en <code>copia</code>.</p>
+<p>Después de realizar la asignación, ambas variables contienen el mismo número. No obstante, siguen siendo variables diferentes. Si posteriormente modificamos el valor de <code>edad</code>, el valor almacenado en <code>copia</code> no se actualiza automáticamente.</p>
+<div class="memory-grid memory-pair"><div class="memory-cell"><span class="memory-label">edad · Entero</span><span class="memory-value">25</span><span class="memory-caption">Variable de origen</span></div><div class="memory-cell"><span class="memory-label">copia · Entero</span><span class="memory-value">25</span><span class="memory-caption">Variable de destino</span></div></div>
+<p>Esta característica resulta útil cuando necesitamos conservar un dato anterior, copiar un resultado o realizar procedimientos que requieren utilizar más de una variable.</p>
+<h2 id="c7-8">7.8. Visualizar las variables durante la ejecución</h2>
+<p>Para comprender el comportamiento de un programa es fundamental seguir los valores de las variables a medida que se ejecutan las instrucciones. Podemos hacerlo mediante una prueba de escritorio o utilizando una ejecución paso a paso.</p>
+<p>En el capítulo 5 utilizamos la instrucción <code>Escribir</code> para mostrar mensajes de texto. Ahora la utilizaremos también para mostrar el valor de una variable. Al escribir <code>Escribir edad;</code>, sin comillas, PSeInt interpreta <code>edad</code> como el nombre de la variable y muestra su contenido actual.</p>
+<pre><code class="language-pseint">Proceso SeguimientoVariables
+    Definir edad, copia Como Entero;
+    edad &lt;- 25;
+    copia &lt;- edad;
+    edad &lt;- 26;
+    Escribir edad;
+    Escribir copia;
+FinProceso</code></pre>
+<div class="simulator" id="sim-variables" aria-labelledby="variables-title"><p class="interactive-label">Recurso interactivo</p><h3 id="variables-title">Visualizador de memoria paso a paso</h3><p>Ejecuta las instrucciones una a una y observa la declaración, la asignación, la copia y la modificación de las variables.</p><div class="trace-grid variable-trace"><div><p class="label">Pseudocódigo</p><div class="trace-code" id="variables-trace-code" aria-label="Líneas del algoritmo"><div class="trace-line" data-variable-step="1"><span class="line-num">1</span><code>Proceso SeguimientoVariables</code></div><div class="trace-line" data-variable-step="2"><span class="line-num">2</span><code>    Definir edad, copia Como Entero;</code></div><div class="trace-line" data-variable-step="3"><span class="line-num">3</span><code>    edad &lt;- 25;</code></div><div class="trace-line" data-variable-step="4"><span class="line-num">4</span><code>    copia &lt;- edad;</code></div><div class="trace-line" data-variable-step="5"><span class="line-num">5</span><code>    edad &lt;- 26;</code></div><div class="trace-line" data-variable-step="6"><span class="line-num">6</span><code>    Escribir edad;</code></div><div class="trace-line" data-variable-step="7"><span class="line-num">7</span><code>    Escribir copia;</code></div><div class="trace-line" data-variable-step="8"><span class="line-num">8</span><code>FinProceso</code></div></div></div><div><p class="label">Valores en memoria</p><div class="memory-grid trace-memory memory-pair"><div class="memory-cell" id="trace-edad-cell"><span class="memory-label">edad · Entero</span><span class="memory-value" id="trace-edad">—</span><span class="memory-caption" id="trace-edad-state">No declarada</span></div><div class="memory-cell" id="trace-copia-cell"><span class="memory-label">copia · Entero</span><span class="memory-value" id="trace-copia">—</span><span class="memory-caption" id="trace-copia-state">No declarada</span></div></div><p class="label">Salida del algoritmo</p><div class="terminal-output trace-output variable-output" id="variables-output" aria-live="polite"><span class="terminal-placeholder">Todavía no hay mensajes.</span></div></div></div><div class="status" id="variables-status" aria-live="polite"><strong id="variables-step-title">Preparado para ejecutar</strong><br><span id="variables-step-detail">El proceso todavía no se ha iniciado.</span></div><div class="trace-controls"><button type="button" class="primary-button trace-button" id="variables-next">Siguiente paso</button><button type="button" class="reset-button" id="variables-reset">Reiniciar</button></div><p class="hint">El símbolo — indica que todavía no se ha realizado una asignación explícita. Esta visualización representa el ejemplo de forma didáctica; no es un intérprete de PSeInt ni una representación física de la memoria.</p></div>
+<h3>Prueba de escritorio del ejemplo</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Instrucción ejecutada</th><th scope="col">edad</th><th scope="col">copia</th><th scope="col">Salida acumulada</th></tr></thead><tbody><tr><td><code>Definir edad, copia Como Entero;</code></td><td>—</td><td>—</td><td>—</td></tr><tr><td><code>edad &lt;- 25;</code></td><td>25</td><td>—</td><td>—</td></tr><tr><td><code>copia &lt;- edad;</code></td><td>25</td><td>25</td><td>—</td></tr><tr><td><code>edad &lt;- 26;</code></td><td>26</td><td>25</td><td>—</td></tr><tr><td><code>Escribir edad;</code></td><td>26</td><td>25</td><td>26</td></tr><tr><td><code>Escribir copia;</code></td><td>26</td><td>25</td><td>26 y 25, en líneas diferentes</td></tr></tbody></table></div>
+<p>El resultado completo será:</p><div class="terminal-output" aria-label="Salida: 26 y 25 en líneas diferentes">26<br>25</div>
+<p>La prueba de escritorio permite observar de forma ordenada los cambios que experimenta cada variable. Es una estrategia especialmente útil para comprender y corregir errores lógicos.</p>
+<h2 id="c7-9">7.9. Diferencia entre el nombre de una variable y un mensaje de texto</h2>
+<p>Cuando utilizamos el nombre de una variable sin comillas, PSeInt interpreta que queremos referirnos al valor almacenado en ella. Cuando escribimos ese mismo nombre entre comillas, lo tratamos como un texto literal.</p>
+<pre><code class="language-pseint">Proceso MostrarDato
+    Definir nombre Como Caracter;
+    nombre &lt;- "Camila";
+
+    Escribir nombre;
+    Escribir "nombre";
+FinProceso</code></pre>
+<div class="contrast"><div><h4>Escribir nombre;</h4><div class="terminal-output">Camila</div><p>Muestra el valor actual de la variable.</p></div><div><h4>Escribir "nombre";</h4><div class="terminal-output">nombre</div><p>Muestra el texto escrito entre comillas.</p></div></div>
+<p>Esta diferencia será importante cuando aprendamos a mostrar información y combinar mensajes con datos durante la interacción con una persona.</p>
+<h2 id="c7-10">7.10. Valores fijos en un algoritmo</h2>
+<p>En el capítulo anterior distinguimos las variables de los valores constantes. En PSeInt podemos identificar los valores que permanecerán fijos mediante una variable con un nombre descriptivo y una asignación inicial.</p>
+<pre><code class="language-pseint">Proceso ValoresFijos
+    Definir MINUTOSPORHORA Como Entero;
+    MINUTOSPORHORA &lt;- 60;
+
+    Escribir MINUTOSPORHORA;
+FinProceso</code></pre>
+<p>En este ejemplo utilizamos mayúsculas para expresar nuestra intención de no modificar ese valor durante el algoritmo. Es una convención de escritura, no una garantía de que PSeInt impida realizar una nueva asignación.</p>
+<p>Identificar de esta manera los valores fijos ayuda a comprender qué representa un número dentro de un programa y facilita localizarlo cuando es necesario revisar una regla.</p>
+<h2 id="c7-11">7.11. Ejemplo integrado: información de un producto</h2>
+<p>Supongamos que necesitamos representar algunos datos de un producto disponible en una tienda. Por el momento, los valores estarán definidos directamente dentro del algoritmo; en el siguiente capítulo aprenderemos a solicitarlos a través del teclado.</p>
+<pre><code class="language-pseint">Proceso DatosProducto
+    // Declaración de las variables según el tipo de dato
+    Definir nombreProducto Como Caracter;
+    Definir cantidad Como Entero;
+    Definir precio Como Real;
+    Definir disponible Como Logico;
+
+    // Asignación de valores iniciales
+    nombreProducto &lt;- "Cuaderno";
+    cantidad &lt;- 18;
+    precio &lt;- 2500.50;
+    disponible &lt;- Verdadero;
+
+    // Mostrar la información almacenada
+    Escribir nombreProducto;
+    Escribir cantidad;
+    Escribir precio;
+    Escribir disponible;
+FinProceso</code></pre>
+<p>Este ejemplo integra las instrucciones y los conceptos estudiados hasta ahora. Las declaraciones establecen qué variables utilizará el programa, las asignaciones almacenan los valores y las instrucciones <code>Escribir</code> muestran la información almacenada.</p>
+<p>La salida incluirá el nombre Cuaderno, la cantidad 18, el precio 2500,5 y el estado Verdadero, cada uno en una línea. La representación exacta de los decimales y valores lógicos en la ventana de ejecución puede depender del entorno.</p>
+<h2 id="c7-12">7.12. Errores frecuentes al declarar y asignar variables</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody><tr><td>Usar una variable sin haberla declarado.</td><td>Utilizar <code>Definir</code> antes de referirse a ella.</td></tr><tr><td>Confundir declaración con asignación.</td><td>Recordar que <code>Definir</code> establece nombre y tipo, y <code>&lt;-</code> almacena un valor.</td></tr><tr><td>Utilizar un identificador con espacios, símbolos o palabras reservadas.</td><td>Elegir nombres significativos que sigan las convenciones del manual.</td></tr><tr><td>Asignar un dato que no corresponde al tipo de variable.</td><td>Seleccionar el tipo correcto y escribir un valor apropiado.</td></tr><tr><td>Intentar utilizar una variable antes de asignarle la información necesaria.</td><td>Inicializarla de acuerdo con el procedimiento.</td></tr><tr><td>Volver a declarar una variable para cambiar su valor.</td><td>Declararla una vez y efectuar una nueva asignación.</td></tr><tr><td>Confundir el nombre de una variable con texto.</td><td>Usar el identificador sin comillas cuando se necesita su valor.</td></tr><tr><td>No considerar que una asignación sobrescribe el valor anterior.</td><td>Conservar el valor en otra variable si será necesario posteriormente.</td></tr></tbody></table></div>
+<p>Comprender la declaración y la asignación es fundamental para desarrollar algoritmos que manipulan información. En los siguientes capítulos veremos cómo llenar las variables a partir de entradas, mostrar resultados de manera más completa y utilizar operaciones para transformar los datos almacenados.</p>
+<section class="summary" aria-labelledby="c7-resumen"><h2 id="c7-resumen">Síntesis del capítulo</h2><ul><li>Un identificador permite referirse a una variable mediante un nombre.</li><li><code>Definir nombreVariable Como TipoDeDato;</code> declara una variable en PSeInt.</li><li>El operador <code>&lt;-</code> almacena el valor de la derecha en la variable situada a la izquierda.</li><li>Inicializar consiste en establecer un valor inicial adecuado al problema.</li><li>Una nueva asignación modifica el contenido sin volver a declarar la variable.</li><li>Asignar el valor de una variable a otra copia su valor actual, en el caso de los datos simples que hemos estudiado.</li><li>Una prueba de escritorio permite seguir los cambios de las variables a lo largo de la ejecución.</li><li>El nombre de una variable sin comillas representa su valor; entre comillas representa un texto.</li></ul></section>
+<section class="source-links" aria-labelledby="c7-fuentes"><h3 id="c7-fuentes">Recursos oficiales de PSeInt</h3><ul><li><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Pseudocódigo: asignación, identificadores y reglas sintácticas</a></li><li><a href="https://pseint.sourceforge.net/perfiles.php" target="_blank" rel="noopener noreferrer">Configuración del lenguaje y ejemplos de perfiles</a></li></ul></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-6">← Capítulo 6 · Datos y tipos de datos</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>

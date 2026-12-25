@@ -196,5 +196,37 @@
     $('#tipo-uso').textContent=selected.use;
   }
   if(typeSelector){typeSelector.addEventListener('change',updateTypeExplorer);$('#tipo-reinicio').addEventListener('click',()=>{typeSelector.value='integer';updateTypeExplorer();typeSelector.focus();});updateTypeExplorer();}
+  // Scalar variable memory trace: fixed example, not a general interpreter.
+  const variablesNext=$('#variables-next');
+  const variableFrames=[
+    {label:'Preparado para ejecutar',detail:'El proceso todavía no se ha iniciado.',declared:false,edad:null,copia:null,output:[]},
+    {label:'Paso 1 · Inicio del proceso',detail:'Comienza la ejecución del algoritmo.',declared:false,edad:null,copia:null,output:[]},
+    {label:'Paso 2 · Declarar las variables',detail:'Se establecen los nombres y el tipo Entero. Aún no les hemos asignado los valores de este ejemplo.',declared:true,edad:null,copia:null,output:[]},
+    {label:'Paso 3 · Primera asignación',detail:'edad recibe el valor 25.',declared:true,edad:25,copia:null,output:[]},
+    {label:'Paso 4 · Copiar un valor',detail:'copia recibe el valor que edad tiene actualmente: 25.',declared:true,edad:25,copia:25,output:[]},
+    {label:'Paso 5 · Modificar una variable',detail:'edad cambia a 26. copia conserva su propio valor, 25.',declared:true,edad:26,copia:25,output:[]},
+    {label:'Paso 6 · Mostrar edad',detail:'Escribir obtiene el valor actual de edad y muestra 26.',declared:true,edad:26,copia:25,output:['26']},
+    {label:'Paso 7 · Mostrar copia',detail:'Escribir muestra 25 en una nueva línea. Los valores de las variables no cambian.',declared:true,edad:26,copia:25,output:['26','25']},
+    {label:'Paso 8 · Fin del proceso',detail:'La ejecución ha terminado. Se conserva en pantalla una representación del último estado observado.',declared:true,edad:26,copia:25,output:['26','25']}
+  ];
+  let variablesStep=0;
+  function updateVariablesTrace(){
+    const frame=variableFrames[variablesStep];
+    $('#variables-step-title').textContent=frame.label;
+    $('#variables-step-detail').textContent=frame.detail;
+    $$('.trace-line[data-variable-step]').forEach(line=>{const active=Number(line.dataset.variableStep)===variablesStep;line.classList.toggle('current',active);if(active)line.setAttribute('aria-current','step');else line.removeAttribute('aria-current');});
+    for(const name of ['edad','copia']){
+      const value=frame[name];
+      $('#trace-'+name).textContent=value===null?'—':String(value);
+      $('#trace-'+name+'-state').textContent=!frame.declared?'No declarada':value===null?'Sin asignación explícita':variablesStep===8?'Último valor observado':'Valor almacenado';
+      $('#trace-'+name+'-cell').classList.toggle('got-value',value!==null);
+    }
+    const output=$('#variables-output');output.replaceChildren();
+    if(!frame.output.length){const placeholder=document.createElement('span');placeholder.className='terminal-placeholder';placeholder.textContent='Todavía no hay mensajes.';output.append(placeholder);}else output.textContent=frame.output.join('\n');
+    variablesNext.disabled=variablesStep===variableFrames.length-1;
+    variablesNext.textContent=variablesNext.disabled?'Ejecución finalizada':'Siguiente paso';
+    $('#variables-status').classList.toggle('good',variablesNext.disabled);
+  }
+  if(variablesNext){variablesNext.addEventListener('click',()=>{if(variablesStep<variableFrames.length-1){variablesStep++;updateVariablesTrace();}});$('#variables-reset').addEventListener('click',()=>{variablesStep=0;updateVariablesTrace();variablesNext.focus();});updateVariablesTrace();}
   navigate();
 })();
