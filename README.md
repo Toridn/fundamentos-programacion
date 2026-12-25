@@ -1,2 +1,36 @@
-# fundamentos-programacion
-Libro digital interactivo de fundamentos de programación, desde el pensamiento lógico y PSeInt hasta Python.
+# Fundamentos de Programación
+
+Manual educativo digital para aprender programación desde cero, con una ruta que comienza en el pensamiento lógico y continúa con PSeInt y Python. Proyecto en desarrollo.
+
+## Lectura
+
+Cuando GitHub Pages esté habilitado, el manual se podrá consultar en `https://toridn.github.io/fundamentos-programacion/`.
+
+También se puede abrir el archivo `index.html` en un navegador directamente. No requiere cuenta, conexión a un servicio de IA, servidor ni dependencias de JavaScript externas.
+
+## Estructura del proyecto
+
+- `src/`: contenido de cada capítulo (HTML editable).
+- `template.html`: estructura, portada y navegación del manual.
+- `assets/styles.css`: presentación, adaptación móvil, tema oscuro y estilos de impresión.
+- `assets/app.js`: navegación, buscador, copia de código y simuladores.
+- `build.py`: genera el `index.html` publicado a partir de la plantilla y los capítulos.
+- `index.html`: libro digital listo para publicar, generado a partir de los archivos anteriores.
+
+## Modificar el manual
+
+1. Editar el capítulo correspondiente en `src/` o agregar uno nuevo.
+2. Actualizar el índice de navegación y la portada en `template.html` si es necesario.
+3. Si se incorpora un simulador, implementar su comportamiento en `assets/app.js`.
+4. Ejecutar `python3 build.py` desde la raíz del repositorio.
+5. Abrir `index.html`, comprobar la visualización y confirmar los cambios en Git.
+
+Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (root)`. El sitio no requiere compilación remota.
+
+## Alcance de la primera versión
+
+- Capítulo 1: Introducción a la programación.
+- Capítulo 2: Algoritmos (simulador de promedio).
+- Capítulo 3: Pensamiento computacional (simulador de descuentos).
+
+Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

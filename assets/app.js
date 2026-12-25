@@ -1,0 +1,129 @@
+'use strict';
+(() => {
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  const views = $$('.view');
+  const sidebar = $('#sidebar');
+  const toggle = $('#menu-toggle');
+  const toc = $('#section-toc');
+  const printButton = $('#print-button');
+  const search = $('#search');
+  const results = $('#search-results');
+  let currentView = 'inicio';
+  let storedTheme;
+  try { storedTheme = localStorage.getItem('fundamentos-theme'); } catch (_) {}
+  const theme = storedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const setTheme = value => {
+    document.documentElement.dataset.theme = value;
+    $('#theme-toggle').setAttribute('aria-label', value === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+    try { localStorage.setItem('fundamentos-theme', value); } catch (_) {}
+  };
+  setTheme(theme);
+  $('#theme-toggle').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+  const closeMenu = () => { sidebar.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-label','Abrir índice'); };
+  toggle.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Cerrar índice' : 'Abrir índice');
+  });
+  sidebar.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+  const viewFor = target => target ? target.closest('.view') : null;
+  function buildToc(view) {
+    toc.replaceChildren();
+    printButton.hidden = view.id === 'inicio';
+    if (view.id === 'inicio') return;
+    const header = document.createElement('p'); header.textContent = 'En este capítulo'; toc.appendChild(header);
+    $$('h2[id]',view).forEach(h => { const link = document.createElement('a'); link.href = '#'+h.id; link.textContent = h.textContent; toc.appendChild(link); });
+  }
+  function navigate() {
+    let id = 'inicio';
+    try { id = decodeURIComponent(location.hash.slice(1)) || 'inicio'; } catch (_) {}
+    if (id === 'contenido') return;
+    const target = document.getElementById(id);
+    const view = viewFor(target) || $('#inicio');
+    currentView = view.id;
+    views.forEach(v => { v.hidden = v !== view; });
+    $$('.sidebar a[href^="#"]').forEach(a => {
+      if (a.getAttribute('href') === '#'+currentView) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+    });
+    buildToc(view);
+    const heading = $('h1', view);
+    document.title = (view.id === 'inicio' ? 'Fundamentos de Programación · Manual de aprendizaje' : heading.textContent + ' · Fundamentos de Programación');
+    closeMenu(); hideResults();
+    requestAnimationFrame(() => {
+      if (target && target !== view && viewFor(target)) target.scrollIntoView({block:'start',behavior:'instant'});
+      else window.scrollTo({top:0,behavior:'instant'});
+    });
+  }
+  window.addEventListener('hashchange',navigate);
+  // A same-hash click still scrolls to the relevant section.
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a && a.getAttribute('href') === location.hash && location.hash !== '#contenido') { e.preventDefault(); navigate(); }
+  });
+  printButton.addEventListener('click', () => window.print());
+  // Search the actual text of every section, including chapters not currently displayed.
+  const norm = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const index = $$('.chapter').flatMap(ch => {
+    const name = $('h1',ch).textContent;
+    return $$('h2[id]', ch).map(h => {
+      let text = h.textContent;
+      let node = h.nextElementSibling;
+      while(node && node.tagName !== 'H2' && !node.classList.contains('summary') && !node.classList.contains('chapter-nav')) { text += ' '+node.textContent; node = node.nextElementSibling; }
+      const clean = text.replace(/\s+/g,' ').trim();
+      return {id:h.id, title:h.textContent, chapter:name, body:clean, haystack:norm(name+' '+clean), heading:norm(h.textContent)};
+    });
+  });
+  function hideResults() { results.hidden = true; search.setAttribute('aria-expanded','false'); }
+  function showResults() {
+    const query = norm(search.value.trim());
+    results.replaceChildren();
+    if(query.length < 2) { hideResults(); return; }
+    const terms = query.split(/\s+/);
+    const matches = index.filter(i => terms.every(t => i.haystack.includes(t)))
+      .sort((a,b) => Number(b.heading.includes(query))-Number(a.heading.includes(query))).slice(0,12);
+    if (!matches.length) { const p=document.createElement('div'); p.className='search-empty'; p.textContent='No se encontraron coincidencias.'; results.appendChild(p); }
+    for(const match of matches) {
+      const a=document.createElement('a'); a.className='search-result'; a.href='#'+match.id;
+      const strong=document.createElement('strong'); strong.textContent=match.title;
+      const sub=document.createElement('span'); sub.textContent=match.chapter;
+      a.append(strong,sub); a.addEventListener('click',()=>{search.value='';hideResults();}); results.appendChild(a);
+    }
+    results.hidden=false; search.setAttribute('aria-expanded','true');
+  }
+  search.addEventListener('input',showResults);
+  search.addEventListener('focus',showResults);
+  search.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&!results.hidden){e.preventDefault();$('a',results)?.focus();}if(e.key==='Escape'){hideResults();}if(e.key==='Enter'&&!results.hidden){const first=$('a',results);if(first){e.preventDefault();first.click();search.blur();}}});
+  results.addEventListener('keydown',e=>{if(e.key==='Escape'){hideResults();search.focus();}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const items=$$('a',results);const n=items.indexOf(document.activeElement);items[(n+(e.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();}});
+  document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap')) hideResults();if(innerWidth<=720&&!e.target.closest('#sidebar')&&!e.target.closest('#menu-toggle'))closeMenu();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+  // Copyable code examples. Clipboard fallback also works from a local HTML file.
+  $$('pre').forEach(pre=>{
+    const code=$('code',pre); if(!code)return;
+    const original=code.textContent;
+    const wrap=document.createElement('div'); wrap.className='code-wrap';pre.replaceWith(wrap);wrap.appendChild(pre);
+    const button=document.createElement('button');button.className='copy-code';button.type='button';button.textContent='Copiar';button.setAttribute('aria-label','Copiar código');wrap.appendChild(button);
+    // Basic local syntax highlighting for Python; textContent is used to prevent markup injection.
+    if(code.classList.contains('language-python')){
+      const regex=/(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:print|input|int|float|str|bool|if|elif|else|for|while|def|return|in|True|False|None)\b|\b\d+(?:\.\d+)?\b)/g;
+      const fragment=document.createDocumentFragment();let last=0;
+      for(const m of original.matchAll(regex)){fragment.append(document.createTextNode(original.slice(last,m.index)));const span=document.createElement('span');span.className=m[0].startsWith('#')?'syntax-comment':/^['"]/.test(m[0])?'syntax-string':/^\d/.test(m[0])?'syntax-number':'syntax-keyword';span.textContent=m[0];fragment.append(span);last=m.index+m[0].length;}fragment.append(document.createTextNode(original.slice(last)));code.replaceChildren(fragment);
+    }
+    button.addEventListener('click',async()=>{
+      try { if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(original);else throw Error('Clipboard unavailable');button.textContent='Copiado'; }
+      catch(_){ const area=document.createElement('textarea');area.value=original;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const success=document.execCommand('copy');area.remove();button.textContent=success?'Copiado':'Selecciona el código'; }
+      setTimeout(()=>{button.textContent='Copiar';},1800);
+    });
+  });
+  // Algorithm and real-time simulations: no network or external service is needed.
+  const decimal = n => n.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:2});
+  const normalNote = n=>n.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const noteInputs = ['nota-1','nota-2','nota-3'].map(id=>document.getElementById(id));
+  function updateAverage(){const values=noteInputs.map(input=>Number(input.value));values.forEach((value,i)=>{document.getElementById(`nota-${i+1}-out`).textContent=normalNote(value);});$('#promedio-formula').textContent='('+values.map(normalNote).join(' + ')+') ÷ 3';$('#promedio-out').textContent=decimal(values.reduce((a,b)=>a+b,0)/3);}
+  if(noteInputs.every(Boolean)){noteInputs.forEach(input=>input.addEventListener('input',updateAverage));$('#promedio-reset').addEventListener('click',()=>{[5,6,7].forEach((n,i)=>{noteInputs[i].value=n;});updateAverage();});updateAverage();}
+  const price=$('#precio-producto');
+  const money=n=>'$'+n.toLocaleString('es-CL',{maximumFractionDigits:0});
+  function updateDiscount(){const original=Number(price.value);const qualifies=original>=20000;const discount=qualifies?original*.1:0;$('#precio-out').textContent=money(original);$('#precio-original').textContent=money(original);$('#descuento-out').textContent=money(discount);$('#precio-final').textContent=money(original-discount);$('#descuento-condition').textContent=qualifies?'Cumple la condición':'No cumple la condición';$('#descuento-message').textContent=qualifies?'Se aplica un descuento del 10 %.':'Se mantiene el precio original.';$('#descuento-status').classList.toggle('good',qualifies);}
+  if(price){price.addEventListener('input',updateDiscount);$('#descuento-reset').addEventListener('click',()=>{price.value=28000;updateDiscount();});updateDiscount();}
+  navigate();
+})();
