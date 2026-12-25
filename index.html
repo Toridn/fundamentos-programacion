@@ -5,8 +5,8 @@
 <meta name="description" content="Manual abierto de fundamentos de programación: pensamiento lógico, PSeInt y Python.">
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
-<link rel="stylesheet" href="assets/styles.css?v=c1d5048fca4c">
-<script src="assets/app.js?v=05cd2ec7eae2" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=f44b6a99ee34">
+<script src="assets/app.js?v=73f056b32e30" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -42,6 +42,7 @@
       <a href="#capitulo-13" class="nav-chapter"><span>13</span> Operadores lógicos y condiciones compuestas</a>
       <a href="#capitulo-14" class="nav-chapter"><span>14</span> Estructura de selección múltiple: Segun</a>
       <a href="#capitulo-15" class="nav-chapter"><span>15</span> Introducción a las estructuras repetitivas</a>
+      <a href="#capitulo-16" class="nav-chapter"><span>16</span> Estructura repetitiva Para</a>
       <p class="nav-heading">Parte III · Python</p><p class="nav-future">En preparación</p>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
@@ -73,6 +74,7 @@
       <a class="chapter-card" href="#capitulo-13"><div class="chapter-number">13</div><div><h3>Operadores lógicos y condiciones compuestas</h3><p>Y, O, NO, tablas de verdad, rangos, agrupación de condiciones y paréntesis.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-14"><div class="chapter-number">14</div><div><h3>Estructura de selección múltiple: Segun</h3><p>Casos, valores alternativos, De Otro Modo, menús y selección de instrucciones.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-15"><div class="chapter-number">15</div><div><h3>Introducción a las estructuras repetitivas</h3><p>Iteraciones, control previo y posterior, condiciones de finalización y cambios de estado.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-16"><div class="chapter-number">16</div><div><h3>Estructura repetitiva Para</h3><p>Variable de control, inicio, límite, paso, seguimiento de iteraciones y ubicación de instrucciones.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -1937,7 +1939,184 @@ FinProceso</code></pre>
 
 <section class="summary" aria-labelledby="c15-resumen"><h2 id="c15-resumen">Síntesis del capítulo</h2><ul><li>Una estructura repetitiva ejecuta un bloque de instrucciones varias veces sin volver a escribirlo.</li><li>Una iteración es una ejecución del cuerpo del ciclo; las instrucciones y los valores pueden producir resultados diferentes en cada vuelta.</li><li>La repetición puede ser determinada o indeterminada, según si conocemos de antemano su cantidad de iteraciones.</li><li>El control previo permite que el cuerpo no se ejecute ninguna vez; el posterior garantiza al menos una ejecución.</li><li>Debemos analizar el estado inicial, la regla de control, los cambios de estado y la condición de salida.</li><li>Una condición incorrecta o un cambio de estado ausente puede provocar repeticiones adicionales, insuficientes o infinitas.</li><li>En PSeInt, Para, Mientras y Repetir representan diferentes maneras de organizar la repetición.</li></ul></section>
 <section class="source-links" aria-labelledby="c15-fuentes"><h3 id="c15-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: estructuras repetitivas</a>.</p></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-14">← Capítulo 14 · Selección múltiple</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-14">← Capítulo 14 · Selección múltiple</a><a href="#capitulo-16">Capítulo 16 · Ciclo Para →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-16" data-view="capitulo-16" aria-labelledby="titulo-16">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 16</p><h1 id="titulo-16">Estructura repetitiva Para</h1><p class="intro">Aprender a controlar un número determinado de repeticiones, recorrer valores en diferentes direcciones y seguir el comportamiento de cada iteración.</p></header>
+
+<h2 id="c16-1">16.1. Qué es el ciclo Para y cuándo utilizarlo</h2>
+<p>En el capítulo anterior distinguimos las repeticiones cuya cantidad puede determinarse antes de comenzar de aquellas que dependen de una condición que cambia durante la ejecución. La estructura <strong>Para</strong> permite recorrer una secuencia de valores numéricos y ejecutar un conjunto de instrucciones por cada valor de la secuencia. Es particularmente útil cuando conocemos la cantidad de repeticiones o los valores que necesitamos recorrer.</p>
+<p>Por ejemplo, un algoritmo que debe mostrar cinco mensajes, solicitar las notas de diez estudiantes o mostrar los múltiplos de dos entre 2 y 10 puede utilizar un ciclo Para. No es necesario escribir varias veces las instrucciones que realizan la misma tarea.</p>
+<pre><code class="language-pseint">Proceso MostrarMensajes
+    Definir i Como Entero;
+
+    Para i &lt;- 1 Hasta 3 Hacer
+        Escribir "Hola";
+    FinPara
+FinProceso</code></pre>
+<p>La instrucción <code>Escribir "Hola";</code> está escrita una sola vez, pero el programa la ejecuta tres veces. PSeInt se encarga de asignar y actualizar la variable que controla el recorrido.</p>
+<div class="example"><h3>Lo que escribimos y lo que ocurre</h3><div class="loop-compare"><div class="loop-example-panel"><strong>Instrucción del algoritmo</strong><div class="loop-task loop-active"><code>Escribir "Hola";</code></div><p>El cuerpo del ciclo contiene una instrucción.</p></div><div class="loop-example-panel"><strong>Ejecuciones del cuerpo</strong><div class="loop-task">Primera iteración: Hola</div><div class="loop-task">Segunda iteración: Hola</div><div class="loop-task">Tercera iteración: Hola</div><p>La misma instrucción produce tres salidas.</p></div></div></div>
+<p>El ciclo no necesita utilizar la variable de control en cada instrucción del cuerpo. Puede servir únicamente para determinar cuántas veces repetir una acción, como en este ejemplo.</p>
+
+<h2 id="c16-2">16.2. Sintaxis del ciclo Para</h2>
+<p>La estructura Para se compone de una cabecera que define el recorrido y un cuerpo que contiene las instrucciones que se repetirán. En esta guía trabajaremos con una variable de control de tipo Entero y una sintaxis explícita, compatible con los perfiles que exigen declaración de variables y punto y coma en las instrucciones simples.</p>
+<pre><code class="language-pseint">Para variable &lt;- valorInicial Hasta valorFinal Con Paso paso Hacer
+    instrucciones;
+FinPara</code></pre>
+<div class="for-syntax"><span><code>Para i &lt;- 2</code><small>Variable de control y primer valor</small></span><span><code>Hasta 9</code><small>Límite del recorrido</small></span><span><code>Con Paso 3</code><small>Cambio entre valores</small></span><span><code>Hacer</code><small>Inicio del cuerpo</small></span></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Función</th></tr></thead><tbody>
+<tr><td><code>Para</code></td><td>Inicia la estructura repetitiva.</td></tr>
+<tr><td><code>i &lt;- 2</code></td><td>Indica la variable de control y el valor que recibe al comenzar el recorrido.</td></tr>
+<tr><td><code>Hasta 9</code></td><td>Establece el límite. El ciclo no tiene que alcanzar exactamente ese número.</td></tr>
+<tr><td><code>Con Paso 3</code></td><td>Indica cuánto cambia la variable de control entre una iteración y la siguiente.</td></tr>
+<tr><td><code>Hacer</code></td><td>Introduce las instrucciones que se repetirán.</td></tr>
+<tr><td><code>FinPara</code></td><td>Delimita el final del cuerpo del ciclo. La estructura gestiona el avance y la decisión de continuar.</td></tr>
+</tbody></table></div>
+<p>En un recorrido ascendente, podemos omitir <code>Con Paso 1</code>. No obstante, escribir explícitamente el paso ayuda a reconocer el sentido del recorrido, especialmente cuando disminuimos el valor de la variable. Algunos perfiles flexibles de PSeInt pueden inferir un paso negativo al omitirlo en un recorrido descendente; para evitar diferencias entre configuraciones, utilizaremos un paso negativo explícito en estos casos.</p>
+<div class="callout"><strong>La variable de control no se incrementa manualmente.</strong> PSeInt gestiona el cambio indicado por el paso. No necesitamos agregar <code>i &lt;- i + 1;</code> al cuerpo ni modificar la variable mediante <code>Leer i;</code>. Si se requiere almacenar otros datos, debemos utilizar variables distintas.</div>
+
+<h2 id="c16-3">16.3. La variable de control y el número de iteraciones</h2>
+<p>Una dificultad frecuente consiste en interpretar la variable de control como el número de veces que se ha ejecutado el ciclo. En algunos casos ambos valores coinciden, como cuando la secuencia empieza en 1 y aumenta de uno en uno, pero no representan el mismo concepto.</p>
+<pre><code class="language-pseint">Proceso RecorrerValores
+    Definir i Como Entero;
+
+    Para i &lt;- 2 Hasta 8 Con Paso 2 Hacer
+        Escribir i;
+    FinPara
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Número de iteración</th><th scope="col">Valor de i durante el cuerpo</th><th scope="col">Salida</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>2</td></tr><tr><td>2</td><td>4</td><td>4</td></tr><tr><td>3</td><td>6</td><td>6</td></tr><tr><td>4</td><td>8</td><td>8</td></tr></tbody></table></div>
+<p>El ciclo se ejecuta cuatro veces, aunque el último valor mostrado sea 8. En la segunda iteración, <code>i</code> vale 4, no 2. Por lo tanto, para descubrir la cantidad de iteraciones debemos reconocer cuántos valores válidos recorre el ciclo.</p>
+<div class="example"><h3>El límite no equivale necesariamente a la cantidad de repeticiones</h3><div class="table-scroll"><table><thead><tr><th scope="col">Cabecera</th><th scope="col">Valores de i</th><th scope="col">Iteraciones</th></tr></thead><tbody><tr><td><code>Para i &lt;- 1 Hasta 5 Hacer</code></td><td>1, 2, 3, 4, 5</td><td>5</td></tr><tr><td><code>Para i &lt;- 0 Hasta 5 Hacer</code></td><td>0, 1, 2, 3, 4, 5</td><td>6</td></tr><tr><td><code>Para i &lt;- 5 Hasta 5 Hacer</code></td><td>5</td><td>1</td></tr><tr><td><code>Para i &lt;- 3 Hasta 8 Con Paso 2 Hacer</code></td><td>3, 5, 7</td><td>3</td></tr></tbody></table></div><p>Cuando el paso es 1 y el inicio no supera al límite, podemos calcular la cantidad como valor final menos valor inicial más 1. Para otros pasos, conviene comenzar anotando los valores del recorrido hasta comprender la lógica.</p></div>
+<p>El identificador <code>i</code> es una convención habitual para representar una variable de control, pero no es obligatorio. Podemos definir <code>estudiante</code>, <code>producto</code> u otro nombre que represente mejor lo que estamos recorriendo.</p>
+
+<h2 id="c16-4">16.4. Recorridos ascendentes, descendentes y el paso</h2>
+<p>El paso expresa la variación que se aplica entre dos valores consecutivos de la secuencia. Un paso positivo produce un recorrido ascendente; un paso negativo produce un recorrido descendente. Elegir el sentido correcto depende del valor inicial, el límite y la tarea que queremos realizar.</p>
+<div class="contrast"><div><h4>Recorrido ascendente</h4><pre><code class="language-pseint">Para i &lt;- 1 Hasta 7 Con Paso 2 Hacer
+    Escribir i;
+FinPara</code></pre><div class="for-sequence"><span>1</span><b>→</b><span>3</span><b>→</b><span>5</span><b>→</b><span>7</span></div><p>Se suman 2 unidades. Se ejecutan 4 iteraciones.</p></div><div><h4>Recorrido descendente</h4><pre><code class="language-pseint">Para i &lt;- 7 Hasta 1 Con Paso -2 Hacer
+    Escribir i;
+FinPara</code></pre><div class="for-sequence"><span>7</span><b>→</b><span>5</span><b>→</b><span>3</span><b>→</b><span>1</span></div><p>Se restan 2 unidades. Se ejecutan 4 iteraciones.</p></div></div>
+<p>En un recorrido ascendente con paso positivo, se procesan los valores que no superan el límite. En uno descendente con paso negativo, se procesan los valores que no quedan por debajo del límite. El límite se incluye únicamente si la secuencia llega exactamente a él. Por ejemplo, con inicio 2, límite 9 y paso 3, los valores válidos son 2, 5 y 8. El siguiente valor sería 11, que supera el límite y no se procesa.</p>
+<p>Si el inicio ya está fuera del intervalo en el sentido indicado por el paso explícito, no corresponde ejecutar el cuerpo. Por ejemplo, comenzar en 5, establecer el límite en 1 e indicar <code>Con Paso 1</code> no permite un recorrido ascendente válido. Para ir de 5 a 1, se debe indicar <code>Con Paso -1</code>.</p>
+<div class="callout"><strong>El paso no debe ser cero.</strong> Un paso igual a 0 no produce avance en la variable de control y puede impedir que el recorrido termine. Si el paso proviene de una entrada del usuario, debemos verificar que no sea cero y que su signo corresponda al sentido deseado.</div>
+
+<h2 id="c16-5">16.5. Cómo seguir la ejecución de un ciclo Para</h2>
+<p>Para comprender un ciclo, podemos simularlo mentalmente. Primero identificamos el valor inicial y el límite. A continuación, evaluamos si corresponde ejecutar el cuerpo para ese valor y, al finalizar la iteración, calculamos el siguiente valor aplicando el paso. Repetimos este razonamiento hasta que el recorrido queda fuera del límite.</p>
+<p>El ejemplo siguiente permite observar la evolución de la variable de control y distinguir las instrucciones que están antes, dentro y después del ciclo. La tabla muestra el razonamiento para recorrer los valores desde 2 hasta 9 con paso 3.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Valor examinado</th><th scope="col">¿No supera 9?</th><th scope="col">Acción</th><th scope="col">Siguiente valor</th></tr></thead><tbody><tr><td>2</td><td>Sí</td><td>Mostrar 2 · Iteración 1</td><td>5</td></tr><tr><td>5</td><td>Sí</td><td>Mostrar 5 · Iteración 2</td><td>8</td></tr><tr><td>8</td><td>Sí</td><td>Mostrar 8 · Iteración 3</td><td>11</td></tr><tr><td>11</td><td>No</td><td>Salir del ciclo sin ejecutar otra iteración.</td><td>—</td></tr></tbody></table></div>
+<section class="simulator" id="sim-for-trace" aria-labelledby="for-trace-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="for-trace-title">Simulador del ciclo Para</h3>
+<p>Modifica el inicio, el límite y el paso. Recorre el algoritmo con «Siguiente paso» para observar las comprobaciones, la ejecución del cuerpo, el avance automático y la salida. Puedes retroceder o ver directamente el resultado final.</p>
+<div class="for-params">
+<div><label for="for-start">Valor inicial</label><input id="for-start" type="range" min="-3" max="9" step="1" value="2"><output for="for-start" id="for-start-value">2</output></div>
+<div><label for="for-limit">Valor final</label><input id="for-limit" type="range" min="-3" max="9" step="1" value="9"><output for="for-limit" id="for-limit-value">9</output></div>
+<div><label for="for-step">Paso</label><select id="for-step"><option value="-3">-3</option><option value="-2">-2</option><option value="-1">-1</option><option value="0">0 (sin avance)</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select><output for="for-step" id="for-step-value">3</output></div>
+</div>
+<div class="for-code" aria-label="Código del ejemplo">
+<div class="trace-line" id="for-line-before"><span class="line-num">1</span><code>Escribir "Inicio";</code></div>
+<div class="trace-line" id="for-line-header"><span class="line-num">2</span><code>Para i &lt;- <span id="for-code-start">2</span> Hasta <span id="for-code-limit">9</span> Con Paso <span id="for-code-step">3</span> Hacer</code></div>
+<div class="trace-line" id="for-line-body"><span class="line-num">3</span><code>    Escribir i;</code></div>
+<div class="trace-line" id="for-line-end"><span class="line-num">4</span><code>FinPara</code></div>
+<div class="trace-line" id="for-line-after"><span class="line-num">5</span><code>Escribir "Fin";</code></div>
+</div>
+<div class="for-live" aria-live="polite" aria-atomic="true">
+<div class="for-metrics"><div><span>Valor examinado</span><strong id="for-current">—</strong></div><div><span>Iteraciones realizadas</span><strong id="for-iterations">0</strong></div><div><span>Iteraciones previstas</span><strong id="for-expected">3</strong></div></div>
+<div class="loop-current"><strong id="for-frame-title">Paso 0 · Preparado</strong><p id="for-frame-detail">El algoritmo está listo para comenzar.</p><code id="for-frame-condition">El recorrido todavía no ha empezado.</code></div>
+<div class="for-visited-label">Valores del recorrido</div><div class="for-values" id="for-values"><span class="for-value">2</span><span class="for-value">5</span><span class="for-value">8</span></div>
+<div class="for-output-label">Salida en la consola</div><pre class="terminal-output for-output" id="for-output" aria-label="Salida de la consola">Todavía no hay salida.</pre>
+</div>
+<div class="status" id="for-status">Avanza para seguir el algoritmo.</div>
+<div class="trace-controls for-controls"><button type="button" class="reset-button" id="for-prev" disabled>← Paso anterior</button><button type="button" class="primary-button trace-button" id="for-next">Siguiente paso →</button><button type="button" class="reset-button" id="for-finish">Ver resultado final</button><button type="button" class="reset-button" id="for-reset">Reiniciar recorrido</button></div>
+<p class="hint">Prueba los valores 0 a 5 con paso 1, 5 a 1 con paso -1 y 2 a 9 con paso 3. El «valor examinado» representa el candidato a la siguiente iteración en el modelo de seguimiento; no establece qué valor o disponibilidad tiene i después de FinPara en un perfil concreto. El simulador representa recorridos enteros con paso explícito y no ejecuta directamente PSeInt.</p>
+</section>
+<p>Al usar un simulador o una tabla de seguimiento, el valor examinado que queda fuera del límite ayuda a explicar por qué termina el recorrido. No debe confundirse con un valor procesado por el cuerpo. Tampoco conviene utilizar la variable de control después del ciclo para recuperar su última iteración; si necesitamos conservar un dato, podemos guardarlo expresamente en otra variable dentro del cuerpo.</p>
+
+<h2 id="c16-6">16.6. Qué instrucciones se repiten y dónde ubicarlas</h2>
+<p>La posición de una instrucción determina cuántas veces se ejecuta. Las que están antes del Para se ejecutan antes de iniciar el recorrido. Las que están entre <code>Para ... Hacer</code> y <code>FinPara</code> forman el cuerpo y se ejecutan en las iteraciones correspondientes. Las que están después de <code>FinPara</code> se ejecutan una vez cuando el flujo normal continúa.</p>
+<p>Esta diferencia es esencial al solicitar información. Si necesitamos registrar el precio de tres productos diferentes, debemos solicitar un valor nuevo dentro del cuerpo. Si pedimos el precio antes del ciclo, se utilizará el mismo valor en cada iteración, a menos que lo modifiquemos posteriormente.</p>
+<div class="contrast"><div><h4>Solicitar una vez y reutilizar</h4><pre><code class="language-pseint">Escribir "Ingrese precio:";
+Leer precio;
+Para i &lt;- 1 Hasta 3 Hacer
+    Escribir precio;
+FinPara</code></pre><p>Se solicita un solo precio. Por ejemplo, 1200. Se muestra tres veces.</p></div><div><h4>Solicitar en cada iteración</h4><pre><code class="language-pseint">Para i &lt;- 1 Hasta 3 Hacer
+    Escribir "Ingrese precio:";
+    Leer precio;
+    Escribir precio;
+FinPara</code></pre><p>Se solicita un precio distinto en cada iteración. Cada lectura reemplaza el valor anterior.</p></div></div>
+<section class="simulator" id="sim-for-input" aria-labelledby="for-input-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="for-input-title">¿Qué cambia si movemos la instrucción Leer?</h3>
+<p>El ejemplo registra tres productos. Selecciona dónde se solicita el precio, modifica los valores de entrada y observa qué datos utiliza cada iteración. Los valores se expresan como números enteros en pesos. Los fragmentos suponen que i y precio ya están declarados.</p>
+<div class="test-select"><label for="for-input-mode">Ubicación de la solicitud</label><select id="for-input-mode"><option value="inside" selected>Dentro del ciclo</option><option value="outside">Antes del ciclo</option></select></div>
+<div class="for-input-grid"><div><label for="for-price-1">Primer precio</label><input type="number" id="for-price-1" min="0" max="100000" step="1" value="1200"></div><div><label for="for-price-2">Segundo precio</label><input type="number" id="for-price-2" min="0" max="100000" step="1" value="3500"></div><div><label for="for-price-3">Tercer precio</label><input type="number" id="for-price-3" min="0" max="100000" step="1" value="800"></div></div>
+<div class="for-read-code"><pre><code id="for-input-code">Para i &lt;- 1 Hasta 3 Hacer
+    Escribir "Ingrese precio:";
+    Leer precio;
+    Escribir precio;
+FinPara</code></pre></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Iteración</th><th scope="col">¿Lee un nuevo precio?</th><th scope="col">Valor de precio</th><th scope="col">Salida</th></tr></thead><tbody><tr><td>1</td><td id="for-read-1">Sí</td><td id="for-price-used-1">1200</td><td id="for-price-out-1">1200</td></tr><tr><td>2</td><td id="for-read-2">Sí</td><td id="for-price-used-2">3500</td><td id="for-price-out-2">3500</td></tr><tr><td>3</td><td id="for-read-3">Sí</td><td id="for-price-used-3">800</td><td id="for-price-out-3">800</td></tr></tbody></table></div>
+<div class="status good" id="for-input-status" aria-live="polite">Se realizan tres lecturas, una dentro de cada iteración. Cada precio ingresado reemplaza al anterior.</div>
+<button type="button" class="reset-button" id="for-input-reset">Restablecer valores</button>
+</section>
+<p>Si un problema exige procesar información de varias personas o productos, primero decide qué datos se deben solicitar una vez y cuáles cambian por cada iteración. No todas las instrucciones del algoritmo tienen que estar dentro del ciclo. En capítulos posteriores veremos cómo conservar información de todas las iteraciones mediante otras estrategias, incluyendo acumuladores y estructuras de datos.</p>
+
+<h2 id="c16-7">16.7. Cuando el número de iteraciones depende del usuario</h2>
+<p>Podemos utilizar una variable para determinar el límite del recorrido. Si el usuario decide registrar cinco productos, el ciclo debe ejecutarse cinco veces. Si decide registrar dos, el mismo código debe ejecutarse dos veces.</p>
+<pre><code class="language-pseint">Proceso RegistrarProductos
+    Definir cantidad, producto Como Entero;
+    Definir precio Como Real;
+
+    Escribir "Cuantos productos desea registrar?";
+    Leer cantidad;
+
+    Si cantidad &gt; 0 Entonces
+        Para producto &lt;- 1 Hasta cantidad Con Paso 1 Hacer
+            Escribir "Ingrese precio del producto ", producto, ":";
+            Leer precio;
+            Escribir "Precio ingresado: ", precio;
+        FinPara
+        Escribir "Registro finalizado.";
+    Sino
+        Escribir "La cantidad debe ser mayor que cero.";
+    FinSi
+FinProceso</code></pre>
+<p>La cantidad se lee una vez, antes de llegar al Para. El ciclo utiliza esa cantidad como límite. La variable <code>producto</code> identifica la iteración actual y <code>precio</code> almacena el valor ingresado en ella. Cada variable cumple una función distinta.</p>
+<p>Se ha incluido una condición para comprobar si la cantidad es positiva, porque el problema exige registrar al menos un producto. No se utiliza una estructura repetitiva para volver a solicitar la cantidad; si no es válida, se muestra un mensaje y el programa finaliza. Más adelante aprenderemos a repetir una solicitud hasta recibir un dato válido.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Cantidad ingresada</th><th scope="col">Valores de producto</th><th scope="col">Lecturas de precio</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>1</td></tr><tr><td>3</td><td>1, 2, 3</td><td>3</td></tr><tr><td>0</td><td>No ingresa al ciclo.</td><td>0</td></tr><tr><td>-2</td><td>No ingresa al ciclo.</td><td>0</td></tr></tbody></table></div>
+
+<h2 id="c16-8">16.8. Combinar Para con estructuras condicionales</h2>
+<p>Un ciclo Para puede contener condiciones. Al recorrer los valores, el algoritmo vuelve a comprobar las condiciones del cuerpo en cada iteración. Por ejemplo, si deseamos clasificar cada número del 1 al 6 según sea par o impar:</p>
+<pre><code class="language-pseint">Proceso ClasificarNumeros
+    Definir i Como Entero;
+
+    Para i &lt;- 1 Hasta 6 Hacer
+        Si i MOD 2 = 0 Entonces
+            Escribir i, " es par";
+        Sino
+            Escribir i, " es impar";
+        FinSi
+    FinPara
+FinProceso</code></pre>
+<p>El ciclo determina los valores que se recorren. La estructura Si determina cuál mensaje corresponde a cada valor. Se realizan seis iteraciones, incluso si eliminamos la rama Sino para mostrar únicamente los pares: la condición de paridad decidiría cuándo mostrar información, no cuántas veces se ejecuta el ciclo.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">i</th><th scope="col">i MOD 2 = 0</th><th scope="col">Salida</th></tr></thead><tbody><tr><td>1</td><td>Falso</td><td>1 es impar</td></tr><tr><td>2</td><td>Verdadero</td><td>2 es par</td></tr><tr><td>3</td><td>Falso</td><td>3 es impar</td></tr><tr><td>4</td><td>Verdadero</td><td>4 es par</td></tr><tr><td>5</td><td>Falso</td><td>5 es impar</td></tr><tr><td>6</td><td>Verdadero</td><td>6 es par</td></tr></tbody></table></div>
+<p>Si solo necesitáramos mostrar 2, 4 y 6, podríamos utilizar un Para con paso 2 e inicio 2. En ese caso recorreríamos únicamente tres valores. Ambas estrategias pueden producir una salida equivalente para ese objetivo, pero no realizan la misma cantidad de iteraciones ni son adecuadas necesariamente para los mismos problemas.</p>
+
+<h2 id="c16-9">16.9. Errores frecuentes y estrategia de lectura</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error frecuente</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody>
+<tr><td>Interpretar el valor final como la cantidad exacta de iteraciones.</td><td>Enumerar los valores que se recorren considerando inicio, paso y límite.</td></tr>
+<tr><td>Suponer que el límite siempre se alcanza.</td><td>Verificar qué valor se obtiene al aplicar cada paso y si se encuentra dentro del límite.</td></tr>
+<tr><td>Usar un paso con signo incorrecto o igual a cero.</td><td>Elegir un paso no nulo cuyo signo represente el sentido del recorrido.</td></tr>
+<tr><td>Modificar la variable de control dentro del ciclo.</td><td>Dejar que Para gestione su avance; usar otras variables para los datos y cálculos.</td></tr>
+<tr><td>Solicitar información antes del ciclo cuando debe cambiar cada vez.</td><td>Ubicar la lectura de datos dentro del cuerpo cuando se necesita un dato por iteración.</td></tr>
+<tr><td>Ubicar un mensaje final dentro del cuerpo.</td><td>Colocar las instrucciones que solo deben ejecutarse al terminar después de FinPara.</td></tr>
+<tr><td>Omitir <code>FinPara</code> o cerrar incorrectamente un Si dentro del ciclo.</td><td>Respetar la estructura y usar la indentación para distinguir cada bloque.</td></tr>
+</tbody></table></div>
+<p>Antes de ejecutar un algoritmo con Para, intenta identificar las instrucciones que se ejecutan una sola vez y las que forman el cuerpo. Anota el primer valor de la variable, calcula el segundo y verifica si ambos se encuentran dentro del límite. Continúa hasta el último valor válido. Esta estrategia permite anticipar los resultados y detectar errores sin depender únicamente de la ejecución del programa.</p>
+
+<section class="summary" aria-labelledby="c16-resumen"><h2 id="c16-resumen">Síntesis del capítulo</h2><ul><li>Para ejecuta el cuerpo del ciclo para cada valor de un recorrido controlado.</li><li>El inicio indica el primer valor; el límite delimita el recorrido; el paso determina cuánto cambia la variable de control.</li><li>El valor de la variable de control no representa necesariamente el número de iteración.</li><li>El paso positivo permite avanzar en sentido ascendente y el negativo en sentido descendente; el paso cero debe evitarse.</li><li>El límite solo se procesa cuando el recorrido llega a él sin sobrepasarlo en el sentido del paso.</li><li>Para gestiona automáticamente la variable de control. Debemos utilizar otras variables para almacenar datos y evitar depender del valor de la variable de control tras FinPara.</li><li>La ubicación de una instrucción antes, dentro o después del ciclo determina cuántas veces se ejecuta.</li><li>Los límites pueden provenir de entradas y las decisiones dentro del ciclo se evalúan en cada iteración.</li></ul></section>
+<section class="source-links" aria-labelledby="c16-fuentes"><h3 id="c16-fuentes">Recursos oficiales de PSeInt</h3><ul><li><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: lazos Para</a>.</li><li><a href="https://pseint.sourceforge.net/index.php?page=cambios.php" target="_blank" rel="noopener noreferrer">Historial de cambios y variantes de sintaxis flexible</a>.</li></ul></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-15">← Capítulo 15 · Estructuras repetitivas</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>

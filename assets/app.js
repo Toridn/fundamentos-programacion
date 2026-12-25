@@ -105,13 +105,14 @@
     const button=document.createElement('button');button.className='copy-code';button.type='button';button.textContent='Copiar';button.setAttribute('aria-label','Copiar código');wrap.appendChild(button);
     // Basic local syntax highlighting for Python; textContent is used to prevent markup injection.
     if(code.classList.contains('language-python')||code.classList.contains('language-pseint')){
-      const regex=code.classList.contains('language-pseint')?/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|\b(?:Proceso|FinProceso|Escribir|Definir|Como|Leer|Entero|Real|Caracter|Logico|Si|Entonces|SiNo|FinSi|Segun|FinSegun|De Otro Modo|Hacer|Y|O|NO|Verdadero|Falso|MOD|Para|FinPara|Mientras|FinMientras|Repetir|Hasta|Que)\b|\b\d+(?:\.\d+)?\b)/gi:/(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:print|input|int|float|str|bool|if|elif|else|for|while|def|return|in|True|False|None)\b|\b\d+(?:\.\d+)?\b)/g;
+      const regex=code.classList.contains('language-pseint')?/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|\b(?:Proceso|FinProceso|Escribir|Definir|Como|Leer|Entero|Real|Caracter|Logico|Si|Entonces|SiNo|FinSi|Segun|FinSegun|De Otro Modo|Hacer|Y|O|NO|Verdadero|Falso|MOD|Para|FinPara|Con Paso|Mientras|FinMientras|Repetir|Hasta|Que)\b|\b\d+(?:\.\d+)?\b)/gi:/(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:print|input|int|float|str|bool|if|elif|else|for|while|def|return|in|True|False|None)\b|\b\d+(?:\.\d+)?\b)/g;
       const fragment=document.createDocumentFragment();let last=0;
       for(const m of original.matchAll(regex)){fragment.append(document.createTextNode(original.slice(last,m.index)));const span=document.createElement('span');span.className=(m[0].startsWith('#')||m[0].startsWith('//'))?'syntax-comment':/^['"]/.test(m[0])?'syntax-string':/^\d/.test(m[0])?'syntax-number':'syntax-keyword';span.textContent=m[0];fragment.append(span);last=m.index+m[0].length;}fragment.append(document.createTextNode(original.slice(last)));code.replaceChildren(fragment);
     }
     button.addEventListener('click',async()=>{
-      try { if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(original);else throw Error('Clipboard unavailable');button.textContent='Copiado'; }
-      catch(_){ const area=document.createElement('textarea');area.value=original;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const success=document.execCommand('copy');area.remove();button.textContent=success?'Copiado':'Selecciona el código'; }
+      const current=code.textContent;
+      try { if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(current);else throw Error('Clipboard unavailable');button.textContent='Copiado'; }
+      catch(_){ const area=document.createElement('textarea');area.value=current;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const success=document.execCommand('copy');area.remove();button.textContent=success?'Copiado':'Selecciona el código'; }
       setTimeout(()=>{button.textContent='Copiar';},1800);
     });
   });
@@ -587,6 +588,117 @@
     finish.addEventListener('click',()=>{loopPosition=loopFrames.length-1;renderLoopIntro();});
     $('#loop-intro-reset').addEventListener('click',resetLoopIntro);
     resetLoopIntro();
+  }
+  // Model a finite integer Para with explicit nonzero step. The candidate
+  // checked after the last iteration is not presented as a variable after FinPara.
+  function buildForTrace(start,limit,step){
+    const frames=[],values=[];
+    if(step===0){
+      return {values,frames:[{line:'header',title:'Recorrido no simulado',detail:'El paso cero no permite avanzar hacia el límite. Selecciona un paso distinto de cero.',condition:'Con Paso 0 → sin avance',candidate:null,iterations:0,output:[],status:'No se ejecuta la demostración con paso cero.',kind:'invalid'}],invalid:true};
+    }
+    const within=value=>step>0?value<=limit:value>=limit;
+    for(let n=start;within(n);n+=step)values.push(n);
+    let candidate=null,iterations=0,output=[];
+    function add(line,title,detail,condition,status,kind=''){
+      frames.push({line,title,detail,condition,candidate,iterations,output:[...output],status,kind});
+    }
+    add(null,'Preparado','El algoritmo está listo para comenzar.','El recorrido todavía no ha empezado.','Avanza para seguir el algoritmo.');
+    output.push('Inicio');
+    add('before','Instrucción anterior al ciclo','Se muestra Inicio una sola vez, antes de comenzar la repetición.','Escribir "Inicio";','Todavía no se completa ninguna iteración.');
+    candidate=start;
+    add('header','Preparar el recorrido','La variable de control recibe el valor inicial.','i <- '+start,'El ciclo está preparado para evaluar el primer valor.');
+    const comparison=step>0?' <= ':' >= ';
+    while(true){
+      const can=within(candidate);
+      add('header','Comprobar el límite',can?'El valor está dentro del límite en el sentido del paso. Corresponde ejecutar el cuerpo.':'El valor examinado está fuera del límite. No se ejecuta el cuerpo.',candidate+comparison+limit+' → '+(can?'Verdadero':'Falso'),can?'Se permite la siguiente iteración.':'El recorrido ha terminado.');
+      if(!can)break;
+      iterations++;
+      output.push(String(candidate));
+      add('body','Ejecutar iteración '+iterations,'El cuerpo muestra el valor actual de i.','Escribir '+candidate+';','Se completó la iteración '+iterations+'.');
+      const previous=candidate;
+      candidate+=step;
+      add('end','Aplicar el paso','La estructura actualiza automáticamente el valor que se examinará a continuación.',previous+' + ('+step+') = '+candidate,'Todavía no se ha ejecutado una nueva iteración.');
+    }
+    candidate=null;
+    output.push('Fin');
+    add('after','Continuar después de FinPara','Se muestra Fin una sola vez, tras concluir el recorrido.','Escribir "Fin";',iterations===0?'El cuerpo no se ejecutó; la instrucción posterior sí se ejecutó.':'El ciclo finalizó tras '+iterations+' '+(iterations===1?'iteración.':'iteraciones.'),'complete');
+    return {values,frames,invalid:false};
+  }
+  const forStart=$('#for-start');
+  if(forStart){
+    const limitInput=$('#for-limit'),stepInput=$('#for-step');
+    const prev=$('#for-prev'),next=$('#for-next'),finish=$('#for-finish');
+    let run=null,position=0;
+    function renderForTrace(){
+      const start=Number(forStart.value),limit=Number(limitInput.value),step=Number(stepInput.value),f=run.frames[position];
+      for(const [name,value] of [['start',start],['limit',limit],['step',step]]){
+        $('#for-'+name+'-value').textContent=value;
+        $('#for-code-'+name).textContent=value;
+      }
+      for(const line of ['before','header','body','end','after']){
+        const el=$('#for-line-'+line),active=f.line===line;
+        el.classList.toggle('current',active);
+        if(active)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+      }
+      $('#for-current').textContent=f.candidate===null?'—':f.candidate;
+      $('#for-iterations').textContent=f.iterations;
+      $('#for-expected').textContent=run.invalid?'—':run.values.length;
+      $('#for-frame-title').textContent='Paso '+position+' · '+f.title;
+      $('#for-frame-detail').textContent=f.detail;
+      $('#for-frame-condition').textContent=f.condition;
+      const values=$('#for-values');values.textContent='';
+      if(run.values.length===0){
+        const span=document.createElement('span');span.className='for-value-note';span.textContent=run.invalid?'Paso cero: no se muestra un recorrido.':'No hay valores válidos en este recorrido.';values.appendChild(span);
+      }
+      run.values.forEach((value,index)=>{
+        const span=document.createElement('span'),done=index<f.iterations,active=value===f.candidate&&!done;
+        span.className='for-value'+(done?' done':active?' next':'');
+        span.textContent=done?'✓ '+value:String(value);
+        span.setAttribute('aria-label','Valor '+value+': '+(done?'procesado':active?'en comprobación':'pendiente'));values.appendChild(span);
+      });
+      $('#for-output').textContent=f.output.length?f.output.join('\n'):'Todavía no hay salida.';
+      const status=$('#for-status');status.textContent=f.status;
+      status.classList.toggle('good',f.kind==='complete');status.classList.toggle('bad',f.kind==='invalid');
+      prev.disabled=position===0;next.disabled=finish.disabled=position===run.frames.length-1;
+    }
+    function resetForTrace(){run=buildForTrace(Number(forStart.value),Number(limitInput.value),Number(stepInput.value));position=0;renderForTrace();}
+    forStart.addEventListener('input',resetForTrace);limitInput.addEventListener('input',resetForTrace);stepInput.addEventListener('change',resetForTrace);
+    prev.addEventListener('click',()=>{if(position>0){position--;renderForTrace();}});
+    next.addEventListener('click',()=>{if(position<run.frames.length-1){position++;renderForTrace();}});
+    finish.addEventListener('click',()=>{position=run.frames.length-1;renderForTrace();});
+    $('#for-reset').addEventListener('click',resetForTrace);
+    resetForTrace();
+  }
+  // Compare a single input outside of a loop with the same input inside.
+  function forReadValues(mode,prices){
+    const reads=mode==='inside'?3:1;
+    const valid=prices.slice(0,reads).every(value=>value!==null&&Number.isInteger(value)&&value>=0&&value<=100000);
+    return {valid,reads,values:valid?(reads===1?[prices[0],prices[0],prices[0]]:prices.slice(0,3)):[]};
+  }
+  const forInputMode=$('#for-input-mode');
+  if(forInputMode){
+    const inputs=[1,2,3].map(i=>$('#for-price-'+i));
+    const inputCode=$('#for-input-code'),inputStatus=$('#for-input-status');
+    function renderForInputs(){
+      const inside=forInputMode.value==='inside';
+      const readings=inputs.map(input=>input.value.trim()===''?null:Number(input.value));
+      const r=forReadValues(forInputMode.value,readings);
+      inputCode.textContent=inside?'Para i <- 1 Hasta 3 Hacer\n    Escribir "Ingrese precio:";\n    Leer precio;\n    Escribir precio;\nFinPara':'Escribir "Ingrese precio:";\nLeer precio;\nPara i <- 1 Hasta 3 Hacer\n    Escribir precio;\nFinPara';
+      inputs.forEach((input,index)=>{
+        input.disabled=!inside&&index>0;
+        const n=readings[index],invalid=!input.disabled&&(n===null||!Number.isInteger(n)||n<0||n>100000);
+        if(invalid)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
+        $('#for-read-'+(index+1)).textContent=inside?'Sí':'No: leído antes';
+        $('#for-price-used-'+(index+1)).textContent=r.valid?r.values[index]:'—';
+        $('#for-price-out-'+(index+1)).textContent=r.valid?r.values[index]:'—';
+      });
+      inputStatus.classList.toggle('good',r.valid&&inside);inputStatus.classList.toggle('bad',!r.valid);
+      inputStatus.textContent=!r.valid?'Introduce precios enteros entre 0 y 100000 para las lecturas que se realizan.':inside?'Se realizan tres lecturas, una dentro de cada iteración. Cada precio ingresado reemplaza al anterior.':'Se realiza una sola lectura antes del ciclo. Los tres recorridos utilizan el mismo precio; los demás campos no se solicitan.';
+    }
+    inputs.forEach(input=>input.addEventListener('input',renderForInputs));
+    forInputMode.addEventListener('change',renderForInputs);
+    $('#for-input-reset').addEventListener('click',()=>{forInputMode.value='inside';[1200,3500,800].forEach((n,i)=>inputs[i].value=String(n));renderForInputs();});
+    renderForInputs();
   }
   navigate();
 })();
