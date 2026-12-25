@@ -363,5 +363,68 @@
     $('#cond-reset').addEventListener('click',()=>{price.value='20000';condMode.value='simple';renderConditional();});
     renderConditional();
   }
+  // Step-by-step trace of a fixed nested decision; no evaluation of arbitrary code.
+  function nestedScoreFrames(score){
+    const initial={line:0,outer:'Pendiente',inner:'Pendiente',category:null,output:null,title:'Preparado para ejecutar',detail:'El puntaje ya fue ingresado. La categoría aún no se ha asignado.'};
+    const frames=[initial];
+    const add=(line,title,detail,changes={})=>frames.push({...frames[frames.length-1],line,title,detail,...changes});
+    const outer=score>=90;
+    add(1,'Evaluar la condición exterior',score+' >= 90 es '+(outer?'Verdadero. Se selecciona el bloque Entonces exterior.':'Falso. Se debe entrar en el Sino exterior.'),{outer:outer?'Verdadero':'Falso',inner:outer?'No se evalúa':'Pendiente'});
+    if(outer){
+      add(2,'Asignar categoría','La categoría Oro se almacena. La estructura interior está en el bloque que se omite.',{category:'Oro'});
+    }else{
+      add(3,'Entrar en el Sino exterior','La condición exterior fue falsa. Ahora se alcanza la decisión interior.');
+      const inner=score>=60;
+      add(4,'Evaluar la condición interior',score+' >= 60 es '+(inner?'Verdadero. Se selecciona el Entonces interior.':'Falso. Se selecciona el Sino interior.'),{inner:inner?'Verdadero':'Falso'});
+      if(inner){
+        add(5,'Asignar categoría','Se almacena Plata. Se omite el Sino interior.',{category:'Plata'});
+      }else{
+        add(6,'Entrar en el Sino interior','La segunda condición también fue falsa.');
+        add(7,'Asignar categoría','Se almacena Bronce.',{category:'Bronce'});
+      }
+      add(8,'Cerrar la estructura interior','Finaliza la decisión que estaba dentro del Sino exterior.');
+    }
+    add(9,'Cerrar la estructura exterior','La decisión completa ha terminado. Se mantiene la categoría asignada.');
+    const category=frames[frames.length-1].category;
+    add(10,'Mostrar la categoría','Escribir muestra '+category+'. Esta instrucción está después de ambos FinSi.',{output:category});
+    return frames;
+  }
+  const nestedInput=$('#nested-score');
+  if(nestedInput){
+    let position=0;
+    let frames=nestedScoreFrames(Number(nestedInput.value));
+    const next=$('#nested-next');
+    function renderNested(){
+      const score=Number(nestedInput.value),frame=frames[position],finished=position===frames.length-1;
+      const visited=new Set(frames.slice(1,position).map(f=>f.line));
+      $('#nested-score-value').textContent=String(score);
+      $('#nested-outer-expr').textContent=score+' >= 90';
+      $('#nested-inner-expr').textContent=score+' >= 60';
+      $('#nested-outer-state').textContent=frame.outer;
+      $('#nested-inner-state').textContent=frame.inner;
+      $('#nested-category').textContent=frame.category??'—';
+      const output=$('#nested-output');
+      if(frame.output===null){
+        output.replaceChildren();
+        const p=document.createElement('span');p.className='terminal-placeholder';p.textContent='Todavía no hay mensajes.';output.append(p);
+      }else output.textContent=frame.output;
+      $$('.trace-line[data-nested-line]').forEach(row=>{
+        const line=Number(row.dataset.nestedLine),active=line===frame.line;
+        row.classList.toggle('current',active);
+        row.classList.toggle('visited',visited.has(line));
+        if(active)row.setAttribute('aria-current','step');else row.removeAttribute('aria-current');
+      });
+      $('#nested-step').textContent=position===0?frame.title:'Paso '+position+' · '+frame.title;
+      $('#nested-detail').textContent=frame.detail;
+      $('#nested-status').classList.toggle('good',finished);
+      next.disabled=finished;
+      next.textContent=finished?'Recorrido finalizado':'Siguiente paso';
+    }
+    function resetNested(){position=0;frames=nestedScoreFrames(Number(nestedInput.value));renderNested();}
+    nestedInput.addEventListener('input',resetNested);
+    next.addEventListener('click',()=>{if(position<frames.length-1){position++;renderNested();}});
+    $('#nested-reset').addEventListener('click',()=>{resetNested();next.focus();});
+    renderNested();
+  }
   navigate();
 })();

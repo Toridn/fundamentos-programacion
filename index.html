@@ -38,6 +38,7 @@
       <a href="#capitulo-9" class="nav-chapter"><span>09</span> Operadores aritméticos y expresiones</a>
       <a href="#capitulo-10" class="nav-chapter"><span>10</span> Operadores relacionales y expresiones booleanas</a>
       <a href="#capitulo-11" class="nav-chapter"><span>11</span> Estructuras condicionales simples y dobles</a>
+      <a href="#capitulo-12" class="nav-chapter"><span>12</span> Estructuras condicionales anidadas</a>
       <p class="nav-heading">Parte III · Python</p><p class="nav-future">En preparación</p>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
@@ -65,6 +66,7 @@
       <a class="chapter-card" href="#capitulo-9"><div class="chapter-number">09</div><div><h3>Operadores aritméticos y expresiones</h3><p>Cálculos, precedencia, paréntesis, módulo y almacenamiento de resultados.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-10"><div class="chapter-number">10</div><div><h3>Operadores relacionales y expresiones booleanas</h3><p>Comparaciones, valores lógicos, igualdad, límites y evaluación de condiciones.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-11"><div class="chapter-number">11</div><div><h3>Estructuras condicionales simples y dobles</h3><p>Si, Entonces, Sino, bloques de instrucciones, indentación y flujo de ejecución.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-12"><div class="chapter-number">12</div><div><h3>Estructuras condicionales anidadas</h3><p>Decisiones dependientes, alternativas excluyentes, orden lógico y seguimiento paso a paso.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -1255,7 +1257,214 @@ FinProceso</code></pre>
 </tbody></table></div>
 <section class="summary" aria-labelledby="c11-resumen"><h2 id="c11-resumen">Síntesis del capítulo</h2><ul><li>Las estructuras condicionales permiten controlar el flujo de ejecución utilizando expresiones lógicas.</li><li>La condicional simple ejecuta su bloque únicamente cuando la condición es verdadera.</li><li>La condicional doble establece dos bloques alternativos mediante Entonces y Sino.</li><li>Las instrucciones situadas después de FinSi se ejecutan independientemente del resultado de la condición.</li><li>La indentación permite visualizar a qué bloque pertenece cada instrucción.</li><li>Debemos considerar cómo se asignan y modifican los valores de las variables en cada recorrido.</li><li>Una decisión con dos alternativas no equivale a dos decisiones independientes.</li><li>El análisis del enunciado y las pruebas de los límites son fundamentales para construir una decisión correcta.</li></ul></section>
 <section class="source-links" aria-labelledby="c11-fuentes"><h3 id="c11-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/index.php?page=pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: condicional Si-Entonces</a>.</p></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-10">← Capítulo 10 · Operadores relacionales</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-10">← Capítulo 10 · Operadores relacionales</a><a href="#capitulo-12">Capítulo 12 · Condicionales anidadas →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-12" data-view="capitulo-12" aria-labelledby="titulo-12">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 12</p><h1 id="titulo-12">Estructuras condicionales anidadas</h1><p class="intro">Organizar decisiones que dependen de otras decisiones, distinguir alternativas excluyentes y seguir el orden lógico de ejecución del pseudocódigo.</p></header>
+<h2 id="c12-1">12.1. ¿Qué es una condicional anidada?</h2>
+<p>En el capítulo anterior aprendimos a seleccionar instrucciones mediante estructuras condicionales simples y dobles. Ahora estudiaremos situaciones en las que, después de evaluar una condición, necesitamos realizar otra comprobación dentro del recorrido seleccionado.</p>
+<p>Una <strong>condicional anidada</strong> es una estructura condicional ubicada dentro de uno de los bloques de otra estructura condicional. El resultado de la condición exterior determina si llegaremos o no a evaluar la condición interior.</p>
+<p>Supongamos que un sistema de bodega necesita comprobar si una solicitud de retiro de productos es válida y si existen unidades suficientes. No tiene sentido comprobar la disponibilidad para un retiro cuya cantidad es cero o negativa. Primero se analiza la validez de la cantidad y solamente cuando corresponde se comprueba el stock.</p>
+<div class="example"><h3>Dos decisiones que dependen entre sí</h3><div class="flow"><div class="flow-node accent-bg"><span>Primera decisión</span><strong>¿Cantidad válida?</strong></div><div class="flow-arrow" aria-hidden="true">→</div><div class="flow-node"><span>Solo si se cumple</span><strong>¿Stock suficiente?</strong></div><div class="flow-arrow" aria-hidden="true">→</div><div class="flow-node good"><span>Según ambas evaluaciones</span><strong>Resultado</strong></div></div><p>Si la cantidad solicitada no es válida, el algoritmo puede informar la situación sin evaluar la segunda condición.</p></div>
+<p>La idea principal del anidamiento no es aumentar la cantidad de instrucciones, sino representar correctamente las dependencias entre decisiones.</p>
+
+<h2 id="c12-2">12.2. Estructura y niveles de anidamiento</h2>
+<p>Una estructura condicional puede contener cualquier instrucción válida, incluida otra estructura condicional. Cada <code>Si</code> inicia una decisión propia, cada <code>Sino</code> pertenece a su decisión correspondiente y cada <code>FinSi</code> cierra la estructura que le corresponde.</p>
+<div class="example"><h3>Reconocer la estructura exterior e interior</h3><div class="nested-outline"><div class="nested-outline-heading"><strong>Estructura exterior</strong><code>Si condicion1 Entonces</code></div><div class="nested-outline-inner"><strong>Estructura interior</strong><code>Si condicion2 Entonces</code><div class="nested-outline-action"><code>instrucciones;</code></div><code>FinSi</code></div><div class="nested-outline-heading"><code>FinSi</code></div></div><p>La condición 2 se encuentra dentro del bloque verdadero de la condición 1. Si la primera expresión es falsa, se omite todo el bloque, incluida la estructura interior.</p></div>
+<p>El nivel de anidamiento expresa cuántas estructuras contienen a una instrucción. En el ejemplo, la decisión interior está en un nivel más profundo que la exterior.</p>
+<p>Al escribir el pseudocódigo, indentamos cada nivel adicional. Los componentes de una misma estructura se mantienen alineados y las instrucciones que pertenecen a sus bloques se desplazan hacia la derecha. El <code>FinSi</code> de la estructura interior aparece antes que el cierre de la estructura exterior.</p>
+
+<h2 id="c12-3">12.3. Anidamiento en el bloque Entonces</h2>
+<p>Esta forma de anidamiento se utiliza cuando una segunda decisión solo es necesaria si se cumple la primera condición.</p>
+<pre><code class="language-pseint">Si condicion1 Entonces
+    Si condicion2 Entonces
+        instrucciones;
+    FinSi
+FinSi</code></pre>
+<p>Si <code>condicion1</code> es falsa, no se evalúa <code>condicion2</code>. Si es verdadera, el algoritmo entra al bloque exterior y evalúa la condición interior. Tanto la estructura exterior como la interior pueden ser simples o dobles.</p>
+<h3>Ejemplo: retiro de productos de una bodega</h3>
+<p>Una bodega permite retirar productos solamente si la cantidad solicitada es mayor que cero y, una vez comprobado ese requisito, si el stock disponible es suficiente. En este ejemplo suponemos que el stock inicial es un entero no negativo.</p>
+<pre><code class="language-pseint">Proceso RetiroBodega
+    Definir stock, cantidad Como Entero;
+
+    Escribir "Ingrese el stock disponible:";
+    Leer stock;
+    Escribir "Ingrese la cantidad a retirar:";
+    Leer cantidad;
+
+    Si cantidad &gt; 0 Entonces
+        Si cantidad &lt;= stock Entonces
+            stock &lt;- stock - cantidad;
+            Escribir "Retiro realizado.";
+        Sino
+            Escribir "Stock insuficiente.";
+        FinSi
+    Sino
+        Escribir "La cantidad debe ser positiva.";
+    FinSi
+
+    Escribir "Stock restante: ", stock;
+FinProceso</code></pre>
+<p>En la estructura exterior comprobamos la cantidad. En la interior comprobamos la disponibilidad de unidades. El <code>Sino</code> interior corresponde a la falta de stock, mientras que el <code>Sino</code> exterior corresponde a una cantidad no válida.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Stock</th><th scope="col">Cantidad</th><th scope="col">Cantidad &gt; 0</th><th scope="col">Cantidad &lt;= stock</th><th scope="col">Resultado</th><th scope="col">Stock final</th></tr></thead><tbody>
+<tr><td>10</td><td>0</td><td>Falso</td><td>No se evalúa</td><td>Cantidad no válida</td><td>10</td></tr>
+<tr><td>10</td><td>11</td><td>Verdadero</td><td>Falso</td><td>Stock insuficiente</td><td>10</td></tr>
+<tr><td>10</td><td>10</td><td>Verdadero</td><td>Verdadero</td><td>Retiro realizado</td><td>0</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>No evaluado no significa Falso.</strong> Si una condición está dentro de un bloque que no se ejecuta, el algoritmo no llega a comprobarla. En el primer caso de la tabla, la comparación de stock no produjo un resultado lógico durante ese recorrido, porque nunca se evaluó.</div>
+
+<h2 id="c12-4">12.4. Anidamiento en el bloque Sino</h2>
+<p>También es posible que la segunda decisión sea necesaria cuando la primera condición no se cumple. En este caso, se coloca la estructura interior dentro del bloque <code>Sino</code>.</p>
+<pre><code class="language-pseint">Si condicion1 Entonces
+    instruccionesA;
+Sino
+    Si condicion2 Entonces
+        instruccionesB;
+    Sino
+        instruccionesC;
+    FinSi
+FinSi</code></pre>
+<p>Esta organización representa tres alternativas excluyentes: si la primera condición es verdadera, se ejecuta el bloque A; si es falsa, se evalúa la segunda condición y se selecciona el bloque B o el bloque C. No se necesitan tres condiciones para distinguir estas tres alternativas, porque la última representa los casos no seleccionados previamente.</p>
+<h3>Ejemplo: clasificación de puntajes</h3>
+<p>Una actividad recreativa asigna una categoría a partir de un puntaje entero entre 0 y 100. Las categorías definidas son:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Puntaje</th><th scope="col">Categoría</th></tr></thead><tbody><tr><td>90 a 100</td><td>Oro</td></tr><tr><td>60 a 89</td><td>Plata</td></tr><tr><td>0 a 59</td><td>Bronce</td></tr></tbody></table></div>
+<pre><code class="language-pseint">Proceso ClasificarPuntaje
+    Definir puntaje Como Entero;
+    Definir categoria Como Caracter;
+
+    Escribir "Ingrese un puntaje entre 0 y 100:";
+    Leer puntaje;
+
+    Si puntaje &gt;= 90 Entonces
+        categoria &lt;- "Oro";
+    Sino
+        Si puntaje &gt;= 60 Entonces
+            categoria &lt;- "Plata";
+        Sino
+            categoria &lt;- "Bronce";
+        FinSi
+    FinSi
+
+    Escribir categoria;
+FinProceso</code></pre>
+<p>La condición interior <code>puntaje &gt;= 60</code> no necesita volver a comprobar si el puntaje es menor que 90: llegar a ese <code>Sino</code> implica que la condición anterior fue falsa. Dentro de este recorrido ya sabemos que el puntaje es menor que 90.</p>
+<p>El programa supone que el usuario proporciona un entero de 0 a 100. No confundamos clasificar los valores válidos con comprobar todas las posibles entradas incorrectas.</p>
+
+<h2 id="c12-5">12.5. Seguir el recorrido de las decisiones</h2>
+<p>Cuando se lee una condicional anidada, no debemos interpretar todas las instrucciones de arriba abajo como si siempre se ejecutaran. Debemos evaluar cada condición utilizando los valores actuales, identificar el bloque seleccionado y continuar solamente por ese recorrido. Al finalizar las estructuras correspondientes, se retoma la secuencia exterior.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Puntaje</th><th scope="col"><code>puntaje &gt;= 90</code></th><th scope="col"><code>puntaje &gt;= 60</code></th><th scope="col">Categoría</th></tr></thead><tbody><tr><td>95</td><td>Verdadero</td><td>No se evalúa</td><td>Oro</td></tr><tr><td>75</td><td>Falso</td><td>Verdadero</td><td>Plata</td></tr><tr><td>40</td><td>Falso</td><td>Falso</td><td>Bronce</td></tr></tbody></table></div>
+<section class="simulator" aria-labelledby="nested-title" id="sim-nested">
+<p class="interactive-label">Recurso interactivo</p><h3 id="nested-title">Seguimiento paso a paso de una condicional anidada</h3>
+<p>Elige un puntaje y avanza una instrucción o cambio de bloque a la vez. La línea resaltada muestra en qué parte de la estructura se encuentra el algoritmo. Al cambiar el puntaje, el recorrido comienza de nuevo.</p>
+<div class="slider-row"><label for="nested-score">Puntaje ingresado</label><input id="nested-score" type="range" min="0" max="100" step="1" value="75"><output id="nested-score-value" for="nested-score">75</output></div>
+<div class="trace-grid nested-trace"><div><p class="label">Pseudocódigo de la decisión</p><div class="trace-code" aria-label="Líneas de la estructura anidada">
+<div class="trace-line" data-nested-line="1"><span class="line-num">1</span><code>Si puntaje &gt;= 90 Entonces</code></div>
+<div class="trace-line" data-nested-line="2"><span class="line-num">2</span><code>    categoria &lt;- "Oro";</code></div>
+<div class="trace-line" data-nested-line="3"><span class="line-num">3</span><code>Sino</code></div>
+<div class="trace-line" data-nested-line="4"><span class="line-num">4</span><code>    Si puntaje &gt;= 60 Entonces</code></div>
+<div class="trace-line" data-nested-line="5"><span class="line-num">5</span><code>        categoria &lt;- "Plata";</code></div>
+<div class="trace-line" data-nested-line="6"><span class="line-num">6</span><code>    Sino</code></div>
+<div class="trace-line" data-nested-line="7"><span class="line-num">7</span><code>        categoria &lt;- "Bronce";</code></div>
+<div class="trace-line" data-nested-line="8"><span class="line-num">8</span><code>    FinSi</code></div>
+<div class="trace-line" data-nested-line="9"><span class="line-num">9</span><code>FinSi</code></div>
+<div class="trace-line" data-nested-line="10"><span class="line-num">10</span><code>Escribir categoria;</code></div>
+</div><p class="hint nested-key"><span class="nested-key-current"></span> Línea actual <span class="nested-key-visited"></span> Línea ya recorrida</p></div>
+<div><p class="label">Evaluaciones y memoria</p><div class="nested-evaluations"><div><code id="nested-outer-expr">75 &gt;= 90</code><strong id="nested-outer-state">Pendiente</strong></div><div><code id="nested-inner-expr">75 &gt;= 60</code><strong id="nested-inner-state">Pendiente</strong></div><div><span>Variable categoria</span><strong id="nested-category">—</strong></div></div><p class="label">Salida del algoritmo</p><div class="terminal-output nested-output" id="nested-output"><span class="terminal-placeholder">Todavía no hay mensajes.</span></div></div></div>
+<div class="status" id="nested-status" aria-live="polite" aria-atomic="true"><strong id="nested-step">Preparado para ejecutar</strong><br><span id="nested-detail">El puntaje ya fue ingresado. La categoría aún no se ha asignado.</span></div>
+<div class="trace-controls"><button type="button" class="primary-button trace-button" id="nested-next">Siguiente paso</button><button type="button" class="reset-button" id="nested-reset">Reiniciar recorrido</button></div>
+<p class="hint">Prueba los puntajes 90, 60 y 59. En el primer caso la condición interior nunca se evalúa. La demostración representa el flujo del ejemplo; no ejecuta pseudocódigo arbitrario.</p>
+</section>
+<p>Este seguimiento también puede realizarse manualmente. Anotamos los valores de las variables, marcamos cada condición alcanzada y observamos qué instrucciones se omiten. La capacidad de simular un algoritmo mentalmente permite detectar errores antes de ejecutarlo.</p>
+
+<h2 id="c12-6">12.6. Orden lógico de las condiciones</h2>
+<p>Cuando clasificamos valores mediante una serie de condiciones anidadas, el orden de las evaluaciones es fundamental. Un valor puede cumplir más de una comparación por separado, aunque el problema requiera asignarle una sola categoría.</p>
+<p>Por ejemplo, el puntaje 95 es mayor o igual que 90, pero también es mayor o igual que 60. Si evaluamos primero la condición más amplia y colocamos la condición más restrictiva dentro de su <code>Sino</code>, el recorrido podría impedir que se alcance la categoría correcta.</p>
+<div class="contrast"><div><h4>Orden incorrecto</h4><pre><code class="language-pseint">Si puntaje &gt;= 60 Entonces
+    categoria &lt;- "Plata";
+Sino
+    Si puntaje &gt;= 90 Entonces
+        categoria &lt;- "Oro";
+    Sino
+        categoria &lt;- "Bronce";
+    FinSi
+FinSi</code></pre><p>Un puntaje de 95 recibe Plata. Peor aún, la rama Oro nunca puede alcanzarse: entrar al Sino exterior implica tener menos de 60 puntos.</p></div><div><h4>Orden correcto</h4><pre><code class="language-pseint">Si puntaje &gt;= 90 Entonces
+    categoria &lt;- "Oro";
+Sino
+    Si puntaje &gt;= 60 Entonces
+        categoria &lt;- "Plata";
+    Sino
+        categoria &lt;- "Bronce";
+    FinSi
+FinSi</code></pre><p>Se comprueba primero el límite superior. Si el puntaje es menor que 90, recién se considera la categoría Plata.</p></div></div>
+<p>El problema del primer fragmento no es un error de sintaxis. Las estructuras están correctamente cerradas, pero las condiciones están ordenadas de una forma que no representa la regla. Esto constituye un <strong>error lógico</strong>.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Puntaje</th><th scope="col">Esperado</th><th scope="col">Orden incorrecto</th><th scope="col">Orden correcto</th></tr></thead><tbody><tr><td>59</td><td>Bronce</td><td>Bronce</td><td>Bronce</td></tr><tr><td>60</td><td>Plata</td><td>Plata</td><td>Plata</td></tr><tr><td>89</td><td>Plata</td><td>Plata</td><td>Plata</td></tr><tr><td>90</td><td>Oro</td><td>Plata</td><td>Oro</td></tr><tr><td>100</td><td>Oro</td><td>Plata</td><td>Oro</td></tr></tbody></table></div>
+<p>No existe una regla universal que obligue a ordenar siempre de mayor a menor. El orden depende de las comparaciones elegidas. Para la misma clasificación podemos revisar primero si el puntaje es menor que 60, luego si es menor que 90 y, finalmente, asignar Oro en los casos restantes. Lo importante es que cada recorrido abarque exactamente los valores que le corresponden.</p>
+<pre><code class="language-pseint">Si puntaje &lt; 60 Entonces
+    categoria &lt;- "Bronce";
+Sino
+    Si puntaje &lt; 90 Entonces
+        categoria &lt;- "Plata";
+    Sino
+        categoria &lt;- "Oro";
+    FinSi
+FinSi</code></pre>
+
+<h2 id="c12-7">12.7. Diferenciar decisiones dependientes de decisiones independientes</h2>
+<p>Colocar una condicional dentro de otra cambia su significado. No debemos anidar dos estructuras únicamente porque aparecen consecutivamente en el código.</p>
+<div class="contrast"><div><h4>Decisiones independientes</h4><pre><code class="language-pseint">Si stock &lt; 5 Entonces
+    Escribir "Stock bajo.";
+FinSi
+Si precio &gt; 50000 Entonces
+    Escribir "Precio elevado.";
+FinSi</code></pre><p>La segunda condición se evalúa sin importar el resultado de la primera. Pueden producirse ambos avisos.</p></div><div><h4>Decisiones dependientes</h4><pre><code class="language-pseint">Si stock &lt; 5 Entonces
+    Escribir "Stock bajo.";
+    Si precio &gt; 50000 Entonces
+        Escribir "Precio elevado.";
+    FinSi
+FinSi</code></pre><p>La segunda condición solo se evalúa cuando hay stock bajo. Si el stock es suficiente, no se comprueba el precio.</p></div></div>
+<p>Los dos fragmentos suponen que <code>stock</code> y <code>precio</code> ya tienen valores. Con stock de 10 unidades y precio de $60.000, el primer fragmento informa que el precio es elevado, pero el segundo no muestra ningún aviso. Las dos soluciones pueden ser sintácticamente correctas; la regla del problema determina cuál resulta apropiada.</p>
+
+<h2 id="c12-8">12.8. Diseñar y comprobar una solución con decisiones anidadas</h2>
+<p>Antes de escribir una serie de condicionales, conviene identificar los casos posibles y cómo dependen entre sí. Aumentar el número de niveles sin organizar previamente las reglas puede dificultar la comprensión del algoritmo.</p>
+<p>Un servicio de transporte cobra según el peso del envío: hasta 5 kg, $3.000; más de 5 kg y hasta 15 kg, $6.000; y más de 15 kg, $10.000. Supongamos que se recibe un peso positivo, que puede tener decimales.</p>
+<ol class="steps"><li><strong>Identificar las alternativas y los límites.</strong> Escribir exactamente qué pesos corresponden a cada tarifa.</li><li><strong>Elegir el orden de evaluación.</strong> Comprobar primero si el peso es menor o igual que 5. En caso contrario, comprobar si es menor o igual que 15. El último caso representa pesos mayores que 15.</li><li><strong>Determinar las acciones comunes.</strong> Asignar la tarifa en cada alternativa y mostrarla después de finalizar las decisiones.</li><li><strong>Comprobar todos los recorridos.</strong> Probar los límites exactos y valores antes y después de ellos.</li></ol>
+<pre><code class="language-pseint">Proceso TarifaEnvio
+    Definir peso Como Real;
+    Definir tarifa Como Entero;
+
+    Escribir "Ingrese el peso en kg:";
+    Leer peso;
+
+    Si peso &lt;= 5 Entonces
+        tarifa &lt;- 3000;
+    Sino
+        Si peso &lt;= 15 Entonces
+            tarifa &lt;- 6000;
+        Sino
+            tarifa &lt;- 10000;
+        FinSi
+    FinSi
+
+    Escribir "Tarifa: $", tarifa;
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Peso</th><th scope="col">Primera condición</th><th scope="col">Segunda condición</th><th scope="col">Tarifa esperada</th></tr></thead><tbody><tr><td>4,9 kg</td><td>Verdadero</td><td>No se evalúa</td><td>$3.000</td></tr><tr><td>5 kg</td><td>Verdadero</td><td>No se evalúa</td><td>$3.000</td></tr><tr><td>5,1 kg</td><td>Falso</td><td>Verdadero</td><td>$6.000</td></tr><tr><td>15 kg</td><td>Falso</td><td>Verdadero</td><td>$6.000</td></tr><tr><td>15,1 kg</td><td>Falso</td><td>Falso</td><td>$10.000</td></tr></tbody></table></div>
+<p>Si una solución considera más alternativas, podemos extender las decisiones de la misma manera, pero conviene evitar anidamientos innecesariamente profundos. El objetivo es representar las reglas de forma correcta y comprensible. En próximos capítulos estudiaremos herramientas adicionales para formular condiciones y organizar ciertas selecciones.</p>
+
+<h2 id="c12-9">12.9. Errores frecuentes en las estructuras anidadas</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody>
+<tr><td>Confundir a qué Si pertenece un Sino.</td><td>Indentar cada nivel y mantener alineados Si, Sino y FinSi de la misma estructura.</td></tr>
+<tr><td>Omitir el FinSi de una estructura interior.</td><td>Comprobar que cada Si tenga su cierre correspondiente.</td></tr>
+<tr><td>Evaluar manualmente condiciones de bloques omitidos.</td><td>Seguir solamente el recorrido seleccionado por los resultados anteriores.</td></tr>
+<tr><td>Ordenar condiciones que se solapan de manera incorrecta.</td><td>Analizar los valores que ya fueron descartados antes de llegar a cada alternativa.</td></tr>
+<tr><td>Anidar decisiones que deberían ser independientes.</td><td>Determinar si la segunda decisión depende realmente del resultado de la primera.</td></tr>
+<tr><td>Olvidar asignar un resultado en alguna alternativa.</td><td>Revisar las variables utilizadas después de los cierres de las estructuras.</td></tr>
+<tr><td>Comprobar solo los casos centrales de una categoría.</td><td>Incluir casos en los límites y valores próximos a ellos.</td></tr>
+</tbody></table></div>
+<section class="summary" aria-labelledby="c12-resumen"><h2 id="c12-resumen">Síntesis del capítulo</h2><ul><li>Una condicional anidada es una estructura de decisión situada dentro de otra.</li><li>El resultado de la condición exterior determina si se alcanza la condición interior.</li><li>El anidamiento puede aparecer tanto en Entonces como en Sino.</li><li>La indentación y los cierres FinSi permiten reconocer los niveles y la pertenencia de cada bloque.</li><li>Una condición no evaluada no equivale a una condición falsa.</li><li>El orden de las comparaciones determina qué alternativas reciben los diferentes valores.</li><li>Las decisiones independientes y las dependientes no son intercambiables.</li><li>Comprobar los recorridos y los límites permite descubrir errores lógicos aunque el pseudocódigo esté bien escrito.</li></ul></section>
+<section class="source-links" aria-labelledby="c12-fuentes"><h3 id="c12-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/index.php?page=pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: condicional Si-Entonces</a>.</p></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-11">← Capítulo 11 · Condicionales simples y dobles</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>
