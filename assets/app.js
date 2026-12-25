@@ -294,5 +294,39 @@
     $('#precedencia-expression').parentElement.classList.toggle('complete',finished);
   }
   if(precedenceSelect){precedenceSelect.addEventListener('change',()=>{arithmeticStep=0;updatePrecedence();});$('#precedencia-next').addEventListener('click',()=>{if(arithmeticStep<arithmeticExamples[precedenceSelect.value].length-1){arithmeticStep++;updatePrecedence();}});$('#precedencia-reset').addEventListener('click',()=>{arithmeticStep=0;updatePrecedence();$('#precedencia-next').focus();});updatePrecedence();}
+  // Comparison explorer: finite integer operands and a fixed set of operators.
+  const relationalOperators={
+    gt:{symbol:'>',label:'mayor que',test:(a,b)=>a>b},
+    lt:{symbol:'<',label:'menor que',test:(a,b)=>a<b},
+    eq:{symbol:'=',label:'igual que',test:(a,b)=>a===b},
+    ne:{symbol:'<>',label:'distinto de',test:(a,b)=>a!==b},
+    ge:{symbol:'>=',label:'mayor o igual que',test:(a,b)=>a>=b},
+    le:{symbol:'<=',label:'menor o igual que',test:(a,b)=>a<=b}
+  };
+  function compareValues(a,b,op){
+    const rule=relationalOperators[op];
+    const result=rule.test(a,b);
+    const relation=a===b?'ambos valores son iguales':a>b?'el primer valor es mayor que el segundo':'el primer valor es menor que el segundo';
+    return {expression:a+' '+rule.symbol+' '+b,result,detail:(result?'Se cumple':'No se cumple')+' la relación «'+rule.label+'»: '+relation+'.'};
+  }
+  const relOp=$('#rel-op');
+  if(relOp){
+    const left=$('#rel-left'),right=$('#rel-right');
+    function renderComparison(){
+      const a=Number(left.value),b=Number(right.value);
+      const comparison=compareValues(a,b,relOp.value);
+      $('#rel-left-value').textContent=String(a);
+      $('#rel-right-value').textContent=String(b);
+      $('#rel-expression').textContent=comparison.expression;
+      $('#rel-result').textContent=comparison.result?'Verdadero':'Falso';
+      $('#rel-status').classList.toggle('good',comparison.result);
+      $('#rel-detail').textContent=comparison.detail;
+    }
+    left.addEventListener('input',renderComparison);
+    right.addEventListener('input',renderComparison);
+    relOp.addEventListener('change',renderComparison);
+    $('#rel-reset').addEventListener('click',()=>{left.value='18';right.value='18';relOp.value='ge';renderComparison();});
+    renderComparison();
+  }
   navigate();
 })();

@@ -38,5 +38,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 7: Declaración y asignación de variables (visualizador de memoria paso a paso).
 - Capítulo 8: Entrada y salida de información (simulador interactivo de consola y lectura).
 - Capítulo 9: Operadores aritméticos y expresiones (visualizador del orden de operaciones).
+- Capítulo 10: Operadores relacionales y expresiones booleanas (explorador interactivo de comparaciones).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

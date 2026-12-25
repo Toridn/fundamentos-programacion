@@ -1,0 +1,130 @@
+<article class="view chapter" id="capitulo-10" data-view="capitulo-10" aria-labelledby="titulo-10">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 10</p><h1 id="titulo-10">Operadores relacionales y expresiones booleanas</h1><p class="intro">Comparar valores, formular condiciones y comprender los resultados lógicos que permiten a un algoritmo evaluar distintas situaciones.</p></header>
+<h2 id="c10-1">10.1. De los cálculos a las comparaciones</h2>
+<p>En el capítulo anterior aprendimos a utilizar operadores aritméticos para obtener resultados numéricos. Sin embargo, resolver un problema también implica identificar si se cumplen determinadas condiciones. Por ejemplo, podemos necesitar saber si una cantidad supera un límite, si una persona cumple una edad mínima o si dos valores coinciden.</p>
+<p>Los <strong>operadores relacionales</strong>, también llamados operadores de comparación, permiten establecer una relación entre dos valores. A diferencia de los operadores aritméticos, el resultado de una comparación es un valor lógico.</p>
+<div class="contrast"><div><h4>Expresión aritmética</h4><div class="math-line">12 + 8 → 20</div><p>Obtiene un resultado numérico.</p></div><div><h4>Expresión relacional</h4><div class="math-line">12 &lt; 8 → Falso</div><p>Determina si una relación se cumple.</p></div></div>
+<p>Una <strong>condición</strong> es una expresión que puede evaluarse como verdadera o falsa. Por ejemplo, al preguntar «¿el precio alcanza los $20.000?», debemos comparar el precio con el monto mínimo definido. El resultado dependerá del valor concreto del precio en el momento de evaluar la expresión.</p>
+<h2 id="c10-2">10.2. El tipo de dato lógico o booleano</h2>
+<p>El tipo de dato lógico, denominado también booleano, permite representar dos valores: <code>Verdadero</code> y <code>Falso</code>. En PSeInt se utiliza el tipo <code>Logico</code> para declarar variables que almacenan este tipo de información.</p>
+<div class="contrast"><div><h4>Verdadero</h4><p>La relación indicada por la expresión se cumple.</p><div class="math-line">15 &gt; 10</div></div><div><h4>Falso</h4><p>La relación indicada por la expresión no se cumple.</p><div class="math-line">15 &lt; 10</div></div></div>
+<p>Es fundamental comprender que <code>Falso</code> no significa que exista un error en el programa. Es un resultado válido de la evaluación de una condición. Una comparación puede ser falsa y el algoritmo continuar funcionando correctamente.</p>
+<p>Tampoco debemos confundir un valor lógico con una cadena de texto. <code>Verdadero</code> es un valor lógico, mientras que <code>"Verdadero"</code> es un texto formado por caracteres. Una variable lógica puede almacenar el primero.</p>
+<h2 id="c10-3">10.3. Operadores relacionales en PSeInt</h2>
+<p>Las comparaciones se escriben colocando el operador entre los dos valores que queremos relacionar. Esos valores se denominan operandos y pueden corresponder a datos escritos directamente, variables o resultados de expresiones.</p>
+<div class="example"><div class="syntax-anatomy operand-anatomy" aria-label="Edad y dieciocho son operandos; mayor o igual es el operador"><div><code>edad</code><span>Primer operando</span></div><div><code>&gt;=</code><span>Operador relacional</span></div><div><code>18</code><span>Segundo operando</span></div></div><p>La expresión pregunta si el valor almacenado en <code>edad</code> es mayor o igual que 18.</p></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operador</th><th scope="col">Significado</th><th scope="col">Ejemplo verdadero</th><th scope="col">Ejemplo falso</th></tr></thead><tbody>
+<tr><td><code>&gt;</code></td><td>Mayor que</td><td><code>8 &gt; 5</code></td><td><code>5 &gt; 5</code></td></tr>
+<tr><td><code>&lt;</code></td><td>Menor que</td><td><code>3 &lt; 5</code></td><td><code>5 &lt; 3</code></td></tr>
+<tr><td><code>=</code></td><td>Igual que</td><td><code>5 = 5</code></td><td><code>5 = 8</code></td></tr>
+<tr><td><code>&lt;&gt;</code></td><td>Distinto de</td><td><code>5 &lt;&gt; 8</code></td><td><code>5 &lt;&gt; 5</code></td></tr>
+<tr><td><code>&gt;=</code></td><td>Mayor o igual que</td><td><code>5 &gt;= 5</code></td><td><code>3 &gt;= 5</code></td></tr>
+<tr><td><code>&lt;=</code></td><td>Menor o igual que</td><td><code>5 &lt;= 5</code></td><td><code>8 &lt;= 5</code></td></tr>
+</tbody></table></div>
+<p>Los operadores formados por dos símbolos se escriben juntos, en ese orden. Por ejemplo, <code>&gt;=</code> expresa «mayor o igual que», no <code>=&gt;</code>. Además, debemos leer la comparación de izquierda a derecha: <code>3 &lt; 5</code> es verdadera, mientras que <code>5 &lt; 3</code> es falsa.</p>
+<section class="simulator" aria-labelledby="rel-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="rel-title">Explorador de comparaciones</h3>
+<p>Mueve los deslizadores para cambiar ambos operandos y selecciona un operador. Observa cómo el resultado cambia entre Verdadero y Falso.</p>
+<div class="slider-row"><label for="rel-left">Primer valor</label><input id="rel-left" type="range" min="-10" max="30" value="18" step="1"><output id="rel-left-value" for="rel-left">18</output></div>
+<div class="test-select"><label for="rel-op">Operador relacional</label><select id="rel-op"><option value="gt">&gt; · Mayor que</option><option value="lt">&lt; · Menor que</option><option value="eq">= · Igual que</option><option value="ne">&lt;&gt; · Distinto de</option><option value="ge" selected>&gt;= · Mayor o igual que</option><option value="le">&lt;= · Menor o igual que</option></select></div>
+<div class="slider-row"><label for="rel-right">Segundo valor</label><input id="rel-right" type="range" min="-10" max="30" value="18" step="1"><output id="rel-right-value" for="rel-right">18</output></div>
+<div class="expression-stage"><span class="expression-value" id="rel-expression">18 &gt;= 18</span></div>
+<div class="status good relation-result" id="rel-status" aria-live="polite" aria-atomic="true"><span class="relation-result-label">Resultado lógico</span><strong id="rel-result">Verdadero</strong><span id="rel-detail">18 es mayor o igual que 18: se cumple la relación porque ambos valores son iguales.</span></div>
+<button type="button" class="reset-button" id="rel-reset">Restablecer valores</button>
+<p class="hint">Prueba mantener los valores iguales y cambiar entre mayor que y mayor o igual que. Identifica cuándo la igualdad hace cambiar el resultado.</p>
+</section>
+<h2 id="c10-4">10.4. Diferencia entre igualdad y asignación</h2>
+<p>En matemáticas utilizamos el signo igual para expresar que dos expresiones representan el mismo valor. En PSeInt debemos distinguir dos operaciones con propósitos diferentes.</p>
+<div class="contrast"><div><h4>Asignación</h4><pre><code class="language-pseint">edad &lt;- 18;</code></pre><p>Almacena el valor 18 en la variable <code>edad</code>. Modifica su contenido.</p></div><div><h4>Comparación de igualdad</h4><pre><code class="language-pseint">edad = 18</code></pre><p>Comprueba si el valor almacenado en <code>edad</code> es 18. No modifica su contenido.</p></div></div>
+<p>La comparación es una expresión que debe utilizarse dentro de una instrucción, por ejemplo, al mostrar su resultado o asignarlo a una variable lógica. No es una instrucción de asignación por sí sola.</p>
+<pre><code class="language-pseint">Proceso CompararEdad
+    Definir edad Como Entero;
+    Definir esIgual Como Logico;
+
+    edad &lt;- 18;
+    esIgual &lt;- edad = 18;
+
+    Escribir esIgual;
+FinProceso</code></pre>
+<p>En <code>esIgual &lt;- edad = 18;</code> aparecen ambas operaciones. Primero se evalúa la expresión <code>edad = 18</code>, que produce Verdadero. Después se almacena ese valor lógico en <code>esIgual</code>. La variable <code>edad</code> conserva su valor original.</p>
+<div class="callout"><strong>Convención de escritura.</strong> En PSeInt utilizaremos <code>&lt;-</code> para asignar y <code>=</code> para comparar igualdad. Cada lenguaje de programación puede utilizar una notación diferente. Retomaremos esta diferencia al estudiar Python.</div>
+<h2 id="c10-5">10.5. Interpretar correctamente los límites de una condición</h2>
+<p>Una de las dificultades más frecuentes al transformar un enunciado en código consiste en determinar si un valor límite debe incluirse o excluirse. Elegir el operador adecuado depende de la regla planteada en el problema, no de una preferencia de escritura.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Regla expresada</th><th scope="col">Comparación</th><th scope="col">¿Incluye el límite?</th></tr></thead><tbody>
+<tr><td>Superar $20.000</td><td><code>precio &gt; 20000</code></td><td>No</td></tr>
+<tr><td>Desde $20.000</td><td><code>precio &gt;= 20000</code></td><td>Sí</td></tr>
+<tr><td>Menos de 10 unidades</td><td><code>cantidad &lt; 10</code></td><td>No</td></tr>
+<tr><td>Como máximo 10 unidades</td><td><code>cantidad &lt;= 10</code></td><td>Sí</td></tr>
+<tr><td>Exactamente 5 unidades</td><td><code>cantidad = 5</code></td><td>Sí, solamente ese valor</td></tr>
+</tbody></table></div>
+<p>Por ejemplo, si una promoción está disponible desde $20.000 de compra, el monto de $20.000 también cumple el requisito. Si se utilizara <code>precio &gt; 20000</code>, ese caso quedaría excluido, aunque la comparación estuviera correctamente escrita desde el punto de vista sintáctico.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Precio</th><th scope="col"><code>precio &gt; 20000</code></th><th scope="col"><code>precio &gt;= 20000</code></th></tr></thead><tbody><tr><td>$19.999</td><td>Falso</td><td>Falso</td></tr><tr><td><strong>$20.000</strong></td><td>Falso</td><td>Verdadero</td></tr><tr><td>$20.001</td><td>Verdadero</td><td>Verdadero</td></tr></tbody></table></div>
+<p>Comprobar valores inferiores, iguales y superiores al límite permite detectar errores lógicos antes de utilizar la comparación en una solución más extensa. Si un enunciado no aclara si se incluye el límite, debemos aclarar la regla antes de implementar el algoritmo.</p>
+<h2 id="c10-6">10.6. Evaluar y almacenar una expresión booleana</h2>
+<p>Una expresión booleana produce un resultado lógico que podemos mostrar directamente o conservar en una variable para utilizarlo posteriormente. El nombre de esa variable debería expresar aquello que representa.</p>
+<pre><code class="language-pseint">Proceso ComprobarEdad
+    Definir edad Como Entero;
+    Definir esMayorDeEdad Como Logico;
+
+    Escribir "Ingrese su edad:";
+    Leer edad;
+
+    esMayorDeEdad &lt;- edad &gt;= 18;
+
+    Escribir "Cumple la edad minima: ", esMayorDeEdad;
+FinProceso</code></pre>
+<p>Suponiendo que el requisito del ejemplo es tener al menos 18 años, si la persona ingresa 17, se almacena Falso; si ingresa 18 o 21, se almacena Verdadero. El resultado lógico se obtiene independientemente del texto utilizado para mostrarlo.</p>
+<div class="example"><h3>Seguimiento del valor almacenado</h3><div class="table-scroll"><table><thead><tr><th scope="col">Instrucción o dato</th><th scope="col">edad</th><th scope="col">esMayorDeEdad</th></tr></thead><tbody><tr><td>Lectura del valor 18</td><td>18</td><td>Sin asignación explícita</td></tr><tr><td><code>esMayorDeEdad &lt;- edad &gt;= 18;</code></td><td>18</td><td>Verdadero</td></tr><tr><td><code>edad &lt;- 17;</code></td><td>17</td><td>Verdadero</td></tr><tr><td><code>esMayorDeEdad &lt;- edad &gt;= 18;</code></td><td>17</td><td>Falso</td></tr></tbody></table></div><p>Una variable lógica conserva el último valor asignado. Si cambia un operando, el resultado almacenado no se actualiza automáticamente: debemos evaluar nuevamente la expresión y asignar el nuevo resultado.</p></div>
+<h2 id="c10-7">10.7. Comparar otros tipos de datos</h2>
+<p>Los operadores relacionales pueden utilizarse también con textos. En esta etapa nos concentraremos en las comparaciones de igualdad y diferencia entre cadenas de texto, tal como se encuentran escritas.</p>
+<pre><code class="language-pseint">Proceso ComprobarEstado
+    Definir estado Como Caracter;
+    Definir disponible Como Logico;
+
+    estado &lt;- "disponible";
+    disponible &lt;- estado = "disponible";
+
+    Escribir disponible;
+FinProceso</code></pre>
+<p>La variable <code>disponible</code> almacenará Verdadero porque los textos coinciden. En cambio, si <code>estado</code> contiene <code>"reservado"</code>, la misma comparación produciría Falso. Una palabra con espacios adicionales o diferencias en su escritura puede dar lugar a un resultado distinto; no debemos confundir comparar textos con interpretar su significado.</p>
+<p>Debemos comparar datos compatibles. Por ejemplo, para verificar si una cantidad es igual a cinco, utilizamos el valor numérico <code>5</code> y no el texto <code>"5"</code>. Las comillas cambian el tipo de dato representado.</p>
+<h2 id="c10-8">10.8. Combinar cálculos con comparaciones</h2>
+<p>Una comparación puede utilizar un valor que resulte de un cálculo. Así, podemos determinar si un promedio alcanza un mínimo, si una compra supera un monto establecido o si un número entero es divisible por otro.</p>
+<p>Retomemos el operador <code>MOD</code>, que estudiamos en el capítulo anterior. Para determinar si un número entero no negativo es par, podemos obtener el resto de su división entre 2 y comprobar si es igual a cero.</p>
+<pre><code class="language-pseint">Proceso ComprobarParidad
+    Definir numero, resto Como Entero;
+    Definir esPar Como Logico;
+
+    Escribir "Ingrese un entero no negativo:";
+    Leer numero;
+
+    resto &lt;- numero MOD 2;
+    esPar &lt;- resto = 0;
+
+    Escribir "Resto: ", resto;
+    Escribir "Es par: ", esPar;
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Número</th><th scope="col">Resto al dividir por 2</th><th scope="col">Comparación</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td>8</td><td>0</td><td><code>0 = 0</code></td><td>Verdadero</td></tr><tr><td>9</td><td>1</td><td><code>1 = 0</code></td><td>Falso</td></tr><tr><td>0</td><td>0</td><td><code>0 = 0</code></td><td>Verdadero</td></tr></tbody></table></div>
+<p>Podemos simplificar el cálculo y la comparación en una sola expresión, empleando paréntesis para distinguir ambas operaciones:</p>
+<pre><code class="language-pseint">esPar &lt;- (numero MOD 2) = 0;</code></pre>
+<p>La versión con una variable intermedia puede resultar más clara durante el diseño y la comprobación del algoritmo. Ambas formas obtienen el mismo valor lógico para las entradas de este ejemplo.</p>
+<h2 id="c10-9">10.9. Evaluar una condición no es tomar una decisión</h2>
+<p>Hasta el momento, los programas estudiados ejecutan sus instrucciones en secuencia. Una comparación nos permite conocer si una condición se cumple, pero no selecciona por sí sola qué instrucciones deben realizarse.</p>
+<p>Supongamos que una venta requiere un stock suficiente. La expresión <code>cantidadSolicitada &lt;= stock</code> permite saber si la cantidad solicitada cabe dentro del stock disponible. Sin embargo, obtener Verdadero no descuenta automáticamente las unidades, y obtener Falso no detiene automáticamente el programa.</p>
+<div class="contrast"><div><h4>Evaluar</h4><p>¿La cantidad solicitada es menor o igual que el stock?</p><div class="math-line">4 &lt;= 6 → Verdadero</div></div><div><h4>Decidir</h4><p>¿Qué instrucciones debe ejecutar el algoritmo según el resultado de la condición?</p><p>Por ejemplo, autorizar la venta o informar que no hay unidades suficientes.</p></div></div>
+<p>Esta diferencia es la base de las estructuras condicionales, que estudiaremos a continuación. Primero debemos construir correctamente la condición; luego podremos utilizar su resultado para dirigir la ejecución del programa.</p>
+<h2 id="c10-10">10.10. Errores frecuentes al formular comparaciones</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody>
+<tr><td>Utilizar <code>=</code> para intentar cambiar una variable.</td><td>Emplear <code>&lt;-</code> para asignar; <code>=</code> compara valores.</td></tr>
+<tr><td>Confundir <code>&gt;</code> con <code>&lt;</code>.</td><td>Leer la expresión de izquierda a derecha y comprobarla con valores conocidos.</td></tr>
+<tr><td>Omitir la igualdad en un límite inclusivo.</td><td>Revisar el enunciado y comprobar exactamente el valor límite.</td></tr>
+<tr><td>Escribir <code>=&gt;</code> o <code>=&lt;</code>.</td><td>Escribir los operadores como <code>&gt;=</code> y <code>&lt;=</code>.</td></tr>
+<tr><td>Comparar valores de tipos incompatibles.</td><td>Distinguir los números, los textos y los valores lógicos.</td></tr>
+<tr><td>Encadenar comparaciones como <code>0 &lt; edad &lt; 18</code>.</td><td>Identificar por separado las dos relaciones que deben comprobarse. Más adelante aprenderemos a combinar condiciones.</td></tr>
+<tr><td>Suponer que el resultado Falso constituye un error.</td><td>Recordar que es uno de los dos resultados válidos de una expresión booleana.</td></tr>
+<tr><td>Esperar que una comparación ejecute una acción automáticamente.</td><td>Distinguir la evaluación de una condición de las instrucciones que se ejecutarán según su resultado.</td></tr>
+</tbody></table></div>
+<section class="summary" aria-labelledby="c10-resumen"><h2 id="c10-resumen">Síntesis del capítulo</h2><ul><li>Los operadores relacionales permiten comparar dos valores y obtener un resultado lógico.</li><li>Una expresión booleana produce Verdadero o Falso; ambos son resultados válidos.</li><li>En PSeInt, <code>=</code> compara igualdad y <code>&lt;-</code> realiza una asignación.</li><li>Los operadores <code>&gt;=</code> y <code>&lt;=</code> incluyen el valor límite.</li><li>Podemos almacenar el resultado de una comparación en una variable de tipo Logico.</li><li>Las expresiones relacionales pueden utilizar resultados de operaciones aritméticas.</li><li>Comprobar los casos por debajo, en y por encima de un límite ayuda a detectar errores de lógica.</li><li>Evaluar una condición no implica ejecutar automáticamente una acción: ese será el propósito de las estructuras condicionales.</li></ul></section>
+<section class="source-links" aria-labelledby="c10-fuentes"><h3 id="c10-fuentes">Recursos de consulta sobre PSeInt</h3><p><a href="https://pseint.sourceforge.net/index.php?page=pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación oficial: pseudocódigo y operadores</a>. <a href="https://pseint.org/operadores-pseint/" target="_blank" rel="noopener noreferrer">Referencia complementaria: operadores relacionales</a>.</p></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-9">← Capítulo 9 · Operadores aritméticos</a><a href="#inicio">Volver al índice →</a></nav>
+</article>
