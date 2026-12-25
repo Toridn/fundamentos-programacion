@@ -5,8 +5,8 @@
 <meta name="description" content="Manual abierto de fundamentos de programación: pensamiento lógico, PSeInt y Python.">
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
-<link rel="stylesheet" href="assets/styles.css?v=f44b6a99ee34">
-<script src="assets/app.js?v=73f056b32e30" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=be4c5674228f">
+<script src="assets/app.js?v=b2b1b0e2233a" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -43,6 +43,7 @@
       <a href="#capitulo-14" class="nav-chapter"><span>14</span> Estructura de selección múltiple: Segun</a>
       <a href="#capitulo-15" class="nav-chapter"><span>15</span> Introducción a las estructuras repetitivas</a>
       <a href="#capitulo-16" class="nav-chapter"><span>16</span> Estructura repetitiva Para</a>
+      <a href="#capitulo-17" class="nav-chapter"><span>17</span> Estructura repetitiva Mientras</a>
       <p class="nav-heading">Parte III · Python</p><p class="nav-future">En preparación</p>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
@@ -75,6 +76,7 @@
       <a class="chapter-card" href="#capitulo-14"><div class="chapter-number">14</div><div><h3>Estructura de selección múltiple: Segun</h3><p>Casos, valores alternativos, De Otro Modo, menús y selección de instrucciones.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-15"><div class="chapter-number">15</div><div><h3>Introducción a las estructuras repetitivas</h3><p>Iteraciones, control previo y posterior, condiciones de finalización y cambios de estado.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-16"><div class="chapter-number">16</div><div><h3>Estructura repetitiva Para</h3><p>Variable de control, inicio, límite, paso, seguimiento de iteraciones y ubicación de instrucciones.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-17"><div class="chapter-number">17</div><div><h3>Estructura repetitiva Mientras</h3><p>Condición de continuación, cambios de estado, ciclos infinitos, validaciones y valores centinela.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -2116,7 +2118,199 @@ FinProceso</code></pre>
 
 <section class="summary" aria-labelledby="c16-resumen"><h2 id="c16-resumen">Síntesis del capítulo</h2><ul><li>Para ejecuta el cuerpo del ciclo para cada valor de un recorrido controlado.</li><li>El inicio indica el primer valor; el límite delimita el recorrido; el paso determina cuánto cambia la variable de control.</li><li>El valor de la variable de control no representa necesariamente el número de iteración.</li><li>El paso positivo permite avanzar en sentido ascendente y el negativo en sentido descendente; el paso cero debe evitarse.</li><li>El límite solo se procesa cuando el recorrido llega a él sin sobrepasarlo en el sentido del paso.</li><li>Para gestiona automáticamente la variable de control. Debemos utilizar otras variables para almacenar datos y evitar depender del valor de la variable de control tras FinPara.</li><li>La ubicación de una instrucción antes, dentro o después del ciclo determina cuántas veces se ejecuta.</li><li>Los límites pueden provenir de entradas y las decisiones dentro del ciclo se evalúan en cada iteración.</li></ul></section>
 <section class="source-links" aria-labelledby="c16-fuentes"><h3 id="c16-fuentes">Recursos oficiales de PSeInt</h3><ul><li><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: lazos Para</a>.</li><li><a href="https://pseint.sourceforge.net/index.php?page=cambios.php" target="_blank" rel="noopener noreferrer">Historial de cambios y variantes de sintaxis flexible</a>.</li></ul></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-15">← Capítulo 15 · Estructuras repetitivas</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-15">← Capítulo 15 · Estructuras repetitivas</a><a href="#capitulo-17">Capítulo 17 · Ciclo Mientras →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-17" data-view="capitulo-17" aria-labelledby="titulo-17">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 17</p><h1 id="titulo-17">Estructura repetitiva Mientras</h1><p class="intro">Controlar repeticiones mediante condiciones lógicas, comprender la evolución del estado del programa y diseñar ciclos que finalicen correctamente.</p></header>
+
+<h2 id="c17-1">17.1. Qué es el ciclo Mientras y cuándo utilizarlo</h2>
+<p>En el capítulo anterior aprendimos que la estructura Para recorre una secuencia de valores y gestiona automáticamente la variable de control. Sin embargo, hay problemas en los que no sabemos de antemano cuántas veces será necesario repetir un procedimiento. Por ejemplo, solicitar un dato hasta que sea válido, procesar solicitudes mientras queden pendientes o recibir información hasta encontrar un valor que indique que el usuario desea terminar.</p>
+<p>La estructura <strong>Mientras</strong> permite repetir un bloque de instrucciones mientras una condición lógica se mantenga verdadera. Antes de cada iteración, el programa comprueba esa condición. Si es verdadera, ejecuta el cuerpo; si es falsa, sale de la estructura y continúa con la instrucción que está después de <code>FinMientras</code>.</p>
+<p>La cantidad de repeticiones puede depender de lo que sucede durante la ejecución. El programador debe establecer la condición y realizar los cambios de estado que permitan avanzar hacia la finalización.</p>
+<div class="example"><h3>Una acción que se repite mientras sea necesaria</h3><div class="while-flow"><div class="loop-task">Estado inicial: solicitudes pendientes</div><div class="conditional-arrow" aria-hidden="true">↓</div><div class="loop-task loop-active">¿Quedan solicitudes pendientes?</div><div class="while-flow-branches"><div><strong>Verdadero</strong><div class="conditional-arrow" aria-hidden="true">↓</div><div class="loop-task">Procesar una solicitud y actualizar pendientes</div><div class="loop-return"><span aria-hidden="true">↻</span> Volver a evaluar la condición</div></div><div><strong>Falso</strong><div class="conditional-arrow" aria-hidden="true">↓</div><div class="loop-exit">Salir del ciclo y continuar</div></div></div></div><p>La condición se evalúa antes de cada procesamiento. Si no queda ninguna solicitud desde el principio, no se ejecuta el cuerpo.</p></div>
+
+<h2 id="c17-2">17.2. Sintaxis del ciclo Mientras en PSeInt</h2>
+<pre><code class="language-pseint">Mientras condicion Hacer
+    instrucciones;
+FinMientras</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Función</th></tr></thead><tbody>
+<tr><td><code>Mientras</code></td><td>Inicia una estructura de repetición con control previo.</td></tr>
+<tr><td>Condición</td><td>Expresión lógica que determina si se debe ejecutar una nueva iteración.</td></tr>
+<tr><td><code>Hacer</code></td><td>Introduce las instrucciones que se repetirán.</td></tr>
+<tr><td>Cuerpo del ciclo</td><td>Bloque que ejecuta el procedimiento mientras se cumple la condición.</td></tr>
+<tr><td><code>FinMientras</code></td><td>Cierra el cuerpo. Al alcanzarlo, el programa vuelve a comprobar la condición.</td></tr>
+</tbody></table></div>
+<p>Observa el siguiente algoritmo, que muestra tres mensajes numerados. La variable <code>numero</code> comienza en 1; la condición permite repetir mientras su valor no supere 3.</p>
+<pre><code class="language-pseint">Proceso MostrarNumeros
+    Definir numero Como Entero;
+    numero &lt;- 1;
+
+    Mientras numero &lt;= 3 Hacer
+        Escribir "Numero: ", numero;
+        numero &lt;- numero + 1;
+    FinMientras
+
+    Escribir "Fin del ciclo.";
+FinProceso</code></pre>
+<p>El ciclo muestra los valores 1, 2 y 3. Después de mostrar 3, la asignación aumenta el valor de <code>numero</code> a 4. Al comprobar nuevamente la condición, <code>4 &lt;= 3</code> es falso y el programa continúa después de FinMientras.</p>
+<div class="callout"><strong>La condición se comprueba antes de ejecutar el cuerpo.</strong> Si el valor inicial de <code>numero</code> fuese 4, la condición sería falsa desde el comienzo y no se mostraría ningún número. Aun así, se ejecutaría el mensaje final, porque está fuera del ciclo.</div>
+
+<h2 id="c17-3">17.3. Estado inicial, condición y actualización</h2>
+<p>Una de las dificultades más frecuentes al utilizar Mientras consiste en centrarse únicamente en las instrucciones que se desea repetir y olvidar cómo controlar la repetición. Para diseñar un ciclo correctamente debemos prestar atención a tres elementos.</p>
+<div class="while-parts"><div><h3>Estado inicial</h3><code>numero &lt;- 1;</code><p>Determina el valor antes de la primera comprobación.</p></div><div><h3>Condición de continuación</h3><code>numero &lt;= 3</code><p>Decide si se ejecuta otra iteración.</p></div><div><h3>Cambio de estado</h3><code>numero &lt;- numero + 1;</code><p>Permite que el valor se acerque al límite.</p></div></div>
+<p>La inicialización se escribe antes de la estructura cuando debe ocurrir una sola vez. Si colocásemos <code>numero &lt;- 1;</code> dentro del cuerpo y reiniciáramos el número en cada iteración, podríamos impedir que la variable alcance un valor que haga falsa la condición.</p>
+<p>La actualización no tiene que ser necesariamente una suma. También puede ser una resta, la lectura de un nuevo dato o la asignación de un estado lógico. Todo depende de la condición que controla el ciclo.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Condición de continuación</th><th scope="col">Cambio de estado</th></tr></thead><tbody>
+<tr><td>Mostrar números del 1 al 5.</td><td><code>numero &lt;= 5</code></td><td><code>numero &lt;- numero + 1;</code></td></tr>
+<tr><td>Procesar solicitudes pendientes.</td><td><code>pendientes &gt; 0</code></td><td><code>pendientes &lt;- pendientes - 1;</code></td></tr>
+<tr><td>Solicitar una cantidad positiva.</td><td><code>cantidad &lt;= 0</code></td><td><code>Leer cantidad;</code></td></tr>
+<tr><td>Continuar mientras el usuario lo desee.</td><td><code>continuar = Verdadero</code></td><td>Actualizar <code>continuar</code> según la respuesta.</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>No existe una actualización automática como en Para.</strong> Mientras no modifica por sí mismo las variables de la condición. Debemos escribir las instrucciones que permitan producir el cambio de estado necesario. Si la actualización depende de un dato externo, como una respuesta del usuario, la finalización dependerá de que llegue un valor apropiado.</div>
+
+<h2 id="c17-4">17.4. Cómo construir la condición de continuación</h2>
+<p>Es habitual que un enunciado describa la situación en que un algoritmo debe <em>terminar</em>: hasta que no queden solicitudes, hasta que el usuario ingrese un número positivo o hasta que seleccione salir. Sin embargo, Mientras necesita conocer la situación en la que debe <em>continuar</em>.</p>
+<p>Antes de escribir código, conviene traducir la regla del problema a dos preguntas: ¿cuándo termina la repetición? y ¿cuándo necesita seguir ejecutándose? La segunda respuesta es la que debemos utilizar para construir la condición del Mientras.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Regla de finalización</th><th scope="col">Condición para continuar</th><th scope="col">Expresión del Mientras</th></tr></thead><tbody>
+<tr><td>Terminar cuando no quedan solicitudes: pendientes = 0 (con cantidades no negativas).</td><td>Mientras queden solicitudes.</td><td><code>pendientes &gt; 0</code></td></tr>
+<tr><td>Terminar cuando la cantidad es positiva.</td><td>Mientras la cantidad no sea positiva.</td><td><code>cantidad &lt;= 0</code></td></tr>
+<tr><td>Terminar al obtener un entero entre 1 y 10, ambos incluidos.</td><td>Mientras esté por debajo de 1 o por encima de 10.</td><td><code>cantidad &lt; 1 O cantidad &gt; 10</code></td></tr>
+<tr><td>Terminar cuando se ingresa la opción 3.</td><td>Mientras la opción sea diferente de 3.</td><td><code>opcion &lt;&gt; 3</code></td></tr>
+</tbody></table></div>
+<p>Al estudiar los operadores lógicos vimos cómo construir expresiones compuestas. En un ciclo controlado por condición, es especialmente importante distinguir <strong>Y</strong> de <strong>O</strong>: una cantidad puede estar fuera del intervalo 1 a 10 por ser menor que 1 <em>o</em> por ser mayor que 10. No tiene que cumplir ambas situaciones simultáneamente.</p>
+<div class="example"><h3>Comparar los valores límite</h3><div class="table-scroll"><table><thead><tr><th scope="col">Cantidad</th><th scope="col">cantidad &lt; 1</th><th scope="col">cantidad &gt; 10</th><th scope="col">Resultado con O</th><th scope="col">Acción</th></tr></thead><tbody><tr><td>0</td><td>Verdadero</td><td>Falso</td><td>Verdadero</td><td>Repetir</td></tr><tr><td>1</td><td>Falso</td><td>Falso</td><td>Falso</td><td>Salir</td></tr><tr><td>10</td><td>Falso</td><td>Falso</td><td>Falso</td><td>Salir</td></tr><tr><td>11</td><td>Falso</td><td>Verdadero</td><td>Verdadero</td><td>Repetir</td></tr></tbody></table></div><p>Si utilizáramos Y, un número tendría que ser menor que 1 y mayor que 10 a la vez para repetir. Eso es imposible; incluso una cantidad incorrecta sería aceptada sin ejecutar el cuerpo. Comprueba siempre los extremos del intervalo y valores fuera de ambos extremos.</p></div>
+
+<h2 id="c17-5">17.5. Seguimiento de la ejecución y ciclos infinitos</h2>
+<p>Para comprender qué sucede en cada iteración, utilizaremos un algoritmo que procesa una cantidad de solicitudes pendientes. La variable <code>pendientes</code> representa las solicitudes que faltan por procesar. Cada vez que atendemos una, restamos una unidad. Cuando llega a cero, la condición se vuelve falsa.</p>
+<pre><code class="language-pseint">Proceso ProcesarSolicitudes
+    Definir pendientes Como Entero;
+    pendientes &lt;- 3;
+
+    Mientras pendientes &gt; 0 Hacer
+        Escribir "Procesar solicitud.";
+        pendientes &lt;- pendientes - 1;
+    FinMientras
+
+    Escribir "Proceso finalizado.";
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Pendientes antes</th><th scope="col">¿pendientes &gt; 0?</th><th scope="col">Cuerpo</th><th scope="col">Pendientes después</th></tr></thead><tbody><tr><td>3</td><td>Verdadero</td><td>Procesar una solicitud · Iteración 1</td><td>2</td></tr><tr><td>2</td><td>Verdadero</td><td>Procesar una solicitud · Iteración 2</td><td>1</td></tr><tr><td>1</td><td>Verdadero</td><td>Procesar una solicitud · Iteración 3</td><td>0</td></tr><tr><td>0</td><td>Falso</td><td>No entra al cuerpo.</td><td>0</td></tr></tbody></table></div>
+<p>El cuerpo se ejecuta tres veces y la condición se comprueba cuatro veces. La comprobación final es la que permite salir del ciclo. Si eliminamos la resta, el valor de pendientes no cambia. Si sumamos una unidad en lugar de restar, el valor se aleja de cero. En ambos casos, cuando partimos de una cantidad positiva, la condición permanecería verdadera y el algoritmo no alcanzaría la instrucción final mediante la salida normal del ciclo.</p>
+<section class="simulator" id="sim-while-trace" aria-labelledby="while-trace-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="while-trace-title">Simulador del ciclo Mientras</h3>
+<p>Elige cuántas solicitudes hay al inicio y cómo se modifica la variable pendientes. Avanza paso a paso para observar la condición, el cuerpo y los cambios de estado. Prueba también las actualizaciones que impiden finalizar.</p>
+<div class="slider-row"><label for="while-start">Solicitudes pendientes al inicio</label><input id="while-start" type="range" min="0" max="6" step="1" value="3"><output for="while-start" id="while-start-value">3</output></div>
+<div class="test-select"><label for="while-update">Actualización dentro del ciclo</label><select id="while-update"><option value="minus" selected>Restar 1 a pendientes</option><option value="none">No modificar pendientes</option><option value="plus">Sumar 1 a pendientes</option></select></div>
+<div class="for-code" aria-label="Fragmento del algoritmo">
+<div class="trace-line" id="while-line-init"><span class="line-num">1</span><code>pendientes &lt;- <span id="while-code-start">3</span>;</code></div>
+<div class="trace-line" id="while-line-check"><span class="line-num">2</span><code>Mientras pendientes &gt; 0 Hacer</code></div>
+<div class="trace-line" id="while-line-body"><span class="line-num">3</span><code>    Escribir "Procesar solicitud.";</code></div>
+<div class="trace-line" id="while-line-update"><span class="line-num">4</span><code id="while-code-update">    pendientes &lt;- pendientes - 1;</code></div>
+<div class="trace-line" id="while-line-return"><span class="line-num" id="while-line-return-num">5</span><code>FinMientras</code></div>
+<div class="trace-line" id="while-line-after"><span class="line-num" id="while-line-after-num">6</span><code>Escribir "Proceso finalizado.";</code></div>
+</div>
+<div class="for-live" aria-live="polite" aria-atomic="true">
+<div class="for-metrics"><div><span>Valor de pendientes</span><strong id="while-pending">—</strong></div><div><span>Iteraciones completadas</span><strong id="while-iterations">0</strong></div><div><span>Comprobaciones realizadas</span><strong id="while-checks">0</strong></div></div>
+<div class="loop-current"><strong id="while-frame-title">Paso 0 · Preparado</strong><p id="while-frame-detail">El algoritmo está listo para comenzar.</p><code id="while-frame-condition">Todavía no se evalúa la condición.</code></div>
+<div class="for-output-label">Salida en la consola</div><pre class="terminal-output for-output" id="while-output" aria-label="Salida de la consola">Todavía no hay salida.</pre>
+<div class="status" id="while-status">Avanza para seguir la ejecución.</div>
+</div>
+<div class="trace-controls while-controls"><button type="button" class="reset-button" id="while-prev" disabled>← Paso anterior</button><button type="button" class="primary-button trace-button" id="while-next">Siguiente paso →</button><button type="button" class="reset-button" id="while-finish">Ver resultado del recorrido</button><button type="button" class="reset-button" id="while-reset">Reiniciar recorrido</button></div>
+<p class="hint">Con una cantidad positiva, las opciones «No modificar pendientes» y «Sumar 1» mantienen verdadera la condición. Para mostrar este comportamiento sin bloquear la página, el simulador detiene la demostración después de cuatro iteraciones en esos casos. Esa pausa no forma parte del algoritmo y no representa una salida del ciclo. El recurso simula la lógica, no ejecuta el intérprete de PSeInt.</p>
+</section>
+<p>Un <strong>ciclo infinito</strong> es aquel que, bajo las condiciones de la ejecución, nunca alcanza su finalización normal. No basta con que un ciclo contenga instrucciones: alguna acción debe permitir que la condición cambie o que el flujo alcance una salida prevista. Identificar qué variable interviene en la condición y cómo cambia es una forma de detectar este problema antes de ejecutar el código.</p>
+
+<h2 id="c17-6">17.6. Validación de datos mediante Mientras</h2>
+<p>Una aplicación frecuente de Mientras consiste en solicitar nuevamente un dato cuando no cumple las restricciones del problema. Validar significa comprobar si el valor es aceptable antes de utilizarlo. En este caso no conocemos cuántas veces el usuario ingresará un valor incorrecto.</p>
+<p>Supongamos que un programa requiere una cantidad entera entre 1 y 10. Como Mientras comprueba antes de ejecutar su cuerpo, debemos disponer de un primer valor antes de evaluar la condición. Si ese valor es correcto, no será necesario repetir la solicitud.</p>
+<pre><code class="language-pseint">Proceso ValidarCantidad
+    Definir cantidad Como Entero;
+
+    Escribir "Ingrese una cantidad entre 1 y 10:";
+    Leer cantidad;
+
+    Mientras cantidad &lt; 1 O cantidad &gt; 10 Hacer
+        Escribir "Cantidad no valida. Ingrese nuevamente:";
+        Leer cantidad;
+    FinMientras
+
+    Escribir "Cantidad aceptada: ", cantidad;
+FinProceso</code></pre>
+<p>La primera lectura está fuera del ciclo porque necesitamos un dato para evaluar la condición inicialmente. La segunda lectura está dentro porque necesitamos reemplazar el dato inválido por uno nuevo. Ambas instrucciones son necesarias en esta solución. Si eliminamos la segunda, el mismo valor incorrecto se evaluaría indefinidamente.</p>
+<section class="simulator" id="sim-while-validation" aria-labelledby="while-validation-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="while-validation-title">Validación de una cantidad en tiempo real</h3>
+<p>Ingresa un entero para simular la instrucción Leer. Si el valor no está entre 1 y 10, el algoritmo inicia una iteración y solicita otro dato. Comprueba cómo se modifica la condición con cada lectura.</p>
+<div class="while-validation-code for-code" aria-label="Fragmento del algoritmo de validación">
+<div class="trace-line current" id="while-val-line-first" aria-current="step"><span class="line-num">1</span><code>Leer cantidad;</code></div>
+<div class="trace-line" id="while-val-line-check"><span class="line-num">2</span><code>Mientras cantidad &lt; 1 O cantidad &gt; 10 Hacer</code></div>
+<div class="trace-line" id="while-val-line-body"><span class="line-num">3</span><code>    Escribir "Cantidad no valida. Ingrese nuevamente:";</code></div>
+<div class="trace-line" id="while-val-line-read"><span class="line-num">4</span><code>    Leer cantidad;</code></div>
+<div class="trace-line" id="while-val-line-end"><span class="line-num">5</span><code>FinMientras</code></div>
+<div class="trace-line" id="while-val-line-after"><span class="line-num">6</span><code>Escribir "Cantidad aceptada: ", cantidad;</code></div>
+</div>
+<form id="while-val-form" class="while-val-form" novalidate><div><label for="while-val-input">Cantidad que deseas ingresar</label><input type="number" id="while-val-input" min="-99999" max="99999" step="1" required value="0" placeholder="Ej.: 5"></div><button type="submit" class="primary-button trace-button" id="while-val-submit">Ingresar dato →</button></form>
+<div class="while-validation-live" aria-live="polite" aria-atomic="true">
+<div class="for-metrics"><div><span>Valor de cantidad</span><strong id="while-val-value">—</strong></div><div><span>Lecturas realizadas</span><strong id="while-val-reads">0</strong></div><div><span>Iteraciones iniciadas</span><strong id="while-val-iterations">0</strong></div></div>
+<div class="loop-current"><strong id="while-val-evaluation">Esperando la primera lectura</strong><p id="while-val-explanation">La condición todavía no puede evaluarse, porque necesitamos recibir un dato.</p><code id="while-val-condition">cantidad &lt; 1 O cantidad &gt; 10</code></div>
+<div class="for-output-label">Consola · los datos ingresados se muestran con &gt;</div><pre class="terminal-output while-val-output" id="while-val-output">Ingrese una cantidad entre 1 y 10:</pre>
+<div class="status" id="while-val-status">Ingresa un valor para comenzar.</div>
+</div>
+<button type="button" class="reset-button" id="while-val-reset">Reiniciar validación</button>
+<p class="hint">Prueba un 0, después un 12 y finalmente un 10. Reinicia e ingresa 1 directamente: la primera lectura es válida y no se inicia ninguna iteración del Mientras. La simulación trabaja con enteros; la validación de tipos de entrada se abordará posteriormente.</p>
+</section>
+<p>Si se ingresa 0, luego 12 y finalmente 10, se realizan tres lecturas en total. Las dos primeras son inválidas, por lo que se inicia el cuerpo del Mientras dos veces. Cuando el usuario entrega 10, la condición es falsa y se ejecuta el mensaje final. Si la primera cantidad es 10, solamente se realiza una lectura y no se ejecuta el cuerpo.</p>
+<p>La validación de este ejemplo se refiere a la regla numérica de aceptación del problema. No equivale a validar cualquier texto que el usuario escriba en una entrada destinada a un entero; son aspectos diferentes que estudiaremos cuando abordemos la gestión de entradas y errores.</p>
+
+<h2 id="c17-7">17.7. Finalización mediante un valor de control</h2>
+<p>Otra aplicación del ciclo Mientras consiste en utilizar un valor especial que indique que ya no se desea continuar. Este valor se conoce como <strong>centinela</strong> y no se procesa como un dato normal cuando su propósito es finalizar la repetición.</p>
+<p>Imaginemos un programa que recibe números uno por uno y muestra su doble. El usuario ingresa 0 para finalizar. Todavía no sabemos cuántos números se ingresarán, porque la cantidad depende de una decisión durante la ejecución.</p>
+<pre><code class="language-pseint">Proceso MostrarDobles
+    Definir numero Como Entero;
+
+    Escribir "Ingrese un numero (0 para terminar):";
+    Leer numero;
+
+    Mientras numero &lt;&gt; 0 Hacer
+        Escribir "Doble: ", numero * 2;
+        Escribir "Ingrese otro numero (0 para terminar):";
+        Leer numero;
+    FinMientras
+
+    Escribir "Programa finalizado.";
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Dato recibido</th><th scope="col">numero &lt;&gt; 0</th><th scope="col">Comportamiento</th></tr></thead><tbody><tr><td>4</td><td>Verdadero</td><td>Mostrar 8 y solicitar otro número.</td></tr><tr><td>-3</td><td>Verdadero</td><td>Mostrar -6 y solicitar otro número.</td></tr><tr><td>0</td><td>Falso</td><td>Salir sin mostrar el doble de 0.</td></tr></tbody></table></div>
+<p>En este caso el 0 es un valor de control, no un número que se deba duplicar. Por eso la condición se evalúa antes de realizar el cálculo. Si 0 fuera un dato válido que también necesitáramos procesar, tendríamos que elegir otro mecanismo para finalizar.</p>
+<p>La lectura interior vuelve a solicitar información después de procesar cada número. El nuevo valor se evalúa al regresar a la cabecera; no se procesa automáticamente en esa misma iteración. Cuando utilicemos menús repetitivos, esta forma de controlar la continuación también será importante.</p>
+
+<h2 id="c17-8">17.8. Diferencias entre Para y Mientras</h2>
+<p>Para y Mientras pueden resolver muchos problemas similares, pero expresan de manera distinta el control de la repetición. Comparemos dos fragmentos que muestran los números del 1 al 3.</p>
+<div class="contrast"><div><h4>Utilizando Para</h4><pre><code class="language-pseint">Para i &lt;- 1 Hasta 3 Hacer
+    Escribir i;
+FinPara</code></pre><p>La estructura contiene el inicio y el límite del recorrido; el incremento por defecto en este recorrido ascendente es de una unidad.</p></div><div><h4>Utilizando Mientras</h4><pre><code class="language-pseint">i &lt;- 1;
+Mientras i &lt;= 3 Hacer
+    Escribir i;
+    i &lt;- i + 1;
+FinMientras</code></pre><p>Debemos inicializar i, establecer la condición y actualizarla de forma explícita.</p></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Aspecto</th><th scope="col">Para</th><th scope="col">Mientras</th></tr></thead><tbody><tr><td>Control</td><td>Recorrido de una variable dentro de un intervalo.</td><td>Evaluación de una expresión lógica antes de cada iteración.</td></tr><tr><td>Actualización</td><td>Gestionada por la estructura según el paso.</td><td>Programada en las instrucciones correspondientes.</td></tr><tr><td>Cantidad de iteraciones</td><td>Normalmente determinada al comenzar.</td><td>Puede ser determinada o indeterminada.</td></tr><tr><td>Uso frecuente</td><td>Procesar una cantidad conocida de elementos.</td><td>Validar datos o repetir según un estado cambiante.</td></tr></tbody></table></div>
+<p>No es incorrecto utilizar Mientras para una repetición cuya cantidad conocemos. Sin embargo, Para suele expresar de manera más directa los recorridos con límites definidos. Cuando la repetición depende de una condición que cambia durante el procedimiento, Mientras puede expresar con mayor claridad lo que queremos lograr.</p>
+
+<h2 id="c17-9">17.9. Errores frecuentes y estrategia de lectura</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error frecuente</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody>
+<tr><td>Evaluar una variable que aún no tiene un valor apropiado.</td><td>Inicializarla o solicitar el primer dato antes de llegar a Mientras.</td></tr>
+<tr><td>Confundir la condición de continuación con la de finalización.</td><td>Preguntarse en qué situación debe ejecutarse otra iteración.</td></tr>
+<tr><td>Olvidar modificar un dato que interviene en la condición.</td><td>Comprobar qué asignación, lectura o cambio de estado permite finalizar.</td></tr>
+<tr><td>Modificar la variable en el sentido contrario.</td><td>Verificar con valores concretos si la actualización acerca el estado a una condición falsa.</td></tr>
+<tr><td>Reiniciar la variable de control dentro del cuerpo por error.</td><td>Ubicar la inicialización antes del ciclo cuando solo debe ejecutarse una vez.</td></tr>
+<tr><td>Usar Y en lugar de O al validar los límites de un intervalo.</td><td>Probar los cuatro casos: por debajo, ambos extremos y por encima del rango.</td></tr>
+<tr><td>Creer que la condición se comprueba en cada instrucción del cuerpo.</td><td>Recordar que en el flujo normal se evalúa al regresar a la cabecera. Cambiar una variable no interrumpe automáticamente lo que queda del cuerpo.</td></tr>
+<tr><td>Colocar instrucciones finales dentro del ciclo.</td><td>Distinguir el cuerpo de aquello que debe ejecutarse después de FinMientras.</td></tr>
+</tbody></table></div>
+<p>Para leer un algoritmo con Mientras, identifica primero los valores iniciales, evalúa la condición y determina si se ingresa al cuerpo. Sigue las instrucciones en orden, registra los cambios de valor y vuelve a evaluar la condición cuando alcances FinMientras. Repite mentalmente ese procedimiento hasta que la condición sea falsa. Si puedes demostrar que no cambia o que se aleja de la finalización prevista bajo las condiciones consideradas, revisa el diseño del algoritmo.</p>
+
+<section class="summary" aria-labelledby="c17-resumen"><h2 id="c17-resumen">Síntesis del capítulo</h2><ul><li>Mientras repite un bloque de instrucciones mientras una condición permanece verdadera.</li><li>La condición se evalúa antes de cada iteración; el cuerpo puede no ejecutarse ninguna vez.</li><li>La condición de continuación expresa cuándo repetir, no cuándo terminar.</li><li>El programador debe inicializar las variables necesarias y diseñar los cambios de estado que permitan finalizar.</li><li>Una condición siempre verdadera puede provocar un ciclo infinito si no existe una salida prevista.</li><li>Para validar un dato mediante Mientras se puede realizar una primera lectura antes del ciclo y volver a solicitar el dato dentro mientras sea inválido.</li><li>Un valor centinela permite decidir cuándo finalizar sin procesarlo como un dato normal.</li><li>Mientras es especialmente útil cuando el número de iteraciones depende de los estados o datos recibidos durante la ejecución.</li></ul></section>
+<section class="source-links" aria-labelledby="c17-fuentes"><h3 id="c17-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: lazos Mientras</a>.</p></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-16">← Capítulo 16 · Ciclo Para</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>

@@ -700,5 +700,128 @@
     $('#for-input-reset').addEventListener('click',()=>{forInputMode.value='inside';[1200,3500,800].forEach((n,i)=>inputs[i].value=String(n));renderForInputs();});
     renderForInputs();
   }
+  // Illustrate a pre-check loop. The two deliberately nonterminating modes
+  // are paused after four complete iterations, without simulating a normal exit.
+  function buildWhileTrace(start,mode){
+    const frames=[];
+    let pending=null,iterations=0,checks=0,output=[];
+    function add(line,title,detail,condition,status,kind=''){
+      frames.push({line,title,detail,condition,status,kind,pending,iterations,checks,output:[...output]});
+    }
+    add(null,'Preparado','El algoritmo está listo para comenzar.','Todavía no se evalúa la condición.','Avanza para seguir la ejecución.');
+    pending=start;
+    add('init','Inicializar pendientes','Se asigna la cantidad inicial de solicitudes.','pendientes <- '+pending,'El estado inicial está preparado.');
+    while(true){
+      const go=pending>0;checks++;
+      add('check','Comprobar condición',go?'La condición es verdadera: se ingresa al cuerpo.':'La condición es falsa: no se ejecuta otra iteración.',pending+' > 0 → '+(go?'Verdadero':'Falso'),go?'Corresponde ejecutar la iteración '+(iterations+1)+'.':'Se permite salir del ciclo.');
+      if(!go){
+        output.push('Proceso finalizado.');
+        add('after','Continuar después de FinMientras','La ejecución alcanza el mensaje que está fuera del ciclo.','Escribir "Proceso finalizado.";',iterations===0?'La condición inicial fue falsa: el cuerpo no se ejecutó.':'Se completaron '+iterations+' '+(iterations===1?'iteración.':'iteraciones.'),'complete');
+        break;
+      }
+      if(mode!=='minus'&&iterations>=4){
+        add('check','Demostración detenida',mode==='none'?'La variable no cambió: sigue siendo positiva. El algoritmo volvería a repetir el cuerpo.':'La variable aumentó en cada iteración y continúa siendo positiva. El algoritmo volvería a repetir el cuerpo.',pending+' > 0 → Verdadero','Ciclo infinito en este ejemplo. El simulador se detuvo después de 4 iteraciones; el algoritmo no llegó a la instrucción final.','paused');
+        break;
+      }
+      output.push('Procesar solicitud.');
+      add('body','Ejecutar el cuerpo','Se muestra el mensaje de procesamiento de una solicitud.','Escribir "Procesar solicitud.";', 'Iteración '+(iterations+1)+' en curso.');
+      if(mode!=='none'){
+        const previous=pending,delta=mode==='minus'?-1:1;
+        pending+=delta;
+        add('update','Actualizar pendientes',delta===-1?'Se reduce una unidad del estado pendiente.':'Se aumenta una unidad: el estado se aleja del límite de salida.','pendientes <- '+previous+(delta===-1?' - 1':' + 1')+' = '+pending,delta===-1?'La variable se aproxima a cero.':'La actualización tiene el sentido contrario al objetivo.');
+      }
+      iterations++;
+      add('return','Volver a la condición',mode==='none'?'No existe una actualización en el cuerpo. El valor de pendientes permanece sin cambios.':'El cuerpo terminó. Se vuelve a comprobar con el valor actualizado.','pendientes = '+pending,mode==='none'?'La condición sigue verdadera porque el valor no cambió.':'Se completó la iteración '+iterations+'.');
+    }
+    return frames;
+  }
+  const whileStart=$('#while-start');
+  if(whileStart){
+    const updateInput=$('#while-update'),prev=$('#while-prev'),next=$('#while-next'),finish=$('#while-finish');
+    let whileFrames=[],whilePosition=0;
+    function renderWhileTrace(){
+      const start=Number(whileStart.value),mode=updateInput.value,f=whileFrames[whilePosition];
+      $('#while-start-value').textContent=start;
+      $('#while-code-start').textContent=start;
+      const hide=mode==='none';
+      $('#while-line-update').hidden=hide;
+      $('#while-code-update').textContent='    pendientes <- pendientes '+(mode==='plus'?'+':'-')+' 1;';
+      $('#while-line-return-num').textContent=hide?'4':'5';
+      $('#while-line-after-num').textContent=hide?'5':'6';
+      for(const line of ['init','check','body','update','return','after']){
+        const el=$('#while-line-'+line),active=f.line===line;
+        el.classList.toggle('current',active);
+        if(active)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+      }
+      $('#while-pending').textContent=f.pending===null?'—':f.pending;
+      $('#while-iterations').textContent=f.iterations;
+      $('#while-checks').textContent=f.checks;
+      $('#while-frame-title').textContent='Paso '+whilePosition+' · '+f.title;
+      $('#while-frame-detail').textContent=f.detail;
+      $('#while-frame-condition').textContent=f.condition;
+      $('#while-output').textContent=f.output.length?f.output.join('\n'):'Todavía no hay salida.';
+      const status=$('#while-status');
+      status.textContent=f.status;
+      status.classList.toggle('good',f.kind==='complete');status.classList.toggle('bad',f.kind==='paused');
+      prev.disabled=whilePosition===0;next.disabled=finish.disabled=whilePosition===whileFrames.length-1;
+    }
+    function resetWhileTrace(){whileFrames=buildWhileTrace(Number(whileStart.value),updateInput.value);whilePosition=0;renderWhileTrace();}
+    whileStart.addEventListener('input',resetWhileTrace);updateInput.addEventListener('change',resetWhileTrace);
+    prev.addEventListener('click',()=>{if(whilePosition>0){whilePosition--;renderWhileTrace();}});
+    next.addEventListener('click',()=>{if(whilePosition<whileFrames.length-1){whilePosition++;renderWhileTrace();}});
+    finish.addEventListener('click',()=>{whilePosition=whileFrames.length-1;renderWhileTrace();});
+    $('#while-reset').addEventListener('click',resetWhileTrace);
+    resetWhileTrace();
+  }
+  // Model each read and its resulting condition; an invalid value starts
+  // one iteration and pauses at the next Leer.
+  function initialWhileValidation(){
+    return {value:null,reads:0,iterations:0,done:false,output:['Ingrese una cantidad entre 1 y 10:']};
+  }
+  function advanceWhileValidation(state,value){
+    if(state.done)return state;
+    const low=value<1,high=value>10,invalid=low||high;
+    return {value,reads:state.reads+1,iterations:state.iterations+(invalid?1:0),done:!invalid,low,high,output:[...state.output,'> '+value,invalid?'Cantidad no valida. Ingrese nuevamente:':'Cantidad aceptada: '+value]};
+  }
+  const whileValForm=$('#while-val-form');
+  if(whileValForm){
+    const input=$('#while-val-input'),submit=$('#while-val-submit'),status=$('#while-val-status'),terminal=$('#while-val-output');
+    let whileValidation=initialWhileValidation();
+    const boolText=value=>value?'Verdadero':'Falso';
+    function renderWhileValidation(){
+      const s=whileValidation,initial=s.reads===0,active=initial?'first':s.done?'after':'read';
+      for(const line of ['first','check','body','read','end','after']){
+        const el=$('#while-val-line-'+line),current=line===active;
+        el.classList.toggle('current',current);
+        if(current)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+      }
+      $('#while-val-value').textContent=initial?'—':s.value;
+      $('#while-val-reads').textContent=s.reads;
+      $('#while-val-iterations').textContent=s.iterations;
+      $('#while-val-evaluation').textContent=initial?'Esperando la primera lectura':s.done?'Condición falsa · salir del ciclo':'Condición verdadera · repetir la lectura';
+      $('#while-val-explanation').textContent=initial?'La condición todavía no puede evaluarse, porque necesitamos recibir un dato.':s.done?'El dato se encuentra dentro del intervalo. La ejecución continúa después de FinMientras.':'El valor está fuera del intervalo. Se inició la iteración '+s.iterations+' y el programa espera un nuevo valor en el Leer interior.';
+      $('#while-val-condition').textContent=initial?'cantidad < 1 O cantidad > 10':s.value+' < 1 O '+s.value+' > 10 → '+boolText(s.low)+' O '+boolText(s.high)+' → '+boolText(!s.done);
+      terminal.textContent=s.output.join('\n');
+      terminal.scrollTop=terminal.scrollHeight;
+      status.textContent=initial?'Ingresa un valor para comenzar.':s.done?'Cantidad aceptada. El ciclo finalizó tras '+s.iterations+' '+(s.iterations===1?'iteración.':'iteraciones.'):'Cantidad fuera del intervalo de 1 a 10. Ingresa otra.';
+      status.classList.toggle('good',s.done);status.classList.toggle('bad',!initial&&!s.done);
+      input.disabled=submit.disabled=s.done;
+      input.removeAttribute('aria-invalid');
+    }
+    whileValForm.addEventListener('submit',event=>{
+      event.preventDefault();
+      if(whileValidation.done)return;
+      const raw=input.value.trim(),value=Number(raw);
+      if(raw===''||!Number.isInteger(value)||value < -99999||value > 99999){
+        input.setAttribute('aria-invalid','true');status.textContent='Para esta simulación, ingresa un número entero entre -99999 y 99999. La instrucción Leer aún no ha recibido un dato.';status.classList.toggle('bad',true);status.classList.toggle('good',false);return;
+      }
+      whileValidation=advanceWhileValidation(whileValidation,value);
+      if(!whileValidation.done)input.value='';
+      renderWhileValidation();
+      if(!whileValidation.done)input.focus();
+    });
+    $('#while-val-reset').addEventListener('click',()=>{whileValidation=initialWhileValidation();input.value='0';renderWhileValidation();});
+    renderWhileValidation();
+  }
   navigate();
 })();
