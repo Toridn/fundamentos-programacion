@@ -41,6 +41,7 @@
       <a href="#capitulo-12" class="nav-chapter"><span>12</span> Estructuras condicionales anidadas</a>
       <a href="#capitulo-13" class="nav-chapter"><span>13</span> Operadores lógicos y condiciones compuestas</a>
       <a href="#capitulo-14" class="nav-chapter"><span>14</span> Estructura de selección múltiple: Segun</a>
+      <a href="#capitulo-15" class="nav-chapter"><span>15</span> Introducción a las estructuras repetitivas</a>
       <p class="nav-heading">Parte III · Python</p><p class="nav-future">En preparación</p>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
@@ -71,6 +72,7 @@
       <a class="chapter-card" href="#capitulo-12"><div class="chapter-number">12</div><div><h3>Estructuras condicionales anidadas</h3><p>Decisiones dependientes, alternativas excluyentes, orden lógico y seguimiento paso a paso.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-13"><div class="chapter-number">13</div><div><h3>Operadores lógicos y condiciones compuestas</h3><p>Y, O, NO, tablas de verdad, rangos, agrupación de condiciones y paréntesis.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-14"><div class="chapter-number">14</div><div><h3>Estructura de selección múltiple: Segun</h3><p>Casos, valores alternativos, De Otro Modo, menús y selección de instrucciones.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-15"><div class="chapter-number">15</div><div><h3>Introducción a las estructuras repetitivas</h3><p>Iteraciones, control previo y posterior, condiciones de finalización y cambios de estado.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -1841,7 +1843,101 @@ FinProceso</code></pre>
 </tbody></table></div>
 <section class="summary" aria-labelledby="c14-resumen"><h2 id="c14-resumen">Síntesis del capítulo</h2><ul><li>Segun selecciona un bloque de instrucciones a partir de un valor concreto.</li><li>Cada caso se identifica mediante uno o más valores y dos puntos.</li><li>Es posible agrupar diferentes valores que deben ejecutar el mismo bloque.</li><li>De Otro Modo representa los casos que no coinciden con ninguna alternativa definida.</li><li>Una selección múltiple ejecuta únicamente el caso correspondiente y luego continúa después de FinSegun.</li><li>Segun es especialmente útil para códigos discretos y menús; Si permite evaluar expresiones lógicas más generales.</li><li>Las estructuras de control pueden combinarse, incluyendo condicionales dentro de los casos de Segun.</li><li>Un menú con Segun no se repite automáticamente: la repetición será el tema de los capítulos siguientes.</li></ul></section>
 <section class="source-links" aria-labelledby="c14-fuentes"><h3 id="c14-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: selección múltiple</a>.</p></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-13">← Capítulo 13 · Operadores lógicos</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-13">← Capítulo 13 · Operadores lógicos</a><a href="#capitulo-15">Capítulo 15 · Estructuras repetitivas →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-15" data-view="capitulo-15" aria-labelledby="titulo-15">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 15</p><h1 id="titulo-15">Introducción a las estructuras repetitivas</h1><p class="intro">Comprender cómo un algoritmo vuelve a ejecutar instrucciones, qué controla cada repetición y cómo determinar el momento en que debe continuar con el resto del programa.</p></header>
+
+<h2 id="c15-1">15.1. ¿Por qué necesitamos repetir instrucciones?</h2>
+<p>Hasta ahora hemos construido algoritmos que ejecutan instrucciones en orden y que seleccionan acciones según determinadas condiciones. Sin embargo, muchos problemas requieren que un mismo procedimiento se realice varias veces. Por ejemplo, registrar los nombres de varias personas, calcular el total de varios productos o solicitar una opción hasta recibir una respuesta válida.</p>
+<p>Imaginemos que un programa debe emitir tres comprobantes. Podríamos escribir una instrucción por cada mensaje:</p>
+<pre><code class="language-pseint">Proceso EmitirComprobantes
+    Escribir "Comprobante 1 emitido";
+    Escribir "Comprobante 2 emitido";
+    Escribir "Comprobante 3 emitido";
+FinProceso</code></pre>
+<p>El algoritmo funciona para tres comprobantes, pero no se adapta a una cantidad diferente. Si quisiéramos emitir diez, deberíamos agregar siete instrucciones; si la cantidad se conoce recién durante la ejecución, no podríamos saber de antemano cuántas instrucciones escribir.</p>
+<p>Una <strong>estructura repetitiva</strong>, también llamada ciclo o bucle, permite que el programa ejecute un mismo bloque de instrucciones varias veces sin necesidad de escribirlo nuevamente. La cantidad de repeticiones puede estar establecida desde el inicio o depender de lo que ocurra mientras el programa se ejecuta.</p>
+<div class="example"><h3>Escribir una acción una vez y ejecutarla varias veces</h3><div class="loop-compare"><div class="loop-example-panel"><strong>Secuencia fija</strong><div class="loop-task">Emitir comprobante 1</div><div class="loop-task">Emitir comprobante 2</div><div class="loop-task">Emitir comprobante 3</div><p>Se escriben tres instrucciones.</p></div><div class="loop-example-panel"><strong>Estructura repetitiva</strong><div class="loop-task loop-active">Emitir un comprobante</div><div class="loop-return"><span aria-hidden="true">↻</span> Repetir 3 veces</div><p>Se escribe el procedimiento una sola vez.</p></div></div><p>En ambos casos se emiten tres comprobantes, pero en la estructura repetitiva la cantidad de ejecuciones puede depender de un dato.</p></div>
+
+<h2 id="c15-2">15.2. Qué es una iteración</h2>
+<p>Una <strong>iteración</strong> es una ejecución completa del bloque de instrucciones que se repite. Ese bloque se denomina <strong>cuerpo del ciclo</strong>. Si el cuerpo contiene varias instrucciones, cada iteración ejecuta las instrucciones que correspondan, en el orden establecido por el algoritmo.</p>
+<p>Supongamos que el cuerpo de un ciclo consiste en solicitar el precio de un producto y mostrar el precio ingresado. Si debemos procesar tres productos, el ciclo realizará tres iteraciones. Cada ingreso puede ser diferente, aunque las instrucciones que se ejecutan sean las mismas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Iteración</th><th scope="col">Acción: solicitar precio</th><th scope="col">Acción: mostrar precio</th></tr></thead><tbody><tr><td>1</td><td>Se ingresa 1200.</td><td>Precio ingresado: 1200</td></tr><tr><td>2</td><td>Se ingresa 3500.</td><td>Precio ingresado: 3500</td></tr><tr><td>3</td><td>Se ingresa 890.</td><td>Precio ingresado: 890</td></tr></tbody></table></div>
+<p>En este caso hay tres iteraciones, no seis. Solicitar y mostrar el precio son dos instrucciones que forman parte del mismo cuerpo. Además, la variable que almacena el precio puede adquirir un valor diferente en cada iteración. Si utilizamos una única variable para esos ingresos, el dato nuevo reemplazará al anterior; la repetición por sí sola no almacena un historial de los valores.</p>
+<div class="callout"><strong>Repetir no significa hacer siempre exactamente lo mismo.</strong> Se repite el bloque de instrucciones, pero los datos, las condiciones y los resultados de cada iteración pueden cambiar. Una decisión dentro del cuerpo puede incluso hacer que se ejecuten instrucciones distintas en cada vuelta.</div>
+
+<h2 id="c15-3">15.3. Elementos de una estructura repetitiva</h2>
+<p>Antes de estudiar la sintaxis de los ciclos, conviene reconocer sus elementos desde el punto de vista de la lógica. Aunque la forma de expresar estos elementos varía según la estructura y el lenguaje, todos ayudan a entender cómo se controla una repetición.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Propósito</th><th scope="col">Ejemplo</th></tr></thead><tbody>
+<tr><td>Estado inicial</td><td>Establecer los datos necesarios antes de comenzar.</td><td>Se deben emitir 3 comprobantes y todavía no se ha emitido ninguno.</td></tr>
+<tr><td>Control de la repetición</td><td>Determinar si corresponde ejecutar otra iteración o finalizar.</td><td>Comprobar si quedan comprobantes pendientes.</td></tr>
+<tr><td>Cuerpo del ciclo</td><td>Contener el procedimiento que se desea repetir.</td><td>Emitir un comprobante.</td></tr>
+<tr><td>Cambio de estado</td><td>Modificar aquello que permite que el proceso avance.</td><td>Incrementar la cantidad de comprobantes emitidos.</td></tr>
+<tr><td>Salida del ciclo</td><td>Continuar con las instrucciones posteriores a la repetición.</td><td>Mostrar que la emisión terminó.</td></tr></tbody></table></div>
+<p>El cambio de estado puede ser realizado automáticamente por una estructura que recorre una cantidad de valores, mediante una asignación dentro del cuerpo o por la lectura de un nuevo dato. No todos los ciclos requieren que el programador incremente manualmente una variable.</p>
+<div class="example"><h3>Seguimiento del estado durante una repetición</h3><div class="table-scroll"><table><thead><tr><th scope="col">Momento</th><th scope="col">Emitidos antes</th><th scope="col">Acción</th><th scope="col">Emitidos después</th></tr></thead><tbody><tr><td>Primera iteración</td><td>0</td><td>Emitir 1 comprobante.</td><td>1</td></tr><tr><td>Segunda iteración</td><td>1</td><td>Emitir 1 comprobante.</td><td>2</td></tr><tr><td>Tercera iteración</td><td>2</td><td>Emitir 1 comprobante.</td><td>3</td></tr></tbody></table></div><p>La cantidad de comprobantes emitidos parte en cero y se modifica después de cada emisión. Una vez que alcanza la cantidad solicitada, no hace falta ejecutar otra iteración.</p></div>
+
+<h2 id="c15-4">15.4. Repeticiones determinadas e indeterminadas</h2>
+<p>Una de las primeras preguntas que debemos hacernos al diseñar un ciclo es si podemos determinar cuántas iteraciones serán necesarias antes de comenzar a repetir el procedimiento.</p>
+<div class="contrast"><div><h3>Repetición determinada</h3><p>La cantidad de iteraciones se conoce o se puede calcular antes de iniciar el ciclo. Por ejemplo, solicitar al usuario cuántos productos desea registrar y procesar esa cantidad.</p><p><strong>Ejemplo:</strong> la persona ingresa 5 y el procedimiento de registro se ejecuta cinco veces.</p></div><div><h3>Repetición indeterminada</h3><p>La cantidad de iteraciones no se conoce de antemano porque depende de una condición que puede cambiar durante la ejecución.</p><p><strong>Ejemplo:</strong> solicitar una contraseña hasta que se ingrese una válida. Puede requerir uno, dos o más intentos.</p></div></div>
+<p>Una repetición determinada no significa necesariamente que el valor esté escrito de forma fija en el código. Puede ser el resultado de un cálculo o de una entrada. Lo importante es que el número de iteraciones esté definido cuando comienza el ciclo.</p>
+<p>Una repetición indeterminada tampoco significa que tenga que ser infinita. Debe existir una regla de finalización, aunque no sepamos en qué iteración se cumplirá. Por ejemplo, un menú que permanece disponible hasta que el usuario selecciona salir.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Tipo de repetición</th><th scope="col">Razón</th></tr></thead><tbody>
+<tr><td>Mostrar los números del 1 al 10.</td><td>Determinada</td><td>Son diez valores.</td></tr>
+<tr><td>Registrar las notas de 8 estudiantes.</td><td>Determinada</td><td>La cantidad de registros ya está definida.</td></tr>
+<tr><td>Solicitar un número mientras sea negativo.</td><td>Indeterminada</td><td>No podemos anticipar cuándo se ingresará un valor válido.</td></tr>
+<tr><td>Atender solicitudes hasta que el usuario decida terminar.</td><td>Indeterminada</td><td>La cantidad depende de las decisiones del usuario.</td></tr>
+</tbody></table></div>
+
+<h2 id="c15-5">15.5. Cuándo se comprueba la condición</h2>
+<p>Cuando un ciclo se controla mediante una condición lógica, importa tanto la expresión que se evalúa como el momento en que se evalúa. Existen estructuras que comprueban la condición antes de ejecutar el cuerpo y otras que la comprueban después.</p>
+<div class="loop-compare"><div class="loop-example-panel"><h3>Control previo</h3><div class="loop-task">¿Quedan comprobantes?</div><div class="loop-branch-label">Sí ↓</div><div class="loop-task loop-active">Emitir y actualizar el estado</div><div class="loop-return"><span aria-hidden="true">↻</span> Volver a comprobar</div><div class="loop-exit">No → Salir del ciclo</div><p>Si la condición de continuación es falsa desde el comienzo, el cuerpo no se ejecuta.</p></div><div class="loop-example-panel"><h3>Control posterior</h3><div class="loop-task loop-active">Emitir y actualizar el estado</div><div class="loop-branch-label">↓</div><div class="loop-task">¿Se alcanzó la cantidad?</div><div class="loop-return"><span aria-hidden="true">↻</span> No: volver a emitir</div><div class="loop-exit">Sí → Salir del ciclo</div><p>El cuerpo se ejecuta al menos una vez antes de comprobar la condición de salida.</p></div></div>
+<p>Esta diferencia es especialmente importante si el procedimiento no debería realizarse cuando no hay elementos pendientes. Si necesitamos emitir cero comprobantes, un control previo permite no emitir ninguno. Un control posterior sin una validación externa ejecutaría el cuerpo una vez, lo cual sería incorrecto para ese problema.</p>
+
+<h2 id="c15-6">15.6. Explorar el comportamiento de un ciclo</h2>
+<p>Utilizaremos el mismo problema de emisión de comprobantes para observar cómo se modifica el estado durante la ejecución. La variable conceptual <code>emitidos</code> comienza en 0; el dato <code>cantidad</code> indica cuántos comprobantes fueron solicitados. En cada iteración se emite un comprobante y aumenta el valor de <code>emitidos</code> en una unidad.</p>
+<p>Compararemos dos formas de control empleando expresiones que ya conocemos: <code>emitidos &lt; cantidad</code> como condición de continuación y <code>emitidos &gt;= cantidad</code> como condición de salida. Las dos expresiones son complementarias, pero se evalúan en momentos distintos. Todavía no utilizaremos la sintaxis específica de PSeInt.</p>
+<section class="simulator" id="sim-loop-intro" aria-labelledby="loop-intro-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="loop-intro-title">Seguimiento de una repetición paso a paso</h3>
+<p>Selecciona la cantidad y el momento de comprobación. Avanza de un paso a otro para observar cuándo se evalúa la condición, cuándo se ejecuta una iteración y cuándo finaliza el ciclo.</p>
+<div class="slider-row"><label for="loop-intro-count">Cantidad solicitada</label><input type="range" id="loop-intro-count" min="0" max="6" step="1" value="3"><output id="loop-intro-count-value" for="loop-intro-count">3</output></div>
+<div class="test-select"><label for="loop-intro-mode">Momento de comprobación</label><select id="loop-intro-mode"><option value="pre" selected>Antes de cada iteración</option><option value="post">Después de cada iteración</option></select></div>
+<div class="loop-mode-print" id="loop-intro-mode-print">Control previo: continuar mientras emitidos &lt; cantidad.</div>
+<div class="loop-phase-grid" id="loop-intro-phases" aria-label="Etapas del ciclo"><div class="loop-phase active" id="loop-intro-init" aria-current="step">Estado inicial</div><div class="loop-phase" id="loop-intro-check">Comprobar condición</div><div class="loop-phase" id="loop-intro-body">Ejecutar cuerpo</div><div class="loop-phase" id="loop-intro-end">Salir del ciclo</div></div>
+<div class="loop-live" aria-live="polite" aria-atomic="true">
+<div class="loop-metrics"><div><span>Cantidad solicitada</span><strong id="loop-intro-goal">3</strong></div><div><span>Iteraciones completadas</span><strong id="loop-intro-iterations">0</strong></div><div><span>Valor de emitidos</span><strong id="loop-intro-emitted">0</strong></div><div><span>Comprobaciones realizadas</span><strong id="loop-intro-checks">0</strong></div></div>
+<div class="loop-current"><strong id="loop-intro-step">Paso 0 · Estado inicial</strong><p id="loop-intro-description">Se inicia el algoritmo: todavía no se ha emitido ningún comprobante.</p><code id="loop-intro-condition">La condición aún no se ha evaluado.</code></div>
+<div class="loop-indicator" id="loop-intro-indicator" aria-label="Comprobantes emitidos"><span class="loop-ticket pending">1</span><span class="loop-ticket pending">2</span><span class="loop-ticket pending">3</span></div>
+<div class="status" id="loop-intro-status">El cuerpo todavía no se ha ejecutado.</div>
+</div>
+<div class="trace-controls loop-controls"><button type="button" class="reset-button" id="loop-intro-prev" disabled>← Paso anterior</button><button type="button" class="primary-button trace-button" id="loop-intro-next">Siguiente paso →</button><button type="button" class="reset-button" id="loop-intro-finish">Ver resultado final</button><button type="button" class="reset-button" id="loop-intro-reset">Reiniciar recorrido</button></div>
+<p class="hint">Prueba con cantidad 0 en ambas modalidades. El control posterior ejecuta una iteración incluso cuando no se solicitó ningún comprobante. Los indicadores representan el estado del ejemplo, no una ejecución del intérprete de PSeInt.</p>
+</section>
+<p>Para una cantidad de tres, el control previo realiza cuatro comprobaciones: tres permiten ejecutar el cuerpo y la última determina que debe finalizar. El control posterior realiza tres comprobaciones, una al terminar cada iteración. En ambos casos se completan tres iteraciones. Por eso no debemos confundir el número de veces que se evalúa una condición con el número de veces que se ejecuta el cuerpo.</p>
+
+<h2 id="c15-7">15.7. El control de la repetición y los errores de lógica</h2>
+<p>El diseño de un ciclo requiere identificar aquello que asegura que su ejecución avanza hacia una finalización. Consideremos un algoritmo que debe mostrar tres mensajes y que utiliza una variable para llevar la cuenta de los mensajes mostrados. Si iniciamos esa variable en 0 y comprobamos si es menor que 3, la condición será verdadera al comienzo.</p>
+<p>Si el cuerpo muestra el mensaje, pero nunca modifica la variable, la condición seguirá siendo verdadera. El programa no alcanzará la salida por esa condición. Cuando una repetición continúa indefinidamente sin alcanzar la finalización prevista, hablamos de un <strong>ciclo infinito</strong>.</p>
+<div class="callout"><strong>Antes de programar un ciclo, comprueba tres aspectos:</strong><ul><li>¿En qué estado comienza el proceso?</li><li>¿Qué cambio permite que la repetición avance?</li><li>¿Qué situación determina que el ciclo termina?</li></ul></div>
+<p>Otro error frecuente es ejecutar una iteración de más o de menos. En el ejemplo de los comprobantes, si usamos un control previo y comenzamos con <code>emitidos = 0</code>, repetir mientras <code>emitidos &lt;= cantidad</code> permitiría emitir un comprobante adicional. Con una cantidad de 3, el cuerpo también se ejecutaría cuando ya se han emitido los tres solicitados.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Condición de continuación</th><th scope="col">Cantidad solicitada</th><th scope="col">Emisiones</th></tr></thead><tbody><tr><td><code>emitidos &lt; cantidad</code></td><td>3</td><td>3 (correcto)</td></tr><tr><td><code>emitidos &lt;= cantidad</code></td><td>3</td><td>4 (una de más)</td></tr></tbody></table></div>
+<p>Para comprobar la lógica, es útil recorrer mentalmente el algoritmo con cantidades pequeñas, como 0, 1 y 3, y revisar el primer y el último estado. Probar un caso que normalmente funciona no basta: los límites ayudan a identificar errores que pasan inadvertidos cuando trabajamos con valores mayores.</p>
+
+<h2 id="c15-8">15.8. Las estructuras repetitivas de PSeInt</h2>
+<p>En PSeInt disponemos de tres estructuras fundamentales para organizar repeticiones. Aunque algunas situaciones pueden resolverse con más de una, cada estructura expresa una forma de controlar el ciclo y resulta especialmente clara en ciertos problemas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Estructura</th><th scope="col">Forma de control</th><th scope="col">Cuándo suele ser apropiada</th></tr></thead><tbody>
+<tr><td><code>Para</code></td><td>Recorre valores de una variable de control dentro de un intervalo y con un paso.</td><td>Cuando sabemos cuántas veces se debe repetir el procedimiento o qué valores se deben recorrer.</td></tr>
+<tr><td><code>Mientras</code></td><td>Comprueba una condición de continuación antes de ejecutar cada iteración.</td><td>Cuando debemos repetir mientras se cumpla una condición y es posible que no se ejecute ninguna iteración.</td></tr>
+<tr><td><code>Repetir</code></td><td>Comprueba una condición de finalización después de ejecutar cada iteración.</td><td>Cuando necesitamos ejecutar el procedimiento al menos una vez y luego decidir si debe repetirse.</td></tr>
+</tbody></table></div>
+<p>La elección de una estructura no debe depender únicamente de cuál es más fácil de escribir, sino de cuál representa con mayor claridad el comportamiento que se necesita. En los siguientes capítulos estudiaremos estas tres estructuras individualmente, analizaremos su sintaxis y veremos cómo combinarlas con los demás elementos ya estudiados.</p>
+
+<section class="summary" aria-labelledby="c15-resumen"><h2 id="c15-resumen">Síntesis del capítulo</h2><ul><li>Una estructura repetitiva ejecuta un bloque de instrucciones varias veces sin volver a escribirlo.</li><li>Una iteración es una ejecución del cuerpo del ciclo; las instrucciones y los valores pueden producir resultados diferentes en cada vuelta.</li><li>La repetición puede ser determinada o indeterminada, según si conocemos de antemano su cantidad de iteraciones.</li><li>El control previo permite que el cuerpo no se ejecute ninguna vez; el posterior garantiza al menos una ejecución.</li><li>Debemos analizar el estado inicial, la regla de control, los cambios de estado y la condición de salida.</li><li>Una condición incorrecta o un cambio de estado ausente puede provocar repeticiones adicionales, insuficientes o infinitas.</li><li>En PSeInt, Para, Mientras y Repetir representan diferentes maneras de organizar la repetición.</li></ul></section>
+<section class="source-links" aria-labelledby="c15-fuentes"><h3 id="c15-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: estructuras repetitivas</a>.</p></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-14">← Capítulo 14 · Selección múltiple</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>

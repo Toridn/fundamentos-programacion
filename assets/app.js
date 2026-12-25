@@ -500,5 +500,93 @@
     $('#selection-reset').addEventListener('click',()=>{metersInput.value='2.5';selectionOption.value='2';renderSelection();});
     renderSelection();
   }
+  // Finite, illustrative traces for a prior continuation check and a posterior exit check.
+  function buildLoopIntroTrace(goal,mode){
+    const frames=[];
+    let emitted=0,checks=0;
+    function add(phase,title,detail,condition,status){
+      frames.push({phase,title,detail,condition,status,emitted,checks});
+    }
+    add('init','Estado inicial','Se inicia el algoritmo: todavía no se ha emitido ningún comprobante.','La condición aún no se ha evaluado.','El cuerpo todavía no se ha ejecutado.');
+    function emit(){
+      const before=emitted;
+      emitted++;
+      add('body','Ejecutar iteración '+emitted,'Se emite un comprobante y se actualiza la variable emitidos.','emitidos: '+before+' → '+emitted,emitted>goal?'Se emitió un comprobante adicional a la cantidad solicitada.':'Se completó la iteración '+emitted+'.');
+    }
+    if(mode==='pre'){
+      while(true){
+        const go=emitted<goal;
+        checks++;
+        add('check','Comprobar condición de continuación',go?'La condición es verdadera: corresponde ejecutar otra iteración.':'La condición es falsa: el cuerpo no se vuelve a ejecutar.',emitted+' < '+goal+' → '+(go?'Verdadero':'Falso'),go?'El ciclo continúa.':'El ciclo debe finalizar.');
+        if(!go)break;
+        emit();
+      }
+    }else{
+      do{
+        emit();
+        const stop=emitted>=goal;
+        checks++;
+        add('check','Comprobar condición de salida',stop?'La condición es verdadera: corresponde finalizar la repetición.':'La condición es falsa: corresponde ejecutar otra iteración.',emitted+' >= '+goal+' → '+(stop?'Verdadero':'Falso'),stop?'El ciclo debe finalizar.':'El ciclo continúa.');
+      }while(emitted<goal);
+    }
+    const exact=emitted===goal;
+    add('end','Salir del ciclo','El programa continúa con las instrucciones que están después de la estructura repetitiva.','Comprobaciones: '+checks+' · Iteraciones: '+emitted,exact?'Se completó el proceso con '+emitted+' '+(emitted===1?'comprobante emitido.':'comprobantes emitidos.'):'Se emitió 1 comprobante aunque la cantidad solicitada era 0. Para este problema conviene comprobar antes o validar la cantidad antes de comenzar.');
+    return frames;
+  }
+  const loopIntroCount=$('#loop-intro-count');
+  if(loopIntroCount){
+    const modeInput=$('#loop-intro-mode');
+    const indicator=$('#loop-intro-indicator');
+    const next=$('#loop-intro-next'),prev=$('#loop-intro-prev'),finish=$('#loop-intro-finish');
+    let loopFrames=[],loopPosition=0;
+    function renderLoopIntro(){
+      const goal=Number(loopIntroCount.value),mode=modeInput.value,f=loopFrames[loopPosition];
+      $('#loop-intro-count-value').textContent=goal;
+      $('#loop-intro-mode-print').textContent=mode==='pre'?'Control previo: continuar mientras emitidos < cantidad.':'Control posterior: salir cuando emitidos >= cantidad.';
+      $('#loop-intro-phases').classList.toggle('post',mode==='post');
+      for(const phase of ['init','check','body','end']){
+        const element=$('#loop-intro-'+phase),active=f.phase===phase;
+        element.classList.toggle('active',active);
+        if(active)element.setAttribute('aria-current','step');else element.removeAttribute('aria-current');
+      }
+      $('#loop-intro-goal').textContent=goal;
+      $('#loop-intro-iterations').textContent=f.emitted;
+      $('#loop-intro-emitted').textContent=f.emitted;
+      $('#loop-intro-checks').textContent=f.checks;
+      $('#loop-intro-step').textContent='Paso '+loopPosition+' · '+f.title;
+      $('#loop-intro-description').textContent=f.detail;
+      $('#loop-intro-condition').textContent=f.condition;
+      indicator.textContent='';
+      indicator.setAttribute('aria-label',f.emitted+' comprobantes emitidos de '+goal+' solicitados');
+      if(Math.max(goal,f.emitted)===0){
+        const span=document.createElement('span');span.className='loop-none';span.textContent='No se solicitaron comprobantes.';indicator.appendChild(span);
+      }
+      for(let i=1;i<=Math.max(goal,f.emitted);i++){
+        const span=document.createElement('span');
+        const extra=i>goal,emitted=i<=f.emitted;
+        span.className='loop-ticket '+(extra?'extra':emitted?'emitted':'pending');
+        span.textContent=extra?'Comprobante adicional':(emitted?'✓ ':'')+i;
+        span.setAttribute('aria-label','Comprobante '+i+': '+(extra?'adicional no solicitado':emitted?'emitido':'pendiente'));
+        indicator.appendChild(span);
+      }
+      const status=$('#loop-intro-status');
+      status.textContent=f.status;
+      status.classList.toggle('good',f.phase==='end'&&f.emitted===goal);
+      status.classList.toggle('bad',f.emitted>goal);
+      prev.disabled=loopPosition===0;
+      next.disabled=finish.disabled=loopPosition===loopFrames.length-1;
+    }
+    function resetLoopIntro(){
+      loopFrames=buildLoopIntroTrace(Number(loopIntroCount.value),modeInput.value);
+      loopPosition=0;renderLoopIntro();
+    }
+    loopIntroCount.addEventListener('input',resetLoopIntro);
+    modeInput.addEventListener('change',resetLoopIntro);
+    next.addEventListener('click',()=>{if(loopPosition<loopFrames.length-1){loopPosition++;renderLoopIntro();}});
+    prev.addEventListener('click',()=>{if(loopPosition>0){loopPosition--;renderLoopIntro();}});
+    finish.addEventListener('click',()=>{loopPosition=loopFrames.length-1;renderLoopIntro();});
+    $('#loop-intro-reset').addEventListener('click',resetLoopIntro);
+    resetLoopIntro();
+  }
   navigate();
 })();

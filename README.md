@@ -43,5 +43,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 12: Estructuras condicionales anidadas (seguimiento interactivo de las decisiones paso a paso).
 - Capítulo 13: Operadores lógicos y condiciones compuestas (explorador de tablas de verdad y comparador de agrupación lógica).
 - Capítulo 14: Estructura de selección múltiple Segun (explorador interactivo de un menú de conversiones).
+- Capítulo 15: Introducción a las estructuras repetitivas (seguimiento interactivo de iteraciones y comparación del control previo y posterior).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.
