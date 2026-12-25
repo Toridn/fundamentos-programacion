@@ -328,5 +328,40 @@
     $('#rel-reset').addEventListener('click',()=>{left.value='18';right.value='18';relOp.value='ge';renderComparison();});
     renderComparison();
   }
+  // Conditional routes: a fixed example that compares simple and double selection.
+  function conditionalPurchase(price,mode){
+    const double=mode==='double';
+    const qualifies=price>=20000;
+    const discount=qualifies?price*10/100:0;
+    return {double,qualifies,discount,total:price-discount};
+  }
+  const condMode=$('#cond-mode');
+  if(condMode){
+    const price=$('#cond-price');
+    const formatMoney=value=>'$'+value.toLocaleString('es-CL');
+    function renderConditional(){
+      const amount=Number(price.value);
+      const {double,qualifies,discount,total}=conditionalPurchase(amount,condMode.value);
+      $('#cond-price-value').textContent=formatMoney(amount);
+      $('#cond-before').textContent=double?'El descuento se asignará en uno de los bloques.':'descuento <- 0;';
+      $('#cond-before-desc').textContent=double?'Todavía no se ha asignado explícitamente el descuento.':'El descuento comienza en cero.';
+      $('#cond-expression').textContent=amount+' >= 20000';
+      $('#cond-bool').textContent=qualifies?'Verdadero':'Falso';
+      $('#cond-true').classList.toggle('selected',qualifies);
+      $('#cond-false').classList.toggle('selected',double&&!qualifies);
+      $('#cond-true-status').textContent=qualifies?'Se ejecuta':'Se omite';
+      $('#cond-false-title').textContent=double?'Si es falso · Sino':'Si es falso · Sin Sino';
+      $('#cond-false-status').textContent=qualifies?'No se utiliza':double?'Se ejecuta':'Continúa sin ejecutar un bloque';
+      $('#cond-false-code').textContent=double?'descuento <- 0;':'No hay bloque alternativo.';
+      $('#cond-discount').textContent=formatMoney(discount);
+      $('#cond-total').textContent=formatMoney(total);
+      $('#cond-explanation').classList.toggle('good',qualifies);
+      $('#cond-explanation').textContent=qualifies?'Se cumple la condición. Se calcula el descuento y después se obtiene el total.':double?'No se cumple la condición. Se ejecuta Sino, que asigna cero al descuento. Después se obtiene el total.':'No se cumple la condición. Se omite el bloque Entonces, se conserva el descuento inicial de cero y después se obtiene el total.';
+    }
+    price.addEventListener('input',renderConditional);
+    condMode.addEventListener('change',renderConditional);
+    $('#cond-reset').addEventListener('click',()=>{price.value='20000';condMode.value='simple';renderConditional();});
+    renderConditional();
+  }
   navigate();
 })();

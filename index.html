@@ -37,6 +37,7 @@
       <a href="#capitulo-8" class="nav-chapter"><span>08</span> Entrada y salida de información</a>
       <a href="#capitulo-9" class="nav-chapter"><span>09</span> Operadores aritméticos y expresiones</a>
       <a href="#capitulo-10" class="nav-chapter"><span>10</span> Operadores relacionales y expresiones booleanas</a>
+      <a href="#capitulo-11" class="nav-chapter"><span>11</span> Estructuras condicionales simples y dobles</a>
       <p class="nav-heading">Parte III · Python</p><p class="nav-future">En preparación</p>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
@@ -63,6 +64,7 @@
       <a class="chapter-card" href="#capitulo-8"><div class="chapter-number">08</div><div><h3>Entrada y salida de información</h3><p>Leer, Escribir, mensajes al usuario y programas interactivos.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-9"><div class="chapter-number">09</div><div><h3>Operadores aritméticos y expresiones</h3><p>Cálculos, precedencia, paréntesis, módulo y almacenamiento de resultados.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-10"><div class="chapter-number">10</div><div><h3>Operadores relacionales y expresiones booleanas</h3><p>Comparaciones, valores lógicos, igualdad, límites y evaluación de condiciones.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-11"><div class="chapter-number">11</div><div><h3>Estructuras condicionales simples y dobles</h3><p>Si, Entonces, Sino, bloques de instrucciones, indentación y flujo de ejecución.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -1042,7 +1044,218 @@ FinProceso</code></pre>
 </tbody></table></div>
 <section class="summary" aria-labelledby="c10-resumen"><h2 id="c10-resumen">Síntesis del capítulo</h2><ul><li>Los operadores relacionales permiten comparar dos valores y obtener un resultado lógico.</li><li>Una expresión booleana produce Verdadero o Falso; ambos son resultados válidos.</li><li>En PSeInt, <code>=</code> compara igualdad y <code>&lt;-</code> realiza una asignación.</li><li>Los operadores <code>&gt;=</code> y <code>&lt;=</code> incluyen el valor límite.</li><li>Podemos almacenar el resultado de una comparación en una variable de tipo Logico.</li><li>Las expresiones relacionales pueden utilizar resultados de operaciones aritméticas.</li><li>Comprobar los casos por debajo, en y por encima de un límite ayuda a detectar errores de lógica.</li><li>Evaluar una condición no implica ejecutar automáticamente una acción: ese será el propósito de las estructuras condicionales.</li></ul></section>
 <section class="source-links" aria-labelledby="c10-fuentes"><h3 id="c10-fuentes">Recursos de consulta sobre PSeInt</h3><p><a href="https://pseint.sourceforge.net/index.php?page=pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación oficial: pseudocódigo y operadores</a>. <a href="https://pseint.org/operadores-pseint/" target="_blank" rel="noopener noreferrer">Referencia complementaria: operadores relacionales</a>.</p></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-9">← Capítulo 9 · Operadores aritméticos</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-9">← Capítulo 9 · Operadores aritméticos</a><a href="#capitulo-11">Capítulo 11 · Estructuras condicionales →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-11" data-view="capitulo-11" aria-labelledby="titulo-11">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 11</p><h1 id="titulo-11">Estructuras condicionales simples y dobles</h1><p class="intro">Utilizar el resultado de una condición para seleccionar las instrucciones que debe ejecutar un algoritmo y comprender cómo cambia el flujo de ejecución de un programa.</p></header>
+<h2 id="c11-1">11.1. ¿Qué es una estructura condicional?</h2>
+<p>Los algoritmos estudiados hasta ahora se ejecutan de manera secuencial: cada instrucción se realiza en el orden en que aparece. Sin embargo, muchos problemas requieren que un programa actúe de manera diferente según los datos que recibe o los resultados que obtiene.</p>
+<p>Por ejemplo, un sistema de ventas podría aplicar un descuento únicamente a las compras que alcancen un determinado monto. Un programa de inventario podría descontar unidades solamente cuando haya stock suficiente. En ambos casos, ejecutar siempre las mismas instrucciones produciría resultados incorrectos.</p>
+<p>Una <strong>estructura condicional</strong> es una estructura de control que permite seleccionar qué instrucciones ejecutar a partir del resultado de una expresión lógica. Aprovecha las comparaciones y los valores booleanos estudiados en el capítulo anterior.</p>
+<div class="example"><h3>De la regla a la decisión</h3><p>Una compra recibe un descuento cuando su monto es igual o superior a $20.000.</p><div class="flow"><div class="flow-node"><span>Dato</span><strong>precio = 25.000</strong></div><div class="flow-arrow" aria-hidden="true">→</div><div class="flow-node accent-bg"><span>Condición</span><strong>precio &gt;= 20000</strong></div><div class="flow-arrow" aria-hidden="true">→</div><div class="flow-node good"><span>Resultado lógico</span><strong>Verdadero</strong></div></div><p>El resultado Verdadero permite al programa seleccionar las instrucciones que calculan el descuento. La comparación no realiza ese cálculo por sí sola.</p></div>
+<p>En esta etapa estudiaremos dos formas de seleccionar instrucciones: la condicional simple, que permite realizar una acción cuando se cumple una condición, y la condicional doble, que establece una acción alternativa cuando la condición es falsa.</p>
+
+<h2 id="c11-2">11.2. Estructura condicional simple: Si Entonces</h2>
+<p>La estructura condicional simple se utiliza cuando una o varias instrucciones deben ejecutarse solamente si se cumple una condición. Cuando la condición es falsa, se omite el bloque y el programa continúa en la instrucción siguiente a la estructura.</p>
+<h3>Sintaxis general en PSeInt</h3>
+<pre><code class="language-pseint">Si condicion Entonces
+    instrucciones;
+FinSi</code></pre>
+<p>En esta representación, <code>condicion</code> representa una expresión lógica e <code>instrucciones</code> representa una o más acciones del algoritmo.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Función</th></tr></thead><tbody>
+<tr><td><code>Si</code></td><td>Inicia la estructura de decisión.</td></tr>
+<tr><td>Condición</td><td>Expresión que se evalúa como Verdadero o Falso.</td></tr>
+<tr><td><code>Entonces</code></td><td>Introduce el bloque que se ejecutará si la condición es verdadera.</td></tr>
+<tr><td>Instrucciones</td><td>Acciones que pertenecen al bloque condicional.</td></tr>
+<tr><td><code>FinSi</code></td><td>Delimita el término de la estructura.</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>Convención de sintaxis.</strong> Mantenemos el estilo de PSeInt utilizado en el manual: las instrucciones simples, como Leer, Escribir y la asignación, terminan con punto y coma. Las palabras estructurales <code>Si ... Entonces</code> y <code>FinSi</code> no lo necesitan.</div>
+<h3>Ejemplo: aviso de stock bajo</h3>
+<p>Un sistema debe mostrar la cantidad de unidades disponibles y emitir un aviso adicional si quedan menos de cinco. No necesita presentar un aviso alternativo cuando hay cinco unidades o más.</p>
+<pre><code class="language-pseint">Proceso AvisoStock
+    Definir stock Como Entero;
+
+    Escribir "Ingrese el stock disponible:";
+    Leer stock;
+
+    Si stock &lt; 5 Entonces
+        Escribir "Atencion: stock bajo.";
+    FinSi
+
+    Escribir "Unidades disponibles: ", stock;
+FinProceso</code></pre>
+<div class="contrast"><div><h4>Entrada: 3 unidades</h4><p><code>3 &lt; 5</code> → Verdadero</p><div class="terminal-output">Atencion: stock bajo.
+Unidades disponibles: 3</div></div><div><h4>Entrada: 5 unidades</h4><p><code>5 &lt; 5</code> → Falso</p><div class="terminal-output">Unidades disponibles: 5</div></div></div>
+<p>El mensaje de advertencia depende de la condición. En cambio, el mensaje final está situado después de <code>FinSi</code> y se muestra en los dos casos. Es importante distinguir las instrucciones que son condicionales de las que deben ejecutarse siempre.</p>
+
+<h2 id="c11-3">11.3. Estructura condicional doble: Si Entonces Sino</h2>
+<p>En algunos problemas no basta con realizar una acción cuando se cumple una condición. También es necesario establecer qué debe ocurrir cuando no se cumple. Para representar estas dos alternativas utilizamos <code>Sino</code>.</p>
+<h3>Sintaxis general en PSeInt</h3>
+<pre><code class="language-pseint">Si condicion Entonces
+    instruccionesSiVerdadero;
+Sino
+    instruccionesSiFalso;
+FinSi</code></pre>
+<p>El bloque <code>Entonces</code> corresponde al resultado verdadero y el bloque <code>Sino</code> al resultado falso. En una estructura doble se ejecuta uno de los dos bloques, no ambos. <code>Sino</code> no requiere otra comparación: representa directamente la alternativa en que la condición anterior es falsa.</p>
+<h3>Ejemplo: comprobar disponibilidad para una venta</h3>
+<p>Una tienda necesita comprobar si puede entregar la cantidad de unidades solicitada. Si tiene stock suficiente, descontará las unidades y confirmará la venta. En caso contrario, mostrará que no hay unidades suficientes. Para este ejemplo suponemos que el stock inicial es un entero no negativo y que la cantidad solicitada es un entero positivo.</p>
+<pre><code class="language-pseint">Proceso Venta
+    Definir stock, cantidad Como Entero;
+
+    Escribir "Ingrese las unidades disponibles:";
+    Leer stock;
+    Escribir "Ingrese las unidades solicitadas:";
+    Leer cantidad;
+
+    Si cantidad &lt;= stock Entonces
+        stock &lt;- stock - cantidad;
+        Escribir "Venta realizada.";
+    Sino
+        Escribir "Stock insuficiente.";
+    FinSi
+
+    Escribir "Stock restante: ", stock;
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Stock inicial</th><th scope="col">Cantidad</th><th scope="col">Condición</th><th scope="col">Mensaje</th><th scope="col">Stock final</th></tr></thead><tbody>
+<tr><td>10</td><td>4</td><td>Verdadero</td><td>Venta realizada.</td><td>6</td></tr>
+<tr><td>10</td><td>10</td><td>Verdadero</td><td>Venta realizada.</td><td>0</td></tr>
+<tr><td>10</td><td>11</td><td>Falso</td><td>Stock insuficiente.</td><td>10</td></tr>
+</tbody></table></div>
+<p>Observa que cuando la cantidad solicitada coincide con el stock disponible, la venta es posible porque la comparación utiliza <code>&lt;=</code>. Cuando no hay suficientes unidades, el bloque <code>Sino</code> muestra el mensaje de rechazo sin modificar el stock. En todos los casos se muestra el stock restante.</p>
+
+<h2 id="c11-4">11.4. Diferencia entre una condicional simple y una doble</h2>
+<p>La elección depende de la regla que plantea el problema. Si solamente necesitamos realizar una acción adicional en una situación determinada, podemos utilizar una condicional simple. Si el problema requiere resolver dos alternativas excluyentes, una estructura doble permite expresarlas de forma directa.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Aspecto</th><th scope="col">Condicional simple</th><th scope="col">Condicional doble</th></tr></thead><tbody>
+<tr><td>Elementos</td><td>Si, Entonces, FinSi</td><td>Si, Entonces, Sino, FinSi</td></tr>
+<tr><td>Condición verdadera</td><td>Ejecuta el bloque Entonces.</td><td>Ejecuta el bloque Entonces.</td></tr>
+<tr><td>Condición falsa</td><td>Omite el bloque.</td><td>Ejecuta el bloque Sino.</td></tr>
+<tr><td>Después del FinSi</td><td>Continúa la secuencia.</td><td>Continúa la secuencia.</td></tr>
+</tbody></table></div>
+<h3>Dos formas de representar una misma regla</h3>
+<p>Una tienda aplica un descuento del 10 % a todas las compras de $20.000 o más. Si el monto es menor, no se aplica descuento. Podemos resolver el problema con cualquiera de las dos estructuras, siempre que definamos correctamente el valor del descuento.</p>
+<div class="contrast"><div><h4>Condicional simple</h4><pre><code class="language-pseint">descuento &lt;- 0;
+Si precio &gt;= 20000 Entonces
+    descuento &lt;- precio * 10 / 100;
+FinSi</code></pre><p>Primero se establece el descuento en cero. Solo se modifica cuando se cumple la condición.</p></div><div><h4>Condicional doble</h4><pre><code class="language-pseint">Si precio &gt;= 20000 Entonces
+    descuento &lt;- precio * 10 / 100;
+Sino
+    descuento &lt;- 0;
+FinSi</code></pre><p>Se establece el descuento mediante uno de los dos bloques, dependiendo del resultado de la condición.</p></div></div>
+<p>Ambos fragmentos suponen que <code>precio</code> ya tiene un valor y que las variables fueron declaradas correctamente. Suponiendo que <code>precio</code> es no negativo, en ambos casos podemos calcular y mostrar el total después de <code>FinSi</code>:</p>
+<pre><code class="language-pseint">total &lt;- precio - descuento;
+Escribir "Total a pagar: $", total;</code></pre>
+<section class="simulator" aria-labelledby="cond-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="cond-title">¿Qué instrucciones se ejecutan?</h3>
+<p>Selecciona una estructura y cambia el monto de la compra. Observa qué bloque se ejecuta, qué valor adquiere el descuento y cómo continúa el algoritmo.</p>
+<div class="test-select"><label for="cond-mode">Estructura</label><select id="cond-mode"><option value="simple">Si Entonces</option><option value="double">Si Entonces Sino</option></select></div>
+<div class="slider-row"><label for="cond-price">Monto de la compra</label><input id="cond-price" type="range" min="10000" max="30000" step="1000" value="20000"><output id="cond-price-value" for="cond-price">$20.000</output></div>
+<div class="conditional-visual" aria-live="polite" aria-atomic="true">
+<div class="conditional-step"><span>Antes de la condición</span><code id="cond-before">descuento &lt;- 0;</code><p id="cond-before-desc">El descuento comienza en cero.</p></div>
+<div class="conditional-arrow" aria-hidden="true">↓</div>
+<div class="expression-stage conditional-check"><span class="conditional-step-label">Evaluación de la condición</span><span class="expression-value" id="cond-expression">20000 &gt;= 20000</span><strong id="cond-bool">Verdadero</strong></div>
+<div class="conditional-arrow" aria-hidden="true">↓</div>
+<div class="conditional-branches">
+<div class="conditional-branch selected" id="cond-true"><span class="conditional-step-label">Si es verdadero · Entonces</span><strong id="cond-true-status">Se ejecuta</strong><code>descuento &lt;- precio * 10 / 100;</code></div>
+<div class="conditional-branch" id="cond-false"><span class="conditional-step-label" id="cond-false-title">Si es falso · Sin Sino</span><strong id="cond-false-status">No se ejecuta</strong><code id="cond-false-code">No hay bloque alternativo.</code></div>
+</div>
+<div class="conditional-arrow" aria-hidden="true">↓</div>
+<div class="conditional-step conditional-common"><span>Después de FinSi · Siempre se ejecuta</span><code>total &lt;- precio - descuento;</code><dl class="sim-results"><div><dt>Descuento</dt><dd id="cond-discount">$2.000</dd></div><div class="final"><dt>Total a pagar</dt><dd id="cond-total">$18.000</dd></div></dl></div>
+<p id="cond-explanation" class="status good">Se cumple la condición. Se calcula el descuento y después se obtiene el total.</p>
+</div>
+<button type="button" class="reset-button" id="cond-reset">Restablecer valores</button>
+<p class="hint">Prueba un monto menor a $20.000 en ambas estructuras. En la simple se conserva el cero inicial; en la doble se asigna cero en el bloque Sino. El total final es el mismo, pero el recorrido de las instrucciones es diferente.</p>
+</section>
+
+<h2 id="c11-5">11.5. Bloques de instrucciones e indentación</h2>
+<p>Un bloque de instrucciones es un conjunto de acciones agrupadas dentro de una estructura. En PSeInt, las palabras <code>Entonces</code>, <code>Sino</code> y <code>FinSi</code> permiten identificar los límites de los bloques. Para reconocerlos con facilidad, aplicamos <strong>indentación</strong>: un desplazamiento hacia la derecha de las instrucciones que pertenecen a ellos.</p>
+<div class="example"><pre><code class="language-pseint">Si cantidad &lt;= stock Entonces
+    stock &lt;- stock - cantidad;
+    Escribir "Venta realizada.";
+Sino
+    Escribir "Stock insuficiente.";
+FinSi
+Escribir "Stock restante: ", stock;</code></pre>
+<p>Las dos primeras instrucciones están dentro del bloque verdadero. El mensaje de stock insuficiente pertenece al bloque falso. La última instrucción se encuentra fuera de la estructura, por lo que se ejecuta después de cualquiera de las alternativas.</p></div>
+<p>Aunque en PSeInt los delimitadores de la estructura indican su organización, indentar correctamente ayuda a leer el algoritmo, detectar instrucciones mal ubicadas y mantener la coherencia entre su diseño y su implementación. Esta práctica también será fundamental cuando lleguemos a Python.</p>
+
+<h2 id="c11-6">11.6. El valor de las variables después de una decisión</h2>
+<p>Una condicional puede modificar los valores almacenados en memoria. Por ello, debemos revisar qué valor tendrá cada variable una vez finalizada la estructura, tanto cuando se cumple la condición como cuando no se cumple.</p>
+<p>Supongamos que calculamos un descuento con una condicional simple y después utilizamos ese descuento para calcular el total. Si no asignamos un valor al descuento antes de evaluar la condición, solamente garantizamos su asignación explícita cuando la condición es verdadera.</p>
+<div class="contrast"><div><h4>Problema de inicialización</h4><pre><code class="language-pseint">Si precio &gt;= 20000 Entonces
+    descuento &lt;- precio * 10 / 100;
+FinSi
+total &lt;- precio - descuento;</code></pre><p>Si la condición es falsa, el bloque no asigna el descuento. Su valor podría no representar la regla del problema.</p></div><div><h4>Inicialización explícita</h4><pre><code class="language-pseint">descuento &lt;- 0;
+Si precio &gt;= 20000 Entonces
+    descuento &lt;- precio * 10 / 100;
+FinSi
+total &lt;- precio - descuento;</code></pre><p>El descuento tiene un valor definido para ambos recorridos del algoritmo.</p></div></div>
+<p>No debemos depender de valores iniciales implícitos del entorno. Cuando una variable es necesaria después de una decisión, conviene verificar que tenga un valor adecuado en todos los recorridos posibles. En una condicional doble podemos lograrlo asignándole un valor en cada bloque, como en el ejemplo anterior.</p>
+
+<h2 id="c11-7">11.7. Decisiones alternativas y decisiones independientes</h2>
+<p>Una estructura doble representa dos alternativas de una misma decisión. Dos condicionales simples separadas, en cambio, realizan dos evaluaciones distintas. Sus bloques podrían ejecutarse ambos, solamente uno o ninguno, dependiendo de las condiciones.</p>
+<p>Por ejemplo, un programa que registra un producto puede emitir un aviso si el stock es bajo y otro si el precio supera un monto definido. Las advertencias son independientes: una no impide que aparezca la otra.</p>
+<pre><code class="language-pseint">Proceso AvisosProducto
+    Definir stock Como Entero;
+    Definir precio Como Real;
+
+    Escribir "Ingrese stock y precio:";
+    Leer stock;
+    Leer precio;
+
+    Si stock &lt; 5 Entonces
+        Escribir "Stock bajo.";
+    FinSi
+
+    Si precio &gt; 50000 Entonces
+        Escribir "Producto de precio elevado.";
+    FinSi
+FinProceso</code></pre>
+<p>Si el stock es 3 y el precio es $60.000, se muestran ambos avisos. No sería apropiado colocar la segunda advertencia en el bloque Sino de la primera, porque no depende de que la primera condición sea falsa.</p>
+<div class="callout"><strong>La condición se evalúa al llegar al Si.</strong> En una estructura doble, las instrucciones del bloque elegido pueden modificar las variables de la condición, pero eso no hace que se ejecute automáticamente el otro bloque. El resultado de la evaluación inicial determina la alternativa que corresponde.</div>
+
+<h2 id="c11-8">11.8. Cómo transformar una regla en una estructura condicional</h2>
+<p>Antes de escribir código, conviene identificar la decisión que debe adoptar el algoritmo, los datos que necesita para evaluarla y las acciones correspondientes a cada resultado.</p>
+<p>Consideremos un servicio de despacho: el envío tiene un costo de $3.000, pero es gratuito cuando el subtotal de la compra alcanza los $30.000. El programa debe mostrar el costo del envío y el total de la compra.</p>
+<ol class="steps">
+<li><strong>Identificar la condición.</strong> El subtotal debe ser mayor o igual a 30.000: <code>subtotal &gt;= 30000</code>.</li>
+<li><strong>Identificar las acciones de cada resultado.</strong> Si la condición es verdadera, el costo del envío es cero. En caso contrario, el costo es 3.000.</li>
+<li><strong>Reconocer las acciones comunes.</strong> Independientemente del resultado, sumar el costo del envío al subtotal y mostrar ambos resultados.</li>
+<li><strong>Comprobar los casos límite.</strong> Evaluar montos de $29.999, $30.000 y $30.001 para confirmar que el límite se incluye.</li>
+</ol>
+<pre><code class="language-pseint">Proceso CalcularDespacho
+    Definir subtotal, envio, total Como Real;
+
+    Escribir "Ingrese el subtotal de la compra:";
+    Leer subtotal;
+
+    Si subtotal &gt;= 30000 Entonces
+        envio &lt;- 0;
+    Sino
+        envio &lt;- 3000;
+    FinSi
+
+    total &lt;- subtotal + envio;
+    Escribir "Costo de envio: $", envio;
+    Escribir "Total a pagar: $", total;
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Subtotal</th><th scope="col">Resultado de la condición</th><th scope="col">Envío</th><th scope="col">Total</th></tr></thead><tbody><tr><td>$29.999</td><td>Falso</td><td>$3.000</td><td>$32.999</td></tr><tr><td>$30.000</td><td>Verdadero</td><td>$0</td><td>$30.000</td></tr><tr><td>$30.001</td><td>Verdadero</td><td>$0</td><td>$30.001</td></tr></tbody></table></div>
+<p>La solución supone que se proporciona un subtotal válido y no negativo. Aprenderemos más adelante a comprobar y gestionar las entradas que no respetan las restricciones del problema. Lo importante en esta etapa es reconocer qué acciones dependen de la condición y cuáles son comunes a todos los casos.</p>
+
+<h2 id="c11-9">11.9. Errores frecuentes al utilizar condicionales</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody>
+<tr><td>Omitir <code>Entonces</code> o <code>FinSi</code>.</td><td>Verificar que cada estructura esté completa y delimitada.</td></tr>
+<tr><td>Escribir una asignación en lugar de una comparación.</td><td>Utilizar una expresión que devuelva un valor lógico.</td></tr>
+<tr><td>Confundir los límites de la condición.</td><td>Comprobar el valor exacto del límite y sus valores cercanos.</td></tr>
+<tr><td>Escribir una segunda condición después de <code>Sino</code>.</td><td>Recordar que Sino representa el caso falso de la condición inicial.</td></tr>
+<tr><td>Colocar una instrucción común dentro de uno de los bloques.</td><td>Sitúa después de FinSi las acciones que deben realizarse en ambos casos.</td></tr>
+<tr><td>Utilizar una variable cuyo valor solo se asigna en un recorrido.</td><td>Inicializarla antes de la decisión o asignarla apropiadamente en todas las alternativas.</td></tr>
+<tr><td>Tratar como alternativas dos decisiones independientes.</td><td>Analizar si las acciones pueden ocurrir simultáneamente y elegir la estructura correspondiente.</td></tr>
+</tbody></table></div>
+<section class="summary" aria-labelledby="c11-resumen"><h2 id="c11-resumen">Síntesis del capítulo</h2><ul><li>Las estructuras condicionales permiten controlar el flujo de ejecución utilizando expresiones lógicas.</li><li>La condicional simple ejecuta su bloque únicamente cuando la condición es verdadera.</li><li>La condicional doble establece dos bloques alternativos mediante Entonces y Sino.</li><li>Las instrucciones situadas después de FinSi se ejecutan independientemente del resultado de la condición.</li><li>La indentación permite visualizar a qué bloque pertenece cada instrucción.</li><li>Debemos considerar cómo se asignan y modifican los valores de las variables en cada recorrido.</li><li>Una decisión con dos alternativas no equivale a dos decisiones independientes.</li><li>El análisis del enunciado y las pruebas de los límites son fundamentales para construir una decisión correcta.</li></ul></section>
+<section class="source-links" aria-labelledby="c11-fuentes"><h3 id="c11-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/index.php?page=pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: condicional Si-Entonces</a>.</p></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-10">← Capítulo 10 · Operadores relacionales</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>
