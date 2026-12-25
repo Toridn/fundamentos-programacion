@@ -105,7 +105,7 @@
     const button=document.createElement('button');button.className='copy-code';button.type='button';button.textContent='Copiar';button.setAttribute('aria-label','Copiar código');wrap.appendChild(button);
     // Basic local syntax highlighting for Python; textContent is used to prevent markup injection.
     if(code.classList.contains('language-python')||code.classList.contains('language-pseint')){
-      const regex=code.classList.contains('language-pseint')?/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|\b(?:Proceso|FinProceso|Escribir|Definir|Como|Leer|Entero|Real|Caracter|Logico|Si|Entonces|SiNo|FinSi|Para|FinPara|Mientras|FinMientras|Repetir|Hasta|Que)\b|\b\d+(?:\.\d+)?\b)/gi:/(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:print|input|int|float|str|bool|if|elif|else|for|while|def|return|in|True|False|None)\b|\b\d+(?:\.\d+)?\b)/g;
+      const regex=code.classList.contains('language-pseint')?/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|\b(?:Proceso|FinProceso|Escribir|Definir|Como|Leer|Entero|Real|Caracter|Logico|Si|Entonces|SiNo|FinSi|Segun|FinSegun|De Otro Modo|Hacer|Y|O|NO|Verdadero|Falso|MOD|Para|FinPara|Mientras|FinMientras|Repetir|Hasta|Que)\b|\b\d+(?:\.\d+)?\b)/gi:/(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:print|input|int|float|str|bool|if|elif|else|for|while|def|return|in|True|False|None)\b|\b\d+(?:\.\d+)?\b)/g;
       const fragment=document.createDocumentFragment();let last=0;
       for(const m of original.matchAll(regex)){fragment.append(document.createTextNode(original.slice(last,m.index)));const span=document.createElement('span');span.className=(m[0].startsWith('#')||m[0].startsWith('//'))?'syntax-comment':/^['"]/.test(m[0])?'syntax-string':/^\d/.test(m[0])?'syntax-number':'syntax-keyword';span.textContent=m[0];fragment.append(span);last=m.index+m[0].length;}fragment.append(document.createTextNode(original.slice(last)));code.replaceChildren(fragment);
     }
@@ -465,6 +465,40 @@
     [logicGroupA,bInput,cInput].forEach(input=>input.addEventListener('change',renderLogicGroup));
     $('#logic-g-reset').addEventListener('click',()=>{logicGroupA.checked=false;bInput.checked=false;cInput.checked=true;renderLogicGroup();});
     renderLogicGroup();
+  }
+  // A fixed Segun example: one case is selected and one common instruction follows.
+  function selectedConversion(meters,option){
+    const conversion={
+      1:{unit:'centímetros',label:'Centimetros',value:meters*100},
+      2:{unit:'milímetros',label:'Milimetros',value:meters*1000},
+      3:{unit:'kilómetros',label:'Kilometros',value:meters/1000}
+    }[option];
+    return conversion?{caseId:String(option),...conversion}:{caseId:'default'};
+  }
+  const selectionOption=$('#selection-option');
+  if(selectionOption){
+    const metersInput=$('#selection-meters');
+    const meterFormat=new Intl.NumberFormat('es-CL',{useGrouping:false,maximumFractionDigits:4});
+    function renderSelection(){
+      const meters=Number(metersInput.value),option=Number(selectionOption.value),r=selectedConversion(meters,option);
+      $('#selection-meters-value').textContent=meterFormat.format(meters)+' m';
+      $('#selection-expression').textContent='opcion = '+option;
+      for(const id of ['1','2','3','default']){
+        const active=id===r.caseId;
+        const row=$('#selection-case-'+id);
+        row.classList.toggle('selected',active);
+        row.classList.toggle('other',active&&id==='default');
+        $('#selection-status-'+id).textContent=active?'Se ejecuta':'Se omite';
+        if(active)row.setAttribute('aria-current','true');else row.removeAttribute('aria-current');
+      }
+      $('#selection-output').textContent=(r.caseId==='default'?'Opcion no valida.':r.label+': '+meterFormat.format(r.value))+'\nConsulta finalizada.';
+      $('#selection-explanation').classList.toggle('good',r.caseId!=='default');
+      $('#selection-explanation').textContent=r.caseId==='default'?'El valor '+option+' no coincide con ningún caso numérico. Se ejecuta De Otro Modo y luego se muestra el mensaje final.':'El valor '+option+' coincide con el caso '+option+'. Solo se ejecuta la conversión a '+r.unit+'; luego se muestra el mensaje final.';
+    }
+    selectionOption.addEventListener('change',renderSelection);
+    metersInput.addEventListener('input',renderSelection);
+    $('#selection-reset').addEventListener('click',()=>{metersInput.value='2.5';selectionOption.value='2';renderSelection();});
+    renderSelection();
   }
   navigate();
 })();

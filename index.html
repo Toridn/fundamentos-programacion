@@ -40,6 +40,7 @@
       <a href="#capitulo-11" class="nav-chapter"><span>11</span> Estructuras condicionales simples y dobles</a>
       <a href="#capitulo-12" class="nav-chapter"><span>12</span> Estructuras condicionales anidadas</a>
       <a href="#capitulo-13" class="nav-chapter"><span>13</span> Operadores lógicos y condiciones compuestas</a>
+      <a href="#capitulo-14" class="nav-chapter"><span>14</span> Estructura de selección múltiple: Segun</a>
       <p class="nav-heading">Parte III · Python</p><p class="nav-future">En preparación</p>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
@@ -69,6 +70,7 @@
       <a class="chapter-card" href="#capitulo-11"><div class="chapter-number">11</div><div><h3>Estructuras condicionales simples y dobles</h3><p>Si, Entonces, Sino, bloques de instrucciones, indentación y flujo de ejecución.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-12"><div class="chapter-number">12</div><div><h3>Estructuras condicionales anidadas</h3><p>Decisiones dependientes, alternativas excluyentes, orden lógico y seguimiento paso a paso.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-13"><div class="chapter-number">13</div><div><h3>Operadores lógicos y condiciones compuestas</h3><p>Y, O, NO, tablas de verdad, rangos, agrupación de condiciones y paréntesis.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-14"><div class="chapter-number">14</div><div><h3>Estructura de selección múltiple: Segun</h3><p>Casos, valores alternativos, De Otro Modo, menús y selección de instrucciones.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -1640,7 +1642,206 @@ FinSi</code></pre></div></div>
 </tbody></table></div>
 <section class="summary" aria-labelledby="c13-resumen"><h2 id="c13-resumen">Síntesis del capítulo</h2><ul><li>Los operadores lógicos trabajan con expresiones booleanas y producen Verdadero o Falso.</li><li>Y exige que ambos operandos sean verdaderos; O exige que al menos uno sea verdadero.</li><li>NO invierte un valor lógico sin modificar automáticamente su origen.</li><li>Las tablas de verdad permiten comprobar todas las combinaciones de valores lógicos.</li><li>La pertenencia a un intervalo puede representarse con Y; estar fuera, con O o una negación del intervalo completo.</li><li>Los paréntesis permiten expresar con claridad cómo se agrupan las condiciones.</li><li>Las condiciones compuestas pueden simplificar determinadas estructuras anidadas, pero no las sustituyen en todos los casos.</li><li>Una condición debe representar el significado exacto del problema y comprobarse con casos relevantes.</li></ul></section>
 <section class="source-links" aria-labelledby="c13-fuentes"><h3 id="c13-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/index.php?page=pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: operadores lógicos y expresiones</a>.</p></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-12">← Capítulo 12 · Condicionales anidadas</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-12">← Capítulo 12 · Condicionales anidadas</a><a href="#capitulo-14">Capítulo 14 · Selección múltiple →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-14" data-view="capitulo-14" aria-labelledby="titulo-14">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 14</p><h1 id="titulo-14">Estructura de selección múltiple: Segun</h1><p class="intro">Seleccionar acciones a partir de valores concretos, organizar alternativas mediante casos y construir menús de selección en PSeInt.</p></header>
+
+<h2 id="c14-1">14.1. ¿Qué es una estructura de selección múltiple?</h2>
+<p>Hasta ahora hemos utilizado estructuras condicionales para decidir qué instrucciones ejecutar a partir de una expresión lógica. Al anidar varias estructuras <code>Si</code>, podemos seleccionar entre diferentes alternativas. Sin embargo, existen situaciones en las que esas alternativas dependen de un único dato y cada una corresponde a un valor concreto.</p>
+<p>Por ejemplo, un programa podría solicitar al usuario que seleccione una opción numerada: 1 para consultar información, 2 para realizar un cálculo o 3 para consultar otra información. Cada número representa una acción diferente.</p>
+<p>La estructura <strong>Segun</strong> permite organizar estas alternativas en casos. El programa utiliza el valor de una variable para determinar cuál de los bloques corresponde ejecutar. Si los casos representan las distintas opciones de un menú, cada opción puede agrupar las instrucciones de la acción correspondiente.</p>
+<div class="example"><h3>Seleccionar una alternativa según un valor</h3><div class="selection-overview"><div class="selection-origin"><span>Valor almacenado</span><code>opcion = 2</code></div><div class="conditional-arrow" aria-hidden="true">↓</div><div class="selection-choices"><div><code>1:</code><span>Primera alternativa</span></div><div class="selection-selected"><code>2:</code><span>Segunda alternativa</span><strong>Se ejecuta</strong></div><div><code>3:</code><span>Tercera alternativa</span></div><div><code>De Otro Modo:</code><span>Otros valores</span></div></div><div class="conditional-arrow" aria-hidden="true">↓</div><div class="selection-origin"><code>FinSegun</code><span>Continúa el programa</span></div></div><p>El valor 2 selecciona el segundo caso. Los demás bloques no se ejecutan y el flujo continúa después de la estructura.</p></div>
+
+<h2 id="c14-2">14.2. Sintaxis de Segun en PSeInt</h2>
+<p>En este capítulo utilizaremos una variable numérica de tipo Entero como selector. Es un formato apropiado para representar opciones numeradas y códigos discretos dentro de la sintaxis de PSeInt que hemos adoptado.</p>
+<pre><code class="language-pseint">Segun variable Hacer
+    1:
+        instruccionesCaso1;
+    2:
+        instruccionesCaso2;
+    3:
+        instruccionesCaso3;
+    De Otro Modo:
+        instruccionesAlternativas;
+FinSegun</code></pre>
+<p>En la sintaxis general anterior, <code>variable</code> representa la variable que contiene el valor que vamos a comparar con los casos. Las instrucciones de ejemplo representan las acciones que se deben realizar en cada uno.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Función</th></tr></thead><tbody>
+<tr><td><code>Segun</code></td><td>Inicia una estructura de selección múltiple.</td></tr>
+<tr><td>Variable</td><td>Contiene el valor que determina la alternativa.</td></tr>
+<tr><td><code>Hacer</code></td><td>Introduce el conjunto de casos.</td></tr>
+<tr><td><code>1:</code>, <code>2:</code>, etc.</td><td>Identifican los valores concretos de las alternativas. Los dos puntos introducen sus instrucciones.</td></tr>
+<tr><td><code>De Otro Modo:</code></td><td>Establece las acciones para valores que no coinciden con ningún caso. Es opcional.</td></tr>
+<tr><td><code>FinSegun</code></td><td>Cierra la estructura de selección.</td></tr>
+</tbody></table></div>
+<p>Las instrucciones simples de cada caso, como asignar un valor o mostrar un mensaje, mantienen el punto y coma. Las líneas <code>Segun ... Hacer</code> y <code>FinSegun</code> son delimitadores estructurales. Indentamos los casos dentro de Segun y, a su vez, las instrucciones dentro del caso correspondiente.</p>
+<div class="callout"><strong>Los casos son valores, no condiciones de rango.</strong> Un caso escrito como <code>2:</code> representa la coincidencia con el número 2. No significa «menor que 2» ni «a partir de 2». Para evaluar relaciones como mayor que, menor que o condiciones que combinan distintos requisitos, normalmente utilizaremos Si. Algunos perfiles de PSeInt permiten seleccionar otros tipos de datos; aquí mantendremos los casos numéricos para facilitar el aprendizaje y la compatibilidad.</div>
+
+<h2 id="c14-3">14.3. Cómo se ejecuta una estructura de selección múltiple</h2>
+<p>Cuando la ejecución llega a Segun, el algoritmo examina el valor del selector, localiza el caso correspondiente y ejecuta el bloque asociado. Después continúa por la instrucción situada a continuación de <code>FinSegun</code>. Si ningún valor coincide, se selecciona De Otro Modo cuando ese bloque existe.</p>
+<p>Por ejemplo, si tenemos casos para 1, 2 y 3 y la variable <code>opcion</code> contiene 2, se ejecutan las instrucciones del caso 2. No se ejecuta el caso 1, ni el 3, ni De Otro Modo. En PSeInt no se necesita una instrucción adicional para abandonar el caso seleccionado.</p>
+<p>Los casos no son pasos sucesivos: representan recorridos alternativos. Modificar la variable dentro de uno de ellos no provoca automáticamente una nueva selección. Para realizar otra selección sería necesario volver a alcanzar una estructura Segun.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Valor de opcion</th><th scope="col">Bloque seleccionado</th><th scope="col">Después de FinSegun</th></tr></thead><tbody><tr><td>1</td><td>Caso 1</td><td>Continúa el programa.</td></tr><tr><td>2</td><td>Caso 2</td><td>Continúa el programa.</td></tr><tr><td>3</td><td>Caso 3</td><td>Continúa el programa.</td></tr><tr><td>0</td><td>De Otro Modo, si existe</td><td>Continúa el programa.</td></tr><tr><td>8</td><td>De Otro Modo, si existe</td><td>Continúa el programa.</td></tr></tbody></table></div>
+
+<h2 id="c14-4">14.4. Aplicación: construir un menú de opciones</h2>
+<p>Un menú es una forma de presentar al usuario las acciones que puede seleccionar. No constituye por sí mismo una estructura de control: consiste en mostrar las opciones, solicitar una selección y utilizar posteriormente una estructura de decisión para determinar qué acción realizar.</p>
+<p>Supongamos que queremos construir un programa que transforme una distancia expresada en metros a centímetros, milímetros o kilómetros. El usuario indicará una distancia no negativa y elegirá una de las tres conversiones.</p>
+<pre><code class="language-pseint">Proceso MenuConversion
+    Definir opcion Como Entero;
+    Definir metros Como Real;
+
+    Escribir "Ingrese la distancia en metros:";
+    Leer metros;
+
+    Escribir "1. Convertir a centimetros";
+    Escribir "2. Convertir a milimetros";
+    Escribir "3. Convertir a kilometros";
+    Escribir "Seleccione una opcion:";
+    Leer opcion;
+
+    Segun opcion Hacer
+        1:
+            Escribir "Centimetros: ", metros * 100;
+        2:
+            Escribir "Milimetros: ", metros * 1000;
+        3:
+            Escribir "Kilometros: ", metros / 1000;
+        De Otro Modo:
+            Escribir "Opcion no valida.";
+    FinSegun
+
+    Escribir "Consulta finalizada.";
+FinProceso</code></pre>
+<p>La variable <code>opcion</code> no contiene el resultado de la conversión. Contiene el número que identifica la acción que solicitó el usuario. La variable <code>metros</code>, en cambio, contiene el dato de entrada utilizado en los cálculos.</p>
+<section class="simulator" id="sim-selection" aria-labelledby="selection-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="selection-title">Explorador del menú de conversiones</h3>
+<p>Selecciona una distancia y un valor de opción. El simulador resalta el único caso que corresponde ejecutar, muestra su salida y la instrucción que se ejecuta después de FinSegun.</p>
+<div class="slider-row"><label for="selection-meters">Distancia en metros</label><input id="selection-meters" type="range" min="0" max="10" step="0.5" value="2.5"><output for="selection-meters" id="selection-meters-value">2,5 m</output></div>
+<div class="test-select"><label for="selection-option">Valor ingresado en opcion</label><select id="selection-option"><option value="1">1 · Centímetros</option><option value="2" selected>2 · Milímetros</option><option value="3">3 · Kilómetros</option><option value="0">0 · Opción no definida</option><option value="4">4 · Opción no definida</option><option value="9">9 · Opción no definida</option></select></div>
+<div class="selection-trace" aria-live="polite" aria-atomic="true">
+<div class="selection-origin"><span>Selector evaluado</span><code id="selection-expression">opcion = 2</code></div>
+<div class="conditional-arrow" aria-hidden="true">↓</div>
+<div class="selection-live-grid"><div class="selection-branch" id="selection-case-1"><div><code>1:</code><strong id="selection-status-1">Se omite</strong></div><code>Escribir "Centimetros: ", metros * 100;</code></div><div class="selection-branch selected" id="selection-case-2"><div><code>2:</code><strong id="selection-status-2">Se ejecuta</strong></div><code>Escribir "Milimetros: ", metros * 1000;</code></div><div class="selection-branch" id="selection-case-3"><div><code>3:</code><strong id="selection-status-3">Se omite</strong></div><code>Escribir "Kilometros: ", metros / 1000;</code></div><div class="selection-branch" id="selection-case-default"><div><code>De Otro Modo:</code><strong id="selection-status-default">Se omite</strong></div><code>Escribir "Opcion no valida.";</code></div></div>
+<div class="conditional-arrow" aria-hidden="true">↓</div>
+<div class="selection-origin"><code>FinSegun</code><span>Escribir "Consulta finalizada.";</span></div>
+<p class="label selection-output-label">Salida en la consola</p><div class="terminal-output" id="selection-output">Milimetros: 2500
+Consulta finalizada.</div>
+<div class="status good" id="selection-explanation">El valor 2 coincide con el caso 2. Solo se ejecuta la conversión a milímetros; luego se muestra el mensaje final.</div>
+</div>
+<button type="button" class="reset-button" id="selection-reset">Restablecer valores</button>
+<p class="hint">Prueba la opción 0 o 9. No coinciden con ningún caso numérico, por lo que se ejecuta De Otro Modo. Cada cambio de valor representa una nueva demostración del mismo programa; el pseudocódigo no repite el menú por sí solo.</p>
+</section>
+<p>El programa anterior presenta el menú una vez y realiza como máximo una conversión. Después finaliza, independientemente de la opción seleccionada. Más adelante aprenderemos a utilizar estructuras repetitivas para mostrar nuevamente el menú hasta que el usuario decida salir.</p>
+
+<h2 id="c14-5">14.5. Agrupar diferentes valores en un mismo caso</h2>
+<p>En ocasiones, varias opciones deben realizar exactamente la misma acción. PSeInt permite agrupar varios valores en un caso, separados por comas. El bloque se selecciona cuando el valor del selector coincide con cualquiera de los valores indicados.</p>
+<p>Por ejemplo, un programa representa los días de la semana utilizando números del 1 al 7, donde 1 corresponde al lunes y 7 al domingo. Para distinguir los días de semana del fin de semana, no necesitamos escribir siete bloques diferentes.</p>
+<pre><code class="language-pseint">Proceso ClasificarDia
+    Definir dia Como Entero;
+
+    Escribir "Ingrese un numero del 1 al 7:";
+    Leer dia;
+
+    Segun dia Hacer
+        1, 2, 3, 4, 5:
+            Escribir "Dia de semana.";
+        6, 7:
+            Escribir "Fin de semana.";
+        De Otro Modo:
+            Escribir "Numero de dia no valido.";
+    FinSegun
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Valor de dia</th><th scope="col">Caso seleccionado</th><th scope="col">Salida</th></tr></thead><tbody><tr><td>1</td><td>1, 2, 3, 4, 5</td><td>Dia de semana.</td></tr><tr><td>5</td><td>1, 2, 3, 4, 5</td><td>Dia de semana.</td></tr><tr><td>6</td><td>6, 7</td><td>Fin de semana.</td></tr><tr><td>7</td><td>6, 7</td><td>Fin de semana.</td></tr><tr><td>8</td><td>De Otro Modo</td><td>Numero de dia no valido.</td></tr></tbody></table></div>
+<p>La agrupación <code>1, 2, 3, 4, 5:</code> representa cinco valores concretos, no una condición de pertenencia a un intervalo continuo. No necesitamos repetir las instrucciones para cada valor cuando todos ellos deben realizar la misma acción.</p>
+
+<h2 id="c14-6">14.6. El caso De Otro Modo y los valores no previstos</h2>
+<p>Al diseñar una selección múltiple debemos considerar qué sucederá cuando el dato no coincida con ninguna de las alternativas definidas. El bloque <code>De Otro Modo:</code> permite responder a esa situación sin enumerar todos los posibles valores restantes.</p>
+<p>Aunque este bloque es opcional, resulta especialmente útil en los menús. Si el usuario escribe una opción que no está contemplada, es preferible informar que la selección no es válida antes de que el programa continúe. No obstante, De Otro Modo no corrige ni repite automáticamente la entrada; ejecutar una nueva lectura o repetir el menú requiere diseñar ese comportamiento.</p>
+<div class="contrast"><div><h4>Sin caso alternativo</h4><pre><code class="language-pseint">Segun opcion Hacer
+    1:
+        Escribir "Bienvenido.";
+    2:
+        Escribir "Informacion.";
+FinSegun</code></pre><p>Si opcion es 7, no se ejecuta ningún caso y el programa continúa después de FinSegun.</p></div><div><h4>Con caso alternativo</h4><pre><code class="language-pseint">Segun opcion Hacer
+    1:
+        Escribir "Bienvenido.";
+    2:
+        Escribir "Informacion.";
+    De Otro Modo:
+        Escribir "Opcion no valida.";
+FinSegun</code></pre><p>Si opcion es 7, se muestra el mensaje que informa la situación.</p></div></div>
+<p>Si la selección asigna un resultado que se utilizará después de FinSegun, debemos garantizar que tenga un valor adecuado en todos los recorridos necesarios o que se compruebe antes de utilizarlo. Por ejemplo, si asignamos una tarifa solamente en los casos válidos, no debemos calcular un total con una tarifa sin asignar cuando el usuario selecciona una opción desconocida.</p>
+
+<h2 id="c14-7">14.7. Comparación entre Si y Segun</h2>
+<p>Segun no reemplaza las estructuras condicionales estudiadas anteriormente. Es una forma de resolver determinadas selecciones cuando las alternativas dependen de la igualdad de una variable con varios valores concretos.</p>
+<div class="contrast"><div><h4>Condicionales anidadas</h4><pre><code class="language-pseint">Si opcion = 1 Entonces
+    Escribir "Informacion.";
+Sino
+    Si opcion = 2 Entonces
+        Escribir "Consulta.";
+    Sino
+        Escribir "Opcion no valida.";
+    FinSi
+FinSi</code></pre></div><div><h4>Selección múltiple</h4><pre><code class="language-pseint">Segun opcion Hacer
+    1:
+        Escribir "Informacion.";
+    2:
+        Escribir "Consulta.";
+    De Otro Modo:
+        Escribir "Opcion no valida.";
+FinSegun</code></pre></div></div>
+<p>Ambas soluciones representan las mismas alternativas para una variable de opción numérica. La segunda permite identificar cada caso de manera directa y evita añadir niveles de anidamiento cuando solo estamos comparando la misma variable con valores concretos.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Estructura que suele resultar apropiada</th><th scope="col">Motivo</th></tr></thead><tbody><tr><td>Aplicar un descuento si el monto supera un límite.</td><td>Si</td><td>Se evalúa una relación de orden.</td></tr><tr><td>Clasificar un puntaje según intervalos.</td><td>Si anidado o condiciones compuestas</td><td>Se analizan límites y rangos.</td></tr><tr><td>Seleccionar una opción de un menú numerado.</td><td>Segun</td><td>Se compara una variable con valores concretos.</td></tr><tr><td>Identificar una acción mediante un código numérico.</td><td>Segun</td><td>Los códigos identifican alternativas discretas.</td></tr><tr><td>Comprobar varios requisitos que dependen entre sí.</td><td>Si y operadores lógicos</td><td>Se necesitan expresiones booleanas o decisiones dependientes.</td></tr></tbody></table></div>
+<p>No existe obligación de utilizar Segun en todo menú. Un menú también puede resolverse con Si, siempre que se construyan correctamente sus alternativas. Debemos elegir la estructura que represente con mayor claridad lo que el algoritmo necesita comprobar.</p>
+
+<h2 id="c14-8">14.8. Combinar Segun con estructuras condicionales</h2>
+<p>Las estructuras de control no se excluyen entre sí. Un caso de Segun puede contener distintas instrucciones, incluida una estructura Si, si dentro de una opción se requiere realizar otra decisión.</p>
+<p>Por ejemplo, una calculadora sencilla permite sumar o dividir dos números. En la opción de división, debemos comprobar que el divisor no sea cero, antes de ejecutar la operación.</p>
+<pre><code class="language-pseint">Proceso MenuCalculadora
+    Definir opcion Como Entero;
+    Definir primero, segundo Como Real;
+
+    Escribir "Ingrese el primer numero:";
+    Leer primero;
+    Escribir "Ingrese el segundo numero:";
+    Leer segundo;
+
+    Escribir "1. Sumar";
+    Escribir "2. Dividir";
+    Leer opcion;
+
+    Segun opcion Hacer
+        1:
+            Escribir "Suma: ", primero + segundo;
+        2:
+            Si segundo &lt;&gt; 0 Entonces
+                Escribir "Division: ", primero / segundo;
+            Sino
+                Escribir "No se puede dividir por cero.";
+            FinSi
+        De Otro Modo:
+            Escribir "Opcion no valida.";
+    FinSegun
+FinProceso</code></pre>
+<p>La decisión exterior selecciona la operación. La decisión interior únicamente se alcanza cuando el usuario selecciona dividir. Si selecciona sumar, el segundo número puede ser cero sin que exista ningún problema, porque no se intenta realizar una división.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Primero</th><th scope="col">Segundo</th><th scope="col">Opción</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td>8</td><td>0</td><td>1</td><td>Suma: 8</td></tr><tr><td>8</td><td>0</td><td>2</td><td>No se puede dividir por cero.</td></tr><tr><td>8</td><td>2</td><td>2</td><td>Division: 4</td></tr><tr><td>8</td><td>2</td><td>9</td><td>Opcion no valida.</td></tr></tbody></table></div>
+<p>La indentación permite reconocer qué instrucciones pertenecen al caso seleccionado y qué instrucciones pertenecen a la decisión interior. Debemos cerrar cada estructura con su delimitador correspondiente: <code>FinSi</code> para Si y <code>FinSegun</code> para Segun.</p>
+
+<h2 id="c14-9">14.9. Errores frecuentes al utilizar Segun</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody>
+<tr><td>Omitir <code>Hacer</code>, los dos puntos de los casos o <code>FinSegun</code>.</td><td>Comprobar los elementos que delimitan la estructura y cada caso.</td></tr>
+<tr><td>Repetir el mismo valor en dos casos diferentes.</td><td>Definir alternativas sin valores duplicados; agrupar valores cuando compartan una acción.</td></tr>
+<tr><td>Escribir una condición de rango como etiqueta de caso.</td><td>Usar Segun para coincidencias con valores concretos y Si para comparaciones de rango.</td></tr>
+<tr><td>Confundir el valor del selector con el dato que se utilizará en el cálculo.</td><td>Asignar nombres descriptivos a las variables y distinguir la acción seleccionada de sus parámetros.</td></tr>
+<tr><td>Suponer que los casos se ejecutan uno después del otro.</td><td>Recordar que solo se ejecuta el bloque correspondiente al valor seleccionado.</td></tr>
+<tr><td>No contemplar una opción no definida.</td><td>Considerar un bloque De Otro Modo cuando se necesite una respuesta para otros valores.</td></tr>
+<tr><td>Esperar que el menú se repita automáticamente.</td><td>Recordar que Segun selecciona una alternativa; repetir instrucciones requiere otra estructura de control.</td></tr>
+</tbody></table></div>
+<section class="summary" aria-labelledby="c14-resumen"><h2 id="c14-resumen">Síntesis del capítulo</h2><ul><li>Segun selecciona un bloque de instrucciones a partir de un valor concreto.</li><li>Cada caso se identifica mediante uno o más valores y dos puntos.</li><li>Es posible agrupar diferentes valores que deben ejecutar el mismo bloque.</li><li>De Otro Modo representa los casos que no coinciden con ninguna alternativa definida.</li><li>Una selección múltiple ejecuta únicamente el caso correspondiente y luego continúa después de FinSegun.</li><li>Segun es especialmente útil para códigos discretos y menús; Si permite evaluar expresiones lógicas más generales.</li><li>Las estructuras de control pueden combinarse, incluyendo condicionales dentro de los casos de Segun.</li><li>Un menú con Segun no se repite automáticamente: la repetición será el tema de los capítulos siguientes.</li></ul></section>
+<section class="source-links" aria-labelledby="c14-fuentes"><h3 id="c14-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: selección múltiple</a>.</p></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-13">← Capítulo 13 · Operadores lógicos</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>
