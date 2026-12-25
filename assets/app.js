@@ -426,5 +426,45 @@
     $('#nested-reset').addEventListener('click',()=>{resetNested();next.focus();});
     renderNested();
   }
+  // Logic explorer: boolean operands and two fixed parenthesis groupings.
+  const logicLabel=value=>value?'Verdadero':'Falso';
+  function logicValues(a,b){return {and:a&&b,or:a||b,notA:!a,notB:!b};}
+  function groupedLogic(a,b,c){return {bc:b||c,ab:a&&b,correct:a&&(b||c),other:(a&&b)||c};}
+  const logicA=$('#logic-a');
+  if(logicA){
+    const logicB=$('#logic-b');
+    function renderLogic(){
+      const a=logicA.value==='true',b=logicB.value==='true',r=logicValues(a,b);
+      for(const [id,value] of [['and',r.and],['or',r.or],['not-a',r.notA],['not-b',r.notB]]){
+        $('#logic-'+id).textContent=logicLabel(value);
+        $('#logic-'+id+'-card').classList.toggle('is-true',value);
+      }
+      $$('[data-logic-row]').forEach(row=>{
+        const active=row.dataset.logicRow===String(a)+','+String(b);
+        row.classList.toggle('logic-current',active);
+        if(active)row.setAttribute('aria-current','true');else row.removeAttribute('aria-current');
+      });
+      $('#logic-explanation').textContent=a&&b?'Ambas condiciones son verdaderas. Y y O producen Verdadero.':!a&&!b?'Ambas condiciones son falsas. Y y O producen Falso.':'Solo '+(a?'A':'B')+' es verdadera. Y produce Falso y O produce Verdadero.';
+    }
+    logicA.addEventListener('change',renderLogic);
+    logicB.addEventListener('change',renderLogic);
+    $('#logic-reset').addEventListener('click',()=>{logicA.value='true';logicB.value='false';renderLogic();});
+    renderLogic();
+  }
+  const logicGroupA=$('#logic-g-a');
+  if(logicGroupA){
+    const bInput=$('#logic-g-b'),cInput=$('#logic-g-c');
+    function renderLogicGroup(){
+      const a=logicGroupA.checked,b=bInput.checked,c=cInput.checked,r=groupedLogic(a,b,c);
+      for(const [id,value] of [['a-value',a],['b-value',b],['c-value',c],['bc',r.bc],['ab',r.ab],['correct',r.correct],['other',r.other]]){
+        $('#logic-g-'+id).textContent=logicLabel(value);
+        if(id==='correct'||id==='other')$('#logic-g-'+id).classList.toggle('is-true',value);
+      }
+      $('#logic-g-explanation').textContent=r.correct!==r.other?'Las expresiones producen resultados diferentes. La agrupación alternativa permite el préstamo aunque la herramienta no está disponible.':r.correct?'Las dos expresiones son verdaderas para estos valores. En la regla del problema hay disponibilidad y se cumple al menos una alternativa.':'Las dos expresiones son falsas para estos valores. No se cumplen los requisitos de la regla del problema.';
+    }
+    [logicGroupA,bInput,cInput].forEach(input=>input.addEventListener('change',renderLogicGroup));
+    $('#logic-g-reset').addEventListener('click',()=>{logicGroupA.checked=false;bInput.checked=false;cInput.checked=true;renderLogicGroup();});
+    renderLogicGroup();
+  }
   navigate();
 })();

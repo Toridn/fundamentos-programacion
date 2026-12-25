@@ -41,5 +41,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 10: Operadores relacionales y expresiones booleanas (explorador interactivo de comparaciones).
 - Capítulo 11: Estructuras condicionales simples y dobles (simulador de recorridos alternativos).
 - Capítulo 12: Estructuras condicionales anidadas (seguimiento interactivo de las decisiones paso a paso).
+- Capítulo 13: Operadores lógicos y condiciones compuestas (explorador de tablas de verdad y comparador de agrupación lógica).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

@@ -1,0 +1,172 @@
+<article class="view chapter" id="capitulo-13" data-view="capitulo-13" aria-labelledby="titulo-13">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 13</p><h1 id="titulo-13">Operadores lógicos y condiciones compuestas</h1><p class="intro">Combinar y negar condiciones, interpretar tablas de verdad y construir expresiones lógicas que representen correctamente las reglas de un problema.</p></header>
+
+<h2 id="c13-1">13.1. De las condiciones simples a las condiciones compuestas</h2>
+<p>Los operadores relacionales estudiados anteriormente permiten comparar valores y obtener un resultado lógico. Sin embargo, muchas decisiones dependen del cumplimiento de varios requisitos o de la ausencia de una determinada situación.</p>
+<p>Por ejemplo, para realizar el retiro de productos de una bodega, la cantidad solicitada debe ser mayor que cero y no debe superar el stock disponible. Podemos representar ambas comprobaciones con estructuras anidadas, como hicimos en el capítulo anterior, o combinar las condiciones cuando queremos obtener un único resultado lógico.</p>
+<p>Los <strong>operadores lógicos</strong> permiten realizar operaciones sobre valores booleanos. A partir de una o más expresiones que producen Verdadero o Falso, obtenemos un nuevo resultado del mismo tipo. Una <strong>condición compuesta</strong> combina condiciones mediante operadores lógicos o aplica una negación a una expresión.</p>
+<div class="example"><div class="syntax-anatomy operand-anatomy" aria-label="Cantidad mayor que cero y cantidad menor o igual que stock, combinadas con Y"><div><code>(cantidad &gt; 0)</code><span>Primera comparación</span></div><div><code>Y</code><span>Operador lógico</span></div><div><code>(cantidad &lt;= stock)</code><span>Segunda comparación</span></div></div><p>El resultado de cada comparación es lógico. El operador Y combina ambos resultados para determinar si se cumplen los dos requisitos.</p></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operador en PSeInt</th><th scope="col">Nombre</th><th scope="col">Qué representa</th></tr></thead><tbody><tr><td><code>Y</code> (o <code>&amp;</code>)</td><td>Conjunción</td><td>Se deben cumplir todas las condiciones conectadas por Y.</td></tr><tr><td><code>O</code> (o <code>|</code>)</td><td>Disyunción</td><td>Se debe cumplir al menos una de las condiciones conectadas por O.</td></tr><tr><td><code>NO</code> (o <code>~</code>)</td><td>Negación</td><td>Invierte el resultado lógico de una expresión.</td></tr></tbody></table></div>
+<p>En este manual utilizaremos las formas <code>Y</code>, <code>O</code> y <code>NO</code> para facilitar la lectura. Las otras notaciones están documentadas por PSeInt, aunque las convenciones admitidas pueden depender de la configuración del perfil.</p>
+
+<h2 id="c13-2">13.2. Operador lógico Y (conjunción)</h2>
+<p>El operador <code>Y</code> produce Verdadero solamente cuando los dos operandos son verdaderos. Si al menos uno de ellos es falso, el resultado de la operación es Falso.</p>
+<p>Utilizamos este operador cuando todos los requisitos son necesarios para obtener un determinado resultado. Por ejemplo, una persona puede solicitar un producto si hay unidades suficientes y dispone de un código de reserva válido. Cumplir solo uno de estos requisitos no es suficiente.</p>
+<h3>Tabla de verdad de Y</h3>
+<p>Una tabla de verdad muestra el resultado de una expresión lógica para todas las combinaciones posibles de sus operandos. En las siguientes tablas, A y B representan expresiones que pueden adoptar los valores Verdadero o Falso.</p>
+<div class="table-scroll"><table class="truth-table"><thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col"><code>A Y B</code></th></tr></thead><tbody><tr><td>Verdadero</td><td>Verdadero</td><td class="logic-true">Verdadero</td></tr><tr><td>Verdadero</td><td>Falso</td><td>Falso</td></tr><tr><td>Falso</td><td>Verdadero</td><td>Falso</td></tr><tr><td>Falso</td><td>Falso</td><td>Falso</td></tr></tbody></table></div>
+<h3>Ejemplo: verificar un retiro de bodega</h3>
+<p>Retomemos el ejemplo del capítulo anterior. Para retirar productos, la cantidad debe ser positiva y no puede superar el stock disponible. Suponemos que el stock inicial es un entero no negativo.</p>
+<pre><code class="language-pseint">Proceso RetiroBodega
+    Definir stock, cantidad Como Entero;
+
+    Escribir "Ingrese el stock disponible:";
+    Leer stock;
+    Escribir "Ingrese la cantidad a retirar:";
+    Leer cantidad;
+
+    Si (cantidad &gt; 0) Y (cantidad &lt;= stock) Entonces
+        stock &lt;- stock - cantidad;
+        Escribir "Retiro realizado.";
+    Sino
+        Escribir "No es posible realizar el retiro.";
+    FinSi
+
+    Escribir "Stock restante: ", stock;
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Stock</th><th scope="col">Cantidad</th><th scope="col">Cantidad &gt; 0</th><th scope="col">Cantidad &lt;= stock</th><th scope="col">Resultado de Y</th></tr></thead><tbody><tr><td>10</td><td>4</td><td>Verdadero</td><td>Verdadero</td><td>Verdadero</td></tr><tr><td>10</td><td>0</td><td>Falso</td><td>Verdadero</td><td>Falso</td></tr><tr><td>10</td><td>11</td><td>Verdadero</td><td>Falso</td><td>Falso</td></tr></tbody></table></div>
+<p>Esta estructura es útil cuando basta con una única respuesta de rechazo. Si necesitamos explicar específicamente si la cantidad es inválida o si falta stock, podríamos conservar las decisiones anidadas o realizar comprobaciones adicionales.</p>
+
+<h2 id="c13-3">13.3. Operador lógico O (disyunción)</h2>
+<p>El operador <code>O</code> produce Verdadero cuando al menos uno de los operandos es verdadero. El único caso que produce Falso es aquel en que ambos operandos son falsos.</p>
+<p>En programación, O tiene un significado inclusivo. No exige que se cumpla exactamente una condición: si se cumplen las dos, la expresión también es verdadera. Esto es importante porque, en el lenguaje cotidiano, la palabra «o» puede utilizarse en ocasiones para sugerir que debemos elegir solamente una de dos alternativas.</p>
+<h3>Tabla de verdad de O</h3>
+<div class="table-scroll"><table class="truth-table"><thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col"><code>A O B</code></th></tr></thead><tbody><tr><td>Verdadero</td><td>Verdadero</td><td class="logic-true">Verdadero</td></tr><tr><td>Verdadero</td><td>Falso</td><td class="logic-true">Verdadero</td></tr><tr><td>Falso</td><td>Verdadero</td><td class="logic-true">Verdadero</td></tr><tr><td>Falso</td><td>Falso</td><td>Falso</td></tr></tbody></table></div>
+<h3>Ejemplo: envío gratuito por dos posibles requisitos</h3>
+<p>Una tienda ficticia ofrece envío gratuito cuando el subtotal alcanza los $30.000 o el cliente tiene cinco compras anteriores como mínimo. Es suficiente cumplir cualquiera de los dos requisitos. Si cumple ambos, el envío sigue siendo gratuito; el beneficio no se aplica dos veces.</p>
+<pre><code class="language-pseint">Proceso EnvioGratuito
+    Definir subtotal, envio Como Real;
+    Definir compras Como Entero;
+
+    Escribir "Ingrese el subtotal:";
+    Leer subtotal;
+    Escribir "Ingrese el numero de compras anteriores:";
+    Leer compras;
+
+    Si (subtotal &gt;= 30000) O (compras &gt;= 5) Entonces
+        envio &lt;- 0;
+    Sino
+        envio &lt;- 3000;
+    FinSi
+
+    Escribir "Costo de envio: $", envio;
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Subtotal</th><th scope="col">Compras anteriores</th><th scope="col">Subtotal &gt;= 30000</th><th scope="col">Compras &gt;= 5</th><th scope="col">Envío</th></tr></thead><tbody><tr><td>$30.000</td><td>5</td><td>Verdadero</td><td>Verdadero</td><td>$0</td></tr><tr><td>$30.000</td><td>2</td><td>Verdadero</td><td>Falso</td><td>$0</td></tr><tr><td>$20.000</td><td>5</td><td>Falso</td><td>Verdadero</td><td>$0</td></tr><tr><td>$20.000</td><td>2</td><td>Falso</td><td>Falso</td><td>$3.000</td></tr></tbody></table></div>
+<p>Los montos y las cantidades de compras del ejemplo se suponen válidos y no negativos. El operador lógico determina si corresponde el beneficio, no valida por sí mismo todos los datos de entrada.</p>
+
+<h2 id="c13-4">13.4. Operador lógico NO (negación)</h2>
+<p>El operador <code>NO</code> invierte el valor lógico de su operando. A diferencia de Y y O, actúa sobre una sola expresión. Si la expresión es verdadera, su negación es falsa. Si la expresión es falsa, su negación es verdadera.</p>
+<div class="table-scroll"><table class="truth-table"><thead><tr><th scope="col">A</th><th scope="col"><code>NO A</code></th></tr></thead><tbody><tr><td>Verdadero</td><td>Falso</td></tr><tr><td>Falso</td><td class="logic-true">Verdadero</td></tr></tbody></table></div>
+<p>Podemos aplicar la negación a una comparación utilizando paréntesis para delimitar la expresión que queremos negar.</p>
+<div class="contrast"><div><h4>Expresión original</h4><div class="math-line">10 &gt;= 5 → Verdadero</div></div><div><h4>Expresión negada</h4><div class="math-line">NO (10 &gt;= 5) → Falso</div></div></div>
+<p>También podemos negar directamente una variable de tipo lógico. Por ejemplo, una aplicación de mantenimiento que almacena si una tarea está completada puede comprobar que continúa pendiente mediante <code>NO completada</code>.</p>
+<pre><code class="language-pseint">Proceso RevisarTarea
+    Definir completada Como Logico;
+
+    completada &lt;- Falso;
+
+    Si NO (completada) Entonces
+        Escribir "La tarea esta pendiente.";
+    Sino
+        Escribir "La tarea esta completada.";
+    FinSi
+FinProceso</code></pre>
+<p>En este ejemplo la variable <code>completada</code> contiene Falso y la expresión <code>NO (completada)</code> produce Verdadero. La negación no modifica el valor original de la variable: solo obtiene su valor lógico opuesto. Para modificarla tendríamos que asignar explícitamente un nuevo resultado.</p>
+
+<h2 id="c13-5">13.5. Comparar los resultados de los operadores lógicos</h2>
+<p>La elección del operador cambia el significado de una condición. No debemos elegir Y u O según la cantidad de comparaciones que tenga una expresión, sino según la relación que deben cumplir los requisitos.</p>
+<section class="simulator" aria-labelledby="logic-title" id="sim-logic">
+<p class="interactive-label">Recurso interactivo</p><h3 id="logic-title">Explorador de tablas de verdad</h3>
+<p>Cambia los valores lógicos de A y B. Observa simultáneamente los resultados de la conjunción, la disyunción y las negaciones. La fila resaltada corresponde a los valores seleccionados.</p>
+<div class="logic-selects"><div><label for="logic-a">Valor de A</label><select id="logic-a"><option value="true" selected>Verdadero</option><option value="false">Falso</option></select></div><div><label for="logic-b">Valor de B</label><select id="logic-b"><option value="true">Verdadero</option><option value="false" selected>Falso</option></select></div></div>
+<div class="logic-result-grid" aria-live="polite" aria-atomic="true"><div class="logic-result" id="logic-and-card"><code>A Y B</code><strong id="logic-and">Falso</strong><span>Ambas verdaderas</span></div><div class="logic-result is-true" id="logic-or-card"><code>A O B</code><strong id="logic-or">Verdadero</strong><span>Al menos una verdadera</span></div><div class="logic-result" id="logic-not-a-card"><code>NO (A)</code><strong id="logic-not-a">Falso</strong><span>Opuesto de A</span></div><div class="logic-result is-true" id="logic-not-b-card"><code>NO (B)</code><strong id="logic-not-b">Verdadero</strong><span>Opuesto de B</span></div></div>
+<div class="table-scroll"><table class="truth-table logic-live-table"><thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">A Y B</th><th scope="col">A O B</th></tr></thead><tbody><tr data-logic-row="true,true"><td>Verdadero</td><td>Verdadero</td><td>Verdadero</td><td>Verdadero</td></tr><tr data-logic-row="true,false" class="logic-current" aria-current="true"><td>Verdadero</td><td>Falso</td><td>Falso</td><td>Verdadero</td></tr><tr data-logic-row="false,true"><td>Falso</td><td>Verdadero</td><td>Falso</td><td>Verdadero</td></tr><tr data-logic-row="false,false"><td>Falso</td><td>Falso</td><td>Falso</td><td>Falso</td></tr></tbody></table></div>
+<div class="status" id="logic-explanation" aria-live="polite">Solo A es verdadera. Y produce Falso y O produce Verdadero.</div>
+<button type="button" class="reset-button" id="logic-reset">Restablecer valores</button>
+<p class="hint">Selecciona Verdadero en ambos valores para comprobar que O también es verdadero cuando se cumplen las dos condiciones. Luego selecciona Falso en ambos y observa las negaciones.</p>
+</section>
+
+<h2 id="c13-6">13.6. Condiciones de pertenencia a un rango</h2>
+<p>Una aplicación especialmente útil de los operadores lógicos es comprobar si un valor está dentro o fuera de un intervalo. Supongamos que un puntaje válido está comprendido entre 0 y 100, incluyendo ambos límites.</p>
+<p>Para estar dentro del rango, el puntaje debe ser mayor o igual que 0 y menor o igual que 100. En PSeInt escribimos cada comparación de manera completa.</p>
+<pre><code class="language-pseint">valido &lt;- (puntaje &gt;= 0) Y (puntaje &lt;= 100);</code></pre>
+<p>Si queremos identificar los valores que están fuera del rango, debemos comprobar si el puntaje es menor que 0 o mayor que 100. Es suficiente incumplir uno de los límites.</p>
+<pre><code class="language-pseint">fueraDeRango &lt;- (puntaje &lt; 0) O (puntaje &gt; 100);</code></pre>
+<p>En estos fragmentos suponemos que <code>puntaje</code> ya contiene un número y que <code>valido</code> y <code>fueraDeRango</code> fueron declaradas como variables de tipo Logico.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Puntaje</th><th scope="col">Dentro del rango</th><th scope="col">Fuera del rango</th></tr></thead><tbody><tr><td>-1</td><td>Falso</td><td>Verdadero</td></tr><tr><td>0</td><td>Verdadero</td><td>Falso</td></tr><tr><td>50</td><td>Verdadero</td><td>Falso</td></tr><tr><td>100</td><td>Verdadero</td><td>Falso</td></tr><tr><td>101</td><td>Falso</td><td>Verdadero</td></tr></tbody></table></div>
+<p>También podemos obtener el resultado de estar fuera del rango negando toda la expresión de pertenencia:</p>
+<pre><code class="language-pseint">fueraDeRango &lt;- NO ((puntaje &gt;= 0) Y (puntaje &lt;= 100));</code></pre>
+<p>Las dos formas de determinar si el puntaje está fuera del intervalo son equivalentes. Negar que se cumplen ambos límites significa que al menos uno de los límites no se cumple.</p>
+<div class="callout"><strong>Evita las comparaciones encadenadas.</strong> Una expresión como <code>0 &lt;= puntaje &lt;= 100</code> no es la forma apropiada de representar este intervalo en PSeInt. Cada parte debe ser una comparación completa, conectada mediante Y.</div>
+
+<h2 id="c13-7">13.7. Combinar varias condiciones: agrupación y paréntesis</h2>
+<p>Podemos formular expresiones que contienen más de dos condiciones y diferentes operadores. Al igual que ocurre con las operaciones aritméticas, las reglas de precedencia y la agrupación afectan la evaluación. Los paréntesis permiten expresar con claridad qué condiciones forman un grupo y sobre qué expresión actúa la negación.</p>
+<p>Como criterio de escritura, utilizaremos paréntesis alrededor de las comparaciones y de los grupos que se combinan mediante operadores diferentes. Así, la organización de la expresión queda explícita, sin depender de recordar una regla de precedencia del entorno.</p>
+<h3>Ejemplo: préstamo de una herramienta</h3>
+<p>Un taller permite prestar una herramienta únicamente si está disponible y, además, se cumple al menos una de estas alternativas: la persona tiene autorización o está acompañada por un responsable. Representaremos los tres datos mediante variables lógicas ya declaradas y con valores asignados.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Variable</th><th scope="col">Qué representa</th></tr></thead><tbody><tr><td><code>disponible</code></td><td>La herramienta está disponible.</td></tr><tr><td><code>autorizado</code></td><td>La persona cuenta con autorización.</td></tr><tr><td><code>acompanado</code></td><td>La persona está acompañada por un responsable.</td></tr></tbody></table></div>
+<pre><code class="language-pseint">Si disponible Y (autorizado O acompanado) Entonces
+    Escribir "Prestamo permitido.";
+Sino
+    Escribir "Prestamo no permitido.";
+FinSi</code></pre>
+<p>La disponibilidad es obligatoria. Dentro del paréntesis comprobamos si se cumple al menos una de las dos alternativas restantes. Comparémoslo con otra agrupación:</p>
+<div class="contrast"><div><h4>Regla correcta</h4><pre><code class="language-pseint">disponible Y (autorizado O acompanado)</code></pre><p>La disponibilidad se exige en todos los casos.</p></div><div><h4>Otra agrupación</h4><pre><code class="language-pseint">(disponible Y autorizado) O acompanado</code></pre><p>Estar acompañado por un responsable podría bastar incluso si la herramienta no está disponible.</p></div></div>
+<section class="simulator" id="sim-logic-group" aria-labelledby="logic-group-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="logic-group-title">¿Cómo cambia el resultado al mover los paréntesis?</h3>
+<p>Activa o desactiva los tres requisitos. Compara las dos expresiones y observa el resultado de cada grupo antes de obtener el resultado final.</p>
+<div class="logic-switches"><label for="logic-g-a"><input id="logic-g-a" type="checkbox"><span><strong>A · Herramienta disponible</strong><small id="logic-g-a-value">Falso</small></span></label><label for="logic-g-b"><input id="logic-g-b" type="checkbox"><span><strong>B · Persona autorizada</strong><small id="logic-g-b-value">Falso</small></span></label><label for="logic-g-c"><input id="logic-g-c" type="checkbox" checked><span><strong>C · Acompañada por un responsable</strong><small id="logic-g-c-value">Verdadero</small></span></label></div>
+<div class="logic-group-grid" aria-live="polite" aria-atomic="true">
+<div class="logic-group"><h4>A Y (B O C)</h4><span class="logic-group-caption">Regla del problema</span><dl><div><dt><code>B O C</code></dt><dd id="logic-g-bc">Verdadero</dd></div><div><dt>A Y resultado del grupo</dt><dd id="logic-g-correct" class="logic-final-value">Falso</dd></div></dl></div>
+<div class="logic-group"><h4>(A Y B) O C</h4><span class="logic-group-caption">Agrupación alternativa</span><dl><div><dt><code>A Y B</code></dt><dd id="logic-g-ab">Falso</dd></div><div><dt>Resultado del grupo O C</dt><dd id="logic-g-other" class="logic-final-value is-true">Verdadero</dd></div></dl></div>
+</div>
+<p class="status" id="logic-g-explanation" aria-live="polite">Las expresiones producen resultados diferentes. La agrupación alternativa permite el préstamo aunque la herramienta no está disponible.</p>
+<button type="button" class="reset-button" id="logic-g-reset">Restablecer valores</button>
+<p class="hint">Cuando A es falsa y C es verdadera, observa cómo la segunda expresión devuelve Verdadero sin exigir la disponibilidad. Que una expresión sea sintácticamente válida no significa que represente correctamente la regla.</p>
+</section>
+<p>Las dos expresiones utilizan las mismas variables y los mismos operadores, pero representan reglas distintas. Por ello, al combinar operadores no basta con identificar las condiciones: también debemos decidir cómo se relacionan y agrupan entre sí.</p>
+
+<h2 id="c13-8">13.8. ¿Cuándo conviene utilizar una condición compuesta?</h2>
+<p>Las condiciones compuestas pueden reducir el anidamiento cuando varias comprobaciones conducen a una misma acción. Consideremos estas dos maneras de comprobar si una cantidad es positiva y existe stock suficiente.</p>
+<div class="contrast"><div><h4>Condicionales anidadas</h4><pre><code class="language-pseint">Si cantidad &gt; 0 Entonces
+    Si cantidad &lt;= stock Entonces
+        Escribir "Retiro permitido.";
+    FinSi
+FinSi</code></pre></div><div><h4>Condición compuesta</h4><pre><code class="language-pseint">Si (cantidad &gt; 0) Y (cantidad &lt;= stock) Entonces
+    Escribir "Retiro permitido.";
+FinSi</code></pre></div></div>
+<p>Para los datos numéricos del ejemplo, ambas formas muestran el mensaje solamente cuando los dos requisitos se cumplen. Sin embargo, no todas las condicionales anidadas se pueden reemplazar directamente por una expresión lógica. Las estructuras anidadas resultan útiles si cada decisión tiene acciones propias, si necesitamos explicar el motivo del rechazo o si una comprobación solo puede realizarse después de confirmar un requisito previo.</p>
+<p>Por ejemplo, si necesitamos dividir por una variable, debemos asegurarnos de que su valor no sea cero <strong>antes</strong> de realizar la división. Una decisión exterior que compruebe el divisor y una operación situada dentro de su bloque verdadero separan explícitamente esos pasos. No conviene confiar en que un operador lógico impedirá evaluar una expresión potencialmente inválida: las reglas concretas de evaluación dependen del lenguaje y del entorno.</p>
+<p>La elección debe priorizar la corrección, la legibilidad y la correspondencia con las reglas del problema, no solo reducir la cantidad de líneas.</p>
+
+<h2 id="c13-9">13.9. Formular condiciones a partir de un enunciado</h2>
+<p>Para traducir una regla a una condición lógica, conviene identificar cada requisito individual y reconocer cuáles son obligatorios, cuáles representan alternativas y cuáles expresan una exclusión o negación.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Expresión del enunciado</th><th scope="col">Relación que debemos analizar</th><th scope="col">Operador habitual</th></tr></thead><tbody><tr><td>Se cumplen ambos requisitos; se cumplen todos.</td><td>Cada condición es necesaria.</td><td>Y</td></tr><tr><td>Se cumple al menos uno; basta con cualquiera.</td><td>Una o más condiciones son suficientes.</td><td>O</td></tr><tr><td>No se cumple; no está disponible.</td><td>Se comprueba el resultado opuesto.</td><td>NO</td></tr><tr><td>Está dentro de un intervalo.</td><td>Se cumplen ambos límites.</td><td>Y</td></tr><tr><td>Está fuera de un intervalo.</td><td>Se incumple al menos uno de los límites.</td><td>O, o negación del intervalo completo.</td></tr></tbody></table></div>
+<p>Estas expresiones son pistas para reconocer el significado, pero no deben traducirse mecánicamente. Por ejemplo, «exactamente una de dos opciones» no es equivalente a O, porque esta operación también devuelve Verdadero cuando ambas condiciones son verdaderas.</p>
+<p>Después de formular la condición, podemos elaborar una tabla de casos de prueba. En una expresión con dos condiciones binarias existen cuatro combinaciones. Comprobarlas ayuda a detectar si utilizamos un operador incorrecto. Cuando trabajamos con límites numéricos, también debemos probar los valores fronterizos, tal como vimos en capítulos anteriores.</p>
+
+<h2 id="c13-10">13.10. Errores frecuentes en las condiciones compuestas</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody>
+<tr><td>Usar Y cuando basta con cumplir un requisito.</td><td>Comprobar si las alternativas son suficientes por separado.</td></tr>
+<tr><td>Usar O cuando todos los requisitos son obligatorios.</td><td>Analizar qué sucede si una sola condición es verdadera.</td></tr>
+<tr><td>Interpretar O como una elección excluyente.</td><td>Recordar que O es verdadera también si ambas condiciones se cumplen.</td></tr>
+<tr><td>Escribir <code>dia = "sabado" O "domingo"</code>.</td><td>Formular ambas comparaciones completas: <code>(dia = "sabado") O (dia = "domingo")</code>.</td></tr>
+<tr><td>Utilizar O para representar la pertenencia a un rango.</td><td>Reconocer que ambos límites deben cumplirse a la vez.</td></tr>
+<tr><td>Negar solo una parte de una condición cuando se necesita negar el conjunto.</td><td>Delimitar la expresión completa mediante paréntesis.</td></tr>
+<tr><td>Mezclar Y y O sin analizar la agrupación.</td><td>Construir grupos explícitos de condiciones y comprobar casos relevantes.</td></tr>
+<tr><td>Confundir la evaluación de una condición con una acción.</td><td>Recordar que la expresión solo devuelve un valor lógico; la estructura condicional utiliza ese resultado.</td></tr>
+</tbody></table></div>
+<section class="summary" aria-labelledby="c13-resumen"><h2 id="c13-resumen">Síntesis del capítulo</h2><ul><li>Los operadores lógicos trabajan con expresiones booleanas y producen Verdadero o Falso.</li><li>Y exige que ambos operandos sean verdaderos; O exige que al menos uno sea verdadero.</li><li>NO invierte un valor lógico sin modificar automáticamente su origen.</li><li>Las tablas de verdad permiten comprobar todas las combinaciones de valores lógicos.</li><li>La pertenencia a un intervalo puede representarse con Y; estar fuera, con O o una negación del intervalo completo.</li><li>Los paréntesis permiten expresar con claridad cómo se agrupan las condiciones.</li><li>Las condiciones compuestas pueden simplificar determinadas estructuras anidadas, pero no las sustituyen en todos los casos.</li><li>Una condición debe representar el significado exacto del problema y comprobarse con casos relevantes.</li></ul></section>
+<section class="source-links" aria-labelledby="c13-fuentes"><h3 id="c13-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/index.php?page=pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: operadores lógicos y expresiones</a>.</p></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-12">← Capítulo 12 · Condicionales anidadas</a><a href="#inicio">Volver al índice →</a></nav>
+</article>
