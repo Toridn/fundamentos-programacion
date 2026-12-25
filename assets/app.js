@@ -268,5 +268,31 @@
     $('#io-reset').addEventListener('click',()=>{ioState=initialIOState();renderIO();$('#io-input').focus();});
     renderIO();
   }
+  // Preset arithmetic traces. No dynamic evaluation of user-defined code.
+  const precedenceSelect=$('#precedencia-caso');
+  const arithmeticExamples={
+    simple:[['2 + 3 * 4','Identificar la primera operación','La multiplicación tiene prioridad sobre la suma.'],['2 + 12','Resolver la multiplicación','3 * 4 = 12. Ahora queda una suma.'],['14','Resultado final','2 + 12 = 14.']],
+    parentheses:[['(2 + 3) * 4','Identificar la primera operación','El contenido de los paréntesis se evalúa primero.'],['5 * 4','Resolver el paréntesis','2 + 3 = 5. Ahora queda una multiplicación.'],['20','Resultado final','5 * 4 = 20.']],
+    nested:[['(10 - (2 + 3)) * 4','Identificar la primera operación','Comenzamos por el paréntesis más interno.'],['(10 - 5) * 4','Resolver el paréntesis interno','2 + 3 = 5.'],['5 * 4','Resolver el paréntesis exterior','10 - 5 = 5.'],['20','Resultado final','5 * 4 = 20.']],
+    average:[['(5 + 7) / 2','Identificar la primera operación','El paréntesis agrupa la suma de ambas notas.'],['12 / 2','Resolver la suma','5 + 7 = 12.'],['6','Resultado final','12 / 2 = 6.']],
+    division:[['20 / 5 * 2','Identificar la primera operación','División y multiplicación tienen la misma prioridad; comenzamos desde la izquierda.'],['4 * 2','Resolver la división','20 / 5 = 4.'],['8','Resultado final','4 * 2 = 8.']],
+    subtraction:[['18 - 6 - 2','Identificar la primera operación','Las restas tienen la misma prioridad; evaluamos desde la izquierda.'],['12 - 2','Resolver la primera resta','18 - 6 = 12.'],['10','Resultado final','12 - 2 = 10.']],
+    power:[['2 ^ 3 + 5','Identificar la primera operación','La potencia tiene prioridad sobre la suma.'],['8 + 5','Resolver la potencia','2 ^ 3 = 8.'],['13','Resultado final','8 + 5 = 13.']],
+    mod:[['17 MOD 5 + 4','Identificar la primera operación','El módulo tiene prioridad sobre la suma.'],['2 + 4','Resolver el módulo','17 MOD 5 = 2.'],['6','Resultado final','2 + 4 = 6.']]
+  };
+  let arithmeticStep=0;
+  function updatePrecedence(){
+    const frames=arithmeticExamples[precedenceSelect.value];
+    if(!frames)return;
+    const frame=frames[arithmeticStep],finished=arithmeticStep===frames.length-1;
+    $('#precedencia-expression').textContent=frame[0];
+    $('#precedencia-step').textContent=frame[1];
+    $('#precedencia-detail').textContent=frame[2];
+    $('#precedencia-next').disabled=finished;
+    $('#precedencia-next').textContent=finished?'Cálculo finalizado':'Siguiente paso';
+    $('#precedencia-status').classList.toggle('good',finished);
+    $('#precedencia-expression').parentElement.classList.toggle('complete',finished);
+  }
+  if(precedenceSelect){precedenceSelect.addEventListener('change',()=>{arithmeticStep=0;updatePrecedence();});$('#precedencia-next').addEventListener('click',()=>{if(arithmeticStep<arithmeticExamples[precedenceSelect.value].length-1){arithmeticStep++;updatePrecedence();}});$('#precedencia-reset').addEventListener('click',()=>{arithmeticStep=0;updatePrecedence();$('#precedencia-next').focus();});updatePrecedence();}
   navigate();
 })();

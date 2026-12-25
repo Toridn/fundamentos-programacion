@@ -1,0 +1,178 @@
+<article class="view chapter" id="capitulo-9" data-view="capitulo-9" aria-labelledby="titulo-9">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 9</p><h1 id="titulo-9">Operadores aritméticos y expresiones</h1><p class="intro">Transformar datos numéricos en resultados mediante operaciones, combinar expresiones y aplicar correctamente las reglas de precedencia.</p></header>
+<h2 id="c9-1">9.1. ¿Qué son los operadores?</h2>
+<p>Un operador es un símbolo o palabra del lenguaje de programación que indica una operación que debe realizarse sobre uno o más valores. Los valores que participan en una operación se conocen como <strong>operandos</strong>.</p>
+<p>Por ejemplo, en la operación 8 + 3, el símbolo + representa el operador de suma y los números 8 y 3 son sus operandos.</p>
+<div class="example"><div class="syntax-anatomy operand-anatomy" aria-label="Ocho y tres son los operandos; más es el operador"><div><code>8</code><span>Primer operando</span></div><div><code>+</code><span>Operador</span></div><div><code>3</code><span>Segundo operando</span></div></div><div class="math-line">8 + 3 = 11</div><p>El resultado de aplicar el operador a los operandos es 11.</p></div>
+<p>En programación, un operando puede ser un valor escrito directamente, una variable o el resultado de otra operación. Los operadores permitirán realizar cálculos, comparar valores y combinar condiciones. En este capítulo estudiaremos los operadores aritméticos; los demás se abordarán posteriormente.</p>
+<h2 id="c9-2">9.2. Operadores aritméticos en PSeInt</h2>
+<p>Los operadores aritméticos permiten efectuar operaciones matemáticas con datos numéricos. PSeInt dispone de los siguientes operadores:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operador</th><th scope="col">Operación</th><th scope="col">Ejemplo</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td><code>+</code></td><td>Suma</td><td><code>8 + 3</code></td><td>11</td></tr><tr><td><code>-</code></td><td>Resta</td><td><code>8 - 3</code></td><td>5</td></tr><tr><td><code>*</code></td><td>Multiplicación</td><td><code>8 * 3</code></td><td>24</td></tr><tr><td><code>/</code></td><td>División</td><td><code>8 / 2</code></td><td>4</td></tr><tr><td><code>^</code></td><td>Potenciación</td><td><code>2 ^ 3</code></td><td>8</td></tr><tr><td><code>MOD</code> o <code>%</code></td><td>Resto de la división entera (módulo)</td><td><code>17 MOD 5</code></td><td>2</td></tr></tbody></table></div>
+<p>Los símbolos utilizados pueden diferir de la notación matemática escrita habitualmente. Por ejemplo, en pseudocódigo utilizamos <code>*</code> para representar una multiplicación y <code>/</code> para una división, en lugar de los símbolos × y ÷.</p>
+<h3>Suma y resta</h3><p>La suma permite obtener el total de dos o más valores; la resta permite encontrar una diferencia o disminuir un valor en cierta cantidad.</p>
+<pre><code class="language-pseint">Proceso SumaYResta
+    Definir suma, diferencia Como Entero;
+    suma &lt;- 8 + 3;
+    diferencia &lt;- 8 - 3;
+
+    Escribir "Suma: ", suma;
+    Escribir "Diferencia: ", diferencia;
+FinProceso</code></pre>
+<div class="terminal-output">Suma: 11
+Diferencia: 5</div>
+<h3>Multiplicación</h3><p>La multiplicación permite, por ejemplo, calcular el valor total de varias unidades de un producto que poseen el mismo precio. En PSeInt es necesario escribir explícitamente el operador <code>*</code>; no basta con colocar valores o variables juntos.</p>
+<div class="math-line">1200 * 4 = 4800</div>
+<p>Si cada producto cuesta $1.200 y se compran cuatro unidades, el valor total es $4.800.</p>
+<h3>División</h3><p>La división permite repartir una cantidad, calcular razones o determinar cuántas veces un valor está contenido en otro. En una expresión numérica se representa mediante el operador <code>/</code>.</p>
+<div class="contrast"><div><h4>División con resultado entero</h4><div class="math-line">12 / 3 = 4</div></div><div><h4>División con resultado decimal</h4><div class="math-line">7 / 2 = 3.5</div></div></div>
+<p>Una división de dos números enteros puede producir un resultado que contiene decimales. Si necesitamos conservar esos decimales, es apropiado utilizar una variable de tipo <code>Real</code>, como en el siguiente ejemplo:</p>
+<pre><code class="language-pseint">Proceso Division
+    Definir resultado Como Real;
+    resultado &lt;- 7 / 2;
+    Escribir resultado;
+FinProceso</code></pre>
+<p>La salida corresponde a 3,5. Al escribir decimales directamente en el pseudocódigo seguimos utilizando el punto como separador.</p>
+<div class="callout"><strong>División por cero.</strong> No existe un resultado numérico definido para una división cuyo divisor es cero. Cuando un programa recibe datos que participan en una división, debemos considerar esta restricción. Más adelante aprenderemos a comprobarla mediante estructuras condicionales.</div>
+<h3>Potenciación</h3><p>Una potencia permite elevar una base a un exponente. En PSeInt se representa mediante el operador <code>^</code>.</p>
+<p>Por ejemplo, elevar 2 a la potencia 3 equivale, en este caso de exponente entero positivo, a multiplicar 2 por sí mismo tres veces:</p>
+<div class="math-line">2 ^ 3 = 2 * 2 * 2 = 8</div>
+<p>Podemos utilizar la potenciación, entre otras aplicaciones, para calcular el área de un cuadrado a partir de la medida de uno de sus lados:</p>
+<pre><code class="language-pseint">Proceso AreaCuadrado
+    Definir lado, area Como Real;
+    lado &lt;- 5;
+    area &lt;- lado ^ 2;
+    Escribir "Área: ", area;
+FinProceso</code></pre>
+<p>Si el lado mide 5 unidades, el área obtenida es 25 unidades cuadradas.</p>
+<h2 id="c9-3">9.3. El operador módulo (MOD)</h2>
+<p>El operador módulo permite obtener el resto de una división entera. En PSeInt puede escribirse como <code>MOD</code> o mediante el símbolo <code>%</code>. En esta guía utilizaremos la palabra <code>MOD</code> para que su significado resulte reconocible durante el aprendizaje.</p>
+<p>Supongamos que tenemos 17 productos que debemos organizar en grupos completos de 5 unidades. Podemos formar tres grupos de cinco productos y quedarán dos unidades sin agrupar.</p>
+<div class="example"><h3>División entera de 17 unidades en grupos de 5</h3><div class="mod-visual" role="img" aria-label="Tres grupos completos de cinco puntos y dos puntos sobrantes"><div class="mod-group"><div class="mod-dots"><b></b><b></b><b></b><b></b><b></b></div><span>Grupo 1</span></div><div class="mod-group"><div class="mod-dots"><b></b><b></b><b></b><b></b><b></b></div><span>Grupo 2</span></div><div class="mod-group"><div class="mod-dots"><b></b><b></b><b></b><b></b><b></b></div><span>Grupo 3</span></div><div class="mod-group remainder"><div class="mod-dots"><b></b><b></b></div><span>Resto: 2</span></div></div><div class="math-line">17 MOD 5 = 2</div><p>El resultado nos informa cuántas unidades quedan después de formar los grupos completos. No nos entrega el número de grupos.</p></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Expresión</th><th scope="col">Resto</th><th scope="col">Explicación</th></tr></thead><tbody><tr><td><code>10 MOD 3</code></td><td>1</td><td>10 se divide en tres grupos de 3 y sobra 1.</td></tr><tr><td><code>20 MOD 4</code></td><td>0</td><td>La división es exacta.</td></tr><tr><td><code>9 MOD 2</code></td><td>1</td><td>9 no es divisible exactamente por 2.</td></tr><tr><td><code>3 MOD 5</code></td><td>3</td><td>No es posible formar un grupo completo de 5 unidades.</td></tr></tbody></table></div>
+<p>Este operador será especialmente útil para identificar números pares e impares, comprobar divisibilidad o conocer qué cantidad sobra después de una distribución. En estas primeras prácticas utilizaremos cantidades enteras no negativas y divisores enteros positivos. Al igual que en una división, no utilizaremos cero como divisor.</p>
+<pre><code class="language-pseint">Proceso CalcularResto
+    Definir cantidad, resto Como Entero;
+    cantidad &lt;- 17;
+    resto &lt;- cantidad MOD 5;
+    Escribir "Unidades sobrantes: ", resto;
+FinProceso</code></pre>
+<div class="terminal-output">Unidades sobrantes: 2</div>
+<p>Aunque el símbolo <code>%</code> normalmente se utiliza para representar porcentajes en contextos cotidianos, en PSeInt es un operador de módulo. No debe confundirse con un cálculo de porcentajes.</p>
+<h2 id="c9-4">9.4. ¿Qué es una expresión aritmética?</h2>
+<p>Una expresión aritmética es una combinación de valores numéricos, variables y operadores que, al ser evaluada, produce un resultado numérico.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Expresión</th><th scope="col">Elementos</th><th scope="col">Qué permite calcular</th></tr></thead><tbody><tr><td><code>5 + 3</code></td><td>Dos valores y un operador.</td><td>Suma de los valores.</td></tr><tr><td><code>precio * cantidad</code></td><td>Dos variables y un operador.</td><td>Producto de sus valores actuales.</td></tr><tr><td><code>(nota1 + nota2) / 2</code></td><td>Variables, valor numérico y operadores.</td><td>Promedio de dos calificaciones.</td></tr><tr><td><code>total - 1000</code></td><td>Una variable, un valor y un operador.</td><td>Diferencia entre el total y 1.000.</td></tr></tbody></table></div>
+<p>Al evaluar una expresión, el computador realiza las operaciones correspondientes utilizando los valores actuales de los operandos. Si se utiliza una variable, la evaluación depende de su contenido en ese momento.</p>
+<h3>Ejecutar una operación no equivale a almacenar su resultado</h3><p>Podemos realizar una operación directamente como parte de una instrucción Escribir, o guardar su resultado en una variable para utilizarlo posteriormente.</p>
+<div class="contrast"><div><h4>Mostrar directamente</h4><pre><code class="language-pseint">Escribir 8 + 3;</code></pre><p>Evalúa la expresión y muestra 11. No establece una variable nueva con ese resultado.</p></div><div><h4>Calcular y almacenar</h4><pre><code class="language-pseint">Definir suma Como Entero;
+suma &lt;- 8 + 3;
+Escribir suma;</code></pre><p>Evalúa la expresión, almacena 11 en suma y utiliza esa variable para mostrarlo.</p></div></div>
+<p>Ambas formas producen el mismo valor visible, pero la segunda permite reutilizar el resultado en instrucciones posteriores.</p>
+<h2 id="c9-5">9.5. Asignación de resultados y actualización de variables</h2>
+<p>La instrucción de asignación que estudiamos en el capítulo 7 también permite almacenar el resultado de una expresión. PSeInt evalúa primero la expresión del lado derecho y posteriormente almacena el valor obtenido en la variable del lado izquierdo.</p>
+<div class="example"><div class="flow"><div class="flow-node"><p class="label">Expresión</p><strong>8 + 3</strong><span>Se evalúa primero</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node accent-bg"><p class="label">Resultado</p><strong>11</strong><span>Valor calculado</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node good"><p class="label">Variable</p><strong>11</strong><span>suma</span></div></div><pre><code class="language-pseint">suma &lt;- 8 + 3;</code></pre></div>
+<p>Incluso podemos realizar una operación utilizando el valor actual de la misma variable que posteriormente recibirá el resultado. Observemos el siguiente fragmento:</p>
+<pre><code class="language-pseint">Definir cantidad Como Entero;
+cantidad &lt;- 10;
+cantidad &lt;- cantidad + 2;</code></pre>
+<p>Al ejecutar la tercera línea, PSeInt obtiene el valor actual de cantidad (10), calcula 10 + 2 y almacena el resultado (12) en esa misma variable.</p>
+<div class="flow"><div class="flow-node"><p class="label">Valor anterior</p><strong>10</strong><span>cantidad</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node accent-bg"><p class="label">Operación</p><strong>10 + 2</strong><span>Evaluar el lado derecho</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node good"><p class="label">Nuevo valor</p><strong>12</strong><span>cantidad</span></div></div>
+<p>Esta instrucción no es una ecuación que deba resolverse matemáticamente. Es una actualización del valor almacenado. El valor anterior deja de ser el contenido de la variable cuando se completa la asignación.</p>
+<p>Este concepto será fundamental cuando estudiemos los contadores y acumuladores, pero por ahora lo utilizaremos para comprender cómo una operación puede modificar información almacenada.</p>
+<h2 id="c9-6">9.6. Jerarquía o precedencia de operadores</h2>
+<p>Cuando una expresión contiene varias operaciones, es necesario establecer en qué orden deben realizarse. La precedencia de operadores determina qué operaciones tienen prioridad sobre otras.</p>
+<p>Por ejemplo, consideremos la expresión:</p><div class="math-line">2 + 3 * 4</div>
+<p>Una persona podría sumar primero 2 + 3 y obtener 5, para posteriormente multiplicar por 4 y obtener 20. Sin embargo, según las reglas de precedencia, debemos realizar primero la multiplicación 3 * 4 y después la suma. El resultado es 14.</p>
+<div class="example"><h3>Orden de operaciones que utilizaremos</h3><ol class="steps precedence-list"><li><strong>Paréntesis:</strong> evaluar el contenido de los paréntesis más internos primero.</li><li><strong>Potencias:</strong> operador <code>^</code>.</li><li><strong>Multiplicación, división y módulo:</strong> operadores <code>*</code>, <code>/</code> y <code>MOD</code>.</li><li><strong>Suma y resta:</strong> operadores <code>+</code> y <code>-</code>.</li></ol></div>
+<p>La jerarquía de las operaciones matemáticas de PSeInt corresponde al orden habitual del álgebra. Cuando hay operaciones de multiplicación, división o módulo con la misma prioridad, o cuando tenemos una secuencia de sumas y restas, debemos considerar su orden de izquierda a derecha.</p>
+<p>Para potencias encadenadas o expresiones con signos negativos combinados con potencias, es preferible escribir explícitamente los paréntesis que expresen el orden deseado. Así evitamos depender de reglas de asociación que puedan dificultar la lectura de la solución.</p>
+<h3>Operaciones con la misma prioridad</h3>
+<div class="contrast"><div><h4>Multiplicación y división</h4><div class="math-line">20 / 5 * 2</div><p>Primero: 20 / 5 = 4.<br>Luego: 4 * 2 = 8.</p></div><div><h4>Suma y resta</h4><div class="math-line">18 - 6 - 2</div><p>Primero: 18 - 6 = 12.<br>Luego: 12 - 2 = 10.</p></div></div>
+<h2 id="c9-7">9.7. Uso de paréntesis</h2>
+<p>Los paréntesis permiten agrupar una parte de la expresión y modificar el orden en que se evalúan las operaciones. También ayudan a clarificar fórmulas cuando deseamos expresar explícitamente una relación matemática.</p>
+<div class="contrast"><div><h4>Sin paréntesis</h4><div class="math-line">2 + 3 * 4</div><p>2 + 12</p><p><strong>Resultado: 14</strong></p></div><div class="good"><h4>Con paréntesis</h4><div class="math-line">(2 + 3) * 4</div><p>5 * 4</p><p><strong>Resultado: 20</strong></p></div></div>
+<p>Las expresiones contienen los mismos números y operadores, pero el resultado cambia debido al orden en que se ejecutan las operaciones.</p>
+<h3>Paréntesis en fórmulas</h3><p>Imaginemos que necesitamos calcular el promedio de dos calificaciones. La fórmula corresponde a la suma de los valores dividida por dos.</p>
+<div class="contrast"><div class="bad"><h4>Expresión incorrecta para el promedio</h4><div class="math-line">5 + 7 / 2</div><p>Primero se divide 7 por 2 y después se suma 5. El resultado es 8,5.</p></div><div class="good"><h4>Expresión correcta</h4><div class="math-line">(5 + 7) / 2</div><p>Primero se suman las dos calificaciones y después se divide el resultado por 2. El promedio es 6.</p></div></div>
+<p>Una expresión sintácticamente válida puede generar un resultado equivocado. Por esta razón, debemos verificar que las agrupaciones representen correctamente la fórmula que se necesita.</p>
+<div class="simulator" id="sim-precedencia" aria-labelledby="precedencia-title"><p class="interactive-label">Recurso interactivo</p><h3 id="precedencia-title">Visualizador del orden de las operaciones</h3><p>Selecciona una expresión y avanza paso a paso. Observa qué operación tiene prioridad y cómo cambia la expresión en cada etapa.</p><div class="test-select"><label for="precedencia-caso">Expresión aritmética</label><select id="precedencia-caso"><option value="simple">2 + 3 * 4</option><option value="parentheses">(2 + 3) * 4</option><option value="nested">(10 - (2 + 3)) * 4</option><option value="average">(5 + 7) / 2</option><option value="division">20 / 5 * 2</option><option value="subtraction">18 - 6 - 2</option><option value="power">2 ^ 3 + 5</option><option value="mod">17 MOD 5 + 4</option></select></div><div class="expression-stage"><p class="label">Expresión actual</p><output id="precedencia-expression" class="expression-value" aria-live="polite">2 + 3 * 4</output></div><div class="status" id="precedencia-status" aria-live="polite"><strong id="precedencia-step">Identificar la primera operación</strong><br><span id="precedencia-detail">La multiplicación tiene prioridad sobre la suma.</span></div><div class="trace-controls"><button type="button" class="primary-button trace-button" id="precedencia-next">Siguiente paso</button><button type="button" class="reset-button" id="precedencia-reset">Reiniciar</button></div><p class="hint">Cada ejemplo sigue una secuencia de cálculo previamente definida para explicar las reglas de precedencia. No se evalúa código arbitrario.</p></div>
+<h2 id="c9-8">9.8. Construcción de expresiones a partir de problemas</h2>
+<p>Para construir una expresión aritmética no basta con reconocer los operadores disponibles. Debemos comprender la relación matemática que establece el problema y expresarla correctamente en pseudocódigo.</p>
+<h3>Ejemplo 1. Cálculo del área de un rectángulo</h3>
+<p>Si necesitamos calcular el área de un rectángulo, debemos obtener la medida de su base y altura, multiplicarlas y almacenar el resultado.</p>
+<pre><code class="language-pseint">Proceso AreaRectangulo
+    Definir base, altura, area Como Real;
+
+    Escribir "Ingrese la base del rectángulo:";
+    Leer base;
+
+    Escribir "Ingrese la altura del rectángulo:";
+    Leer altura;
+
+    area &lt;- base * altura;
+
+    Escribir "Área: ", area;
+FinProceso</code></pre>
+<p>Si las medidas ingresadas son 8 y 5, la expresión produce un área de 40 unidades cuadradas. Elegimos variables de tipo Real porque las medidas pueden contener decimales.</p>
+<h3>Ejemplo 2. Promedio de tres calificaciones</h3>
+<p>Para calcular el promedio de tres notas, primero debemos sumar las calificaciones y posteriormente dividir esa suma por el número de notas.</p>
+<pre><code class="language-pseint">Proceso PromedioNotas
+    Definir nota1, nota2, nota3, promedio Como Real;
+
+    Escribir "Ingrese la primera nota:";
+    Leer nota1;
+
+    Escribir "Ingrese la segunda nota:";
+    Leer nota2;
+
+    Escribir "Ingrese la tercera nota:";
+    Leer nota3;
+
+    promedio &lt;- (nota1 + nota2 + nota3) / 3;
+
+    Escribir "Promedio: ", promedio;
+FinProceso</code></pre>
+<p>Los paréntesis son necesarios para expresar que la división se aplica a la suma de todas las calificaciones y no solamente a la tercera nota.</p>
+<h3>Ejemplo 3. Cálculo de un porcentaje</h3>
+<p>Una tienda necesita calcular un descuento del 20 % sobre el precio de un producto. Para ello, debemos convertir el porcentaje a su representación decimal o dividirlo por cien dentro de la expresión.</p>
+<div class="math-line">Descuento = Precio * Porcentaje / 100</div>
+<p>Podemos escribir la expresión como <code>precio * 20 / 100</code> o como <code>precio * 0.20</code>. Ambas representan el mismo cálculo.</p>
+<pre><code class="language-pseint">Proceso DescuentoProducto
+    Definir precio, descuento, precioFinal Como Real;
+
+    Escribir "Ingrese el precio del producto:";
+    Leer precio;
+
+    descuento &lt;- precio * 20 / 100;
+    precioFinal &lt;- precio - descuento;
+
+    Escribir "Precio original: $", precio;
+    Escribir "Descuento: $", descuento;
+    Escribir "Precio final: $", precioFinal;
+FinProceso</code></pre>
+<p>Si el precio es 15.000, el descuento corresponde a 3.000 y el precio final es 12.000. Este programa aplica siempre el porcentaje indicado, ya que el enunciado no establece condiciones para el descuento. Más adelante aprenderemos a aplicar operaciones solamente cuando se cumplan determinadas condiciones.</p>
+<h2 id="c9-9">9.9. Dividir una expresión en cálculos intermedios</h2>
+<p>Una expresión puede escribirse de manera compacta o dividirse en varias operaciones utilizando variables intermedias. Cuando una fórmula es extensa o presenta distintas etapas, separar las operaciones puede facilitar su lectura y comprobación.</p>
+<p>Por ejemplo, para calcular el monto total de una compra con un descuento fijo del 10 % podríamos escribir una única expresión:</p>
+<pre><code class="language-pseint">total &lt;- precio * cantidad - (precio * cantidad * 10 / 100);</code></pre>
+<p>También podemos dividir el cálculo en etapas:</p><pre><code class="language-pseint">subtotal &lt;- precio * cantidad;
+descuento &lt;- subtotal * 10 / 100;
+total &lt;- subtotal - descuento;</code></pre>
+<p>En ambos fragmentos se supone que las variables ya fueron declaradas con tipos adecuados y que las variables de entrada tienen valores asignados. El segundo procedimiento permite reconocer el subtotal, el descuento y el total de manera individual. Esto facilita comprobar los cálculos y reutilizar cualquiera de esos resultados.</p>
+<p>El objetivo no debe ser escribir la menor cantidad posible de líneas, sino construir una solución correcta, clara y fácil de mantener.</p>
+<h2 id="c9-10">9.10. Selección del tipo de dato para un resultado</h2>
+<p>Al utilizar operadores aritméticos debemos considerar tanto los tipos de los operandos como el tipo de la variable en la que se almacenará el resultado.</p>
+<p>Si una operación puede producir una parte decimal, es recomendable que la variable de resultado permita conservarla.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operación</th><th scope="col">Resultado posible</th><th scope="col">Tipo sugerido</th></tr></thead><tbody><tr><td>Cantidad de unidades + cantidad de unidades</td><td>17</td><td>Entero</td></tr><tr><td>Precio unitario × cantidad</td><td>2500.50</td><td>Real si el precio puede contener decimales.</td></tr><tr><td>Suma de calificaciones / cantidad</td><td>5.75</td><td>Real</td></tr><tr><td>Resto de una división de enteros</td><td>2</td><td>Entero</td></tr><tr><td>Conversión de una medida a otra unidad</td><td>0.75</td><td>Real si admite fracciones.</td></tr></tbody></table></div>
+<p>Este análisis es parte del diseño de la solución. No debemos esperar a que aparezca un resultado incorrecto para decidir qué tipo de variable necesitamos.</p>
+<h2 id="c9-11">9.11. Comprobación de cálculos</h2>
+<p>Una solución que incluye una fórmula debe comprobarse mediante valores conocidos. Antes de ejecutar el programa podemos realizar manualmente el cálculo y establecer el resultado esperado. Luego podremos comparar el resultado generado por el algoritmo.</p>
+<p>Supongamos que revisamos el promedio de tres calificaciones:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Notas ingresadas</th><th scope="col">Cálculo esperado</th><th scope="col">Resultado esperado</th></tr></thead><tbody><tr><td>5,0; 6,0; 7,0</td><td>(5 + 6 + 7) / 3</td><td>6</td></tr><tr><td>4,0; 4,0; 4,0</td><td>(4 + 4 + 4) / 3</td><td>4</td></tr><tr><td>3,0; 4,0; 5,0</td><td>(3 + 4 + 5) / 3</td><td>4</td></tr><tr><td>5,0; 5,0; 6,5</td><td>(5 + 5 + 6.5) / 3</td><td>5,5</td></tr></tbody></table></div>
+<p>Estos casos no prueban todas las situaciones posibles, pero ayudan a detectar errores de fórmula, de precedencia o de representación del resultado. Si alguna de las pruebas no coincide con el resultado previsto, podemos recorrer las instrucciones paso a paso para reconocer en qué etapa se produce la diferencia.</p>
+<h2 id="c9-12">9.12. Errores frecuentes al utilizar operadores aritméticos</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody><tr><td>Utilizar × en lugar de <code>*</code>, o ÷ en lugar de <code>/</code>.</td><td>Utilizar los operadores propios del pseudolenguaje.</td></tr><tr><td>Confundir <code>MOD</code> con una división o un porcentaje.</td><td>Recordar que obtiene el resto de la división entera.</td></tr><tr><td>No considerar la precedencia de los operadores.</td><td>Evaluar las expresiones siguiendo su jerarquía y utilizar paréntesis cuando corresponda.</td></tr><tr><td>Omitir paréntesis necesarios en una fórmula.</td><td>Comprobar que la agrupación corresponda a la relación matemática del problema.</td></tr><tr><td>Utilizar una variable antes de obtener su valor.</td><td>Declarar y asignar o leer los datos que participan en el cálculo.</td></tr><tr><td>Perder la parte decimal del resultado.</td><td>Elegir Real cuando el resultado pueda contener decimales.</td></tr><tr><td>Dividir por cero.</td><td>Reconocer esta restricción en el diseño y aprender a comprobarla mediante decisiones.</td></tr><tr><td>Actualizar una variable sin conservar un dato que se necesitará más adelante.</td><td>Usar una variable adicional cuando corresponda conservar el valor anterior.</td></tr></tbody></table></div>
+<p>Al dominar las expresiones aritméticas podremos transformar la información de entrada en resultados útiles. En los capítulos siguientes aprenderemos a comparar esos valores y tomar decisiones a partir de ellos.</p>
+<section class="summary" aria-labelledby="c9-resumen"><h2 id="c9-resumen">Síntesis del capítulo</h2><ul><li>Los operadores aritméticos realizan operaciones matemáticas sobre valores numéricos.</li><li>PSeInt utiliza +, -, *, /, ^ y MOD o % para las operaciones estudiadas.</li><li>Una expresión permite combinar valores, variables y operadores para producir un resultado.</li><li>El operador MOD entrega el resto de la división entera.</li><li>La asignación evalúa primero la expresión del lado derecho y después almacena el resultado.</li><li>La precedencia y los paréntesis determinan el orden de las operaciones.</li><li>Dividir cálculos complejos en etapas puede mejorar la claridad de una solución.</li><li>Debemos elegir el tipo adecuado y comprobar los resultados utilizando valores conocidos.</li></ul></section>
+<section class="source-links" aria-labelledby="c9-fuentes"><h3 id="c9-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/index.php?page=pseudocodigo.php" target="_blank" rel="noopener noreferrer">Pseudocódigo: operadores algebraicos, expresiones y jerarquía</a>.</p></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-8">← Capítulo 8 · Entrada y salida</a><a href="#inicio">Volver al índice →</a></nav>
+</article>
