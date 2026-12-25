@@ -14,7 +14,7 @@ También se puede abrir el archivo `index.html` en un navegador directamente. No
 - `template.html`: estructura, portada y navegación del manual.
 - `assets/styles.css`: presentación, adaptación móvil, tema oscuro y estilos de impresión.
 - `assets/app.js`: navegación, buscador, copia de código y simuladores.
-- `build.py`: genera el `index.html` publicado a partir de la plantilla y los capítulos.
+- `build.py`: genera el `index.html` publicado a partir de la plantilla y los capítulos, y versiona los recursos CSS y JavaScript según su contenido para evitar cargar versiones desactualizadas.
 - `index.html`: libro digital listo para publicar, generado a partir de los archivos anteriores.
 
 ## Modificar el manual
