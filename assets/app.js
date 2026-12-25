@@ -176,5 +176,25 @@
     $('#pseint-trace-reset').addEventListener('click',()=>{traceStep=0;updateTrace();traceNext.focus();});
     updateTrace();
   }
+  // Type explorer: literal representations are not inferred from visual appearance alone.
+  const typeSelector=$('#tipo-caso');
+  const typeExamples={
+    'integer': {literal:'25',name:'Entero',explanation:'Es un número sin parte decimal.',use:'Contar unidades o realizar cálculos aritméticos.'},
+    'numeric-text': {literal:'"25"',name:'Caracter',explanation:'Las comillas delimitan texto compuesto por los dígitos 2 y 5; no es una representación numérica.',use:'Conservar una referencia textual o un código.'},
+    'decimal': {literal:'5.8',name:'Real',explanation:'Es un valor numérico con parte decimal. En el pseudocódigo se utiliza el punto como separador decimal.',use:'Almacenar calificaciones, mediciones o resultados fraccionarios.'},
+    'name': {literal:'"Camila"',name:'Caracter',explanation:'Las comillas delimitan una cadena de caracteres.',use:'Almacenar un nombre o un mensaje.'},
+    'identifier': {literal:'"00125"',name:'Caracter',explanation:'El contenido es texto y conserva los ceros iniciales.',use:'Representar un identificador cuyo formato debe mantenerse.'},
+    'boolean': {literal:'Verdadero',name:'Logico',explanation:'Sin comillas, representa uno de los dos valores de verdad del tipo lógico.',use:'Representar si un estado o una condición se cumple.'},
+    'boolean-text': {literal:'"Verdadero"',name:'Caracter',explanation:'Las comillas hacen que el valor sea texto, aunque su contenido coincida con el nombre de un valor lógico.',use:'Mostrar o almacenar una palabra como texto.'}
+  };
+  function updateTypeExplorer() {
+    const selected=typeExamples[typeSelector.value];
+    if(!selected)return;
+    $('#tipo-representacion').textContent=selected.literal;
+    $('#tipo-nombre').textContent=selected.name;
+    $('#tipo-explicacion').textContent=selected.explanation;
+    $('#tipo-uso').textContent=selected.use;
+  }
+  if(typeSelector){typeSelector.addEventListener('change',updateTypeExplorer);$('#tipo-reinicio').addEventListener('click',()=>{typeSelector.value='integer';updateTypeExplorer();typeSelector.focus();});updateTypeExplorer();}
   navigate();
 })();
