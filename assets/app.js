@@ -104,10 +104,10 @@
     const wrap=document.createElement('div'); wrap.className='code-wrap';pre.replaceWith(wrap);wrap.appendChild(pre);
     const button=document.createElement('button');button.className='copy-code';button.type='button';button.textContent='Copiar';button.setAttribute('aria-label','Copiar código');wrap.appendChild(button);
     // Basic local syntax highlighting for Python; textContent is used to prevent markup injection.
-    if(code.classList.contains('language-python')){
-      const regex=/(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:print|input|int|float|str|bool|if|elif|else|for|while|def|return|in|True|False|None)\b|\b\d+(?:\.\d+)?\b)/g;
+    if(code.classList.contains('language-python')||code.classList.contains('language-pseint')){
+      const regex=code.classList.contains('language-pseint')?/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|\b(?:Proceso|FinProceso|Escribir|Definir|Como|Leer|Entero|Real|Caracter|Logico|Si|Entonces|SiNo|FinSi|Para|FinPara|Mientras|FinMientras|Repetir|Hasta|Que)\b|\b\d+(?:\.\d+)?\b)/gi:/(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:print|input|int|float|str|bool|if|elif|else|for|while|def|return|in|True|False|None)\b|\b\d+(?:\.\d+)?\b)/g;
       const fragment=document.createDocumentFragment();let last=0;
-      for(const m of original.matchAll(regex)){fragment.append(document.createTextNode(original.slice(last,m.index)));const span=document.createElement('span');span.className=m[0].startsWith('#')?'syntax-comment':/^['"]/.test(m[0])?'syntax-string':/^\d/.test(m[0])?'syntax-number':'syntax-keyword';span.textContent=m[0];fragment.append(span);last=m.index+m[0].length;}fragment.append(document.createTextNode(original.slice(last)));code.replaceChildren(fragment);
+      for(const m of original.matchAll(regex)){fragment.append(document.createTextNode(original.slice(last,m.index)));const span=document.createElement('span');span.className=(m[0].startsWith('#')||m[0].startsWith('//'))?'syntax-comment':/^['"]/.test(m[0])?'syntax-string':/^\d/.test(m[0])?'syntax-number':'syntax-keyword';span.textContent=m[0];fragment.append(span);last=m.index+m[0].length;}fragment.append(document.createTextNode(original.slice(last)));code.replaceChildren(fragment);
     }
     button.addEventListener('click',async()=>{
       try { if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(original);else throw Error('Clipboard unavailable');button.textContent='Copiado'; }
@@ -144,5 +144,37 @@
     $('#reserva-resultado').textContent=result.valid?money(result.total):'Reserva no válida.';
   }
   if(reservation){reservation.addEventListener('change',updateReservation);$('#reserva-reset').addEventListener('click',()=>{reservation.value='3';updateReservation();});updateReservation();}
+  // A fixed PSeInt example: make the order of execution visible.
+  const traceNext=$('#pseint-trace-next');
+  const traceFrames=[
+    {label:'Preparado para ejecutar',detail:'El proceso todavía no se ha iniciado.',lines:[]},
+    {label:'Paso 1 · Inicio del proceso',detail:'Proceso Bienvenida identifica el inicio del algoritmo.',lines:[]},
+    {label:'Paso 2 · Primera instrucción',detail:'Escribir muestra el primer mensaje.',lines:['Bienvenido al programa']},
+    {label:'Paso 3 · Segunda instrucción',detail:'Escribir muestra el segundo mensaje sin cambiar el anterior.',lines:['Bienvenido al programa','Estamos aprendiendo a programar']},
+    {label:'Paso 4 · Fin del proceso',detail:'El algoritmo ha terminado y no quedan instrucciones por ejecutar.',lines:['Bienvenido al programa','Estamos aprendiendo a programar']}
+  ];
+  let traceStep=0;
+  function updateTrace() {
+    const frame=traceFrames[traceStep];
+    $('#pseint-trace-step').textContent=frame.label;
+    $('#pseint-trace-detail').textContent=frame.detail;
+    $$('.trace-line[data-step]').forEach(line=>{
+      const active=Number(line.dataset.step)===traceStep;
+      line.classList.toggle('current',active);
+      if(active)line.setAttribute('aria-current','step');else line.removeAttribute('aria-current');
+    });
+    const output=$('#pseint-trace-output');
+    output.replaceChildren();
+    if(!frame.lines.length){const placeholder=document.createElement('span');placeholder.className='terminal-placeholder';placeholder.textContent='Todavía no hay mensajes.';output.append(placeholder);}
+    else output.textContent=frame.lines.join('\n');
+    traceNext.disabled=traceStep===traceFrames.length-1;
+    traceNext.textContent=traceNext.disabled?'Ejecución finalizada':'Siguiente paso';
+    $('#pseint-trace-status').classList.toggle('good',traceNext.disabled);
+  }
+  if(traceNext){
+    traceNext.addEventListener('click',()=>{if(traceStep<traceFrames.length-1){traceStep++;updateTrace();}});
+    $('#pseint-trace-reset').addEventListener('click',()=>{traceStep=0;updateTrace();traceNext.focus();});
+    updateTrace();
+  }
   navigate();
 })();

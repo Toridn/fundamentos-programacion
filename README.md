@@ -27,11 +27,12 @@ También se puede abrir el archivo `index.html` en un navegador directamente. No
 
 Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (root)`. El sitio no requiere compilación remota.
 
-## Alcance de la primera versión
+## Capítulos publicados
 
 - Capítulo 1: Introducción a la programación.
 - Capítulo 2: Algoritmos (simulador de promedio).
 - Capítulo 3: Pensamiento computacional (simulador de descuentos).
 - Capítulo 4: Metodología para la resolución de problemas (simulador de casos de prueba).
+- Capítulo 5: Introducción a PSeInt (simulador de ejecución paso a paso).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.
