@@ -32,5 +32,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 1: Introducción a la programación.
 - Capítulo 2: Algoritmos (simulador de promedio).
 - Capítulo 3: Pensamiento computacional (simulador de descuentos).
+- Capítulo 4: Metodología para la resolución de problemas (simulador de casos de prueba).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

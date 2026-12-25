@@ -125,5 +125,24 @@
   const money=n=>'$'+n.toLocaleString('es-CL',{maximumFractionDigits:0});
   function updateDiscount(){const original=Number(price.value);const qualifies=original>=20000;const discount=qualifies?original*.1:0;$('#precio-out').textContent=money(original);$('#precio-original').textContent=money(original);$('#descuento-out').textContent=money(discount);$('#precio-final').textContent=money(original-discount);$('#descuento-condition').textContent=qualifies?'Cumple la condición':'No cumple la condición';$('#descuento-message').textContent=qualifies?'Se aplica un descuento del 10 %.':'Se mantiene el precio original.';$('#descuento-status').classList.toggle('good',qualifies);}
   if(price){price.addEventListener('input',updateDiscount);$('#descuento-reset').addEventListener('click',()=>{price.value=28000;updateDiscount();});updateDiscount();}
+  // Case testing: distinguish validation from the calculation itself.
+  const reservation=$('#reserva-caso');
+  function reservationResult(hours) {
+    const valid=Number.isInteger(hours)&&hours>=1&&hours<=6;
+    return {valid,total:valid?hours*2500+1000:null,
+      reason:!Number.isInteger(hours)?'La cantidad de horas debe ser un número entero.':hours<1?'La duración es inferior al mínimo de 1 hora.':hours>6?'La duración supera el máximo de 6 horas.':`${hours} es un número entero entre 1 y 6.`};
+  }
+  function updateReservation() {
+    const hours=Number(reservation.value);
+    const result=reservationResult(hours);
+    $('#reserva-condition').textContent=result.valid?'Duración válida':'Duración no válida';
+    $('#reserva-reason').textContent=result.reason;
+    $('#reserva-status').classList.toggle('good',result.valid);
+    $('#reserva-status').classList.toggle('bad',!result.valid);
+    $('#reserva-formula').textContent=result.valid?`(${hours} × $2.500) + $1.000`:'No se realiza el cálculo';
+    $('#reserva-resultado-label').textContent=result.valid?'Importe total: ':'Resultado: ';
+    $('#reserva-resultado').textContent=result.valid?money(result.total):'Reserva no válida.';
+  }
+  if(reservation){reservation.addEventListener('change',updateReservation);$('#reserva-reset').addEventListener('click',()=>{reservation.value='3';updateReservation();});updateReservation();}
   navigate();
 })();
