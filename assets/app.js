@@ -228,5 +228,45 @@
     $('#variables-status').classList.toggle('good',variablesNext.disabled);
   }
   if(variablesNext){variablesNext.addEventListener('click',()=>{if(variablesStep<variableFrames.length-1){variablesStep++;updateVariablesTrace();}});$('#variables-reset').addEventListener('click',()=>{variablesStep=0;updateVariablesTrace();variablesNext.focus();});updateVariablesTrace();}
+  // Fixed interactive example for Leer/Escribir; no arbitrary code execution or network use.
+  const ioForm=$('#io-form');
+  const initialIOState=()=>({stage:0,name:null,number:null,lines:['Ingrese su nombre:']});
+  function advanceIO(state,raw){
+    const value=raw.trim();
+    if(state.stage===0){
+      if(!value)return {error:'Ingresa un nombre para esta demostración.'};
+      if(value.length>60)return {error:'Utiliza un nombre de hasta 60 caracteres en esta demostración.'};
+      return {state:{stage:1,name:value,number:null,lines:[...state.lines,'› '+value,'Ingrese su número favorito (entero):']}};
+    }
+    if(state.stage===1){
+      if(!/^[+-]?\d+$/.test(value)||!Number.isSafeInteger(Number(value))||Math.abs(Number(value))>999999)return {error:'Para esta demostración, ingresa un número entero entre −999999 y 999999.'};
+      const number=Number(value);
+      return {state:{stage:2,name:state.name,number,lines:[...state.lines,'› '+value,'Hola, '+state.name+'.','Tu número favorito es '+number+'.']}};
+    }
+    return {state};
+  }
+  let ioState=initialIOState();
+  function renderIO(){
+    const waitingName=ioState.stage===0,waitingNumber=ioState.stage===1,done=ioState.stage===2;
+    $('#io-instruction').textContent=waitingName?'Leer nombre;':waitingNumber?'Leer numeroFavorito;':'FinProceso';
+    $('#io-nombre').textContent=ioState.name===null?'—':ioState.name;
+    $('#io-numero').textContent=ioState.number===null?'—':String(ioState.number);
+    $('#io-nombre-state').textContent=ioState.name===null?'Esperando dato':'Valor almacenado';
+    $('#io-numero-state').textContent=waitingName?'Sin asignación explícita':waitingNumber?'Esperando dato':'Valor almacenado';
+    $('#io-nombre-cell').classList.toggle('got-value',ioState.name!==null);$('#io-numero-cell').classList.toggle('got-value',ioState.number!==null);
+    const output=$('#io-console');output.textContent=ioState.lines.join('\n');output.scrollTop=output.scrollHeight;
+    $('#io-status-title').textContent=done?'Ejecución finalizada':'Esperando el dato';
+    $('#io-status-detail').textContent=done?'El algoritmo utilizó los valores almacenados para construir los mensajes.':waitingName?'Leer nombre detiene temporalmente la ejecución hasta recibir el texto.':'Leer numeroFavorito espera un número entero; el nombre ya está almacenado.';
+    $('#io-status').classList.toggle('good',done);
+    ioForm.hidden=done;
+    const input=$('#io-input');input.value='';input.removeAttribute('aria-invalid');input.placeholder=waitingName?'Ejemplo: Camila':'Número entero de −999999 a 999999';input.maxLength=waitingName?60:7;
+    $('#io-input-label').textContent=waitingName?'Nombre':'Número favorito (entero)';
+    $('#io-input-feedback').textContent='';
+  }
+  if(ioForm){
+    ioForm.addEventListener('submit',event=>{event.preventDefault();const input=$('#io-input');const result=advanceIO(ioState,input.value);if(result.error){input.setAttribute('aria-invalid','true');$('#io-input-feedback').textContent=result.error;input.focus();return;}ioState=result.state;renderIO();if(ioState.stage!==2)input.focus();else $('#io-reset').focus();});
+    $('#io-reset').addEventListener('click',()=>{ioState=initialIOState();renderIO();$('#io-input').focus();});
+    renderIO();
+  }
   navigate();
 })();

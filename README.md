@@ -36,5 +36,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 5: Introducción a PSeInt (simulador de ejecución paso a paso).
 - Capítulo 6: Datos, variables, constantes y tipos de datos (explorador de tipos y representación de valores).
 - Capítulo 7: Declaración y asignación de variables (visualizador de memoria paso a paso).
+- Capítulo 8: Entrada y salida de información (simulador interactivo de consola y lectura).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

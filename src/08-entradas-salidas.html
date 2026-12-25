@@ -1,0 +1,170 @@
+<article class="view chapter" id="capitulo-8" data-view="capitulo-8" aria-labelledby="titulo-8">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 8</p><h1 id="titulo-8">Entrada y salida de información</h1><p class="intro">Aprender a solicitar datos, almacenarlos en variables y mostrar mensajes y resultados mediante las instrucciones Leer y Escribir.</p></header>
+<h2 id="c8-1">8.1. Interacción entre el programa y el usuario</h2>
+<p>Hasta ahora hemos creado algoritmos que utilizan valores escritos directamente dentro del pseudocódigo. Por ejemplo, cuando asignamos 25 a una variable llamada <code>edad</code>, hemos establecido el dato antes de ejecutar el programa.</p>
+<p>Sin embargo, gran parte de los programas necesitan recibir información durante su ejecución. Un sistema de registro debe obtener los datos de una persona, una calculadora debe recibir los números sobre los cuales se realizarán las operaciones y un sistema de ventas debe consultar la cantidad de productos de una compra.</p>
+<p>La posibilidad de recibir y entregar información permite crear programas que interactúan con las personas y pueden utilizarse en diferentes situaciones sin modificar su código fuente.</p>
+<div class="flow"><div class="flow-node"><p class="label">Usuario</p><strong>Ingresa datos</strong><span>Entrada de información</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node accent-bg"><p class="label">Programa</p><strong>Procesa datos</strong><span>Almacena y utiliza la información</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node good"><p class="label">Usuario</p><strong>Recibe resultados</strong><span>Salida de información</span></div></div>
+<p>En nuestros primeros algoritmos de PSeInt, la entrada de información se realizará principalmente desde el teclado y la salida se observará en la ventana de ejecución. En otros contextos, los programas también pueden recibir y entregar información desde archivos, sensores, bases de datos y diferentes dispositivos.</p>
+<h2 id="c8-2">8.2. Instrucción Escribir: salida de información</h2>
+<p>La instrucción <code>Escribir</code> permite mostrar información durante la ejecución de un algoritmo. Ya la utilizamos en nuestros primeros programas para mostrar mensajes y observar valores almacenados en variables. Ahora aprenderemos las distintas formas básicas de utilizarla.</p>
+<h3>Mostrar texto</h3><p>Para mostrar un texto escrito directamente en el pseudocódigo, delimitamos su contenido mediante comillas dobles.</p>
+<pre><code class="language-pseint">Proceso Mensaje
+    Escribir "Bienvenido al sistema";
+FinProceso</code></pre>
+<div class="example"><p class="label">Salida esperada</p><div class="terminal-output">Bienvenido al sistema</div></div>
+<p>Las comillas indican el comienzo y el final del texto en el pseudocódigo. No aparecen como parte del mensaje mostrado.</p>
+<h3>Mostrar valores numéricos o lógicos</h3><p>También podemos mostrar otros tipos de datos escritos directamente. Los valores numéricos y lógicos no necesitan comillas cuando queremos tratarlos como tales.</p>
+<pre><code class="language-pseint">Proceso MostrarValores
+    Escribir 25;
+    Escribir 5.8;
+    Escribir Verdadero;
+FinProceso</code></pre>
+<p>Cada instrucción muestra el valor correspondiente. La forma exacta en que se visualiza un número decimal o un dato lógico puede diferir según la versión y la configuración del entorno.</p>
+<h3>Mostrar el contenido de una variable</h3><p>Para mostrar el valor almacenado en una variable utilizamos su nombre sin comillas. Recordemos que la variable debe estar declarada y contener el dato que deseamos visualizar.</p><pre><code class="language-pseint">Proceso MostrarNombre
+    Definir nombre Como Caracter;
+    nombre &lt;- "Camila";
+    Escribir nombre;
+FinProceso</code></pre>
+<div class="example"><p class="label">Salida esperada</p><div class="terminal-output">Camila</div></div>
+<p>Si escribiéramos <code>Escribir "nombre";</code>, obtendríamos la palabra nombre en lugar del contenido de la variable.</p>
+<h2 id="c8-3">8.3. Combinar textos y variables</h2>
+<p>Mostrar solamente un dato puede ser insuficiente para comprender lo que representa. Por ejemplo, si un programa entrega el número 25, la persona podría no saber si se refiere a una edad, una cantidad o un importe.</p>
+<p>PSeInt permite incluir varios elementos en una instrucción <code>Escribir</code>, separándolos mediante comas.</p>
+<pre><code class="language-pseint">Escribir "Edad: ", edad;</code></pre>
+<div class="syntax-anatomy syntax-output" aria-label="Elementos de Escribir con texto y variable"><div><code>Escribir</code><span>Instrucción</span></div><div><code>"Edad: "</code><span>Texto literal</span></div><div><code>,</code><span>Separador</span></div><div><code>edad;</code><span>Valor almacenado</span></div></div>
+<p>El primer elemento contiene un texto y el segundo contiene el valor de una variable. PSeInt muestra los elementos en el mismo orden en que aparecen en la instrucción.</p>
+<pre><code class="language-pseint">Proceso MostrarDatos
+    Definir nombre Como Caracter;
+    Definir edad Como Entero;
+    nombre &lt;- "Camila";
+    edad &lt;- 25;
+
+    Escribir "Nombre: ", nombre;
+    Escribir "Edad: ", edad, " años";
+FinProceso</code></pre>
+<div class="example"><p class="label">Salida esperada</p><div class="terminal-output">Nombre: Camila
+Edad: 25 años</div></div>
+<h3>La importancia de los espacios en los mensajes</h3>
+<p>Cuando combinamos varios elementos, debemos preocuparnos de que el mensaje resulte legible. En el ejemplo anterior, el texto <code>"Edad: "</code> contiene un espacio después de los dos puntos y <code>" años"</code> contiene un espacio antes de la palabra.</p>
+<div class="contrast"><div><h4>Sin espacio explícito</h4><pre><code class="language-pseint">Escribir "Nombre:", nombre;</code></pre><div class="terminal-output">Nombre:Camila</div></div><div class="good"><h4>Con espacio explícito</h4><pre><code class="language-pseint">Escribir "Nombre: ", nombre;</code></pre><div class="terminal-output">Nombre: Camila</div></div></div>
+<p>La coma que separa los elementos de una instrucción no es una coma destinada a mostrarse en pantalla. Si necesitamos que aparezca un signo de puntuación o un espacio, podemos incorporarlo dentro de un texto literal.</p>
+<h2 id="c8-4">8.4. Salto de línea y presentación de la salida</h2>
+<p>De manera habitual, <code>Escribir</code> muestra la información y deja la posición de salida preparada para una nueva línea. Por esta razón, varias instrucciones de salida se presentan una debajo de otra.</p>
+<pre><code class="language-pseint">Escribir "Primer mensaje";
+Escribir "Segundo mensaje";</code></pre><div class="terminal-output">Primer mensaje
+Segundo mensaje</div>
+<p>En determinadas situaciones podemos necesitar mantener la salida en la misma línea, por ejemplo, cuando deseamos que el usuario ingrese un dato inmediatamente después de una pregunta.</p>
+<p>PSeInt dispone de la opción <code>Sin Saltar</code> para evitar que la instrucción Escribir realice el salto de línea al terminar.</p>
+<pre><code class="language-pseint">Escribir Sin Saltar "Nombre: ";
+Escribir "Camila";</code></pre><div class="terminal-output">Nombre: Camila</div>
+<p>En este ejemplo el primer mensaje no abandona la línea actual, de modo que el segundo mensaje continúa en ella. La forma de presentación de la consola puede variar según el entorno utilizado.</p>
+<p>Durante el aprendizaje, priorizaremos mensajes claros. No es obligatorio utilizar <code>Sin Saltar</code> para solicitar datos.</p>
+<h2 id="c8-5">8.5. Instrucción Leer: entrada de información</h2>
+<p>La instrucción <code>Leer</code> permite obtener información durante la ejecución de un algoritmo y almacenar los valores recibidos en variables.</p>
+<p>En los ejemplos iniciales, el programa recibe la información ingresada por el usuario mediante el teclado. La estructura básica de esta instrucción es la siguiente:</p>
+<pre><code class="language-pseint">Leer nombreVariable;</code></pre>
+<p><code>nombreVariable</code> representa la variable en la que queremos almacenar la información. Debemos reemplazarla por un identificador declarado que corresponda al dato solicitado.</p>
+<div class="example"><h3>Ejemplo de lectura de un dato</h3><div class="flow"><div class="flow-node"><p class="label">Usuario</p><strong>25</strong><span>Ingreso mediante teclado</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node accent-bg"><p class="label">Instrucción</p><strong>Leer edad</strong><span>Recibe el valor</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node good"><p class="label">Variable</p><strong>25</strong><span>edad · Entero</span></div></div><p>El programa no necesita conocer previamente cuál será la edad. Recibe el dato durante su ejecución y lo almacena en la variable correspondiente.</p></div>
+<p>La ejecución normal se detiene al llegar a una instrucción de lectura mientras espera el dato. Una vez proporcionado, puede continuar con las instrucciones siguientes.</p>
+<h3>Declarar antes de leer</h3>
+<p>En la convención de sintaxis que estamos utilizando, la variable debe declararse antes de solicitar su contenido. Por ejemplo:</p>
+<pre><code class="language-pseint">Definir edad Como Entero;
+Leer edad;</code></pre>
+<p>En este caso no es necesario asignar previamente una edad fija, puesto que <code>Leer</code> proporcionará el valor que necesita la variable.</p>
+<div class="callout"><strong>Leer almacena información.</strong> Para saber qué dato se debe ingresar, el usuario necesita recibir un mensaje claro antes de la lectura. La lectura por sí sola no explica el propósito de la información solicitada.</div>
+<h2 id="c8-6">8.6. Combinar Escribir y Leer</h2>
+<p>Las instrucciones <code>Escribir</code> y <code>Leer</code> se utilizan de manera complementaria. La primera permite comunicar al usuario qué dato se necesita y la segunda permite recibirlo.</p>
+<pre><code class="language-pseint">Proceso SolicitarNombre
+    Definir nombre Como Caracter;
+
+    Escribir "Ingrese su nombre:";
+    Leer nombre;
+
+    Escribir "Hola, ", nombre;
+FinProceso</code></pre>
+<h3>Analicemos el procedimiento</h3>
+<ol class="steps"><li>Declarar una variable de tipo Caracter para almacenar el nombre.</li><li>Mostrar un mensaje solicitando ese dato.</li><li>Esperar el ingreso del nombre y almacenarlo en la variable.</li><li>Mostrar un mensaje de saludo que contiene el nombre ingresado.</li></ol>
+<div class="example"><h3>Ejemplo de ejecución</h3><div class="terminal-output transcript"><span>Ingrese su nombre:</span>
+<span class="terminal-input-example">› Camila</span>
+<span>Hola, Camila</span></div><p>El símbolo › destaca didácticamente el dato que ingresa la persona. No es parte de la instrucción ni del mensaje definido por el algoritmo.</p></div>
+<p>Si volvemos a ejecutar el programa e ingresamos un nombre diferente, el saludo también cambiará, aunque el pseudocódigo permanezca exactamente igual.</p>
+<h3>Asignar directamente o utilizar Leer</h3><div class="contrast"><div><h4>Valor establecido en el código</h4><pre><code class="language-pseint">Definir nombre Como Caracter;
+nombre &lt;- "Camila";
+Escribir nombre;</code></pre><p>El nombre está establecido previamente por quien desarrolla el programa.</p></div><div><h4>Valor recibido durante la ejecución</h4><pre><code class="language-pseint">Definir nombre Como Caracter;
+Leer nombre;
+Escribir nombre;</code></pre><p>El nombre depende del dato ingresado en cada ejecución.</p></div></div>
+<p>Ambas alternativas permiten almacenar un dato. La elección depende del problema que se desea resolver. Los valores previamente definidos pueden ser necesarios para establecer tarifas, límites o valores iniciales; las lecturas permiten recibir información que cambiará entre ejecuciones.</p>
+<h2 id="c8-7">8.7. Lectura de diferentes tipos de datos</h2>
+<p>El tipo declarado de una variable permite a PSeInt identificar la clase de dato que se espera recibir mediante <code>Leer</code>. Por este motivo, debemos elegir un tipo adecuado al problema y proporcionar información compatible con él.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Dato solicitado</th><th scope="col">Declaración</th><th scope="col">Ejemplo de entrada</th></tr></thead><tbody><tr><td>Nombre de una persona</td><td><code>Definir nombre Como Caracter;</code></td><td>Camila</td></tr><tr><td>Cantidad de unidades</td><td><code>Definir cantidad Como Entero;</code></td><td>12</td></tr><tr><td>Promedio de calificaciones</td><td><code>Definir promedio Como Real;</code></td><td>5.8</td></tr><tr><td>Estado de disponibilidad</td><td><code>Definir disponible Como Logico;</code></td><td>Verdadero</td></tr></tbody></table></div>
+<p>Al ingresar información desde el teclado no estamos escribiendo un literal dentro del código fuente. Por ejemplo, una persona puede ingresar Camila como nombre sin colocar las comillas que utilizaríamos al escribir ese valor directamente en el pseudocódigo.</p>
+<p>Para los datos numéricos debemos proporcionar una representación compatible con el tipo: en nuestras prácticas utilizaremos punto como separador decimal. El entorno y su perfil pueden ofrecer diferentes formas de interpretar determinados datos ingresados.</p>
+<p>Si alguien ingresa un dato que no puede ser interpretado de acuerdo con el tipo solicitado, la ejecución puede mostrar un error o un comportamiento asociado a la configuración del lenguaje. Más adelante aprenderemos a diseñar procedimientos de validación para gestionar restricciones y mejorar la interacción con el usuario.</p>
+<h2 id="c8-8">8.8. Solicitar más de un dato</h2>
+<p>Un programa puede necesitar recibir diferentes datos para resolver un problema. Podemos hacerlo mediante varias instrucciones de lectura, cada una asociada a la información que necesitamos.</p>
+<pre><code class="language-pseint">Proceso RegistrarProducto
+    Definir nombreProducto Como Caracter;
+    Definir cantidad Como Entero;
+    Definir precio Como Real;
+
+    Escribir "Ingrese el nombre del producto:";
+    Leer nombreProducto;
+
+    Escribir "Ingrese la cantidad de productos:";
+    Leer cantidad;
+
+    Escribir "Ingrese el precio unitario:";
+    Leer precio;
+
+    Escribir "Producto: ", nombreProducto;
+    Escribir "Cantidad: ", cantidad;
+    Escribir "Precio unitario: $", precio;
+FinProceso</code></pre>
+<p>En este programa, la información se obtiene en tres momentos diferentes. Cada mensaje indica qué debe ingresar el usuario y cada instrucción <code>Leer</code> almacena el valor en la variable que corresponde.</p>
+<div class="example"><p class="label">Ejemplo de ejecución</p><div class="terminal-output transcript">Ingrese el nombre del producto:
+<span class="terminal-input-example">› Cuaderno</span>
+Ingrese la cantidad de productos:
+<span class="terminal-input-example">› 4</span>
+Ingrese el precio unitario:
+<span class="terminal-input-example">› 2500</span>
+Producto: Cuaderno
+Cantidad: 4
+Precio unitario: $2500</div></div>
+<h3>Lectura de varias variables en una instrucción</h3><p>PSeInt también permite leer valores para varias variables en una misma instrucción separando los identificadores mediante comas.</p>
+<pre><code class="language-pseint">Definir numero1, numero2 Como Entero;
+Escribir "Ingrese dos números enteros:";
+Leer numero1, numero2;</code></pre>
+<p>Los datos recibidos se asignan a las variables siguiendo el orden en que se indican. En los primeros ejercicios priorizaremos solicitar un dato a la vez, utilizando un mensaje específico para cada lectura, ya que facilita comprender qué se espera ingresar y revisar el orden del procedimiento.</p>
+<h2 id="c8-9">8.9. Visualización de la interacción con el usuario</h2>
+<p>Consideremos un programa que solicita un nombre y un número entero favorito. Posteriormente utiliza los datos almacenados para mostrar dos mensajes personalizados.</p>
+<pre><code class="language-pseint">Proceso Presentacion
+    Definir nombre Como Caracter;
+    Definir numeroFavorito Como Entero;
+
+    Escribir "Ingrese su nombre:";
+    Leer nombre;
+
+    Escribir "Ingrese su número favorito (entero):";
+    Leer numeroFavorito;
+
+    Escribir "Hola, ", nombre, ".";
+    Escribir "Tu número favorito es ", numeroFavorito, ".";
+FinProceso</code></pre>
+<div class="simulator" id="sim-entrada" aria-labelledby="entrada-sim-title"><p class="interactive-label">Recurso interactivo</p><h3 id="entrada-sim-title">Simulador de entrada y salida</h3><p>Ingresa los datos cuando el algoritmo los solicite. Observa cómo la ejecución espera la entrada, actualiza las variables y construye los mensajes de salida.</p><div class="io-grid"><div><p class="label">Instrucción actual</p><div class="trace-code io-current"><code id="io-instruction">Leer nombre;</code></div><p class="label io-memory-label">Variables</p><div class="memory-grid memory-pair trace-memory"><div class="memory-cell" id="io-nombre-cell"><span class="memory-label">nombre · Caracter</span><span class="memory-value" id="io-nombre">—</span><span class="memory-caption" id="io-nombre-state">Esperando dato</span></div><div class="memory-cell" id="io-numero-cell"><span class="memory-label">numeroFavorito · Entero</span><span class="memory-value" id="io-numero">—</span><span class="memory-caption" id="io-numero-state">Sin asignación explícita</span></div></div></div><div><p class="label">Consola de ejecución</p><div class="terminal-output io-console" id="io-console" role="log" aria-live="polite" aria-label="Consola de ejecución interactiva">Ingrese su nombre:</div></div></div><div class="status" id="io-status" aria-live="polite"><strong id="io-status-title">Esperando el dato</strong><br><span id="io-status-detail">Leer nombre detiene temporalmente la ejecución hasta recibir el texto.</span></div><form id="io-form" class="io-form" autocomplete="off"><label for="io-input" id="io-input-label">Nombre</label><div class="io-form-line"><input type="text" id="io-input" name="dato" placeholder="Ejemplo: Camila" maxlength="60" aria-describedby="io-input-feedback"><button type="submit" class="primary-button trace-button" id="io-submit">Ingresar dato</button></div><p class="io-feedback" id="io-input-feedback" aria-live="polite"></p></form><button type="button" class="reset-button" id="io-reset">Reiniciar ejecución</button><p class="hint">El simulador reproduce este ejemplo específico, no ejecuta código de PSeInt. Para observar la lectura numérica, utiliza un número entero dentro del rango indicado en el campo. Los datos se mantienen únicamente dentro del recurso y no se envían a un servidor.</p></div>
+<h3>¿Qué ocurre durante la ejecución?</h3><ol class="steps"><li>El programa muestra el primer mensaje y llega a <code>Leer nombre;</code>. En ese momento espera la información.</li><li>El usuario ingresa su nombre. El dato queda almacenado en la variable <code>nombre</code>.</li><li>El programa muestra el segundo mensaje y espera el número entero favorito.</li><li>El usuario ingresa el número, que queda almacenado en <code>numeroFavorito</code>.</li><li>Las instrucciones de salida utilizan los valores actuales de las variables y muestran los mensajes.</li><li>El algoritmo finaliza.</li></ol>
+<p>El simulador permite observar que la secuencia no continúa automáticamente hasta que se ha proporcionado el dato solicitado.</p>
+<h2 id="c8-10">8.10. Diseñar mensajes que orienten al usuario</h2>
+<p>El funcionamiento técnico de un programa no es suficiente para que una persona pueda utilizarlo correctamente. El programa también debe comunicar de forma clara qué información necesita y qué resultados está entregando.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Mensaje poco claro</th><th scope="col">Mensaje más claro</th></tr></thead><tbody><tr><td>Ingrese un dato.</td><td>Ingrese su nombre completo:</td></tr><tr><td>Ingrese número:</td><td>Ingrese la cantidad de productos:</td></tr><tr><td>Ingrese peso.</td><td>Ingrese el peso en kilogramos:</td></tr><tr><td>El resultado es 18.</td><td>Cantidad de productos disponibles: 18.</td></tr><tr><td>2500</td><td>Precio unitario: $2500.</td></tr></tbody></table></div>
+<h3>Información que ayuda a interpretar los resultados</h3>
+<p>Un mensaje puede indicar el dato solicitado, la unidad de medida, el formato esperado o la restricción que el usuario necesita conocer. Por ejemplo, «Ingrese una calificación entre 1,0 y 7,0» especifica el rango aceptado por el problema.</p>
+<p>Sin embargo, mostrar un mensaje que indica una restricción no significa que el programa la esté comprobando automáticamente. Cuando estudiemos las estructuras condicionales y las validaciones, aprenderemos a comprobar que el dato efectivamente cumpla con esas reglas.</p>
+<div class="callout"><strong>Una instrucción de salida puede informar una regla, pero no la hace cumplir.</strong> Para comprobar la información se necesitan acciones adicionales dentro del programa.</div>
+<h2 id="c8-11">8.11. Errores frecuentes al utilizar entradas y salidas</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody><tr><td>Solicitar un dato sin explicar qué se espera ingresar.</td><td>Mostrar un mensaje claro con Escribir antes de Leer.</td></tr><tr><td>Intentar leer un dato sin declarar la variable.</td><td>Declarar previamente el identificador y su tipo.</td></tr><tr><td>Utilizar un texto literal como destino de Leer.</td><td>Leer debe referirse a la variable que recibirá el valor, sin comillas.</td></tr><tr><td>Leer el dato en una variable equivocada.</td><td>Utilizar nombres significativos y revisar la correspondencia entre mensaje y lectura.</td></tr><tr><td>Mostrar el nombre de la variable en lugar de su contenido.</td><td>Utilizar el identificador sin comillas cuando se necesita su valor.</td></tr><tr><td>Olvidar las comillas de un mensaje de texto.</td><td>Delimitar correctamente los textos literales.</td></tr><tr><td>Combinar textos y variables sin los separadores adecuados.</td><td>Separar con comas los elementos de Escribir y colocar espacios en los textos.</td></tr><tr><td>Utilizar los datos antes de solicitarlos.</td><td>Ordenar las acciones según sus dependencias.</td></tr></tbody></table></div>
+<p>Las entradas y salidas constituyen una parte fundamental de la comunicación entre un programa y las personas. Al incorporar estas instrucciones, nuestros algoritmos dejan de depender exclusivamente de datos definidos en el código y comienzan a resolver situaciones con información recibida durante su ejecución.</p>
+<section class="summary" aria-labelledby="c8-resumen"><h2 id="c8-resumen">Síntesis del capítulo</h2><ul><li>Una entrada permite recibir información y una salida permite entregar mensajes o resultados.</li><li><code>Escribir</code> muestra textos, valores y el contenido de variables.</li><li>Los elementos incluidos en una instrucción Escribir pueden separarse mediante comas.</li><li><code>Sin Saltar</code> permite mantener la salida en la misma línea.</li><li><code>Leer</code> recibe datos durante la ejecución y los almacena en variables.</li><li>Debemos declarar las variables antes de utilizarlas en instrucciones de lectura.</li><li>Un mensaje claro orienta a la persona sobre el dato que debe ingresar.</li><li>Recibir un dato no garantiza que cumpla las restricciones del problema; la validación requiere lógica adicional.</li></ul></section>
+<section class="source-links" aria-labelledby="c8-fuentes"><h3 id="c8-fuentes">Recursos oficiales de PSeInt</h3><ul><li><a href="https://pseint.sourceforge.net/index.php?page=pseudocodigo.php" target="_blank" rel="noopener noreferrer">Pseudocódigo: instrucciones de entrada y salida</a></li><li><a href="https://pseint.sourceforge.net/index.php?page=cambios.php" target="_blank" rel="noopener noreferrer">Historial de cambios y opción de escritura sin salto de línea</a></li></ul></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-7">← Capítulo 7 · Declaración y asignación</a><a href="#inicio">Volver al índice →</a></nav>
+</article>
