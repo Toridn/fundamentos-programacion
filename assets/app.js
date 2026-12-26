@@ -1193,5 +1193,106 @@
     finish.addEventListener('click',()=>{if(valid){position=frames.length-1;renderNestedTotals();}});
     $('#nt-reset').addEventListener('click',resetNestedTotals);resetNestedTotals();
   }
+  // Chapter 21: menu control and session state are independent.
+  const activityMenu='1. Registrar minutos\n2. Consultar resumen\n3. Salir\nSeleccione una opción:';
+  function activityMenuStart(){
+    return {phase:'menu',line:'menu',option:null,turn:1,count:0,total:0,output:activityMenu,title:'Menú · Mostrar y leer',detail:'El programa está activo. Espera una opción nueva; los acumuladores ya están inicializados.',expression:'cantidad = 0 · total = 0'};
+  }
+  function activityMenuTransition(state,event,value){
+    const f={...state};
+    const result=(line,output,title,detail,expression)=>Object.assign(f,{phase:'result',line,output,title,detail,expression});
+    if(event==='enter'&&Number.isSafeInteger(value)){
+      if(f.phase==='menu'){
+        Object.assign(f,{phase:'select',line:'select',option:value,title:'Selección · Elegir un caso',detail:'Se leyó una nueva opción. Al continuar, Segun seleccionará su bloque.',expression:'opcion = '+value,output:'Opción ingresada: '+value});
+      }else if(f.phase==='data'){
+        if(value>=1&&value<=120){
+          const oldCount=f.count,oldTotal=f.total;f.count++;f.total+=value;
+          result('register','Minutos ingresados: '+value+'\nRegistro guardado.','Registro · Dato válido','El contador y el acumulador cambian porque la duración cumple la condición.','cantidad <- '+oldCount+' + 1; total <- '+oldTotal+' + '+value);
+        }else result('register','Minutos ingresados: '+value+'\nDuración no válida.','Registro · Dato rechazado','La condición de rango es falsa. No se modifica el estado.','cantidad = '+f.count+' · total = '+f.total);
+      }
+    }else if(event==='next'){
+      if(f.phase==='select'){
+        if(f.option===1)Object.assign(f,{phase:'data',line:'register',title:'Opción 1 · Leer minutos',detail:'Esta opción solicita la duración del registro. Todavía no modifica el estado.',expression:'Leer minutos;',output:'Ingrese minutos (1 a 120):'});
+        else if(f.option===2)result('query',f.count>0?'Registros: '+f.count+'\nTotal de minutos: '+f.total:'No hay registros.','Opción 2 · Consultar resumen',f.count>0?'El programa muestra el estado actual sin modificarlo.':'El programa informa que todavía no se han aceptado registros.','cantidad > 0 → '+(f.count>0?'Verdadero':'Falso'));
+        else if(f.option===3)result('exit','Cerrando el programa.','Opción 3 · Solicitar salida','Este caso muestra el mensaje de cierre. Todavía falta comprobar la condición del ciclo.','opcion = 3');
+        else result('other','Opción no válida.','De Otro Modo · Opción rechazada','No existe un caso para este valor; el estado se conserva.','opcion = '+f.option);
+      }else if(f.phase==='result'){
+        Object.assign(f,{phase:'check',line:'check',title:'Hasta Que · Comprobar salida',detail:f.option===3?'La condición es verdadera: se debe salir del ciclo.':'La condición es falsa: el ciclo regresará al menú.',expression:'opcion = 3 → '+(f.option===3?'Verdadero':'Falso')});
+      }else if(f.phase==='check'){
+        if(f.option===3)Object.assign(f,{phase:'ended',line:'end',title:'Fin · Programa finalizado',detail:'El ciclo terminó. No se muestran más opciones ni se reciben otros datos.',expression:'cantidad = '+f.count+' · total = '+f.total,output:'Programa finalizado.'});
+        else Object.assign(f,{phase:'menu',line:'menu',turn:f.turn+1,title:'Menú · Mostrar y leer',detail:'Comienza otra vuelta. El programa conserva el estado y espera una nueva opción.',expression:'cantidad = '+f.count+' · total = '+f.total,output:activityMenu});
+      }
+    }
+    return f;
+  }
+  const menuSession=$('#sim-menu-session');
+  if(menuSession){
+    const entry=$('#ms-entry'),input=$('#ms-input'),submit=$('#ms-submit'),next=$('#ms-next'),error=$('#ms-input-error');
+    let state=activityMenuStart();
+    function renderMenuSession(){
+      const f=state,isEntry=f.phase==='menu'||f.phase==='data';
+      $('#ms-output').textContent=f.output;$('#ms-phase').textContent=f.title;$('#ms-detail').textContent=f.detail;$('#ms-expression').textContent=f.expression;
+      for(const [id,key] of [['ms-option','option'],['ms-turn','turn'],['ms-count','count'],['ms-total','total']])$('#'+id).textContent=f[key]===null?'—':f[key];
+      for(const line of ['init','menu','select','register','query','exit','other','check','end']){
+        const e=$('#ms-line-'+line),active=f.line===line;
+        e.classList.toggle('current',active);if(active)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');
+      }
+      entry.hidden=!isEntry;input.disabled=submit.disabled=!isEntry;next.disabled=isEntry||f.phase==='ended';
+      $('#ms-label').textContent=f.phase==='data'?'Minutos (entero de 1 a 120)':'Opción (número entero)';
+      if(isEntry)input.value=f.phase==='data'?'20':'1';
+      error.hidden=true;input.removeAttribute('aria-invalid');
+    }
+    function acceptMenuInput(){
+      const value=input.value.trim()===''?NaN:Number(input.value);
+      if(!Number.isSafeInteger(value)){
+        error.textContent='El simulador necesita un número entero válido. Esta entrada no llega al algoritmo.';error.hidden=false;input.setAttribute('aria-invalid','true');return;
+      }
+      state=activityMenuTransition(state,'enter',value);renderMenuSession();next.focus();
+    }
+    submit.addEventListener('click',acceptMenuInput);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();acceptMenuInput();}});
+    next.addEventListener('click',()=>{state=activityMenuTransition(state,'next');renderMenuSession();if(!entry.hidden)input.focus();else if(next.disabled)$('#ms-reset').focus();});
+    $('#ms-reset').addEventListener('click',()=>{state=activityMenuStart();renderMenuSession();input.focus();});renderMenuSession();
+  }
+
+  // Same choices, different placement of the initialization.
+  function buildMenuMemoryTrace(mode){
+    const steps=[{option:1,amount:20,label:'Registrar 20'},{option:2,label:'Consultar'},{option:1,amount:35,label:'Registrar 35'},{option:2,label:'Consultar'},{option:3,label:'Salir'}];
+    const frames=[];let count=0,total=0,history=[];
+    const resetEach=mode==='each';
+    frames.push({count:resetEach?null:0,total:resetEach?null:0,title:'Preparado',detail:'La próxima elección será registrar 20 minutos.',expression:resetEach?'La inicialización se ejecutará al entrar en cada vuelta.':'cantidad = 0 · total = 0',status:'Avanza para comenzar.',history:[]});
+    for(const [i,step] of steps.entries()){
+      const priorCount=count,priorTotal=total;
+      if(resetEach){count=0;total=0;}
+      let output,detail,expression;
+      if(step.option===1){count++;total+=step.amount;output='Registro guardado.';expression='cantidad = '+count+' · total = '+total;detail='Se acepta el dato de '+step.amount+' minutos y se actualizan las variables.';}
+      else if(step.option===2){output=count>0?'Registros: '+count+'; total: '+total:'No hay registros.';expression='cantidad > 0 → '+(count>0?'Verdadero':'Falso');detail='La consulta muestra el estado disponible en esta vuelta.';}
+      else{output='Programa finalizado.';expression='opcion = 3 → Verdadero';detail='Se cumple la condición de salida; termina el programa.';}
+      if(resetEach&&i>0)detail='Al iniciar la vuelta, cantidad y total pasan de '+priorCount+' y '+priorTotal+' a cero. '+detail;
+      history.push({turn:i+1,label:step.label,count,total,output});
+      const ended=i===steps.length-1;
+      frames.push({count,total,title:'Vuelta '+(i+1)+' · '+step.label,detail,expression,history:[...history],status:ended?(resetEach?'Resultado incorrecto: se perdió el estado de la sesión. Se esperaban 2 registros y 55 minutos.':'Resultado correcto: 2 registros y 55 minutos al finalizar.'):(resetEach?'La inicialización se ejecuta de nuevo al comenzar la próxima vuelta.':'El estado se conserva entre las elecciones.'),kind:ended?(resetEach?'bad':'good'):''});
+    }
+    return frames;
+  }
+  const memoryMode=$('#mm-mode');
+  if(memoryMode){
+    let frames=[],position=0;
+    const prev=$('#mm-prev'),next=$('#mm-next'),finish=$('#mm-finish'),status=$('#mm-status');
+    function renderMenuMemory(){
+      const f=frames[position],each=memoryMode.value==='each';
+      $('#mm-before').hidden=each;$('#mm-inside').hidden=!each;$('#mm-repeat-num').textContent=each?'1':'2';
+      $('#mm-turn').textContent=position+' / '+(frames.length-1);$('#mm-count').textContent=f.count===null?'—':f.count;$('#mm-total').textContent=f.total===null?'—':f.total;
+      $('#mm-title').textContent=f.title;$('#mm-detail').textContent=f.detail;$('#mm-expression').textContent=f.expression;
+      const tbody=$('#mm-history');tbody.replaceChildren();
+      if(!f.history.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='Todavía no se ejecutan operaciones.';tr.append(td);tbody.append(tr);}
+      for(const item of f.history){const tr=document.createElement('tr');for(const key of ['turn','label','count','total','output']){const td=document.createElement('td');td.textContent=item[key];tr.append(td);}tbody.append(tr);}
+      status.textContent=f.status;status.classList.toggle('good',f.kind==='good');status.classList.toggle('bad',f.kind==='bad');
+      prev.disabled=position===0;next.disabled=finish.disabled=position===frames.length-1;
+    }
+    function resetMenuMemory(){frames=buildMenuMemoryTrace(memoryMode.value);position=0;renderMenuMemory();}
+    memoryMode.addEventListener('change',resetMenuMemory);prev.addEventListener('click',()=>{if(position>0){position--;renderMenuMemory();}});
+    next.addEventListener('click',()=>{if(position<frames.length-1){position++;renderMenuMemory();}});
+    finish.addEventListener('click',()=>{position=frames.length-1;renderMenuMemory();});$('#mm-reset').addEventListener('click',resetMenuMemory);resetMenuMemory();
+  }
   navigate();
 })();

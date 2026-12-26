@@ -1,0 +1,228 @@
+<article class="view chapter" id="capitulo-21" data-view="capitulo-21" aria-labelledby="titulo-21">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 21</p><h1 id="titulo-21">Menús repetitivos e integración de estructuras de control</h1><p class="intro">Organizar un programa que permita elegir distintas operaciones, conservar información durante su ejecución y terminar únicamente cuando el usuario lo solicite.</p></header>
+
+<h2 id="c21-1">21.1. De una operación a un programa con varias opciones</h2>
+<p>Hasta ahora hemos utilizado programas que ejecutan una secuencia de instrucciones, toman decisiones o repiten determinadas acciones. Un <strong>menú repetitivo</strong> permite reunir varios procedimientos dentro de un mismo programa y decidir cuál ejecutar cada vez.</p>
+<p>Por ejemplo, un programa para registrar los minutos dedicados a una actividad podría permitir ingresar un nuevo registro, consultar un resumen o salir. Si el usuario registra veinte minutos, debe poder consultar el resumen y luego registrar otros treinta y cinco minutos sin iniciar nuevamente el programa.</p>
+<div class="example"><h3>Ejemplo de menú</h3><pre class="terminal-output">REGISTRO DE ACTIVIDADES
+1. Registrar minutos
+2. Consultar resumen
+3. Salir
+Seleccione una opcion:</pre><p>El menú informa qué acciones están disponibles. El dato ingresado por el usuario determina cuál se realiza. Después de una operación, el programa vuelve a ofrecer las opciones, excepto cuando se solicita salir.</p></div>
+<p>Mostrar las opciones con Escribir no produce este comportamiento por sí solo. Debemos integrar una estructura repetitiva, una estructura de selección y una condición de salida. En el <a href="#c18-7">capítulo sobre Repetir</a> vimos un primer ejemplo; ahora desarrollaremos programas que mantienen información entre las distintas selecciones.</p>
+
+<h2 id="c21-2">21.2. Partes fundamentales de un menú repetitivo</h2>
+<p>Antes de escribir el pseudocódigo, conviene separar las responsabilidades de cada bloque. Un menú repetitivo se puede organizar en cinco momentos:</p>
+<div class="nested-outline menu-outline">
+<div class="nested-outline-heading"><strong>Antes del ciclo</strong><p>Inicializar las variables que deben conservarse durante toda la ejecución.</p></div>
+<div class="nested-outline-inner"><strong>Dentro del ciclo</strong><div class="menu-flow-item"><b>1. Mostrar opciones</b><span>Presentar las operaciones disponibles.</span></div><div class="menu-flow-item"><b>2. Leer la opción</b><span>Recibir una nueva elección.</span></div><div class="menu-flow-item"><b>3. Ejecutar la operación</b><span>Seleccionar las instrucciones correspondientes y tratar opciones no válidas.</span></div><div class="menu-flow-item"><b>4. Evaluar la continuidad</b><span>Si no se eligió salir, regresar al comienzo del ciclo.</span></div></div>
+<div class="nested-outline-heading"><strong>Después del ciclo</strong><p>Realizar las acciones de cierre, si el problema las requiere.</p></div></div>
+<p>La estructura de selección decide <em>qué hacer</em>. El ciclo decide <em>si volver a ofrecer el menú</em>. Estas responsabilidades son distintas: una opción válida no implica que el programa deba terminar, y una opción no válida no debe provocar un cierre accidental.</p>
+<div class="callout"><strong>Una vuelta del menú no equivale necesariamente a un registro exitoso.</strong> En una vuelta se puede registrar un dato, consultar información, rechazar una entrada o salir. Solo deben modificarse los resultados cuando corresponde a la operación solicitada.</div>
+
+<h2 id="c21-3">21.3. Cómo controlar la repetición del menú</h2>
+<p>Repetir es especialmente adecuado cuando queremos mostrar el menú al menos una vez antes de evaluar si corresponde regresar a él. En este ejemplo utilizaremos la opción 3 para salir.</p>
+<pre><code class="language-pseint">Proceso MenuBasico
+    Definir opcion Como Entero;
+
+    Repetir
+        Escribir "1. Registrar";
+        Escribir "2. Consultar";
+        Escribir "3. Salir";
+        Leer opcion;
+
+        Segun opcion Hacer
+            1:
+                Escribir "Registro seleccionado.";
+            2:
+                Escribir "Consulta seleccionada.";
+            3:
+                Escribir "Cerrando el programa.";
+            De Otro Modo:
+                Escribir "Opcion no valida.";
+        FinSegun
+    Hasta Que opcion = 3
+FinProceso</code></pre>
+<p>Cuando se lee 1 o 2, se ejecuta la opción correspondiente. Si se lee otro número distinto de 3 que no pertenece al menú, se muestra un mensaje de error. En los tres casos <code>opcion = 3</code> es falso, por lo que el menú vuelve a aparecer. Al leer 3, se ejecuta el mensaje de cierre y la condición se vuelve verdadera.</p>
+<p>También es posible construir el menú con Mientras. A diferencia de Repetir, Mientras requiere que la condición pueda evaluarse antes de la primera iteración. Por eso inicializamos opcion con un valor distinto de 3, por ejemplo 0.</p>
+<div class="repeat-compare"><div class="repeat-card"><h4>Repetir: condición de salida</h4><pre><code class="language-pseint">Repetir
+    // Mostrar, leer y seleccionar
+Hasta Que opcion = 3</code></pre><p>Termina cuando la condición es verdadera. La primera lectura ocurre antes de evaluarla.</p></div><div class="repeat-card"><h4>Mientras: condición de continuación</h4><pre><code class="language-pseint">opcion &lt;- 0;
+Mientras opcion &lt;&gt; 3 Hacer
+    // Mostrar, leer y seleccionar
+FinMientras</code></pre><p>Continúa mientras la condición es verdadera. La opción se declara e inicializa antes de la primera comprobación.</p></div></div>
+<p>Los comentarios de los fragmentos anteriores representan las mismas instrucciones para mostrar, leer y seleccionar del ejemplo completo. Siempre que usemos una opción de salida fija, el valor del menú y la condición deben coincidir. Si se cambia la opción de salida a 0, también debe modificarse la condición.</p>
+<p>Para no suele ser la elección adecuada en un menú de duración libre, porque el número de veces que el usuario interactuará no se conoce de antemano. Sí podemos utilizar Para dentro de una opción que necesite procesar una cantidad conocida de datos.</p>
+
+<h2 id="c21-4">21.4. Diseñar el estado del programa</h2>
+<p>El <strong>estado</strong> es la información que el programa conserva en sus variables en un momento determinado. Para el registro de actividades necesitamos distinguir los datos que recibimos en cada operación de aquellos que deben mantenerse entre una vuelta y la siguiente.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Variable</th><th scope="col">Propósito</th><th scope="col">Cuándo se modifica</th></tr></thead><tbody>
+<tr><td><code>opcion</code></td><td>Identificar la operación elegida.</td><td>En cada lectura del menú.</td></tr>
+<tr><td><code>minutos</code></td><td>Recibir la duración de un nuevo registro.</td><td>Cuando se solicita registrar.</td></tr>
+<tr><td><code>cantidad</code></td><td>Contar los registros válidos.</td><td>Solo cuando se acepta un registro.</td></tr>
+<tr><td><code>total</code></td><td>Acumular los minutos registrados.</td><td>Solo cuando se acepta un registro.</td></tr>
+</tbody></table></div>
+<p>Al iniciar el programa, cantidad y total deben valer cero. En las vueltas siguientes deben conservar su resultado; si se inicializan dentro del ciclo, se perderá la información en cada nueva aparición del menú.</p>
+<p>Consultar el resumen es una operación de lectura del estado. No debe aumentar cantidad, sumar minutos ni volver a inicializar las variables. La elección de salir tampoco debe añadir un registro. El dato <code>minutos</code> solo se utiliza en la operación de registro después de recibir una nueva entrada.</p>
+<div class="callout"><strong>Persistencia durante la ejecución.</strong> Los valores se mantienen en memoria mientras el programa está funcionando. Si lo cerramos y comenzamos otra ejecución, vuelven a sus valores iniciales. Guardarlos permanentemente requeriría otros mecanismos que aún no estamos estudiando.</div>
+
+<h2 id="c21-5">21.5. Ejemplo integrado: registrar y consultar información</h2>
+<p>Construyamos el programa completo de registro de actividades. Para concentrarnos en la lógica, consideraremos duraciones enteras entre 1 y 120 minutos por registro. Si se ingresa otra duración entera, se informa el error y se vuelve al menú sin modificar los resultados.</p>
+<pre><code class="language-pseint">Proceso RegistroActividades
+    Definir opcion, minutos, cantidad, total Como Entero;
+
+    // El estado se inicializa una sola vez.
+    cantidad &lt;- 0;
+    total &lt;- 0;
+
+    Repetir
+        Escribir "1. Registrar minutos";
+        Escribir "2. Consultar resumen";
+        Escribir "3. Salir";
+        Leer opcion;
+
+        Segun opcion Hacer
+            1:
+                Escribir "Ingrese minutos (1 a 120):";
+                Leer minutos;
+
+                // Modificar el estado solo si el dato es valido.
+                Si minutos &gt;= 1 Y minutos &lt;= 120 Entonces
+                    cantidad &lt;- cantidad + 1;
+                    total &lt;- total + minutos;
+                    Escribir "Registro guardado.";
+                Sino
+                    Escribir "Duracion no valida.";
+                FinSi
+
+            2:
+                Si cantidad &gt; 0 Entonces
+                    Escribir "Registros: ", cantidad;
+                    Escribir "Total de minutos: ", total;
+                Sino
+                    Escribir "No hay registros.";
+                FinSi
+
+            3:
+                Escribir "Cerrando el programa.";
+
+            De Otro Modo:
+                Escribir "Opcion no valida.";
+        FinSegun
+    Hasta Que opcion = 3
+
+    Escribir "Programa finalizado.";
+FinProceso</code></pre>
+<p>Este programa integra declaración e inicialización de variables, entradas y salidas, selección múltiple, condiciones compuestas, decisiones anidadas, un ciclo Repetir, un contador y un acumulador. No necesita arreglos ni funciones: conserva únicamente la cantidad de registros y su suma, no cada duración individual.</p>
+<p>En la opción 2, la condición permite entregar un mensaje claro cuando aún no se han registrado datos. Si más adelante quisiéramos calcular un promedio, esa misma comprobación permitiría dividir total por cantidad solo cuando cantidad sea mayor que cero.</p>
+<section class="simulator" id="sim-menu-session" aria-labelledby="menu-session-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="menu-session-title">Explora un programa que permanece activo</h3>
+<p>Introduce una opción del menú y confirma. Sigue la operación y la comprobación de salida por separado. Observa cómo cambia el estado del programa al registrar, consultar, rechazar una entrada y salir.</p>
+<div class="menu-session-layout">
+<div class="menu-session-console">
+<div class="for-output-label">Consola del programa</div><pre class="terminal-output for-output menu-screen" id="ms-output" aria-live="polite">1. Registrar minutos
+2. Consultar resumen
+3. Salir
+Seleccione una opción:</pre>
+<div class="while-val-form menu-entry" id="ms-entry"><div><label id="ms-label" for="ms-input">Opción (número entero)</label><input id="ms-input" type="number" step="1" value="1" inputmode="numeric"></div><button type="button" class="primary-button" id="ms-submit">Confirmar entrada</button></div>
+<div class="status" id="ms-input-error" hidden role="status"></div>
+</div>
+<div class="menu-session-state">
+<div class="counter-metrics menu-metrics"><div><span>Opción leída</span><strong id="ms-option">—</strong></div><div><span>Vuelta del menú</span><strong id="ms-turn">1</strong></div><div><span>cantidad</span><strong id="ms-count">0</strong></div><div class="counter-important"><span>total (min)</span><strong id="ms-total">0</strong></div></div>
+<div class="loop-current" aria-live="polite"><strong id="ms-phase">Menú · Mostrar y leer</strong><p id="ms-detail">El programa está activo. Espera una opción nueva; los acumuladores ya están inicializados.</p><code id="ms-expression">cantidad = 0 · total = 0</code></div>
+</div></div>
+<div class="for-code" aria-label="Bloques del algoritmo del menú"><div class="trace-line" id="ms-line-init"><span class="line-num">1</span><code>cantidad &lt;- 0; total &lt;- 0;</code></div><div class="trace-line current" id="ms-line-menu"><span class="line-num">2</span><code>Repetir // Mostrar opciones y Leer opcion;</code></div><div class="trace-line" id="ms-line-select"><span class="line-num">3</span><code>    Segun opcion Hacer</code></div><div class="trace-line" id="ms-line-register"><span class="line-num">4</span><code>        1: Leer minutos; // Validar y registrar</code></div><div class="trace-line" id="ms-line-query"><span class="line-num">5</span><code>        2: // Consultar resumen</code></div><div class="trace-line" id="ms-line-exit"><span class="line-num">6</span><code>        3: Escribir "Cerrando el programa.";</code></div><div class="trace-line" id="ms-line-other"><span class="line-num">7</span><code>        De Otro Modo: // Opción no válida</code></div><div class="trace-line" id="ms-line-check"><span class="line-num">8</span><code>    FinSegun
+Hasta Que opcion = 3</code></div><div class="trace-line" id="ms-line-end"><span class="line-num">9</span><code>Escribir "Programa finalizado.";</code></div></div>
+<div class="trace-controls while-controls"><button type="button" class="primary-button trace-button" id="ms-next" disabled>Continuar →</button><button type="button" class="reset-button" id="ms-reset">Reiniciar programa</button></div>
+<p class="hint">Prueba consultar antes de registrar; registra 20 minutos; intenta registrar 0; vuelve a consultar; registra 35 y consulta una vez más. El total debería ser 55. Luego selecciona 3 y comprueba que no se ofrece otra vuelta. La consola simula entradas enteras y no ejecuta PSeInt directamente.</p>
+</section>
+
+<h2 id="c21-6">21.6. Seguir el estado entre vueltas del menú</h2>
+<p>Para analizar un menú, es útil anotar una fila por cada elección. La tabla siguiente representa una ejecución completa del programa. Los valores de cantidad y total corresponden al estado al finalizar cada operación.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Opción</th><th scope="col">Entrada adicional</th><th scope="col">cantidad</th><th scope="col">total</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td>2</td><td>—</td><td>0</td><td>0</td><td>No hay registros.</td></tr><tr><td>1</td><td>20</td><td>1</td><td>20</td><td>Registro guardado.</td></tr><tr><td>1</td><td>0</td><td>1</td><td>20</td><td>Duración no válida.</td></tr><tr><td>7</td><td>—</td><td>1</td><td>20</td><td>Opción no válida.</td></tr><tr><td>1</td><td>35</td><td>2</td><td>55</td><td>Registro guardado.</td></tr><tr><td>2</td><td>—</td><td>2</td><td>55</td><td>Resumen de 2 registros.</td></tr><tr><td>3</td><td>—</td><td>2</td><td>55</td><td>Salir del ciclo.</td></tr></tbody></table></div>
+<p>Se ejecutan siete vueltas, pero se guardan solamente dos registros. Los cambios en el estado se producen en la opción 1 únicamente cuando el dato cumple la condición de validez.</p>
+<p>El error de reinicializar las variables dentro del menú es especialmente difícil de detectar cuando se prueba una opción de manera aislada. Inmediatamente después de ingresar el primer dato, el resultado puede parecer correcto. El problema se hace visible al consultar o registrar otra vez.</p>
+<section class="simulator" id="sim-menu-memory" aria-labelledby="menu-memory-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="menu-memory-title">¿Dónde se inicializan las variables?</h3>
+<p>Compara la misma secuencia de opciones en dos versiones del programa. Selecciona la ubicación de la inicialización y avanza una elección por vez. Los datos de prueba son 20 y 35 minutos, ambos válidos.</p>
+<div class="test-select"><label for="mm-mode">Ubicación de cantidad y total</label><select id="mm-mode"><option value="once">Antes de Repetir (una sola vez)</option><option value="each">Dentro de Repetir (cada vuelta)</option></select></div>
+<div class="for-code" aria-label="Organización de la inicialización"><div class="trace-line" id="mm-before"><span class="line-num">1</span><code>cantidad &lt;- 0; total &lt;- 0;</code></div><div class="trace-line"><span class="line-num" id="mm-repeat-num">2</span><code>Repetir</code></div><div class="trace-line" id="mm-inside" hidden><span class="line-num">2</span><code>    cantidad &lt;- 0; total &lt;- 0;</code></div><div class="trace-line"><span class="line-num">3</span><code>    // Mostrar, leer y ejecutar la opción</code></div><div class="trace-line"><span class="line-num">4</span><code>Hasta Que opcion = 3</code></div></div>
+<div class="counter-metrics menu-metrics" aria-live="polite"><div><span>Elecciones realizadas</span><strong id="mm-turn">0 / 5</strong></div><div><span>cantidad</span><strong id="mm-count">0</strong></div><div class="counter-important"><span>total (min)</span><strong id="mm-total">0</strong></div></div>
+<div class="loop-current" aria-live="polite"><strong id="mm-title">Preparado</strong><p id="mm-detail">La próxima elección será registrar 20 minutos.</p><code id="mm-expression">cantidad = 0 · total = 0</code></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Vuelta</th><th scope="col">Operación</th><th scope="col">cantidad</th><th scope="col">total</th><th scope="col">Salida</th></tr></thead><tbody id="mm-history"><tr><td colspan="5">Todavía no se ejecutan operaciones.</td></tr></tbody></table></div>
+<div class="status" id="mm-status" role="status">Avanza para comenzar.</div>
+<div class="trace-controls while-controls"><button type="button" class="reset-button" id="mm-prev" disabled>← Elección anterior</button><button type="button" class="primary-button trace-button" id="mm-next">Siguiente elección →</button><button type="button" class="reset-button" id="mm-finish">Ver resultado</button><button type="button" class="reset-button" id="mm-reset">Reiniciar secuencia</button></div>
+<p class="hint">En la versión incorrecta se pierden los valores al volver al menú; incluso una consulta o la opción de salida ocasiona la reinicialización. Cambiar la ubicación de la inicialización reinicia la simulación.</p>
+</section>
+
+<h2 id="c21-7">21.7. Validaciones dentro de las opciones</h2>
+<p>En el ejemplo anterior, una duración inválida termina la opción de registro y regresa al menú. Sin embargo, otro problema podría exigir que se ingrese una duración válida antes de continuar. En ese caso, podemos mantener al usuario dentro de la opción mediante un ciclo de validación interno.</p>
+<p>La opción 1 del <code>Segun</code> podría reemplazarse por el fragmento siguiente, conservando el resto del programa:</p>
+<pre><code class="language-pseint">1:
+    Repetir
+        Escribir "Ingrese minutos (1 a 120):";
+        Leer minutos;
+
+        Si minutos &lt; 1 O minutos &gt; 120 Entonces
+            Escribir "Duracion no valida.";
+        FinSi
+    Hasta Que minutos &gt;= 1 Y minutos &lt;= 120
+
+    cantidad &lt;- cantidad + 1;
+    total &lt;- total + minutos;
+    Escribir "Registro guardado.";</code></pre>
+<p>Observa que el ciclo interior termina cuando minutos es válido, mientras el ciclo exterior termina cuando opcion es 3. Son dos condiciones diferentes, y cada una controla su propio nivel. Introducir 3 como duración no significa salir: en ese momento se está leyendo minutos, no opcion.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Estrategia</th><th scope="col">Si el dato no cumple la regla</th><th scope="col">Momento de actualización</th></tr></thead><tbody><tr><td>Rechazar y volver al menú</td><td>Se informa el error y el usuario puede elegir cualquier opción.</td><td>Dentro del Si, solo si es válido.</td></tr><tr><td>Solicitar nuevamente hasta que sea válido</td><td>La misma opción sigue solicitando el dato.</td><td>Después de que termine el ciclo interno.</td></tr></tbody></table></div>
+<p>Ninguna estrategia es universalmente mejor; depende del comportamiento requerido. Si se exige permitir cancelar un registro, la segunda debe incorporar una forma explícita de cancelación y una comprobación antes de actualizar el estado.</p>
+<p>La validación de rangos anterior supone que se ingresa un dato del tipo declarado. Ingresar texto donde Leer espera un entero es un problema diferente, que PSeInt puede tratar como error de entrada según su configuración. Una condición que verifica un rango no sustituye la validación de tipo.</p>
+
+<h2 id="c21-8">21.8. Integrar ciclos y decisiones dentro del menú</h2>
+<p>Una opción puede incluir varias acciones o su propio recorrido. Por ejemplo, si queremos registrar varias actividades en una sola selección del menú, necesitamos conocer cuántas actividades se registrarán y validar cada una antes de acumularla.</p>
+<p>Para implementar esta alternativa, declaramos previamente <code>numeroRegistros</code> e <code>i</code> como enteros junto con las otras variables y reemplazamos el contenido de la opción 1. El resto del programa permanece igual.</p>
+<pre><code class="language-pseint">1:
+    // Solicitar una cantidad de registros valida.
+    Repetir
+        Escribir "Cuantos registros desea ingresar (1 a 10)?";
+        Leer numeroRegistros;
+    Hasta Que numeroRegistros &gt;= 1 Y numeroRegistros &lt;= 10
+
+    Para i &lt;- 1 Hasta numeroRegistros Hacer
+        Repetir
+            Escribir "Ingrese minutos del registro ", i, " (1 a 120):";
+            Leer minutos;
+        Hasta Que minutos &gt;= 1 Y minutos &lt;= 120
+
+        cantidad &lt;- cantidad + 1;
+        total &lt;- total + minutos;
+    FinPara
+
+    Escribir "Registros guardados.";</code></pre>
+<p>En esta alternativa el ciclo Repetir exterior mantiene el menú activo; el Para recorre la cantidad de registros de una operación; y el Repetir dentro del Para valida la duración de cada registro. El primer Repetir de la opción valida cuántos registros se harán antes de iniciar el Para. El menú vuelve a mostrarse cuando concluye la operación completa.</p>
+<div class="nested-outline menu-outline"><div class="nested-outline-heading"><strong>Repetir exterior · Programa</strong><p>Mostrar menú, leer y seleccionar opción.</p></div><div class="nested-outline-inner"><strong>Opción 1 · Registrar varios datos</strong><div class="menu-flow-item"><b>Repetir</b><span>Validar la cantidad de registros.</span></div><div class="nested-outline-inner"><strong>Para · Un recorrido por cada registro</strong><div class="menu-flow-item"><b>Repetir</b><span>Validar los minutos del registro actual.</span></div><div class="menu-flow-item"><b>Actualizar resultados</b><span>Aumentar cantidad y total solo después de obtener una duración válida.</span></div></div><p>Mostrar mensaje al terminar el Para.</p></div><div class="nested-outline-heading"><strong>Hasta Que opcion = 3</strong><p>Decidir si se vuelve a mostrar el menú.</p></div></div>
+<p>Esta organización permite combinar las estructuras estudiadas sin perder el control del flujo. Si numeroRegistros es 3, se aceptarán tres duraciones válidas; puede haber más de tres intentos de entrada si se ingresan datos incorrectos. El contador global aumentará tres veces, independientemente de la cantidad de intentos.</p>
+<p>También podemos implementar la selección de opciones mediante Si, Sino y decisiones anidadas en lugar de Segun. Segun es conveniente cuando cada número identifica una operación específica; las condiciones son más apropiadas si la selección depende de rangos o de varias variables.</p>
+
+<h2 id="c21-9">21.9. Errores frecuentes y comprobación del programa</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Consecuencia</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody>
+<tr><td>Mostrar o leer opción antes del ciclo en lugar de hacerlo en cada vuelta.</td><td>Se repite una elección anterior o el menú no vuelve a aparecer.</td><td>Mostrar y leer una nueva opción dentro del ciclo.</td></tr>
+<tr><td>Usar una condición de salida invertida.</td><td>El programa termina antes de tiempo o no permite salir.</td><td>Distinguir la condición de salida de Repetir y la de continuación de Mientras.</td></tr>
+<tr><td>Reinicializar valores globales dentro del menú.</td><td>Se pierden los resultados anteriormente registrados.</td><td>Inicializar el contador y acumulador antes del ciclo principal.</td></tr>
+<tr><td>No tratar las opciones desconocidas.</td><td>El usuario no recibe una explicación y el programa puede parecer inactivo.</td><td>Incluir De Otro Modo o una alternativa equivalente.</td></tr>
+<tr><td>Modificar el estado antes de validar.</td><td>Se incorporan datos rechazados al resultado.</td><td>Actualizar únicamente después de confirmar la validez.</td></tr>
+<tr><td>Reutilizar opcion como variable de un ciclo interno.</td><td>Se puede alterar accidentalmente la condición de salida.</td><td>Asignar una variable diferente a cada propósito.</td></tr>
+</tbody></table></div>
+<p>Para revisar una solución, no basta con probar todas las opciones de manera independiente. Debemos verificar también las <strong>secuencias de operaciones</strong>, porque el comportamiento depende del estado que se conserva entre ellas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Secuencia de prueba</th><th scope="col">Qué debe comprobarse</th></tr></thead><tbody><tr><td>Salir como primera opción.</td><td>El programa termina sin exigir registros.</td></tr><tr><td>Consultar sin datos.</td><td>Se muestra un mensaje apropiado y el menú continúa.</td></tr><tr><td>Registrar 1 y 120; consultar.</td><td>Se aceptan ambos límites; cantidad = 2 y total = 121.</td></tr><tr><td>Registrar 0 o 121; consultar.</td><td>Los datos rechazados no modifican el estado.</td></tr><tr><td>Registrar, consultar dos veces y registrar nuevamente.</td><td>Consultar no altera el estado y el nuevo dato se suma a los anteriores.</td></tr><tr><td>Ingresar una opción no disponible y luego salir.</td><td>El programa informa del error, vuelve al menú y permite terminar.</td></tr></tbody></table></div>
+<p>Al diseñar un menú nuevo, identifica primero qué información debe conservarse y qué operaciones pueden consultarla o modificarla. Luego define la condición de salida, las acciones de cada opción y sus restricciones. Por último, recorre una secuencia representativa de elecciones, registrando los cambios de las variables.</p>
+
+<section class="summary" aria-labelledby="c21-resumen"><h2 id="c21-resumen">Síntesis del capítulo</h2><ul>
+<li>Un menú repetitivo permite elegir distintas operaciones sin reiniciar el programa.</li>
+<li>La selección determina qué instrucciones se ejecutan; el ciclo determina si corresponde ofrecer otra elección.</li>
+<li>Repetir evalúa la condición de salida después de ejecutar su cuerpo; Mientras evalúa una condición de continuación antes de ejecutarlo.</li>
+<li>Las variables que conservan el estado de toda la sesión deben inicializarse antes del ciclo del menú.</li>
+<li>Los datos inválidos no deben incorporarse a los contadores ni acumuladores.</li>
+<li>Cada opción puede incluir condiciones y ciclos internos, con controles independientes del menú principal.</li>
+<li>Para comprobar un menú, debemos probar secuencias de operaciones, límites, entradas rechazadas y la salida.</li>
+</ul></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-20">← Capítulo 20 · Estructuras repetitivas anidadas</a><a href="#inicio">Volver al índice →</a></nav>
+</article>
