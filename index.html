@@ -3071,7 +3071,7 @@ Seleccione una opcion:</pre><p>El menú informa qué acciones están disponibles
 <p>Mostrar las opciones con Escribir no produce este comportamiento por sí solo. Debemos integrar una estructura repetitiva, una estructura de selección y una condición de salida. En el <a href="#c18-7">capítulo sobre Repetir</a> vimos un primer ejemplo; ahora desarrollaremos programas que mantienen información entre las distintas selecciones.</p>
 
 <h2 id="c21-2">21.2. Partes fundamentales de un menú repetitivo</h2>
-<p>Antes de escribir el pseudocódigo, conviene separar las responsabilidades de cada bloque. Un menú repetitivo se puede organizar en cinco momentos:</p>
+<p>Antes de escribir el pseudocódigo, conviene separar las responsabilidades de cada bloque. Un menú repetitivo se puede organizar en tres bloques: preparación, cuerpo del ciclo y cierre:</p>
 <div class="nested-outline menu-outline">
 <div class="nested-outline-heading"><strong>Antes del ciclo</strong><p>Inicializar las variables que deben conservarse durante toda la ejecución.</p></div>
 <div class="nested-outline-inner"><strong>Dentro del ciclo</strong><div class="menu-flow-item"><b>1. Mostrar opciones</b><span>Presentar las operaciones disponibles.</span></div><div class="menu-flow-item"><b>2. Leer la opción</b><span>Recibir una nueva elección.</span></div><div class="menu-flow-item"><b>3. Ejecutar la operación</b><span>Seleccionar las instrucciones correspondientes y tratar opciones no válidas.</span></div><div class="menu-flow-item"><b>4. Evaluar la continuidad</b><span>Si no se eligió salir, regresar al comienzo del ciclo.</span></div></div>
