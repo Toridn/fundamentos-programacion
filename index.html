@@ -5,8 +5,8 @@
 <meta name="description" content="Manual abierto de fundamentos de programación: pensamiento lógico, PSeInt y Python.">
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
-<link rel="stylesheet" href="assets/styles.css?v=9f7a8b98a48f">
-<script src="assets/app.js?v=4b356ae86962" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=10ec35e4aa2f">
+<script src="assets/app.js?v=fbc74f017e46" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -48,6 +48,7 @@
       <a href="#capitulo-19" class="nav-chapter"><span>19</span> Contadores y acumuladores</a>
       <a href="#capitulo-20" class="nav-chapter"><span>20</span> Estructuras repetitivas anidadas</a>
       <a href="#capitulo-21" class="nav-chapter"><span>21</span> Menús repetitivos e integración de estructuras de control</a>
+      <a href="#capitulo-22" class="nav-chapter"><span>22</span> Validación de datos, depuración y pruebas de algoritmos</a>
       <p class="nav-heading">Parte III · Python</p><p class="nav-future">En preparación</p>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
@@ -85,6 +86,7 @@
       <a class="chapter-card" href="#capitulo-19"><div class="chapter-number">19</div><div><h3>Contadores y acumuladores</h3><p>Conservar resultados, contar acontecimientos, sumar valores, inicializar variables y calcular indicadores.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-20"><div class="chapter-number">20</div><div><h3>Estructuras repetitivas anidadas</h3><p>Ciclos dentro de otros ciclos, orden de ejecución, frecuencia de instrucciones y resultados por grupo y globales.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-21"><div class="chapter-number">21</div><div><h3>Menús repetitivos e integración de estructuras de control</h3><p>Programas con múltiples operaciones, selección y repetición, conservación del estado y validación de datos.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-22"><div class="chapter-number">22</div><div><h3>Validación de datos, depuración y pruebas de algoritmos</h3><p>Tipos de errores, restricciones, casos de prueba, valores límite y seguimiento del estado para corregir algoritmos.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -3283,7 +3285,207 @@ Hasta Que opcion = 3</code></div><div class="trace-line" id="ms-line-end"><span 
 <li>Cada opción puede incluir condiciones y ciclos internos, con controles independientes del menú principal.</li>
 <li>Para comprobar un menú, debemos probar secuencias de operaciones, límites, entradas rechazadas y la salida.</li>
 </ul></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-20">← Capítulo 20 · Estructuras repetitivas anidadas</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-20">← Capítulo 20 · Estructuras repetitivas anidadas</a><a href="#capitulo-22">Capítulo 22 · Validación de datos, depuración y pruebas de algoritmos →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-22" data-view="capitulo-22" aria-labelledby="titulo-22">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 22</p><h1 id="titulo-22">Validación de datos, depuración y pruebas de algoritmos</h1><p class="intro">Aprender a comprobar el comportamiento de una solución, localizar los errores que aparecen durante su ejecución y corregirlos sin perder de vista las reglas del problema.</p></header>
+
+<h2 id="c22-1">22.1. Que un programa se ejecute no significa que sea correcto</h2>
+<p>Al desarrollar un algoritmo es habitual comprobar si PSeInt permite ejecutarlo. Sin embargo, un programa puede comenzar y terminar sin mostrar ningún mensaje de error y aun así entregar un resultado que no cumple el objetivo para el cual fue diseñado.</p>
+<p>Por ejemplo, consideremos un programa que debe admitir cantidades enteras entre 1 y 8, incluyendo ambos límites. Si utilizamos <code>cantidad &gt;= 1 Y cantidad &lt; 8</code>, el programa se ejecutará y aceptará 5, pero rechazará 8. El problema no está en la forma de escribir la expresión, sino en que su significado no corresponde a la regla.</p>
+<div class="while-parts"><div><h3>Validar</h3><p>Comprobar que los datos cumplan las restricciones antes de utilizarlos.</p></div><div><h3>Probar</h3><p>Comparar lo que hace el programa con lo que debería hacer en situaciones concretas.</p></div><div><h3>Depurar</h3><p>Investigar por qué ocurre una diferencia, localizar su causa y corregirla.</p></div></div>
+<p>Estos procesos se complementan. La validación forma parte del algoritmo; las pruebas y la depuración forman parte del trabajo de desarrollarlo y comprobarlo. Una prueba también puede revelar que la validación está mal implementada.</p>
+<div class="callout"><strong>El resultado esperado se define a partir del problema, no del código.</strong> Si utilizamos las mismas condiciones del programa para decidir qué resultado debería producir, podríamos repetir el mismo error al comprobarlo.</div>
+
+<h2 id="c22-2">22.2. Diferenciar los tipos de errores</h2>
+<p>Reconocer la clase de error ayuda a decidir qué revisar. No todos los problemas se producen por escribir incorrectamente una instrucción. Podemos distinguir tres categorías generales.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Tipo</th><th scope="col">Qué sucede</th><th scope="col">Ejemplo</th></tr></thead><tbody>
+<tr><td>Error de sintaxis o estructura</td><td>La instrucción o la organización de un bloque no cumple las reglas del lenguaje o del perfil seleccionado.</td><td>Se abre un Si sin su FinSi correspondiente.</td></tr>
+<tr><td>Error de ejecución</td><td>El programa alcanza una operación que no puede realizar correctamente con los valores presentes.</td><td>Intenta dividir un número por cero.</td></tr>
+<tr><td>Error lógico</td><td>El programa realiza instrucciones que pueden ser válidas, pero su comportamiento no coincide con lo requerido.</td><td>Acumula un dato rechazado o utiliza &lt; en vez de &lt;=.</td></tr>
+</tbody></table></div>
+<p>En PSeInt también pueden aparecer avisos relacionados con variables, tipos o instrucciones no permitidas por el perfil. El momento exacto en que se detecta un problema depende del entorno y de la configuración. Por eso estas categorías sirven para orientar el diagnóstico, no para memorizar una lista de mensajes específicos.</p>
+<div class="example"><h3>Un error lógico puede pasar inadvertido</h3><pre><code class="language-pseint">Proceso CalculoPromedio
+    Definir a, b, promedio Como Real;
+    a &lt;- 6;
+    b &lt;- 4;
+    promedio &lt;- a + b / 2;
+    Escribir promedio;
+FinProceso</code></pre><p>El resultado mostrado es 8, porque la división se evalúa antes que la suma. El promedio esperado es 5. La expresión correcta es <code>promedio &lt;- (a + b) / 2;</code>. No es necesario que el intérprete muestre un error para que exista un problema.</p></div>
+<p>Cuando el entorno señala una instrucción, lee el mensaje completo y revisa también las instrucciones anteriores. Por ejemplo, el cierre de un bloque puede ser el lugar donde se detecta que faltaba una apertura o un cierre. Ante un error lógico, en cambio, el entorno normalmente no conoce el enunciado y puede no advertir nada.</p>
+
+<h2 id="c22-3">22.3. Qué significa que un dato sea válido</h2>
+<p>Una entrada válida no es simplemente un dato que el programa logra leer. Debe pertenecer al conjunto de valores admitidos por el problema y cumplir las reglas aplicables en el momento de utilizarlo.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Comprobación</th><th scope="col">Pregunta que responde</th><th scope="col">Ejemplo</th></tr></thead><tbody>
+<tr><td>Tipo</td><td>¿El dato tiene la naturaleza requerida?</td><td>Una cantidad de artículos debe ser un número entero.</td></tr>
+<tr><td>Rango</td><td>¿Está entre los límites aceptados?</td><td>Una solicitud admite de 1 a 8 paquetes.</td></tr>
+<tr><td>Conjunto de valores</td><td>¿Pertenece a las alternativas permitidas?</td><td>Una opción de menú puede ser 1, 2 o 3.</td></tr>
+<tr><td>Relación entre datos</td><td>¿Es coherente con los demás valores?</td><td>Las unidades solicitadas no pueden superar las disponibles.</td></tr>
+<tr><td>Regla según el estado</td><td>¿Se puede realizar la acción en esta situación?</td><td>Solo se calcula el promedio si existen registros válidos.</td></tr>
+</tbody></table></div>
+<p>Una misma entrada puede superar una comprobación y fallar en otra. Por ejemplo, pedir 5 unidades es correcto como número entero y puede estar dentro del rango admitido, pero no es una solicitud aceptable si solo se dispone de 3 unidades.</p>
+<p>En los ejemplos de PSeInt hemos declarado los tipos de datos, como Entero y Real. Una condición de rango como <code>cantidad &gt;= 1 Y cantidad &lt;= 8</code> presupone que cantidad contiene un número adecuado para realizar esas comparaciones. Es distinta de una comprobación que convierte o verifica el tipo de una entrada de texto. PSeInt puede rechazar, tratar o convertir determinadas entradas según el tipo y el perfil; no debemos afirmar que la condición de rango captura cualquier error de lectura. En Python estudiaremos explícitamente la conversión de entradas y el manejo de excepciones.</p>
+
+<h2 id="c22-4">22.4. Validar antes de procesar</h2>
+<p>El orden de las comprobaciones es tan importante como las condiciones que utilizamos. Las instrucciones que realizan cálculos o modifican el estado deben alcanzarse solo cuando se cumplan sus requisitos previos.</p>
+<p>Supongamos que un servicio entrega etiquetas por paquetes de 12 unidades. Una solicitud puede contener entre 1 y 8 paquetes, ambos inclusive. El programa calcula y muestra el número de etiquetas únicamente si la cantidad es válida; en caso contrario, informa el rechazo y termina.</p>
+<pre><code class="language-pseint">Proceso SolicitudEtiquetas
+    Definir paquetes, etiquetas Como Entero;
+
+    Escribir "Ingrese la cantidad de paquetes (1 a 8):";
+    Leer paquetes;
+
+    Si paquetes &gt;= 1 Y paquetes &lt;= 8 Entonces
+        etiquetas &lt;- paquetes * 12;
+        Escribir "Etiquetas: ", etiquetas;
+    Sino
+        Escribir "Cantidad no valida.";
+    FinSi
+FinProceso</code></pre>
+<p>El cálculo se encuentra dentro de la rama verdadera. Si ingresamos 9, no se calculan ni se muestran etiquetas. Si la regla indicara que el programa debe solicitar nuevamente la cantidad, podríamos usar un ciclo de validación, tal como aprendimos en los capítulos de <a href="#c17-6">Mientras</a> y <a href="#c18-5">Repetir</a>.</p>
+<p>En situaciones donde existen varias restricciones, conviene organizar las comprobaciones según sus dependencias. Si queremos calcular el promedio de registros aceptados, primero debemos saber si la cantidad es mayor que cero.</p>
+<pre><code class="language-pseint">// Se supone que total y cantidad ya contienen los resultados.
+Si cantidad &gt; 0 Entonces
+    promedio &lt;- total / cantidad;
+    Escribir "Promedio: ", promedio;
+Sino
+    Escribir "No hay datos validos.";
+FinSi</code></pre>
+<p>No debemos calcular <code>total / cantidad</code> previamente y comprobar después si cantidad era cero. La operación peligrosa ya se habría intentado realizar. Del mismo modo, en un programa con menú, el rechazo de una operación debe mantener los valores que ya eran correctos, salvo que el problema especifique otro comportamiento.</p>
+
+<h2 id="c22-5">22.5. De los requerimientos a los casos de prueba</h2>
+<p>Un <strong>caso de prueba</strong> describe una situación concreta, sus entradas, el estado inicial relevante y el comportamiento esperado. Después de ejecutar la solución, registramos lo obtenido y comprobamos si coincide con lo previsto.</p>
+<p>En el capítulo de <a href="#c4-8">metodología para la resolución de problemas</a> empleamos casos de prueba para comprobar un diseño. Ahora los utilizaremos para verificar código ejecutable. No basta con ingresar valores al azar: interesa elegir situaciones capaces de revelar diferentes clases de errores.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Clase de caso</th><th scope="col">Qué buscamos comprobar</th><th scope="col">Ejemplo</th></tr></thead><tbody><tr><td>Habitual</td><td>El procedimiento realiza normalmente su operación.</td><td>4 paquetes → 48 etiquetas.</td></tr><tr><td>Límite inferior y superior</td><td>Las reglas incluyen o excluyen correctamente los extremos.</td><td>1 → 12; 8 → 96.</td></tr><tr><td>Inmediatamente fuera de los límites</td><td>El programa rechaza los valores que no pertenecen al rango.</td><td>0 y 9 → cantidad no válida.</td></tr><tr><td>Interior próximo a los límites</td><td>Se aceptan valores junto a los extremos, no únicamente los extremos.</td><td>2 → 24; 7 → 84.</td></tr></tbody></table></div>
+<p>Esta forma de elegir datos se conoce como <strong>análisis de valores límite</strong>. En un dominio entero es sencillo probar el límite, el entero inmediatamente anterior y el entero inmediatamente posterior. En datos reales habría que considerar la precisión con que se reciben y representan los valores.</p>
+<div class="boundary-strip" aria-label="Rango válido: 1 a 8, inclusive. Valores 0 y 9 fuera del rango">
+  <div class="boundary-item outside"><strong>0</strong><span>Fuera</span></div><div class="boundary-item edge"><strong>1</strong><span>Límite</span></div><div class="boundary-item inside"><strong>2</strong><span>Dentro</span></div><div class="boundary-item inside"><strong>…</strong><span>Dentro</span></div><div class="boundary-item inside"><strong>7</strong><span>Dentro</span></div><div class="boundary-item edge"><strong>8</strong><span>Límite</span></div><div class="boundary-item outside"><strong>9</strong><span>Fuera</span></div>
+</div>
+<p>El dato 4 permite comprobar el caso habitual, pero no distingue una condición con <code>&lt; 8</code> de otra con <code>&lt;= 8</code>. Ambos podrían producir 48. Por eso una prueba correcta para un caso no demuestra por sí sola que el programa sea correcto para todos los demás.</p>
+<section class="simulator" id="sim-test-suite" aria-labelledby="test-suite-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="test-suite-title">Laboratorio de casos de prueba</h3>
+<p>El requerimiento es siempre el mismo: aceptar de 1 a 8 paquetes enteros, calcular 12 etiquetas por paquete y rechazar cantidades fuera del rango. Cambia la condición que utiliza el algoritmo y compara el resultado obtenido con el esperado.</p>
+<div class="test-select"><label for="ts-mode">Condición implementada</label><select id="ts-mode"><option value="correct">paquetes &gt;= 1 Y paquetes &lt;= 8</option><option value="upper">paquetes &gt;= 1 Y paquetes &lt; 8</option><option value="lower">paquetes &gt; 1 Y paquetes &lt;= 8</option><option value="or">paquetes &gt;= 1 O paquetes &lt;= 8</option></select></div>
+<div class="for-code" aria-label="Fragmento simulado del algoritmo"><div class="trace-line"><span class="line-num">1</span><code>Si <span id="ts-condition">paquetes &gt;= 1 Y paquetes &lt;= 8</span> Entonces</code></div><div class="trace-line"><span class="line-num">2</span><code>    Escribir "Etiquetas: ", paquetes * 12;</code></div><div class="trace-line"><span class="line-num">3</span><code>Sino</code></div><div class="trace-line"><span class="line-num">4</span><code>    Escribir "Cantidad no valida.";</code></div><div class="trace-line"><span class="line-num">5</span><code>FinSi</code></div></div>
+<div class="test-select"><label for="ts-case">Caso que se desea probar</label><select id="ts-case"><option value="4">4 · Habitual</option><option value="0">0 · Antes del límite inferior</option><option value="1">1 · Límite inferior</option><option value="2">2 · Después del límite inferior</option><option value="7">7 · Antes del límite superior</option><option value="8">8 · Límite superior</option><option value="9">9 · Después del límite superior</option></select></div>
+<div class="trace-controls while-controls"><button type="button" class="primary-button trace-button" id="ts-one">Ejecutar caso seleccionado</button><button type="button" class="reset-button" id="ts-all">Ejecutar todos los casos</button><button type="button" class="reset-button" id="ts-reset">Limpiar resultados</button></div>
+<div class="counter-metrics suite-metrics" aria-live="polite"><div><span>Ejecutados</span><strong id="ts-run">0 / 7</strong></div><div><span>Superados</span><strong id="ts-pass">0</strong></div><div><span>No superados</span><strong id="ts-fail">0</strong></div></div>
+<div class="table-scroll"><table class="suite-table"><thead><tr><th scope="col">Entrada</th><th scope="col">Esperado</th><th scope="col">Obtenido</th><th scope="col">Prueba</th></tr></thead><tbody id="ts-history">
+<tr><td>4</td><td>48 etiquetas</td><td>—</td><td>Pendiente</td></tr><tr><td>0</td><td>Rechazo</td><td>—</td><td>Pendiente</td></tr><tr><td>1</td><td>12 etiquetas</td><td>—</td><td>Pendiente</td></tr><tr><td>2</td><td>24 etiquetas</td><td>—</td><td>Pendiente</td></tr><tr><td>7</td><td>84 etiquetas</td><td>—</td><td>Pendiente</td></tr><tr><td>8</td><td>96 etiquetas</td><td>—</td><td>Pendiente</td></tr><tr><td>9</td><td>Rechazo</td><td>—</td><td>Pendiente</td></tr>
+</tbody></table></div>
+<div class="status" id="ts-status" role="status">Selecciona una condición y comienza a ejecutar pruebas.</div>
+<p class="hint">Prueba primero la condición que utiliza &lt; 8 con el valor habitual 4. Después ejecuta todas las pruebas. Verás que el caso 8 revela la diferencia. Al cambiar la condición, se limpian las pruebas anteriores. El recurso no ejecuta PSeInt: reproduce estas variantes de la lógica.</p>
+</section>
+<p>Al comparar los resultados del laboratorio, observa que el resultado esperado permanece fijo, incluso si modificamos el código. Una prueba de una entrada inválida se considera superada cuando el programa la rechaza correctamente. No confundamos la validez del dato con el resultado de la prueba.</p>
+
+<h2 id="c22-6">22.6. Depurar: encontrar la causa, no solo el síntoma</h2>
+<p>La <strong>depuración</strong> consiste en investigar un comportamiento incorrecto y localizar la instrucción o decisión que lo origina. Saber que el total final es erróneo es un punto de partida, no una explicación de por qué ocurre.</p>
+<div class="debug-process"><div><b>1. Reproducir</b><p>Usar los mismos datos y estado inicial que producen el problema.</p></div><div><b>2. Comparar</b><p>Precisar lo esperado, lo obtenido y la diferencia.</p></div><div><b>3. Localizar</b><p>Seguir el flujo y comprobar las variables hasta detectar la primera desviación.</p></div><div><b>4. Corregir</b><p>Modificar la instrucción responsable de acuerdo con la regla.</p></div><div><b>5. Verificar</b><p>Repetir el caso que falló y los que ya funcionaban.</p></div></div>
+<p>Para localizar un error de lógica, podemos realizar una prueba de escritorio, ejecutar paso a paso en PSeInt u observar valores intermedios mediante mensajes temporales con Escribir. Por ejemplo, antes de una condición de salida podemos mostrar las variables involucradas y comprobar si toman los valores necesarios para terminar el ciclo.</p>
+<pre><code class="language-pseint">// Mensaje temporal para observar el estado.
+Escribir "DEBUG: cantidad=", cantidad, " total=", total;</code></pre>
+<p>Los mensajes temporales no solucionan el problema; permiten observar información que el programa no entrega normalmente. Cuando termines la investigación, retíralos o déjalos claramente separados de las salidas que requiere el usuario.</p>
+<div class="callout"><strong>No cambies varias instrucciones a la vez sin comprender el fallo.</strong> Si modificamos condiciones, inicializaciones y cálculos simultáneamente, será difícil saber qué produjo la mejora o si introdujimos otro error. Formula una explicación, realiza un cambio justificado y vuelve a comprobar.</div>
+
+<h2 id="c22-7">22.7. Prueba de escritorio: localizar un contador incorrecto</h2>
+<p>Veamos un programa que lee cuatro mediciones enteras. Se consideran válidas las mediciones entre 0 y 100, incluyendo ambos límites. Debe mostrar la cantidad y el total de mediciones válidas y su promedio. Si no hay mediciones válidas, debe informar que no es posible calcularlo.</p>
+<p>A continuación se presenta una solución con un error lógico intencional. Observa que las declaraciones, los ciclos y las condiciones están escritos de manera que se puede seguir su ejecución.</p>
+<pre><code class="language-pseint">Proceso PromedioMediciones
+    Definir i, medicion, cantidad, total Como Entero;
+    Definir promedio Como Real;
+
+    cantidad &lt;- 0;
+    total &lt;- 0;
+
+    Para i &lt;- 1 Hasta 4 Hacer
+        Escribir "Ingrese medicion:";
+        Leer medicion;
+        cantidad &lt;- cantidad + 1; // Error logico intencional
+
+        Si medicion &gt;= 0 Y medicion &lt;= 100 Entonces
+            total &lt;- total + medicion;
+        FinSi
+    FinPara
+
+    Escribir "Cantidad: ", cantidad;
+    Escribir "Total: ", total;
+    Si cantidad &gt; 0 Entonces
+        promedio &lt;- total / cantidad;
+        Escribir "Promedio: ", promedio;
+    Sino
+        Escribir "No hay datos validos.";
+    FinSi
+FinProceso</code></pre>
+<p>Supongamos que se reciben las mediciones 20, -5, 40 y 0. Las mediciones válidas son 20, 40 y 0. El resultado esperado es cantidad = 3, total = 60 y promedio = 20. El código anterior, sin embargo, informa cantidad = 4, total = 60 y promedio = 15.</p>
+<p>Para descubrir por qué, anotemos el estado de las variables al terminar el procesamiento de cada medición. Comparamos los valores que realmente produce el algoritmo con los que deberían tener si se cumple la regla.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Vuelta</th><th scope="col">Medición</th><th scope="col">¿Válida?</th><th scope="col">cantidad esperada</th><th scope="col">cantidad obtenida</th><th scope="col">total obtenido</th></tr></thead><tbody>
+<tr><td>1</td><td>20</td><td>Sí</td><td>1</td><td>1</td><td>20</td></tr>
+<tr class="debug-divergent"><td>2</td><td>-5</td><td>No</td><td>1</td><td><strong>2</strong></td><td>20</td></tr>
+<tr><td>3</td><td>40</td><td>Sí</td><td>2</td><td>3</td><td>60</td></tr>
+<tr><td>4</td><td>0</td><td>Sí</td><td>3</td><td>4</td><td>60</td></tr>
+</tbody></table></div>
+<p>La primera diferencia aparece en la vuelta 2: la medición -5 no es válida, pero cantidad aumenta. El total permanece correcto. La causa se encuentra en la ubicación del incremento de cantidad: está fuera de la condición que comprueba la validez.</p>
+<p>El cálculo del promedio no es la causa, aunque sea donde el error se vuelve visible. El divisor no representa la cantidad de datos válidos. La corrección consiste en mover el incremento dentro del Si y conservar el resto del proceso.</p>
+<pre><code class="language-pseint">Para i &lt;- 1 Hasta 4 Hacer
+    Escribir "Ingrese medicion:";
+    Leer medicion;
+
+    Si medicion &gt;= 0 Y medicion &lt;= 100 Entonces
+        cantidad &lt;- cantidad + 1; // Incrementar solo si es valida.
+        total &lt;- total + medicion;
+    FinSi
+FinPara</code></pre>
+<section class="simulator" id="sim-debug-counter" aria-labelledby="debug-counter-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="debug-counter-title">Depurador de un contador</h3>
+<p>Selecciona un conjunto de mediciones y una versión del algoritmo. Avanza instrucción por instrucción. Después de cada medición podrás comparar el estado obtenido con el esperado; busca la primera vuelta en que dejan de coincidir.</p>
+<div class="debug-selects"><div class="test-select"><label for="dc-data">Mediciones de entrada</label><select id="dc-data"><option value="mixed">20, -5, 40, 0 · Mezcla</option><option value="valid">10, 20, 30, 40 · Todas válidas</option><option value="invalid">-1, 101, -5, 120 · Ninguna válida</option><option value="limits">0, 100, 101, -1 · Límites</option></select></div><div class="test-select"><label for="dc-mode">Versión del programa</label><select id="dc-mode"><option value="bug">Incremento antes del Si</option><option value="fixed">Incremento dentro del Si (corregido)</option></select></div></div>
+<div class="for-code debug-code" aria-label="Fragmento que se depura"><div class="trace-line" id="dc-line-init"><span class="line-num">1</span><code>cantidad &lt;- 0; total &lt;- 0;</code></div><div class="trace-line" id="dc-line-loop"><span class="line-num">2</span><code>Para i &lt;- 1 Hasta 4 Hacer</code></div><div class="trace-line" id="dc-line-read"><span class="line-num">3</span><code>    Leer medicion;</code></div><div class="trace-line" id="dc-line-before"><span class="line-num">4</span><code>    cantidad &lt;- cantidad + 1;</code></div><div class="trace-line" id="dc-line-if"><span class="line-num" id="dc-if-num">5</span><code>    Si medicion &gt;= 0 Y medicion &lt;= 100 Entonces</code></div><div class="trace-line" id="dc-line-inside" hidden><span class="line-num">5</span><code>        cantidad &lt;- cantidad + 1;</code></div><div class="trace-line" id="dc-line-total"><span class="line-num">6</span><code>        total &lt;- total + medicion;</code></div><div class="trace-line" id="dc-line-close"><span class="line-num">7</span><code>    FinSi</code></div><div class="trace-line" id="dc-line-check"><span class="line-num">8</span><code>FinPara</code></div><div class="trace-line" id="dc-line-divide"><span class="line-num">9</span><code>Si cantidad &gt; 0 Entonces</code></div><div class="trace-line" id="dc-line-avg"><span class="line-num">10</span><code>    promedio &lt;- total / cantidad;</code></div><div class="trace-line" id="dc-line-noavg"><span class="line-num">11</span><code>Sino // No hay datos validos.</code></div><div class="trace-line" id="dc-line-end"><span class="line-num">12</span><code>FinSi</code></div></div>
+<div class="counter-metrics debug-metrics" aria-live="polite"><div><span>Vuelta activa</span><strong id="dc-i">—</strong></div><div><span>medicion</span><strong id="dc-measure">—</strong></div><div><span>cantidad</span><strong id="dc-count">—</strong></div><div><span>total</span><strong id="dc-total">—</strong></div></div>
+<div class="loop-current" aria-live="polite"><strong id="dc-title">Paso 0 · Preparado</strong><p id="dc-detail">Todavía no se ha ejecutado el algoritmo.</p><code id="dc-expression">El estado se inicializará antes del ciclo.</code></div>
+<div class="for-output-label">Comparación al terminar cada vuelta</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Medición</th><th scope="col">Cantidad esperada / obtenida</th><th scope="col">Total esperado / obtenido</th><th scope="col">Estado</th></tr></thead><tbody id="dc-history"><tr><td colspan="4">Todavía no se completa una vuelta.</td></tr></tbody></table></div>
+<div class="debug-result" aria-live="polite"><div><span>Promedio esperado</span><strong id="dc-expected">20</strong></div><div><span>Resultado obtenido</span><strong id="dc-result">—</strong></div></div>
+<div class="status" id="dc-status" role="status">Avanza para comenzar.</div>
+<div class="trace-controls while-controls"><button type="button" class="reset-button" id="dc-prev" disabled>← Paso anterior</button><button type="button" class="primary-button trace-button" id="dc-next">Siguiente paso →</button><button type="button" class="reset-button" id="dc-finish">Ver resultado final</button><button type="button" class="reset-button" id="dc-reset">Reiniciar recorrido</button></div>
+<p class="hint">La comparación se realiza al terminar cada vuelta, cuando el procesamiento de la medición debería estar completo. Prueba también las cuatro mediciones válidas: la versión con el error coincide con el resultado esperado en ese caso. Cambiar la versión o los datos reinicia la simulación.</p>
+</section>
+<p>Con esta estrategia no necesitamos adivinar la causa de un resultado incorrecto. La tabla de seguimiento permite ubicar el momento en que las variables dejan de representar la información que deberían conservar.</p>
+
+<h2 id="c22-8">22.8. Volver a probar después de corregir</h2>
+<p>Una vez corregido el contador, debemos ejecutar nuevamente el caso que falló. Si el promedio ahora es correcto, hemos resuelto esa diferencia en particular. Pero también conviene comprobar los datos que anteriormente funcionaban y las otras situaciones que pueden ocurrir.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Datos de prueba</th><th scope="col">Cantidad esperada</th><th scope="col">Total esperado</th><th scope="col">Promedio esperado</th></tr></thead><tbody><tr><td>20, -5, 40, 0</td><td>3</td><td>60</td><td>20</td></tr><tr><td>10, 20, 30, 40</td><td>4</td><td>100</td><td>25</td></tr><tr><td>-1, 101, -5, 120</td><td>0</td><td>0</td><td>No hay datos válidos.</td></tr><tr><td>0, 100, 101, -1</td><td>2</td><td>100</td><td>50</td></tr></tbody></table></div>
+<p>El caso sin datos válidos es particularmente importante. Con la versión incorrecta del contador, cantidad llega a 4, aunque no se acepte ninguna medición, y el programa calcula un promedio de cero. Con la versión corregida cantidad permanece en cero y el algoritmo evita la división y entrega el mensaje correspondiente.</p>
+<p>Esta práctica de volver a ejecutar pruebas que ya habían sido superadas para comprobar que un cambio no introdujo nuevos errores se conoce como <strong>pruebas de regresión</strong>. Repetir el caso que fallaba comprueba la corrección; repetir los anteriores ayuda a detectar pérdidas de funcionalidad.</p>
+<p>Cuando hay ciclos y menús, también debemos considerar la secuencia de elecciones y los cambios de estado: elegir salir inmediatamente, consultar antes de registrar, registrar varias veces, rechazar un dato, consultar nuevamente y salir. Una prueba aislada de cada opción no siempre revela errores en la conservación de los resultados. Si el ciclo depende de una condición, prueba además situaciones en que esa condición cambia, se cumple desde el principio o requiere varios intentos.</p>
+<p>Superar una batería de pruebas aumenta la confianza en una solución, pero no garantiza que no existan otros errores. Es posible que una situación no contemplada produzca un comportamiento distinto. Las pruebas deben diseñarse de acuerdo con los requerimientos y revisarse cuando estos cambien.</p>
+
+<h2 id="c22-9">22.9. Una estrategia para revisar cualquier algoritmo</h2>
+<p>Cuando termines de escribir una solución, revisa tanto su comportamiento como la organización del código. Puedes utilizar estas preguntas como una pauta de revisión personal:</p>
+<ul>
+<li>¿El algoritmo resuelve exactamente el problema y respeta sus restricciones?</li>
+<li>¿Las entradas se utilizan solo después de comprobar los requisitos necesarios?</li>
+<li>¿Las condiciones incluyen o excluyen los valores límite según lo requerido?</li>
+<li>¿Las variables se inicializan cuando corresponde y conservan información el tiempo necesario?</li>
+<li>¿Cada ciclo tiene una condición o recorrido apropiado y una forma de finalizar?</li>
+<li>¿Los datos rechazados quedan fuera de los cálculos y actualizaciones indebidas?</li>
+<li>¿Las salidas contienen la información solicitada y permiten entender lo ocurrido?</li>
+<li>¿He comprobado casos habituales, límites, inválidos y secuencias de operaciones cuando corresponde?</li>
+</ul>
+<p>Esta estrategia completa el recorrido que comenzamos con el pensamiento computacional y el diseño de algoritmos. PSeInt nos ha permitido practicar las estructuras de control y comprobar cómo cambian los datos. En la siguiente parte aprenderemos a expresar estas mismas ideas en Python, incorporando gradualmente las características propias de ese lenguaje.</p>
+<div class="callout"><strong>La lógica permanece, aunque cambie el lenguaje.</strong> Comprender el problema, separar operaciones, anticipar casos y revisar el estado de las variables son habilidades que aplicaremos también al desarrollar programas en Python.</div>
+
+<section class="summary" aria-labelledby="c22-resumen"><h2 id="c22-resumen">Síntesis del capítulo</h2><ul>
+<li>Un programa que se ejecuta no necesariamente cumple los requerimientos del problema.</li>
+<li>Los errores pueden relacionarse con la sintaxis, la ejecución o la lógica de las instrucciones.</li>
+<li>Validar implica comprobar el tipo, los límites y las reglas pertinentes antes de utilizar los datos.</li>
+<li>Los casos de prueba separan los resultados esperados de los obtenidos; los valores límite ayudan a detectar errores que no aparecen en casos habituales.</li>
+<li>La depuración requiere reproducir el problema, seguir el estado, localizar la causa y aplicar una corrección justificada.</li>
+<li>Una prueba de escritorio ayuda a reconocer la primera desviación del estado esperado.</li>
+<li>Después de corregir, es necesario repetir el caso que falló y otras pruebas para detectar posibles regresiones.</li>
+</ul></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-21">← Capítulo 21 · Menús repetitivos e integración de estructuras de control</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>

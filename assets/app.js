@@ -1294,5 +1294,131 @@
     next.addEventListener('click',()=>{if(position<frames.length-1){position++;renderMenuMemory();}});
     finish.addEventListener('click',()=>{position=frames.length-1;renderMenuMemory();});$('#mm-reset').addEventListener('click',resetMenuMemory);resetMenuMemory();
   }
+  // Chapter 22: expected results are defined separately from the implementation under test.
+  const suiteCases=[{input:4,expected:48},{input:0,expected:null},{input:1,expected:12},{input:2,expected:24},{input:7,expected:84},{input:8,expected:96},{input:9,expected:null}];
+  const suiteConditions={correct:'paquetes >= 1 Y paquetes <= 8',upper:'paquetes >= 1 Y paquetes < 8',lower:'paquetes > 1 Y paquetes <= 8',or:'paquetes >= 1 O paquetes <= 8'};
+  function runLabelCase(test,mode){
+    const n=test.input;
+    const valid=mode==='upper'?n>=1&&n<8:mode==='lower'?n>1&&n<=8:mode==='or'?n>=1||n<=8:n>=1&&n<=8;
+    const actual=valid?n*12:null;
+    return {input:n,expected:test.expected,actual,pass:actual===test.expected};
+  }
+  const suiteMode=$('#ts-mode');
+  if(suiteMode){
+    const caseSelect=$('#ts-case'),status=$('#ts-status'),history=$('#ts-history');
+    let results=new Map(),last=null,all=false;
+    function showLabelResult(value){return value===null?'Rechazo':value+' etiquetas';}
+    function renderSuite(){
+      $('#ts-condition').textContent=suiteConditions[suiteMode.value];
+      const passed=[...results.values()].filter(r=>r.pass).length,failed=results.size-passed;
+      $('#ts-run').textContent=results.size+' / '+suiteCases.length;$('#ts-pass').textContent=passed;$('#ts-fail').textContent=failed;
+      history.replaceChildren();
+      for(const t of suiteCases){
+        const r=results.get(t.input),tr=document.createElement('tr');
+        if(r)tr.classList.add(r.pass?'suite-pass':'suite-fail');
+        for(const [i,value] of [String(t.input),showLabelResult(t.expected),r?showLabelResult(r.actual):'—',r?(r.pass?'Superada':'No superada'):'Pendiente'].entries()){
+          const td=document.createElement('td');td.textContent=value;if(i===3&&r)td.classList.add('suite-verdict');tr.append(td);
+        }
+        history.append(tr);
+      }
+      let message='Selecciona una condición y comienza a ejecutar pruebas.',kind='';
+      if(all){
+        message=failed===0?'Se superaron los 7 casos de prueba. Esto no demuestra por sí solo que no existan otros errores.':failed+' de 7 casos no superados. Revisa las diferencias entre lo esperado y lo obtenido.';
+        kind=failed===0?'good':'bad';
+      }else if(last){
+        message='Caso '+last.input+': '+(last.pass?'prueba superada.':'prueba no superada.')+' Se esperaba '+showLabelResult(last.expected).toLowerCase()+' y se obtuvo '+showLabelResult(last.actual).toLowerCase()+'.';
+        kind=last.pass?'good':'bad';
+      }
+      status.textContent=message;status.classList.toggle('good',kind==='good');status.classList.toggle('bad',kind==='bad');
+    }
+    function resetSuite(){results=new Map();last=null;all=false;renderSuite();}
+    $('#ts-one').addEventListener('click',()=>{const test=suiteCases.find(t=>t.input===Number(caseSelect.value));if(!test)return;last=runLabelCase(test,suiteMode.value);results.set(test.input,last);all=false;renderSuite();});
+    $('#ts-all').addEventListener('click',()=>{results=new Map(suiteCases.map(t=>[t.input,runLabelCase(t,suiteMode.value)]));all=true;last=null;renderSuite();});
+    $('#ts-reset').addEventListener('click',resetSuite);suiteMode.addEventListener('change',resetSuite);renderSuite();
+  }
+
+  // Debugging trace: compare the completed processing of each measurement, not intermediate updates.
+  const debugDatasets={mixed:[20,-5,40,0],valid:[10,20,30,40],invalid:[-1,101,-5,120],limits:[0,100,101,-1]};
+  function expectedMeasurements(data){
+    const accepted=data.filter(n=>n>=0&&n<=100),count=accepted.length,total=accepted.reduce((a,b)=>a+b,0);
+    return {count,total,average:count?total/count:null};
+  }
+  function buildCounterDebugTrace(data,mode){
+    const frames=[],expected=expectedMeasurements(data);
+    let i=null,measure=null,count=null,total=null,history=[],first=null,result=null,resultReady=false;
+    const add=(line,title,detail,expression,status='',kind='')=>frames.push({line,title,detail,expression,status,kind,i,measure,count,total,history:[...history],first,result,resultReady,expected});
+    add(null,'Preparado','Todavía no se ha ejecutado el algoritmo.','El estado se inicializará antes del ciclo.','Avanza para comenzar.');
+    count=0;total=0;
+    add('init','Inicializar variables','El contador y el acumulador se inicializan una sola vez.','cantidad = 0 · total = 0');
+    for(let n=0;n<data.length;n++){
+      i=n+1;measure=null;
+      add('loop','Comenzar la vuelta '+i,'El Para activa un nuevo recorrido; el contador y el total conservan su estado.','i = '+i);
+      measure=data[n];
+      add('read','Leer la medición','Se recibe el valor de la vuelta actual.','medicion = '+measure);
+      if(mode==='bug'){
+        const old=count;count++;
+        add('before','Incrementar antes de validar','El contador aumenta sin comprobar si la medición es válida.','cantidad <- '+old+' + 1 = '+count);
+      }
+      const valid=measure>=0&&measure<=100;
+      add('if','Comprobar el rango',valid?'La medición cumple ambas condiciones; se ejecutará el cuerpo del Si.':'La medición está fuera del rango; se omitirá el cuerpo del Si.','('+measure+' >= 0) Y ('+measure+' <= 100) → '+(valid?'Verdadero':'Falso'));
+      if(valid){
+        if(mode==='fixed'){
+          const old=count;count++;
+          add('inside','Incrementar el contador','El contador aumenta después de confirmar la validez.','cantidad <- '+old+' + 1 = '+count);
+        }
+        const old=total;total+=measure;
+        add('total','Acumular la medición','Solo se agrega el dato aceptado.','total <- '+old+' + '+measure+' = '+total);
+      }
+      add('close','Cerrar la decisión','Finaliza la selección de instrucciones para esta medición.','cantidad = '+count+' · total = '+total);
+      const e=expectedMeasurements(data.slice(0,n+1)),match=e.count===count&&e.total===total;
+      if(!match&&first===null)first=i;
+      history.push({i,measure,count,total,expectedCount:e.count,expectedTotal:e.total,match,first:!match&&first===i});
+      add('check','Comparar el estado de la vuelta '+i,match?'Los dos valores coinciden con el estado esperado al finalizar el procesamiento.':first===i?'Esta es la primera diferencia: el contador incluye un dato que debía ser rechazado.':'La diferencia del contador se arrastra desde la vuelta '+first+'.','cantidad esperada = '+e.count+' · cantidad obtenida = '+count,match?'Estado correcto para esta vuelta.':first===i?'Primera desviación detectada en la vuelta '+i+'.':'El estado sigue siendo incorrecto.',match?'good':'bad');
+    }
+    i=null;
+    add('divide','Evaluar si hay datos válidos',count>0?'El programa cree que dispone de '+count+' registro(s) y realizará la división.':'El contador es cero: se debe evitar la división.','cantidad > 0 → '+(count>0?'Verdadero':'Falso'));
+    resultReady=true;
+    if(count>0){result=total/count;add('avg','Calcular el promedio','El programa divide el total obtenido por su contador.','promedio <- '+total+' / '+count+' = '+result);}
+    else{result=null;add('noavg','Informar que no hay datos válidos','No se intenta realizar la división por cero.','No hay datos validos.');}
+    const match=count===expected.count&&total===expected.total&&result===expected.average;
+    add('end','Terminar el programa',match?'El estado final y la salida coinciden con los resultados esperados para estos datos.':'El contador incorrecto produjo una salida que no cumple la regla.','cantidad = '+count+' · total = '+total,match?'Resultado correcto para este caso.':('Resultado incorrecto: primera desviación en la vuelta '+first+'.'),match?'good':'bad');
+    return frames;
+  }
+  const debugMode=$('#dc-mode');
+  if(debugMode){
+    const dataSelect=$('#dc-data'),status=$('#dc-status'),prev=$('#dc-prev'),next=$('#dc-next'),finish=$('#dc-finish'),history=$('#dc-history');
+    let frames=[],position=0;
+    const showAverage=value=>value===null?'No hay datos válidos':Number.isInteger(value)?String(value):Number(value.toFixed(4)).toLocaleString('es-CL',{maximumFractionDigits:4});
+    function renderCounterDebug(){
+      const f=frames[position],fix=debugMode.value==='fixed';
+      $('#dc-line-before').hidden=fix;$('#dc-line-inside').hidden=!fix;$('#dc-if-num').textContent=fix?'4':'5';
+      for(const line of ['init','loop','read','before','if','inside','total','close','check','divide','avg','noavg','end']){
+        const e=$('#dc-line-'+line),current=line===f.line;
+        e.classList.toggle('current',current);if(current)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');
+      }
+      for(const [id,key] of [['dc-i','i'],['dc-measure','measure'],['dc-count','count'],['dc-total','total']])$('#'+id).textContent=f[key]===null?'—':f[key];
+      $('#dc-title').textContent='Paso '+position+' · '+f.title;$('#dc-detail').textContent=f.detail;$('#dc-expression').textContent=f.expression;
+      $('#dc-expected').textContent=showAverage(f.expected.average);$('#dc-result').textContent=f.resultReady?showAverage(f.result):'—';
+      history.replaceChildren();
+      if(!f.history.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Todavía no se completa una vuelta.';tr.append(td);history.append(tr);}
+      for(const r of f.history){
+        const tr=document.createElement('tr');if(!r.match)tr.className='debug-divergent';
+        for(const value of ['Vuelta '+r.i+': '+r.measure,r.expectedCount+' / '+r.count,r.expectedTotal+' / '+r.total,r.match?'Coincide':r.first?'Primera desviación':'No coincide']){
+          const td=document.createElement('td');td.textContent=value;tr.append(td);
+        }
+        history.append(tr);
+      }
+      status.textContent=f.status|| (f.first===null?'Continúa para comprobar el estado de cada vuelta.':'Primera desviación detectada en la vuelta '+f.first+'.');
+      const kind=f.kind|| (f.first!==null?'bad':'');
+      status.classList.toggle('good',kind==='good');status.classList.toggle('bad',kind==='bad');
+      prev.disabled=position===0;next.disabled=finish.disabled=position===frames.length-1;
+    }
+    function resetCounterDebug(){frames=buildCounterDebugTrace(debugDatasets[dataSelect.value],debugMode.value);position=0;renderCounterDebug();}
+    debugMode.addEventListener('change',resetCounterDebug);dataSelect.addEventListener('change',resetCounterDebug);
+    prev.addEventListener('click',()=>{if(position>0){position--;renderCounterDebug();}});
+    next.addEventListener('click',()=>{if(position<frames.length-1){position++;renderCounterDebug();}});
+    finish.addEventListener('click',()=>{position=frames.length-1;renderCounterDebug();});
+    $('#dc-reset').addEventListener('click',resetCounterDebug);resetCounterDebug();
+  }
   navigate();
 })();
