@@ -48,5 +48,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 17: Estructura repetitiva Mientras (seguimiento de la condición y cambios de estado, ciclos infinitos y simulador de validación de datos).
 - Capítulo 18: Estructura repetitiva Repetir (seguimiento del control posterior y comparación interactiva de validaciones con Mientras y Repetir).
 - Capítulo 19: Contadores y acumuladores (seguimiento paso a paso de ambas variables y comparación de la inicialización antes y dentro del ciclo).
+- Capítulo 20: Estructuras repetitivas anidadas (visualización de combinaciones y seguimiento de subtotales por grupo y total general).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

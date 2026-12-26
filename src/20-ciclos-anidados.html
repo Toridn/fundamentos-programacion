@@ -1,0 +1,227 @@
+<article class="view chapter" id="capitulo-20" data-view="capitulo-20" aria-labelledby="titulo-20">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 20</p><h1 id="titulo-20">Estructuras repetitivas anidadas</h1><p class="intro">Comprender cómo funciona un ciclo dentro de otro, seguir el orden de ejecución y organizar procedimientos que procesan varios grupos de datos.</p></header>
+
+<h2 id="c20-1">20.1. Qué significa anidar ciclos</h2>
+<p>En los capítulos anteriores aprendimos a utilizar Para, Mientras y Repetir para ejecutar instrucciones varias veces. En ocasiones necesitamos repetir un procedimiento que, a su vez, contiene otro procedimiento repetitivo. Es lo que sucede, por ejemplo, cuando debemos registrar varios productos por pedido, varias mediciones por día o varias respuestas por participante.</p>
+<p>Una <strong>estructura repetitiva anidada</strong> es una estructura repetitiva que se encuentra dentro del cuerpo de otra. Llamamos ciclo externo al que contiene el otro ciclo, y ciclo interno al que forma parte de su cuerpo.</p>
+<div class="nested-outline"><div class="nested-outline-heading"><strong>Ciclo externo</strong><code>Para grupo &lt;- 1 Hasta 3 Hacer</code></div><div class="nested-outline-inner"><strong>Ciclo interno</strong><code>Para dato &lt;- 1 Hasta 2 Hacer</code><p>Procesar un dato del grupo actual.</p><code>FinPara</code></div><div class="nested-outline-heading"><code>FinPara</code><p>Avanzar al siguiente grupo si queda alguno.</p></div></div>
+<p>Cuando el flujo llega al ciclo interno, lo ejecuta según su condición o recorrido. Al terminarlo, continúa con las instrucciones restantes del cuerpo externo. Solo después se decide si comienza otra iteración del ciclo externo. Si esta se inicia y vuelve a llegar al ciclo interno, este comienza un nuevo recorrido.</p>
+<div class="callout"><strong>Los ciclos anidados no avanzan simultáneamente.</strong> En el flujo secuencial que estamos estudiando, el ciclo externo permanece en su iteración actual mientras se ejecuta el ciclo interno. El avance del externo ocurre cuando se completa su propio cuerpo.</div>
+<p>Anidar ciclos no es lo mismo que colocar dos ciclos uno después del otro. En dos ciclos consecutivos, primero termina el recorrido completo del primero y luego comienza el segundo. En los anidados, el recorrido interno se ejecuta dentro de cada iteración exterior en la que se alcanza.</p>
+
+<h2 id="c20-2">20.2. Sintaxis y estructura de dos ciclos Para</h2>
+<p>Comencemos con dos ciclos Para, porque sus recorridos pueden describirse claramente mediante sus variables de control. Utilizaremos una variable diferente para cada uno: <code>fila</code> para el externo y <code>columna</code> para el interno.</p>
+<pre><code class="language-pseint">Proceso RecorrerPosiciones
+    Definir fila, columna Como Entero;
+
+    Para fila &lt;- 1 Hasta 3 Hacer
+        Para columna &lt;- 1 Hasta 2 Hacer
+            Escribir "Fila: ", fila, " Columna: ", columna;
+        FinPara
+    FinPara
+FinProceso</code></pre>
+<p>Observa que cada Para tiene su propio FinPara. El primero que encontramos después de Escribir cierra el ciclo de columna, y el siguiente cierra el ciclo de fila. La indentación permite reconocer visualmente a cuál pertenece cada instrucción.</p>
+<div class="while-parts"><div><h3>Ciclo externo</h3><code>fila: 1, 2, 3</code><p>Determina el grupo o posición principal que se está procesando.</p></div><div><h3>Ciclo interno</h3><code>columna: 1, 2</code><p>Realiza un recorrido completo para cada fila.</p></div><div><h3>Instrucción interior</h3><code>Escribir fila, columna;</code><p>Se ejecuta para cada combinación de ambos valores.</p></div></div>
+<p>El código anterior no utiliza arreglos ni almacena ninguna tabla en memoria. Simplemente genera y muestra pares de números. Representaremos esos pares como una cuadrícula para facilitar el seguimiento del algoritmo.</p>
+
+<h2 id="c20-3">20.3. Orden de ejecución y reinicio del ciclo interno</h2>
+<p>Al llegar por primera vez al Para externo, fila toma el valor 1. A continuación se llega al Para interno y columna toma el valor 1. Se ejecuta Escribir, luego el ciclo interno avanza a columna 2 y vuelve a ejecutar Escribir. Solo al terminar el ciclo de columna se alcanza el FinPara externo.</p>
+<p>Entonces fila avanza a 2 y se vuelve a ejecutar la cabecera del ciclo interno, que asigna nuevamente 1 a columna. No continúa desde el valor en que había terminado el recorrido anterior.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Ejecución de Escribir</th><th scope="col">fila</th><th scope="col">columna</th><th scope="col">Salida</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>Fila: 1 Columna: 1</td></tr>
+<tr><td>2</td><td>1</td><td>2</td><td>Fila: 1 Columna: 2</td></tr>
+<tr><td>3</td><td>2</td><td>1</td><td>Fila: 2 Columna: 1</td></tr>
+<tr><td>4</td><td>2</td><td>2</td><td>Fila: 2 Columna: 2</td></tr>
+<tr><td>5</td><td>3</td><td>1</td><td>Fila: 3 Columna: 1</td></tr>
+<tr><td>6</td><td>3</td><td>2</td><td>Fila: 3 Columna: 2</td></tr>
+</tbody></table></div>
+<p>La variable externa permanece en el mismo valor durante todo el recorrido interno. Para seguir el algoritmo mentalmente, conviene anotar primero fila y después todos los valores de columna que corresponden a esa fila.</p>
+<section class="simulator" id="sim-nested-loop" aria-labelledby="nested-loop-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="nested-loop-title">Explorar el recorrido de dos ciclos anidados</h3>
+<p>Selecciona la cantidad de filas y columnas. Avanza paso a paso y observa cuál de los ciclos controla la ejecución en cada momento. La cuadrícula representa las combinaciones que alcanzan la instrucción Escribir, no un arreglo de PSeInt.</p>
+<div class="nested-loop-params"><div class="slider-row"><label for="nested-loop-rows">Filas (ciclo externo)</label><input id="nested-loop-rows" type="range" min="1" max="5" step="1" value="3"><output for="nested-loop-rows" id="nested-loop-rows-value">3</output></div><div class="slider-row"><label for="nested-loop-cols">Columnas (ciclo interno)</label><input id="nested-loop-cols" type="range" min="1" max="5" step="1" value="2"><output for="nested-loop-cols" id="nested-loop-cols-value">2</output></div></div>
+<div class="for-code" aria-label="Fragmento del algoritmo">
+<div class="trace-line" id="nest-line-outer"><span class="line-num">1</span><code>Para fila &lt;- 1 Hasta <span id="nest-code-rows">3</span> Hacer</code></div>
+<div class="trace-line" id="nest-line-inner"><span class="line-num">2</span><code>    Para columna &lt;- 1 Hasta <span id="nest-code-cols">2</span> Hacer</code></div>
+<div class="trace-line" id="nest-line-write"><span class="line-num">3</span><code>        Escribir fila, " - ", columna;</code></div>
+<div class="trace-line" id="nest-line-end-inner"><span class="line-num">4</span><code>    FinPara</code></div>
+<div class="trace-line" id="nest-line-end-outer"><span class="line-num">5</span><code>FinPara</code></div>
+<div class="trace-line" id="nest-line-after"><span class="line-num">6</span><code>Escribir "Recorrido terminado.";</code></div>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="counter-metrics nested-loop-metrics"><div><span>Fila activa</span><strong id="nest-row">—</strong></div><div><span>Columna activa</span><strong id="nest-col">—</strong></div><div><span>Filas completadas</span><strong id="nest-outer-count">0</strong></div><div class="counter-important"><span>Escrituras de pares</span><strong id="nest-inner-count">0 / 6</strong></div></div>
+<div class="loop-current"><strong id="nest-frame-title">Paso 0 · Preparado</strong><p id="nest-frame-detail">Todavía no se ha iniciado el recorrido.</p><code id="nest-expression">fila y columna aún no están activas.</code></div>
+<div class="nested-grid-caption"><span>Combinaciones del recorrido</span><span class="nested-grid-legend"><i class="nest-swatch visited"></i> Mostrada <i class="nest-swatch active"></i> Activa</span></div>
+<div class="nest-grid" id="nest-grid" aria-label="Cuadrícula de combinaciones" style="--nest-cols:2">
+<div>1, 1</div><div>1, 2</div><div>2, 1</div><div>2, 2</div><div>3, 1</div><div>3, 2</div>
+</div>
+<div class="for-output-label">Salida en la consola</div><pre class="terminal-output for-output" id="nest-output">Todavía no hay salida.</pre>
+<div class="status" id="nest-status">Avanza para comenzar.</div></div>
+<div class="trace-controls while-controls"><button type="button" class="reset-button" id="nest-prev" disabled>← Paso anterior</button><button type="button" class="primary-button trace-button" id="nest-next">Siguiente paso →</button><button type="button" class="reset-button" id="nest-finish">Ver resultado del recorrido</button><button type="button" class="reset-button" id="nest-reset">Reiniciar recorrido</button></div>
+<p class="hint">Prueba con 2 filas y 4 columnas. Antes de que la fila avance, se mostrarán las cuatro columnas. Las posiciones activas se muestran únicamente mientras corresponden a una iteración; no representan el valor final de las variables de control fuera del ciclo. El recurso simula la lógica del ejemplo, no ejecuta PSeInt.</p>
+</section>
+<p>Si el problema requiere repetir un recorrido por cada grupo, el regreso del ciclo interno a su valor inicial es necesario. Es precisamente lo que permite procesar las posiciones del nuevo grupo desde el comienzo.</p>
+
+<h2 id="c20-4">20.4. Cuántas veces se ejecuta cada instrucción</h2>
+<p>Cuando el ciclo externo tiene una cantidad fija de iteraciones y el interno realiza la misma cantidad en cada una, podemos calcular cuántas veces se ejecutará una instrucción situada en el interior de ambos ciclos. Multiplicamos las iteraciones del externo por las iteraciones del interno.</p>
+<div class="example"><h3>Recorrido de 3 filas con 2 columnas</h3><div class="nested-count-visual"><div><strong>3</strong><span>Vueltas externas</span></div><b aria-hidden="true">×</b><div><strong>2</strong><span>Vueltas internas por fila</span></div><b aria-hidden="true">=</b><div class="result"><strong>6</strong><span>Ejecuciones de Escribir</span></div></div><p>La cabecera del ciclo interno se alcanza tres veces, pero su cuerpo se ejecuta seis veces en total.</p></div>
+<p>Con los ciclos anidados, la ubicación de una instrucción determina la frecuencia con que se ejecuta. Compara este fragmento:</p>
+<pre><code class="language-pseint">Escribir "Inicio";
+
+Para fila &lt;- 1 Hasta 3 Hacer
+    Escribir "Iniciar fila: ", fila;
+    Para columna &lt;- 1 Hasta 2 Hacer
+        Escribir "Procesar columna: ", columna;
+    FinPara
+    Escribir "Finalizar fila: ", fila;
+FinPara
+
+Escribir "Fin";</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Instrucción</th><th scope="col">Posición</th><th scope="col">Ejecuciones</th></tr></thead><tbody>
+<tr><td>Mostrar Inicio</td><td>Antes de ambos ciclos</td><td>1</td></tr>
+<tr><td>Mostrar Iniciar fila</td><td>Dentro del externo, antes del interno</td><td>3</td></tr>
+<tr><td>Mostrar Procesar columna</td><td>Dentro de ambos</td><td>6</td></tr>
+<tr><td>Mostrar Finalizar fila</td><td>Dentro del externo, después del interno</td><td>3</td></tr>
+<tr><td>Mostrar Fin</td><td>Después de ambos ciclos</td><td>1</td></tr>
+</tbody></table></div>
+<p>En cambio, si colocamos dos ciclos de 3 y 2 vueltas uno después del otro, una instrucción que aparece una vez en cada cuerpo se ejecutará 3 + 2 = 5 veces, no 6 veces. Son cinco ejecuciones de esa acción distribuidas entre dos recorridos independientes.</p>
+<div class="callout"><strong>Multiplicar no es una regla universal para todos los ciclos anidados.</strong> Si la cantidad de iteraciones internas cambia en cada vuelta externa, debemos sumar las cantidades de cada recorrido interno. Si una condición impide ejecutar una instrucción en algunas vueltas, contaremos solo aquellas en que llega a ejecutarse.</div>
+
+<h2 id="c20-5">20.5. Recorridos internos que dependen del ciclo externo</h2>
+<p>Un ciclo interno puede utilizar el valor actual de la variable externa para definir su recorrido. Esto permite que la cantidad de repeticiones cambie según el grupo o la posición que se está procesando.</p>
+<pre><code class="language-pseint">Proceso RecorridoVariable
+    Definir fila, columna Como Entero;
+
+    Para fila &lt;- 1 Hasta 4 Hacer
+        Para columna &lt;- 1 Hasta fila Hacer
+            Escribir fila, " - ", columna;
+        FinPara
+    FinPara
+FinProceso</code></pre>
+<div class="example"><h3>El límite interno cambia con fila</h3><div class="nested-triangle" aria-label="Fila uno contiene un par, fila dos dos, fila tres tres y fila cuatro cuatro"><div><strong>Fila 1</strong><span>1, 1</span></div><div><strong>Fila 2</strong><span>2, 1</span><span>2, 2</span></div><div><strong>Fila 3</strong><span>3, 1</span><span>3, 2</span><span>3, 3</span></div><div><strong>Fila 4</strong><span>4, 1</span><span>4, 2</span><span>4, 3</span><span>4, 4</span></div></div><p>La cantidad de ejecuciones de Escribir es 1 + 2 + 3 + 4 = 10. No corresponde multiplicar 4 por 4, porque el ciclo interno no realiza cuatro iteraciones en todas las filas.</p></div>
+<p>En este caso fila controla tanto el recorrido externo como el límite del interno, pero columna sigue siendo una variable de control independiente. No debemos modificar fila desde el cuerpo interno para intentar avanzar el ciclo externo.</p>
+<p>También podemos solicitar la cantidad de datos de cada grupo antes del ciclo interno. Por ejemplo, si se registran varios pedidos y cada uno puede contener una cantidad diferente de productos, el programa podría leer esa cantidad al comenzar cada pedido y usarla como límite del Para interior. Así, el recorrido responde a los datos reales del problema.</p>
+
+<h2 id="c20-6">20.6. Contadores y acumuladores: resultados por grupo y globales</h2>
+<p>En el capítulo anterior vimos que la ubicación de una inicialización determina cuánto tiempo se conserva el estado de una variable. Con los ciclos anidados aparece una distinción muy importante: podemos necesitar un resultado por cada grupo y, al mismo tiempo, un resultado que abarque todos los grupos.</p>
+<p>Supongamos que registramos tres cantidades de unidades entregadas por día durante dos días. Queremos mostrar cuántas unidades se entregaron cada día y cuántas se entregaron en total. Los valores son enteros no negativos.</p>
+<pre><code class="language-pseint">Proceso ResumenEntregas
+    Definir dia, registro, unidades Como Entero;
+    Definir subtotal, totalGeneral Como Entero;
+    totalGeneral &lt;- 0;
+
+    Para dia &lt;- 1 Hasta 2 Hacer
+        subtotal &lt;- 0;
+
+        Para registro &lt;- 1 Hasta 3 Hacer
+            Leer unidades;
+            subtotal &lt;- subtotal + unidades;
+        FinPara
+
+        Escribir "Total del dia: ", subtotal;
+        totalGeneral &lt;- totalGeneral + subtotal;
+    FinPara
+
+    Escribir "Total general: ", totalGeneral;
+FinProceso</code></pre>
+<div class="while-parts"><div><h3>Antes del externo</h3><code>totalGeneral &lt;- 0;</code><p>Se inicializa una sola vez porque representa todos los días.</p></div><div><h3>Dentro del externo</h3><code>subtotal &lt;- 0;</code><p>Se reinicia para comenzar un resultado independiente de cada día, antes del recorrido interno.</p></div><div><h3>Dentro del interno</h3><code>subtotal &lt;- subtotal + unidades;</code><p>Actualiza el resultado del día por cada dato leído.</p></div></div>
+<p>Cuando el ciclo interno termina, subtotal contiene la cantidad de unidades de un día completo. Podemos mostrarla y sumarla al total general una sola vez, antes de pasar al siguiente día. Al iniciar el día nuevo, reiniciamos subtotal, pero conservamos totalGeneral.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Día</th><th scope="col">Datos recibidos</th><th scope="col">Subtotal</th><th scope="col">Total general después del día</th></tr></thead><tbody><tr><td>1</td><td>3, 5, 2</td><td>10</td><td>10</td></tr><tr><td>2</td><td>4, 0, 8</td><td>12</td><td>22</td></tr></tbody></table></div>
+<section class="simulator" id="sim-nested-totals" aria-labelledby="nested-totals-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="nested-totals-title">Resultados parciales y total general</h3>
+<p>Modifica las seis cantidades y observa cómo cambian los resultados al procesar cada registro. Selecciona dónde se inicializa subtotal para comparar la solución correcta con el caso en que se arrastra el resultado de un día al siguiente. Cambiar una cantidad o la inicialización reinicia el seguimiento.</p>
+<div class="table-scroll"><table class="nested-data-table"><thead><tr><th scope="col">Día</th><th scope="col">Registro 1</th><th scope="col">Registro 2</th><th scope="col">Registro 3</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td><input id="nest-amount-1" aria-label="Día 1, registro 1" type="number" min="0" max="9999" step="1" value="3"></td><td><input id="nest-amount-2" aria-label="Día 1, registro 2" type="number" min="0" max="9999" step="1" value="5"></td><td><input id="nest-amount-3" aria-label="Día 1, registro 3" type="number" min="0" max="9999" step="1" value="2"></td></tr>
+<tr><th scope="row">2</th><td><input id="nest-amount-4" aria-label="Día 2, registro 1" type="number" min="0" max="9999" step="1" value="4"></td><td><input id="nest-amount-5" aria-label="Día 2, registro 2" type="number" min="0" max="9999" step="1" value="0"></td><td><input id="nest-amount-6" aria-label="Día 2, registro 3" type="number" min="0" max="9999" step="1" value="8"></td></tr>
+</tbody></table></div>
+<div class="test-select"><label for="nest-totals-mode">Inicialización de subtotal</label><select id="nest-totals-mode"><option value="group" selected>Antes del ciclo interno (una vez por día)</option><option value="global">Antes del ciclo externo (una sola vez)</option></select></div>
+<div class="for-code" aria-label="Fragmento de cálculo de totales">
+<div class="trace-line" id="nt-line-global"><span class="line-num">1</span><code>totalGeneral &lt;- 0;</code></div>
+<div class="trace-line" id="nt-line-init-once" hidden><span class="line-num">2</span><code>subtotal &lt;- 0;</code></div>
+<div class="trace-line" id="nt-line-outer"><span class="line-num" id="nt-num-outer">2</span><code>Para dia &lt;- 1 Hasta 2 Hacer</code></div>
+<div class="trace-line" id="nt-line-init-group"><span class="line-num">3</span><code>    subtotal &lt;- 0;</code></div>
+<div class="trace-line" id="nt-line-inner"><span class="line-num">4</span><code>    Para registro &lt;- 1 Hasta 3 Hacer</code></div>
+<div class="trace-line" id="nt-line-read"><span class="line-num">5</span><code>        Leer unidades;</code></div>
+<div class="trace-line" id="nt-line-add"><span class="line-num">6</span><code>        subtotal &lt;- subtotal + unidades;</code></div>
+<div class="trace-line" id="nt-line-end-inner"><span class="line-num">7</span><code>    FinPara</code></div>
+<div class="trace-line" id="nt-line-show"><span class="line-num">8</span><code>    Escribir "Total del dia: ", subtotal;</code></div>
+<div class="trace-line" id="nt-line-add-total"><span class="line-num">9</span><code>    totalGeneral &lt;- totalGeneral + subtotal;</code></div>
+<div class="trace-line" id="nt-line-end-outer"><span class="line-num">10</span><code>FinPara</code></div>
+<div class="trace-line" id="nt-line-after"><span class="line-num">11</span><code>Escribir "Total general: ", totalGeneral;</code></div>
+</div>
+<div aria-live="polite" aria-atomic="true" class="nested-totals-live">
+<div class="counter-metrics"><div><span>Día actual</span><strong id="nt-day">—</strong></div><div><span>Registro actual</span><strong id="nt-record">—</strong></div><div class="counter-important"><span>Subtotal</span><strong id="nt-subtotal">—</strong></div><div class="counter-important"><span>Total general</span><strong id="nt-total">—</strong></div></div>
+<div class="loop-current"><strong id="nt-frame-title">Paso 0 · Preparado</strong><p id="nt-frame-detail">Los datos están listos para ser procesados.</p><code id="nt-expression">Todavía no se ejecutan instrucciones.</code></div>
+<div class="table-scroll"><table><caption class="counter-caption">Resultados de los días ya completados</caption><thead><tr><th scope="col">Día</th><th scope="col">Subtotal mostrado</th><th scope="col">Total general acumulado</th></tr></thead><tbody id="nt-history"><tr><td colspan="3">Todavía no se completan días.</td></tr></tbody></table></div>
+<div class="status" id="nt-status">Avanza para comenzar.</div></div>
+<div class="trace-controls while-controls"><button type="button" class="reset-button" id="nt-prev" disabled>← Paso anterior</button><button type="button" class="primary-button trace-button" id="nt-next">Siguiente paso →</button><button type="button" class="reset-button" id="nt-finish">Ver resultado del recorrido</button><button type="button" class="reset-button" id="nt-reset">Reiniciar recorrido</button></div>
+<p class="hint">Con los valores iniciales, la solución correcta muestra subtotales de 10 y 12, y un total de 22. Si subtotal se conserva entre días, el segundo subtotal incluye las unidades del primero y se suman nuevamente al total general. Prueba también un primer día con todos sus valores en cero: el error de ubicación no desaparece, aunque el resultado coincida en ese caso.</p>
+</section>
+<p>Si el total general se actualiza con cada dato dentro del ciclo interno, en lugar de sumar el subtotal al finalizar cada día, también podemos obtener un resultado correcto. Ambas estrategias son válidas, pero debemos elegir una sola contribución al total general por cada unidad. Si aplicamos las dos a la vez, contaremos los mismos datos dos veces.</p>
+<p>Los contadores se organizan de forma similar. Si deseamos contar registros válidos por día y en toda la ejecución, podemos inicializar un contador global antes del externo y un contador del día al iniciar cada iteración externa. Después, actualizamos los contadores según la condición correspondiente o acumulamos la cantidad del día en el contador global al terminarlo. Lo importante es que cada variable represente un conjunto de datos claramente definido.</p>
+
+<h2 id="c20-7">20.7. Combinar distintos tipos de ciclos</h2>
+<p>Los ciclos anidados no tienen que ser del mismo tipo. Podemos colocar un Mientras dentro de un Para, un Repetir dentro de un Mientras o utilizar otras combinaciones. La elección depende del control que necesita cada nivel.</p>
+<p>Consideremos un programa que debe registrar tres cantidades enteras positivas. Sabemos que debe obtener tres datos válidos, pero no sabemos cuántos intentos necesitará el usuario para ingresar correctamente cada uno. Podemos utilizar Para para recorrer tres registros y Repetir para validar cada dato.</p>
+<pre><code class="language-pseint">Proceso RegistrarCantidades
+    Definir i, cantidad, total Como Entero;
+    total &lt;- 0;
+
+    Para i &lt;- 1 Hasta 3 Hacer
+        Repetir
+            Escribir "Ingrese una cantidad positiva:";
+            Leer cantidad;
+            Si cantidad &lt;= 0 Entonces
+                Escribir "Cantidad no valida.";
+            FinSi
+        Hasta Que cantidad &gt; 0
+
+        total &lt;- total + cantidad;
+    FinPara
+
+    Escribir "Total: ", total;
+FinProceso</code></pre>
+<p>En este fragmento, la iteración del Para no termina mientras el usuario siga ingresando cantidades inválidas. Cuando Repetir recibe una cantidad positiva, sale del ciclo interno. Solo entonces se acumula la cantidad aceptada y continúa el ciclo externo.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Registro externo</th><th scope="col">Entradas del usuario</th><th scope="col">Iteraciones del interno</th><th scope="col">Dato acumulado</th></tr></thead><tbody>
+<tr><td>1</td><td>0, -2, 5</td><td>3</td><td>5</td></tr><tr><td>2</td><td>8</td><td>1</td><td>8</td></tr><tr><td>3</td><td>-1, 4</td><td>2</td><td>4</td></tr>
+</tbody></table></div>
+<p>El Para realiza tres iteraciones, el Repetir realiza seis en total y se acumulan exactamente tres datos: 5, 8 y 4. El total final es 17. La cantidad de iteraciones internas depende de los valores ingresados. Si nunca llega un dato válido, el programa permanece en la validación de ese registro.</p>
+<p>El mismo principio se aplica a Mientras. En ese caso es necesario preparar el estado de la condición interna en cada vuelta externa, cuando corresponda. Por ejemplo, si cada grupo comienza con una cantidad propia de elementos pendientes, debemos asignar esa cantidad antes del Mientras interior. Reutilizar por error un estado que quedó en cero al terminar el grupo anterior podría provocar que el siguiente ciclo interno no se ejecute.</p>
+
+<h2 id="c20-8">20.8. Cuándo es necesario anidar y cuándo no</h2>
+<p>Un ciclo anidado es útil cuando realmente existe una repetición dentro de cada unidad del recorrido exterior. No debería convertirse en una estructura obligatoria para todos los problemas con muchas instrucciones.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Organización recomendada</th></tr></thead><tbody>
+<tr><td>Registrar diez precios y sumarlos.</td><td>Un ciclo, porque solo existe un recorrido.</td></tr>
+<tr><td>Registrar todos los productos de cada pedido.</td><td>Un ciclo exterior por pedido y uno interior por producto de ese pedido.</td></tr>
+<tr><td>Ejecutar un procedimiento cinco veces y luego otro tres veces, de forma independiente.</td><td>Dos ciclos consecutivos.</td></tr>
+<tr><td>Registrar cinco edades válidas, solicitando nuevamente las incorrectas.</td><td>Un ciclo por registro y un ciclo interior de validación.</td></tr>
+<tr><td>Procesar seis datos y calcular dos resultados a partir de los mismos.</td><td>Un ciclo con dos actualizaciones, si cada dato puede contribuir a ambos resultados durante una sola lectura.</td></tr>
+</tbody></table></div>
+<p>Para diseñar una solución, identifica qué es lo que se repite en el nivel principal y cuáles de sus acciones también necesitan repetirse. Define qué valores controlan cada recorrido y qué variables representan resultados locales o globales. Si no existe una dependencia entre los recorridos, no es necesario anidarlos.</p>
+<p>Es posible añadir más de dos niveles de repetición, pero la lectura y el seguimiento pueden hacerse más complejos. Conviene utilizar los niveles que el problema realmente necesita, asignar nombres descriptivos a las variables de control e indentar cada bloque de forma consistente.</p>
+
+<h2 id="c20-9">20.9. Errores frecuentes y estrategia de lectura</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error frecuente</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody>
+<tr><td>Creer que el ciclo externo y el interno avanzan juntos.</td><td>Seguir todo el recorrido interno antes de avanzar la variable externa.</td></tr>
+<tr><td>Utilizar la misma variable de control en ambos ciclos.</td><td>Asignar variables diferentes a cada nivel para que sus recorridos sean independientes.</td></tr>
+<tr><td>Confundir el número de iteraciones externas con las ejecuciones totales del cuerpo interior.</td><td>Multiplicar solo si la cantidad interna es constante; en caso contrario, sumar las iteraciones internas de cada grupo.</td></tr>
+<tr><td>Inicializar un subtotal en cada vuelta interna.</td><td>Reiniciarlo al comenzar cada grupo, antes del ciclo interno, si representa todo el grupo.</td></tr>
+<tr><td>No reiniciar el estado interno cuando el siguiente grupo necesita un recorrido nuevo.</td><td>Preparar los estados y límites que deben ser propios de cada iteración externa.</td></tr>
+<tr><td>Acumular datos incorrectos durante una validación.</td><td>Actualizar el resultado solo después de que el dato cumpla las restricciones.</td></tr>
+<tr><td>Confundir los cierres de las estructuras.</td><td>Verificar que cada FinPara, FinMientras o Hasta Que cierre el bloque que le corresponde; usar indentación.</td></tr>
+<tr><td>Mostrar un resultado global dentro del ciclo interno.</td><td>Ubicar las salidas según el momento en que el resultado requerido esté completo.</td></tr>
+</tbody></table></div>
+<p>Para leer mentalmente un algoritmo anidado, marca las estructuras por nivel. Fija primero la variable de la vuelta externa y sigue el ciclo interno completo, anotando sus valores y las instrucciones que ejecuta. Cuando finaliza el interno, continúa con las instrucciones restantes del externo, actualiza sus resultados y verifica si debe comenzar otra vuelta. Presta atención al momento en que se reinician los estados.</p>
+<p>Una tabla de seguimiento puede incluir columnas para la iteración externa, la iteración interna, el dato procesado, las variables que cambian y las salidas. Esta estrategia permite detectar si un procedimiento se ejecuta en un momento o número de veces distinto al esperado sin depender de ejecutar el algoritmo.</p>
+
+<section class="summary" aria-labelledby="c20-resumen"><h2 id="c20-resumen">Síntesis del capítulo</h2><ul>
+<li>Un ciclo anidado se encuentra dentro del cuerpo de otra estructura repetitiva.</li>
+<li>El ciclo externo permanece en su iteración mientras se ejecuta el interno; el recorrido interno vuelve a iniciarse cuando se alcanza en una nueva vuelta externa.</li>
+<li>Cada ciclo debe tener su propio control y las instrucciones de cada nivel se ejecutan con frecuencias distintas.</li>
+<li>Si las repeticiones internas son constantes, podemos multiplicar las iteraciones; si cambian, debemos sumar las cantidades correspondientes a cada recorrido.</li>
+<li>La ubicación de las inicializaciones, actualizaciones y salidas determina si los resultados son parciales por grupo o globales.</li>
+<li>Para, Mientras y Repetir pueden combinarse en distintos niveles según el problema.</li>
+<li>No todos los problemas requieren ciclos anidados: la estructura debe reflejar la organización real de la solución.</li>
+</ul></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-19">← Capítulo 19 · Contadores y acumuladores</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

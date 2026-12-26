@@ -1052,5 +1052,146 @@
     $('#counter-init-reset').addEventListener('click',()=>{counterThreshold.value='10';renderCounterInitialization();});
     renderCounterInitialization();
   }
+  // Nested-loop positions: active iterations, emitted pairs and completed rows.
+  function buildNestedLoopTrace(rows,cols){
+    const frames=[];
+    let row=null,col=null,outerCount=0,visited=[],output=[];
+    const add=(line,title,detail,expression,status,kind='')=>frames.push({line,title,detail,expression,status,kind,row,col,outerCount,visited:[...visited],output:[...output]});
+    add(null,'Preparado','Todavía no se ha iniciado el recorrido.','fila y columna aún no están activas.','Avanza para comenzar.');
+    for(let r=1;r<=rows;r++){
+      row=r;col=null;
+      add('outer','Iniciar fila '+r,'El ciclo externo activa la fila '+r+'. Al llegar al Para interno, la columna volverá a comenzar en 1.','fila = '+r,'El recorrido interno aún no ha comenzado.');
+      for(let c=1;c<=cols;c++){
+        col=c;
+        add('inner',c===1?'Iniciar el ciclo interno':'Avanzar dentro del ciclo interno',c===1?'La variable columna comienza en 1 para esta fila.':'El ciclo interno avanza a la siguiente columna sin cambiar fila.','fila = '+r+' · columna = '+c,'La combinación actual todavía no se ha mostrado.');
+        visited.push([r,c]);output.push(r+' - '+c);
+        add('write','Mostrar la combinación','Escribir utiliza los dos valores activos de las variables de control.','Escribir '+r+', " - ", '+c+';','Se mostró la combinación ('+r+', '+c+').');
+        add('end-inner',c<cols?'Continuar el ciclo interno':'Completar el ciclo interno',c<cols?'Aún hay columnas por visitar en la misma fila.':'Se mostraron todas las columnas de la fila. El ciclo interno termina.','columna = '+c,c<cols?'Se avanzará a la siguiente columna.':'A continuación se alcanzará el FinPara externo.');
+      }
+      col=null;outerCount++;
+      add('end-outer','Completar fila '+r,'El ciclo interno ya terminó. Se alcanzó el cierre del cuerpo exterior.','Filas completadas: '+outerCount,r<rows?'El ciclo externo avanzará a la siguiente fila.':'No quedan filas por recorrer.');
+    }
+    row=null;col=null;output.push('Recorrido terminado.');
+    add('after','Finalizar el recorrido','La instrucción después de ambos ciclos se ejecuta una sola vez.','pares mostrados = '+rows+' × '+cols+' = '+visited.length,'Se completaron '+rows+' filas y se mostraron '+visited.length+' pares.','complete');
+    return frames;
+  }
+  const nestedRows=$('#nested-loop-rows');
+  if(nestedRows){
+    const nestedCols=$('#nested-loop-cols'),prev=$('#nest-prev'),next=$('#nest-next'),finish=$('#nest-finish');
+    const grid=$('#nest-grid'),status=$('#nest-status'),output=$('#nest-output');
+    let frames=[],position=0;
+    function renderNestedLoop(){
+      const rows=Number(nestedRows.value),cols=Number(nestedCols.value),f=frames[position];
+      $('#nested-loop-rows-value').textContent=rows;$('#nested-loop-cols-value').textContent=cols;
+      $('#nest-code-rows').textContent=rows;$('#nest-code-cols').textContent=cols;
+      for(const line of ['outer','inner','write','end-inner','end-outer','after']){
+        const e=$('#nest-line-'+line),active=f.line===line;
+        e.classList.toggle('current',active);if(active)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');
+      }
+      $('#nest-row').textContent=f.row===null?'—':f.row;
+      $('#nest-col').textContent=f.col===null?'—':f.col;
+      $('#nest-outer-count').textContent=f.outerCount;
+      $('#nest-inner-count').textContent=f.visited.length+' / '+rows*cols;
+      $('#nest-frame-title').textContent='Paso '+position+' · '+f.title;
+      $('#nest-frame-detail').textContent=f.detail;$('#nest-expression').textContent=f.expression;
+      grid.style.setProperty('--nest-cols',cols);grid.replaceChildren();
+      const seen=new Set(f.visited.map(([r,c])=>r+','+c));
+      for(let r=1;r<=rows;r++)for(let c=1;c<=cols;c++){
+        const cell=document.createElement('div'),done=seen.has(r+','+c),active=f.row===r&&f.col===c;
+        cell.textContent=(done?'✓ ':'')+r+', '+c;cell.classList.toggle('visited',done);cell.classList.toggle('active',active);
+        cell.setAttribute('aria-label','Fila '+r+', columna '+c+(done?', mostrada':', aún no mostrada')+(active?', activa':''));
+        grid.append(cell);
+      }
+      output.textContent=f.output.length?f.output.join('\n'):'Todavía no hay salida.';
+      output.scrollTop=output.scrollHeight;
+      status.textContent=f.status;status.classList.toggle('good',f.kind==='complete');
+      prev.disabled=position===0;next.disabled=finish.disabled=position===frames.length-1;
+    }
+    function resetNestedLoop(){frames=buildNestedLoopTrace(Number(nestedRows.value),Number(nestedCols.value));position=0;renderNestedLoop();}
+    nestedRows.addEventListener('input',resetNestedLoop);nestedCols.addEventListener('input',resetNestedLoop);
+    prev.addEventListener('click',()=>{if(position>0){position--;renderNestedLoop();}});
+    next.addEventListener('click',()=>{if(position<frames.length-1){position++;renderNestedLoop();}});
+    finish.addEventListener('click',()=>{position=frames.length-1;renderNestedLoop();});
+    $('#nest-reset').addEventListener('click',resetNestedLoop);resetNestedLoop();
+  }
+  // A daily subtotal resets before each inner loop; the overall total does not.
+  function buildNestedTotalsTrace(values,mode){
+    const frames=[];
+    let day=null,record=null,subtotal=null,total=null,history=[];
+    const add=(line,title,detail,expression,status,kind='')=>frames.push({line,title,detail,expression,status,kind,day,record,subtotal,total,history:[...history]});
+    add(null,'Preparado','Los datos están listos para ser procesados.','Todavía no se ejecutan instrucciones.','Avanza para comenzar.');
+    total=0;
+    add('global','Inicializar el total general','Se inicializa antes de ambos ciclos, de modo que pueda conservar el resultado de todos los días.','totalGeneral <- 0','Aún no se procesan días.');
+    if(mode==='global'){
+      subtotal=0;
+      add('init-once','Inicializar subtotal una sola vez','En esta variante, subtotal se inicializa junto con totalGeneral, antes del ciclo externo.','subtotal <- 0','El subtotal no se reiniciará al cambiar de día.');
+    }
+    for(let d=1;d<=2;d++){
+      day=d;record=null;
+      add('outer','Comenzar el día '+d,mode==='global'&&d===2?'El subtotal conserva las unidades del día anterior.':'El ciclo externo activa un nuevo día.','dia = '+d,'Aún no se leen registros de este día.');
+      if(mode==='group'){
+        const old=subtotal;
+        subtotal=0;
+        add('init-group','Reiniciar el subtotal del día',old===null?'Comienza el primer subtotal en cero.':'Se descarta el subtotal anterior, que ya fue agregado al total general.','subtotal <- 0','El total general conserva su valor.');
+      }
+      for(let r=1;r<=3;r++){
+        record=r;
+        const amount=values[(d-1)*3+r-1];
+        add('inner','Iniciar registro '+r,'El ciclo interno se encuentra en el registro '+r+' del día '+d+'.','dia = '+d+' · registro = '+r,'El subtotal todavía no cambia.');
+        add('read','Leer unidades','Se recibe la cantidad del registro actual.','unidades = '+amount,'La lectura reemplaza el dato actual, no el subtotal.');
+        const old=subtotal;subtotal+=amount;
+        add('add','Acumular las unidades del día','El dato leído se suma al subtotal que ya existía.','subtotal <- '+old+' + '+amount+' = '+subtotal,'El total general aún no se actualiza.');
+        add('end-inner',r===3?'Terminar el ciclo interno':'Completar el registro '+r,r===3?'Ya se procesaron los tres registros del día.':'Aún quedan registros del mismo día.','subtotal = '+subtotal,r===3?'Ahora corresponde mostrar el subtotal.':'Se avanzará al siguiente registro.');
+      }
+      record=null;
+      add('show','Mostrar subtotal del día',mode==='global'&&d===2?'Este subtotal incluye las unidades del día anterior porque no se reinició.':'Se muestra el resultado obtenido al terminar el ciclo interno.','Total del dia: '+subtotal,'El resultado se muestra una vez por día.');
+      const oldTotal=total;total+=subtotal;
+      add('add-total','Agregar subtotal al total general',mode==='global'&&d===2?'La suma vuelve a incorporar las unidades del primer día que permanecen en subtotal.':'Se incorpora el resultado de un día completo.','totalGeneral <- '+oldTotal+' + '+subtotal+' = '+total,'El resultado general se conserva al cambiar de día.');
+      history.push({day:d,subtotal,total});
+      add('end-outer','Completar día '+d,'Termina el cuerpo del ciclo externo.','subtotal = '+subtotal+' · totalGeneral = '+total,d===1?'Corresponde comenzar el segundo día.':'Se completaron ambos días.');
+    }
+    day=null;record=null;
+    const expected=values.reduce((sum,v)=>sum+v,0),correct=mode==='group',same=total===expected;
+    add('after','Mostrar el total general','El ciclo externo terminó y se alcanza la salida del programa.','Total general: '+total,
+      correct?'Resultado correcto: '+total+' unidades en los dos días.':same?'El total coincide ('+total+'), porque el primer subtotal era cero. Sin embargo, la ubicación de la inicialización no conserva subtotales independientes.':'Resultado incorrecto: '+total+' unidades. El total real es '+expected+'; las del primer día se sumaron dos veces.',
+      correct?'complete':'notice');
+    return frames;
+  }
+  const nestedAmounts=$('#nest-amount-1');
+  if(nestedAmounts){
+    const inputs=Array.from({length:6},(_,i)=>$('#nest-amount-'+(i+1))),mode=$('#nest-totals-mode');
+    const prev=$('#nt-prev'),next=$('#nt-next'),finish=$('#nt-finish'),status=$('#nt-status'),tbody=$('#nt-history');
+    let frames=[],position=0,valid=true;
+    const invalidFrame={line:null,title:'Datos pendientes',detail:'Corrige las cantidades para continuar.',expression:'Todavía no se ejecutan instrucciones.',status:'Ingresa seis cantidades enteras entre 0 y 9999.',kind:'invalid',day:null,record:null,subtotal:null,total:null,history:[]};
+    function renderNestedTotals(){
+      const f=valid?frames[position]:invalidFrame;
+      const perGroup=mode.value==='group';
+      $('#nt-line-init-group').hidden=!perGroup;$('#nt-line-init-once').hidden=perGroup;$('#nt-num-outer').textContent=perGroup?'2':'3';
+      for(const line of ['global','init-once','outer','init-group','inner','read','add','end-inner','show','add-total','end-outer','after']){
+        const e=$('#nt-line-'+line),active=f.line===line;
+        e.classList.toggle('current',active);if(active)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');
+      }
+      for(const [id,key] of [['nt-day','day'],['nt-record','record'],['nt-subtotal','subtotal'],['nt-total','total']])$('#'+id).textContent=f[key]===null?'—':f[key];
+      $('#nt-frame-title').textContent='Paso '+position+' · '+f.title;
+      $('#nt-frame-detail').textContent=f.detail;$('#nt-expression').textContent=f.expression;
+      tbody.replaceChildren();
+      if(!f.history.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='Todavía no se completan días.';tr.append(td);tbody.append(tr);}
+      else for(const row of f.history){const tr=document.createElement('tr');for(const key of ['day','subtotal','total']){const td=document.createElement('td');td.textContent=row[key];tr.append(td);}tbody.append(tr);}
+      status.textContent=f.status;status.classList.toggle('good',f.kind==='complete');status.classList.toggle('bad',!valid||f.kind==='notice');
+      prev.disabled=!valid||position===0;next.disabled=finish.disabled=!valid||position===frames.length-1;
+    }
+    function resetNestedTotals(){
+      const values=inputs.map(e=>e.value.trim()===''?NaN:Number(e.value));
+      const isValid=v=>Number.isInteger(v)&&v>=0&&v<=9999;
+      valid=values.every(isValid);
+      values.forEach((v,i)=>{if(isValid(v))inputs[i].removeAttribute('aria-invalid');else inputs[i].setAttribute('aria-invalid','true');});
+      frames=valid?buildNestedTotalsTrace(values,mode.value):[];position=0;renderNestedTotals();
+    }
+    inputs.forEach(e=>e.addEventListener('input',resetNestedTotals));mode.addEventListener('change',resetNestedTotals);
+    prev.addEventListener('click',()=>{if(valid&&position>0){position--;renderNestedTotals();}});
+    next.addEventListener('click',()=>{if(valid&&position<frames.length-1){position++;renderNestedTotals();}});
+    finish.addEventListener('click',()=>{if(valid){position=frames.length-1;renderNestedTotals();}});
+    $('#nt-reset').addEventListener('click',resetNestedTotals);resetNestedTotals();
+  }
   navigate();
 })();
