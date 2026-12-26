@@ -957,5 +957,100 @@
     $('#repeat-val-reset').addEventListener('click',()=>{comparison=initialRepeatValidation();input.value='0';renderRepeatValidation();});
     renderRepeatValidation();
   }
+  // A contador tracks events; an acumulador tracks the sum of the data.
+  function buildCounterTrace(values){
+    const frames=[];
+    let i=null,monto=null,count=null,total=null,history=[];
+    const add=(line,title,detail,expression,status,kind='')=>frames.push({line,title,detail,expression,status,kind,i,monto,count,total,history:[...history]});
+    add(null,'Preparado','Avanza para observar los cambios de valor.','Todavía no se ejecutan instrucciones.','El programa está listo.');
+    count=0;
+    add('init-count','Inicializar registros','El contador se inicializa una sola vez antes del ciclo.','registros <- 0','Todavía no se ha leído ningún monto.');
+    total=0;
+    add('init-total','Inicializar total','El acumulador comienza en cero antes del recorrido.','total <- 0','El estado inicial está preparado.');
+    for(i=1;i<=values.length;i++){
+      add('enter','Ingresar a la iteración '+i,'Para selecciona la siguiente posición del recorrido. Se conservan los resultados anteriores.','i = '+i,'El cuerpo comienza.');
+      monto=values[i-1];
+      add('read','Leer monto','El nuevo monto reemplaza solamente el dato actual.','monto <- '+monto,'El contador y el acumulador todavía no cambian.');
+      const oldCount=count;
+      count++;
+      add('count','Actualizar el contador','Se cuenta un registro más, independientemente del monto.','registros <- '+oldCount+' + 1 = '+count,'El contador aumentó en una unidad.');
+      const oldTotal=total;
+      total+=monto;
+      add('add','Actualizar el acumulador','Se suma el monto actual al resultado anterior.','total <- '+oldTotal+' + '+monto+' = '+total,monto===0?'Se sumó cero: el total no cambió.':'El total incorporó el nuevo monto.');
+      history.push({i,monto,count,total});
+      add('end','Completar iteración '+i,'Se conservan el contador y el acumulador para el siguiente recorrido.','registros = '+count+' · total = '+total,'Se completó la iteración '+i+'.');
+    }
+    i=null;
+    add('after','Mostrar los resultados','El ciclo terminó. Se muestran los resultados globales; el monto aún contiene el último dato leído.','Escribir registros, total;','Registros: '+count+' · Total: '+total,'complete');
+    return frames;
+  }
+  const counterStart=$('#counter-value-1');
+  if(counterStart){
+    const inputs=[1,2,3,4].map(i=>$('#counter-value-'+i));
+    const prev=$('#counter-prev'),next=$('#counter-next'),finish=$('#counter-finish'),status=$('#counter-status'),tbody=$('#counter-history');
+    let frames=[],position=0,valid=true;
+    const initial=()=>({line:null,title:'Datos pendientes',detail:'Corrige los montos para poder seguir el algoritmo.',expression:'Todavía no se ejecutan instrucciones.',status:'Ingresa cuatro montos enteros entre 0 y 99999.',kind:'invalid',i:null,monto:null,count:null,total:null,history:[]});
+    function renderCounterTrace(){
+      const f=valid?frames[position]:initial();
+      for(const line of ['init-count','init-total','enter','read','count','add','end','after']){
+        const e=$('#counter-line-'+line),active=f.line===line;
+        e.classList.toggle('current',active);if(active)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');
+      }
+      for(const [id,key] of [['counter-i','i'],['counter-monto','monto'],['counter-count','count'],['counter-total','total']])$('#'+id).textContent=f[key]===null?'—':f[key];
+      $('#counter-frame-title').textContent='Paso '+position+' · '+f.title;
+      $('#counter-frame-detail').textContent=f.detail;
+      $('#counter-expression').textContent=f.expression;
+      tbody.replaceChildren();
+      if(!f.history.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Todavía no hay iteraciones completadas.';tr.append(td);tbody.append(tr);}
+      else for(const row of f.history){const tr=document.createElement('tr');for(const key of ['i','monto','count','total']){const td=document.createElement('td');td.textContent=row[key];tr.append(td);}tbody.append(tr);}
+      status.textContent=f.status;status.classList.toggle('good',f.kind==='complete');status.classList.toggle('bad',!valid);
+      prev.disabled=!valid||position===0;next.disabled=finish.disabled=!valid||position===frames.length-1;
+    }
+    function resetCounterTrace(){
+      const values=inputs.map(e=>e.value.trim()===''?NaN:Number(e.value));
+      valid=values.every((v,i)=>{return Number.isInteger(v)&&v>=0&&v<=99999;});
+      values.forEach((v,i)=>{if(Number.isInteger(v)&&v>=0&&v<=99999)inputs[i].removeAttribute('aria-invalid');else inputs[i].setAttribute('aria-invalid','true');});
+      frames=valid?buildCounterTrace(values):[];position=0;renderCounterTrace();
+    }
+    inputs.forEach(input=>input.addEventListener('input',resetCounterTrace));
+    prev.addEventListener('click',()=>{if(valid&&position>0){position--;renderCounterTrace();}});
+    next.addEventListener('click',()=>{if(valid&&position<frames.length-1){position++;renderCounterTrace();}});
+    finish.addEventListener('click',()=>{if(valid){position=frames.length-1;renderCounterTrace();}});
+    $('#counter-reset').addEventListener('click',resetCounterTrace);
+    resetCounterTrace();
+  }
+  // Compare preserving a global result with resetting it for every item.
+  function compareCounterInitialization(values,min){
+    let count=0,sum=0;
+    return values.map(weight=>{
+      const qualifies=weight>=min;
+      if(qualifies){count++;sum+=weight;}
+      return {weight,qualifies,count,sum,resetCount:qualifies?1:0,resetSum:qualifies?weight:0};
+    });
+  }
+  const counterThreshold=$('#counter-threshold');
+  if(counterThreshold){
+    const values=[12,7,15,10],table=$('#counter-compare-history');
+    function renderCounterInitialization(){
+      const min=Number(counterThreshold.value),rows=compareCounterInitialization(values,min),last=rows[rows.length-1];
+      $('#counter-threshold-value').textContent=min;
+      $$('[data-counter-threshold]').forEach(e=>e.textContent=min);
+      table.replaceChildren();
+      rows.forEach(row=>{
+        const tr=document.createElement('tr');
+        const data=[row.weight,row.qualifies?'Sí':'No',row.count,row.sum,row.resetCount,row.resetSum];
+        data.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===1)td.classList.add(row.qualifies?'counter-qualifies':'counter-not-qualifies');tr.append(td);});
+        table.append(tr);
+      });
+      $('#counter-correct-count').textContent=last.count;$('#counter-correct-sum').textContent=last.sum;
+      $('#counter-wrong-count').textContent=last.resetCount;$('#counter-wrong-sum').textContent=last.resetSum;
+      const equal=last.count===last.resetCount&&last.sum===last.resetSum,status=$('#counter-init-status');
+      status.textContent=equal?'Los resultados coinciden en este caso, pero el reinicio sigue descartando el estado anterior.':'El reinicio dentro del ciclo elimina los resultados anteriores. Solo queda el resultado de la última iteración.';
+      status.classList.toggle('bad',!equal);status.classList.remove('good');
+    }
+    counterThreshold.addEventListener('input',renderCounterInitialization);
+    $('#counter-init-reset').addEventListener('click',()=>{counterThreshold.value='10';renderCounterInitialization();});
+    renderCounterInitialization();
+  }
   navigate();
 })();

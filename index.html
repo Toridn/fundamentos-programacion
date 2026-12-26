@@ -5,8 +5,8 @@
 <meta name="description" content="Manual abierto de fundamentos de programación: pensamiento lógico, PSeInt y Python.">
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
-<link rel="stylesheet" href="assets/styles.css?v=47b1b364c360">
-<script src="assets/app.js?v=93b61344c064" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=2d09a170e947">
+<script src="assets/app.js?v=4d23a3a2c1a7" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -45,6 +45,7 @@
       <a href="#capitulo-16" class="nav-chapter"><span>16</span> Estructura repetitiva Para</a>
       <a href="#capitulo-17" class="nav-chapter"><span>17</span> Estructura repetitiva Mientras</a>
       <a href="#capitulo-18" class="nav-chapter"><span>18</span> Estructura repetitiva Repetir</a>
+      <a href="#capitulo-19" class="nav-chapter"><span>19</span> Contadores y acumuladores</a>
       <p class="nav-heading">Parte III · Python</p><p class="nav-future">En preparación</p>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
@@ -79,6 +80,7 @@
       <a class="chapter-card" href="#capitulo-16"><div class="chapter-number">16</div><div><h3>Estructura repetitiva Para</h3><p>Variable de control, inicio, límite, paso, seguimiento de iteraciones y ubicación de instrucciones.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-17"><div class="chapter-number">17</div><div><h3>Estructura repetitiva Mientras</h3><p>Condición de continuación, cambios de estado, ciclos infinitos, validaciones y valores centinela.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-18"><div class="chapter-number">18</div><div><h3>Estructura repetitiva Repetir</h3><p>Control posterior, condición de salida, validación de datos y comparación de los ciclos.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-19"><div class="chapter-number">19</div><div><h3>Contadores y acumuladores</h3><p>Conservar resultados, contar acontecimientos, sumar valores, inicializar variables y calcular indicadores.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -2527,7 +2529,298 @@ FinProceso</code></pre>
 <li>Para elegir una estructura debes considerar la cantidad de repeticiones, el momento de comprobar la condición y si es correcto ejecutar el cuerpo al menos una vez.</li>
 </ul></section>
 <section class="source-links" aria-labelledby="c18-fuentes"><h3 id="c18-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: estructura Repetir</a>.</p></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-17">← Capítulo 17 · Ciclo Mientras</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-17">← Capítulo 17 · Ciclo Mientras</a><a href="#capitulo-19">Capítulo 19 · Contadores y acumuladores →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-19" data-view="capitulo-19" aria-labelledby="titulo-19">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 19</p><h1 id="titulo-19">Contadores y acumuladores</h1><p class="intro">Aprender a conservar información durante la ejecución de un ciclo, contar acontecimientos, sumar valores y construir resultados a partir de varios datos.</p></header>
+
+<h2 id="c19-1">19.1. La necesidad de conservar información</h2>
+<p>Hasta ahora hemos aprendido a solicitar datos, realizar operaciones, tomar decisiones y repetir instrucciones. Sin embargo, repetir un procedimiento no significa que el programa conserve automáticamente los resultados obtenidos durante cada repetición.</p>
+<p>Supongamos que registramos cuatro ventas. En cada iteración leemos el monto de una venta y lo almacenamos en <code>monto</code>. Al realizar una nueva lectura, el dato anterior se reemplaza. Al finalizar el ciclo, <code>monto</code> contiene únicamente el último valor leído, no la suma de todas las ventas.</p>
+<pre><code class="language-pseint">Para i &lt;- 1 Hasta 4 Hacer
+    Leer monto;
+FinPara
+Escribir monto;</code></pre>
+<p>Si los montos ingresados fueron 1200, 3500, 0 y 800, el programa muestra 800. Para obtener la cantidad de registros y el total vendido necesitamos variables adicionales que conserven un resultado parcial y lo actualicen durante la ejecución.</p>
+<div class="while-parts"><div><h3>Dato actual</h3><code>monto</code><p>Representa el monto de una sola venta: la que estamos procesando.</p></div><div><h3>Contador</h3><code>registros</code><p>Representa cuántas ventas hemos registrado hasta este momento.</p></div><div><h3>Acumulador</h3><code>total</code><p>Representa la suma de los montos registrados hasta este momento.</p></div></div>
+<p>Un contador y un acumulador no son tipos de datos de PSeInt, ni instrucciones especiales. Son variables utilizadas con un propósito determinado. Los nombres pueden cambiar según el problema. Lo importante es comprender qué información representan y cuándo deben actualizarse.</p>
+
+<h2 id="c19-2">19.2. Qué es un contador</h2>
+<p>Un <strong>contador</strong> es una variable que registra cuántas veces ha ocurrido un acontecimiento. Por ejemplo, cuántos datos se han leído, cuántos intentos se han realizado o cuántas personas cumplen una condición.</p>
+<p>Cuando el objetivo es contar acontecimientos que todavía no han ocurrido al comenzar el programa, su valor inicial habitual es cero. Cada vez que ocurre el acontecimiento que deseamos contar, aumentamos el contador en una unidad.</p>
+<pre><code class="language-pseint">Definir contador Como Entero;
+contador &lt;- 0;
+
+// Cada vez que ocurre el acontecimiento:
+contador &lt;- contador + 1;</code></pre>
+<p>La asignación <code>contador &lt;- contador + 1;</code> se interpreta de derecha a izquierda: se recupera el valor actual de contador, se suma 1 y se almacena el resultado en la misma variable. No es una ecuación matemática que deba resolverse; es una instrucción que modifica el estado del programa.</p>
+<div class="example"><h3>Cómo cambia un contador</h3><div class="for-sequence" aria-label="Valor inicial cero, después del primer acontecimiento uno, después del segundo dos, después del tercero tres"><span>0</span><b aria-hidden="true">+1 →</b><span>1</span><b aria-hidden="true">+1 →</b><span>2</span><b aria-hidden="true">+1 →</b><span>3</span></div><p>Después de tres acontecimientos, el contador vale 3. El valor no aumenta por el simple hecho de que exista un ciclo: aumenta solo cuando la instrucción de actualización se ejecuta.</p></div>
+<p>En el siguiente ejemplo contamos la cantidad de números leídos que son positivos. Aunque Para realiza cinco iteraciones, el contador aumenta únicamente cuando el valor cumple la condición.</p>
+<pre><code class="language-pseint">Proceso ContarPositivos
+    Definir i, numero, positivos Como Entero;
+    positivos &lt;- 0;
+
+    Para i &lt;- 1 Hasta 5 Hacer
+        Leer numero;
+        Si numero &gt; 0 Entonces
+            positivos &lt;- positivos + 1;
+        FinSi
+    FinPara
+
+    Escribir "Cantidad de positivos: ", positivos;
+FinProceso</code></pre>
+<p>Si ingresamos 4, -2, 0, 7 y 3, el resultado será 3. La variable i controla el recorrido, mientras que positivos cuenta un acontecimiento específico. El número 0 no se considera positivo porque no cumple la expresión <code>numero &gt; 0</code>.</p>
+<div class="callout"><strong>Variable de control y contador no son necesariamente lo mismo.</strong> El valor de i representa la posición del recorrido, no cuántos datos cumplen una condición. Un contador independiente es necesario cuando queremos registrar un subconjunto de acontecimientos. Si solo deseamos saber cuántas veces se recorre un Para de cantidad fija, esa cantidad ya es conocida.</div>
+
+<h2 id="c19-3">19.3. Qué es un acumulador</h2>
+<p>Un <strong>acumulador</strong> conserva el resultado parcial de una operación que se actualiza conforme se procesan datos. Aquí estudiaremos el caso más frecuente: la acumulación mediante suma.</p>
+<p>Si deseamos sumar los montos ingresados, comenzamos con cero y, cada vez que recibimos un monto que debe ser considerado, lo sumamos al resultado anterior.</p>
+<pre><code class="language-pseint">Definir total, monto Como Real;
+total &lt;- 0;
+
+// Después de leer un monto que debe incluirse:
+total &lt;- total + monto;</code></pre>
+<p>A diferencia del contador de acontecimientos, que aumenta en 1, el acumulador de suma incorpora el valor del dato que se está procesando. Por ello su cambio puede ser distinto en cada iteración. Si se suma 0, el resultado no cambia; si se permiten ajustes negativos, sumar un valor negativo disminuye el acumulador.</p>
+<div class="example"><h3>Seguimiento de una suma acumulada</h3><div class="for-sequence" aria-label="De cero, sumar 1200 da 1200; sumar 3500 da 4700; sumar cero da 4700; sumar 800 da 5500"><span>0</span><b aria-hidden="true">+1200 →</b><span>1200</span><b aria-hidden="true">+3500 →</b><span>4700</span><b aria-hidden="true">+0 →</b><span>4700</span><b aria-hidden="true">+800 →</b><span>5500</span></div><p>El acumulador contiene el total de los valores procesados hasta ese momento. No es necesario guardar todas las ventas por separado para calcular su suma.</p></div>
+<pre><code class="language-pseint">Proceso SumarVentas
+    Definir i Como Entero;
+    Definir monto, total Como Real;
+    total &lt;- 0;
+
+    Para i &lt;- 1 Hasta 4 Hacer
+        Escribir "Ingrese un monto:";
+        Leer monto;
+        total &lt;- total + monto;
+    FinPara
+
+    Escribir "Total vendido: ", total;
+FinProceso</code></pre>
+<p>Utilizamos Real porque el problema podría admitir montos con decimales. Si el contexto trabaja exclusivamente con valores enteros, también podemos definir el acumulador como Entero, siempre que sea adecuado para el rango de resultados.</p>
+<p>No debemos confundir <code>total &lt;- monto;</code> con <code>total &lt;- total + monto;</code>. La primera instrucción reemplaza el total por el dato actual; la segunda suma el dato al resultado que ya existía. Reemplazar el total en cada vuelta haría que al finalizar solo conservara el último monto.</p>
+
+<h2 id="c19-4">19.4. Diferencias y uso conjunto</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Aspecto</th><th scope="col">Contador de acontecimientos</th><th scope="col">Acumulador de suma</th></tr></thead><tbody>
+<tr><td>Pregunta que responde</td><td>¿Cuántas veces ocurrió?</td><td>¿Cuánto suman los valores?</td></tr>
+<tr><td>Valor inicial habitual</td><td>0 acontecimientos.</td><td>0 unidades de la magnitud.</td></tr>
+<tr><td>Actualización habitual</td><td><code>cantidad &lt;- cantidad + 1;</code></td><td><code>total &lt;- total + dato;</code></td></tr>
+<tr><td>Tipo habitual</td><td>Entero.</td><td>Entero o Real, según los datos.</td></tr>
+<tr><td>Ejemplo</td><td>4 ventas.</td><td>5500 unidades monetarias vendidas.</td></tr></tbody></table></div>
+<p>Ambas variables pueden actualizarse en una misma iteración, pero representan resultados distintos. El hecho de que un monto sea cero, por ejemplo, no significa que no exista un registro: si se aceptan montos de cero, el contador aumenta, aunque la suma permanezca igual.</p>
+<pre><code class="language-pseint">Proceso ResumenVentas
+    Definir i, registros Como Entero;
+    Definir monto, total Como Real;
+    registros &lt;- 0;
+    total &lt;- 0;
+
+    Para i &lt;- 1 Hasta 4 Hacer
+        Leer monto;
+        registros &lt;- registros + 1;
+        total &lt;- total + monto;
+    FinPara
+
+    Escribir "Registros: ", registros;
+    Escribir "Total: ", total;
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Iteración</th><th scope="col">Monto leído</th><th scope="col">Registros antes → después</th><th scope="col">Total antes → después</th></tr></thead><tbody>
+<tr><td>1</td><td>1200</td><td>0 → 1</td><td>0 → 1200</td></tr>
+<tr><td>2</td><td>3500</td><td>1 → 2</td><td>1200 → 4700</td></tr>
+<tr><td>3</td><td>0</td><td>2 → 3</td><td>4700 → 4700</td></tr>
+<tr><td>4</td><td>800</td><td>3 → 4</td><td>4700 → 5500</td></tr>
+</tbody></table></div>
+<section class="simulator" id="sim-counter-trace" aria-labelledby="counter-trace-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="counter-trace-title">Seguir un contador y un acumulador paso a paso</h3>
+<p>Configura cuatro montos enteros no negativos y recorre el fragmento. Observa qué variable cambia al ejecutar cada instrucción y cómo se conservan los resultados de las iteraciones anteriores. Cambiar un monto reinicia el recorrido.</p>
+<div class="counter-input-grid">
+<div><label for="counter-value-1">Monto 1</label><input id="counter-value-1" type="number" min="0" max="99999" step="1" value="1200"></div>
+<div><label for="counter-value-2">Monto 2</label><input id="counter-value-2" type="number" min="0" max="99999" step="1" value="3500"></div>
+<div><label for="counter-value-3">Monto 3</label><input id="counter-value-3" type="number" min="0" max="99999" step="1" value="0"></div>
+<div><label for="counter-value-4">Monto 4</label><input id="counter-value-4" type="number" min="0" max="99999" step="1" value="800"></div>
+</div>
+<div class="for-code" aria-label="Fragmento de seguimiento">
+<div class="trace-line" id="counter-line-init-count"><span class="line-num">1</span><code>registros &lt;- 0;</code></div>
+<div class="trace-line" id="counter-line-init-total"><span class="line-num">2</span><code>total &lt;- 0;</code></div>
+<div class="trace-line" id="counter-line-enter"><span class="line-num">3</span><code>Para i &lt;- 1 Hasta 4 Hacer</code></div>
+<div class="trace-line" id="counter-line-read"><span class="line-num">4</span><code>    Leer monto;</code></div>
+<div class="trace-line" id="counter-line-count"><span class="line-num">5</span><code>    registros &lt;- registros + 1;</code></div>
+<div class="trace-line" id="counter-line-add"><span class="line-num">6</span><code>    total &lt;- total + monto;</code></div>
+<div class="trace-line" id="counter-line-end"><span class="line-num">7</span><code>FinPara</code></div>
+<div class="trace-line" id="counter-line-after"><span class="line-num">8</span><code>Escribir registros, total;</code></div>
+</div>
+<div class="counter-live" aria-live="polite" aria-atomic="true">
+<div class="counter-metrics"><div><span>Iteración actual (i)</span><strong id="counter-i">—</strong></div><div><span>Monto (dato actual)</span><strong id="counter-monto">—</strong></div><div class="counter-important"><span>Registros (contador)</span><strong id="counter-count">—</strong></div><div class="counter-important"><span>Total (acumulador)</span><strong id="counter-total">—</strong></div></div>
+<div class="loop-current"><strong id="counter-frame-title">Paso 0 · Preparado</strong><p id="counter-frame-detail">Avanza para observar los cambios de valor.</p><code id="counter-expression">Todavía no se ejecutan instrucciones.</code></div>
+<div class="table-scroll"><table><caption class="counter-caption">Historial de iteraciones completadas</caption><thead><tr><th scope="col">Iteración</th><th scope="col">Monto</th><th scope="col">Contador</th><th scope="col">Acumulador</th></tr></thead><tbody id="counter-history"><tr><td colspan="4">Todavía no hay iteraciones completadas.</td></tr></tbody></table></div>
+<div class="status" id="counter-status">El programa está listo.</div></div>
+<div class="trace-controls while-controls"><button type="button" class="reset-button" id="counter-prev" disabled>← Paso anterior</button><button type="button" class="primary-button trace-button" id="counter-next">Siguiente paso →</button><button type="button" class="reset-button" id="counter-finish">Ver resultado del recorrido</button><button type="button" class="reset-button" id="counter-reset">Reiniciar recorrido</button></div>
+<p class="hint">Prueba que los cuatro montos sean cero. El total será cero, pero el contador seguirá indicando cuatro registros. El simulador representa la lógica del fragmento sin ejecutar el intérprete de PSeInt.</p>
+</section>
+<p>En este caso la cantidad de registros es conocida desde el principio, por lo que contar todas las iteraciones no es imprescindible para obtener el número 4. Lo hacemos para observar claramente la diferencia con acumular. En los siguientes ejemplos el contador dependerá de los datos y de las decisiones del programa.</p>
+
+<h2 id="c19-5">19.5. Contar y acumular solamente cuando corresponde</h2>
+<p>No siempre queremos considerar todos los datos ingresados. Un programa puede recibir varios valores y necesitar contar o sumar solo aquellos que cumplen cierta regla. Para ello, la actualización se coloca dentro de una estructura condicional.</p>
+<p>Por ejemplo, se registran los pesos de cuatro paquetes. Deseamos saber cuántos pesan al menos 10 kg y cuánto suman exclusivamente los pesos de esos paquetes. Los pesos se consideran enteros no negativos para simplificar el ejemplo.</p>
+<pre><code class="language-pseint">Proceso AnalizarPaquetes
+    Definir i, peso, cantidad, suma Como Entero;
+    cantidad &lt;- 0;
+    suma &lt;- 0;
+
+    Para i &lt;- 1 Hasta 4 Hacer
+        Leer peso;
+        Si peso &gt;= 10 Entonces
+            cantidad &lt;- cantidad + 1;
+            suma &lt;- suma + peso;
+        FinSi
+    FinPara
+
+    Escribir "Cantidad que cumple: ", cantidad;
+    Escribir "Suma de pesos que cumplen: ", suma;
+FinProceso</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Peso (kg)</th><th scope="col">¿peso &gt;= 10?</th><th scope="col">Cantidad acumulada</th><th scope="col">Suma acumulada (kg)</th></tr></thead><tbody>
+<tr><td>12</td><td>Verdadero</td><td>1</td><td>12</td></tr>
+<tr><td>7</td><td>Falso</td><td>1</td><td>12</td></tr>
+<tr><td>15</td><td>Verdadero</td><td>2</td><td>27</td></tr>
+<tr><td>10</td><td>Verdadero</td><td>3</td><td>37</td></tr>
+</tbody></table></div>
+<p>Cuando peso vale 7, la condición es falsa y se omiten ambas asignaciones. Esto no significa que las variables vuelvan a cero: conservan el valor anterior. Al finalizar, la cantidad es 3 y la suma es 37 kg. Los cuatro datos fueron leídos; solamente tres cumplieron la regla.</p>
+<p>Si necesitáramos la suma de <em>todos</em> los pesos, pero únicamente la cantidad de paquetes de 10 kg o más, la actualización de suma tendría que quedar fuera de Si y dentro de Para. No es necesario que todas las variables se actualicen bajo la misma condición. Depende de lo que represente cada resultado.</p>
+<div class="callout"><strong>Identifica primero el acontecimiento y la magnitud que debes registrar.</strong> Pregúntate qué cuenta cada variable, qué valores debe acumular y qué condición determina si se actualiza. El lugar en que escribes las asignaciones expresa esas decisiones.</div>
+
+<h2 id="c19-6">19.6. Inicializar, actualizar y mostrar el resultado</h2>
+<p>Para construir un contador o acumulador que represente el resultado de un recorrido completo, hay tres momentos que debemos distinguir:</p>
+<div class="while-parts"><div><h3>Antes del ciclo</h3><code>cantidad &lt;- 0;</code><p>Inicializar una sola vez: preparar el estado antes de procesar datos.</p></div><div><h3>Dentro del ciclo</h3><code>cantidad &lt;- cantidad + 1;</code><p>Actualizar cada vez que se cumple el acontecimiento que deseamos registrar.</p></div><div><h3>Después del ciclo</h3><code>Escribir cantidad;</code><p>Mostrar o utilizar el resultado global después de procesar todos los datos.</p></div></div>
+<p>Uno de los errores más frecuentes es inicializar la variable al comienzo de cada iteración. Si el objetivo es conservar un resultado global, hacer esto elimina el trabajo de todas las vueltas anteriores.</p>
+<div class="contrast"><div><h4>Inicialización antes</h4><pre><code class="language-pseint">cantidad &lt;- 0;
+Para i &lt;- 1 Hasta 4 Hacer
+    cantidad &lt;- cantidad + 1;
+FinPara</code></pre><p>El contador avanza 1, 2, 3 y 4.</p></div><div><h4>Reinicio cada iteración</h4><pre><code class="language-pseint">Para i &lt;- 1 Hasta 4 Hacer
+    cantidad &lt;- 0;
+    cantidad &lt;- cantidad + 1;
+FinPara</code></pre><p>El contador vale 1 al terminar cada vuelta. No conserva la cantidad global.</p></div></div>
+<section class="simulator" id="sim-counter-initialization" aria-labelledby="counter-init-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="counter-init-title">¿Qué ocurre si inicializamos dentro del ciclo?</h3>
+<p>Los cuatro paquetes pesan 12, 7, 15 y 10 kg. Cambia el peso mínimo que deben cumplir y compara los resultados obtenidos al inicializar cantidad y suma antes del ciclo o reiniciarlas dentro. Ambas soluciones procesan los mismos datos y utilizan la misma condición.</p>
+<div class="slider-row"><label for="counter-threshold">Peso mínimo (kg)</label><input id="counter-threshold" type="range" min="0" max="20" step="1" value="10"><output for="counter-threshold" id="counter-threshold-value">10</output></div>
+<div class="contrast counter-init-code">
+<div><h4>Conservar los resultados</h4><pre><code>cantidad &lt;- 0;
+suma &lt;- 0;
+Para i &lt;- 1 Hasta 4 Hacer
+    Leer peso;
+    Si peso &gt;= <span data-counter-threshold>10</span> Entonces
+        cantidad &lt;- cantidad + 1;
+        suma &lt;- suma + peso;
+    FinSi
+FinPara</code></pre></div>
+<div><h4>Reiniciar los resultados</h4><pre><code>Para i &lt;- 1 Hasta 4 Hacer
+    cantidad &lt;- 0;
+    suma &lt;- 0;
+    Leer peso;
+    Si peso &gt;= <span data-counter-threshold>10</span> Entonces
+        cantidad &lt;- cantidad + 1;
+        suma &lt;- suma + peso;
+    FinSi
+FinPara</code></pre></div>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="table-scroll"><table class="counter-compare-table"><caption class="counter-caption">Estado de las variables después de cada iteración</caption><thead><tr><th scope="col" rowspan="2">Peso</th><th scope="col" rowspan="2">¿Cumple?</th><th scope="colgroup" colspan="2">Antes del ciclo</th><th scope="colgroup" colspan="2">Dentro del ciclo</th></tr><tr><th scope="col">Cantidad</th><th scope="col">Suma</th><th scope="col">Cantidad</th><th scope="col">Suma</th></tr></thead><tbody id="counter-compare-history">
+<tr><td>12</td><td>Sí</td><td>1</td><td>12</td><td>1</td><td>12</td></tr><tr><td>7</td><td>No</td><td>1</td><td>12</td><td>0</td><td>0</td></tr><tr><td>15</td><td>Sí</td><td>2</td><td>27</td><td>1</td><td>15</td></tr><tr><td>10</td><td>Sí</td><td>3</td><td>37</td><td>1</td><td>10</td></tr>
+</tbody></table></div>
+<div class="counter-final-grid"><div><h4>Resultado global</h4><span>Cantidad: <strong id="counter-correct-count">3</strong></span><span>Suma: <strong id="counter-correct-sum">37</strong> kg</span></div><div><h4>Resultado del reinicio</h4><span>Cantidad: <strong id="counter-wrong-count">1</strong></span><span>Suma: <strong id="counter-wrong-sum">10</strong> kg</span></div></div>
+<div class="status" id="counter-init-status">Reiniciar dentro del ciclo elimina los resultados anteriores.</div>
+</div><button type="button" class="reset-button" id="counter-init-reset">Restablecer peso mínimo</button>
+<p class="hint">Prueba 10, 11 y 20. Incluso si los resultados coinciden para un peso mínimo determinado, el reinicio no conserva el historial. Revisa la tabla para comprender por qué.</p>
+</section>
+<p>Una inicialización dentro de un ciclo no es incorrecta por definición: puede ser necesaria cuando deseamos empezar un resultado independiente para cada grupo o proceso. En ese caso, el propósito no es conservar el valor global del ciclo exterior. La pregunta siempre es qué periodo o conjunto debe representar la variable.</p>
+
+<h2 id="c19-7">19.7. Contadores y acumuladores con Mientras y Repetir</h2>
+<p>Las mismas estrategias de inicialización y actualización se aplican a cualquier estructura repetitiva. Con Mientras y Repetir resulta especialmente útil contar datos cuando desconocemos la cantidad que se procesará.</p>
+<p>Consideremos un programa que recibe números positivos para sumarlos. El usuario termina ingresando 0. El cero es un valor centinela: sirve para finalizar y no debe contarse como un dato. En este ejemplo, los negativos no forman parte de los datos aceptados.</p>
+<pre><code class="language-pseint">Proceso ResumenNumeros
+    Definir numero, cantidad, suma Como Entero;
+    cantidad &lt;- 0;
+    suma &lt;- 0;
+
+    Escribir "Ingrese un positivo (0 para salir):";
+    Leer numero;
+
+    Mientras numero &lt;&gt; 0 Hacer
+        Si numero &gt; 0 Entonces
+            cantidad &lt;- cantidad + 1;
+            suma &lt;- suma + numero;
+        SiNo
+            Escribir "Dato no valido.";
+        FinSi
+        Escribir "Ingrese otro positivo (0 para salir):";
+        Leer numero;
+    FinMientras
+
+    Escribir "Cantidad aceptada: ", cantidad;
+    Escribir "Suma: ", suma;
+FinProceso</code></pre>
+<p>Al ingresar 5, -2, 8 y 0, el resultado es cantidad = 2 y suma = 13. El dato -2 provoca un mensaje de error y no se cuenta; 0 evita entrar al cuerpo de nuevo. Si el primer valor es cero, la cantidad y suma permanecen en cero.</p>
+<p>Con Repetir, la lectura puede estar dentro del cuerpo, pero debemos comprobar el dato antes de actualizar, ya que la condición de salida se comprueba al final.</p>
+<pre><code class="language-pseint">cantidad &lt;- 0;
+suma &lt;- 0;
+
+Repetir
+    Escribir "Ingrese un positivo (0 para salir):";
+    Leer numero;
+    Si numero &gt; 0 Entonces
+        cantidad &lt;- cantidad + 1;
+        suma &lt;- suma + numero;
+    SiNo
+        Si numero &lt; 0 Entonces
+            Escribir "Dato no valido.";
+        FinSi
+    FinSi
+Hasta Que numero = 0</code></pre>
+<p>Esta solución sí ejecuta el cuerpo cuando se lee 0, porque Repetir comienza antes de comprobar la salida. Sin embargo, no actualiza las variables, ya que cero no cumple la condición de aceptación. Contar cada iteración indiscriminadamente produciría un registro adicional que no corresponde a los datos procesados.</p>
+
+<h2 id="c19-8">19.8. Construcción de resultados: promedios y porcentajes</h2>
+<p>El total y la cantidad suelen ser resultados intermedios necesarios para obtener otros indicadores. Por ejemplo, para calcular el promedio de los valores aceptados necesitamos tanto la suma de esos valores como la cantidad de valores que incluimos. El denominador debe representar el mismo conjunto de datos que el numerador.</p>
+<pre><code class="language-pseint">// Después de completar el recorrido:
+Si cantidad &gt; 0 Entonces
+    promedio &lt;- suma / cantidad;
+    Escribir "Promedio: ", promedio;
+SiNo
+    Escribir "No hay datos para calcular el promedio.";
+FinSi</code></pre>
+<p>La variable promedio debe haberse declarado de tipo Real, ya que el resultado puede tener decimales. Usando los valores aceptados 5 y 8, la suma es 13 y la cantidad es 2. El promedio es 6,5, no 3,25: los datos rechazados y el centinela no se incluyen en el divisor. Si no se aceptó ningún dato, no podemos dividir por cero ni afirmar que el promedio es cero.</p>
+<p>Para obtener el porcentaje de datos que cumplen una condición, necesitamos distinguir entre el contador del total de datos considerados y el contador del subconjunto. Si se procesaron cuatro paquetes y tres cumplieron la regla, el porcentaje es 75 %.</p>
+<pre><code class="language-pseint">Si totalDatos &gt; 0 Entonces
+    porcentaje &lt;- (cumplen / totalDatos) * 100;
+    Escribir "Porcentaje: ", porcentaje, "%";
+SiNo
+    Escribir "No hay datos para calcular el porcentaje.";
+FinSi</code></pre>
+<p>En este fragmento totalDatos y cumplen deben estar previamente inicializados y actualizados durante el recorrido; porcentaje debe declararse como Real. Observa que el cálculo se realiza con los resultados globales, después de que el ciclo haya finalizado. Si se efectúa dentro del ciclo, obtendremos un indicador parcial distinto en cada iteración, lo cual puede ser correcto si el problema lo requiere.</p>
+
+<h2 id="c19-9">19.9. Errores frecuentes y estrategia de diseño</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error frecuente</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody>
+<tr><td>Usar el dato actual como si fuese el total.</td><td>Separar la variable que recibe el dato de la que conserva la suma.</td></tr>
+<tr><td>Olvidar la inicialización.</td><td>Asignar un valor inicial coherente antes de comenzar el periodo que se desea medir.</td></tr>
+<tr><td>Asignar 0 dentro de cada iteración por error.</td><td>Inicializar una sola vez antes del ciclo si el resultado debe representar todo el recorrido.</td></tr>
+<tr><td>Usar el índice del Para como cantidad de datos que cumplen.</td><td>Contar explícitamente los acontecimientos que satisfacen la condición.</td></tr>
+<tr><td>Actualizar una variable en la rama equivocada.</td><td>Verificar en qué casos debe contarse el dato y en cuáles debe sumarse.</td></tr>
+<tr><td>Escribir el dato actual en lugar de sumarlo al anterior.</td><td>Incluir el valor previo en la expresión: <code>total &lt;- total + dato;</code>.</td></tr>
+<tr><td>Incluir una entrada de salida o un dato rechazado en el contador.</td><td>Determinar qué datos pertenecen al resultado antes de realizar las actualizaciones.</td></tr>
+<tr><td>Dividir por cero o usar un denominador incorrecto.</td><td>Comprobar que exista al menos un dato y que cantidad corresponda a los valores sumados.</td></tr>
+</tbody></table></div>
+<p>Antes de programar, identifica cada resultado solicitado. Anota qué variable necesitas, su significado, su valor inicial, el acontecimiento que provoca su actualización y la expresión que cambia su valor. Luego decide dónde la inicializas, dónde la actualizas y dónde utilizas el resultado final.</p>
+<p>El valor inicial cero es habitual para contar o sumar desde el comienzo, pero no se debe aplicar de forma mecánica. Si continuamos un registro que ya contiene 20 operaciones, el contador podría comenzar en 20; si estamos actualizando un total previo de 5000, el acumulador puede iniciar en 5000. La elección depende del significado del estado inicial. De igual manera, un contador de elementos restantes puede disminuir en 1 por cada elemento procesado.</p>
+<p>Finalmente, recorre el algoritmo utilizando datos concretos. En una tabla de seguimiento, anota las variables antes y después de cada iteración, incluyendo las vueltas en que una condición es falsa. Si el dato se reemplaza, el contador o acumulador deben conservar el resultado parcial mientras no corresponda modificarlos.</p>
+
+<section class="summary" aria-labelledby="c19-resumen"><h2 id="c19-resumen">Síntesis del capítulo</h2><ul>
+<li>Los contadores y acumuladores son variables con propósitos distintos: contar acontecimientos y conservar resultados parciales, respectivamente.</li>
+<li>Un contador suele aumentar en una unidad por cada acontecimiento; un acumulador de suma incorpora el valor de cada dato considerado.</li>
+<li>El dato actual, la variable de control del ciclo y el resultado global pueden representar información diferente.</li>
+<li>La inicialización debe corresponder al estado inicial del problema; la actualización debe ocurrir cuando corresponda.</li>
+<li>Colocar una actualización dentro de una condición permite incluir solamente determinados datos.</li>
+<li>Las variables que representan todo un recorrido deben conservar su estado entre iteraciones.</li>
+<li>Contadores y acumuladores permiten obtener resultados como promedios y porcentajes; es necesario verificar el denominador.</li>
+</ul></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-18">← Capítulo 18 · Ciclo Repetir</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>
