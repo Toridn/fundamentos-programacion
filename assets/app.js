@@ -823,5 +823,139 @@
     $('#while-val-reset').addEventListener('click',()=>{whileValidation=initialWhileValidation();input.value='0';renderWhileValidation();});
     renderWhileValidation();
   }
+  // Post-check trace: a true Hasta Que condition terminates the cycle.
+  // The intentionally reversed condition can stop early or never become true.
+  function buildRepeatTrace(start,mode){
+    const frames=[];
+    let number=null,iterations=0,checks=0,output=[];
+    function add(line,title,detail,condition,status,kind=''){
+      frames.push({line,title,detail,condition,status,kind,number,iterations,checks,output:[...output]});
+    }
+    const reverse=mode==='reverse',expression=reverse?'numero <= 3':'numero > 3';
+    add(null,'Preparado','El algoritmo está listo para comenzar.','Todavía no se evalúa la condición.','Avanza para seguir la ejecución.');
+    number=start;
+    add('init','Inicializar numero','Se asigna el valor inicial. Hasta Que aún no se ha evaluado.','numero <- '+number,'El estado inicial está preparado.');
+    do{
+      add('enter','Ingresar al cuerpo',iterations===0?'Repetir inicia la primera iteración sin comprobar la condición.':'La comprobación anterior fue falsa: corresponde entrar al cuerpo otra vez.','numero = '+number,'Iteración '+(iterations+1)+' en curso.');
+      output.push(String(number));
+      add('write','Mostrar numero','Escribir utiliza el valor actual de numero.','Escribir '+number+';','Se muestra '+number+' en la consola.');
+      const before=number;
+      number++;
+      iterations++;
+      add('update','Actualizar numero','Se suma 1 al valor anterior. El cuerpo de la iteración ya se ejecutó.','numero <- '+before+' + 1 = '+number,'A continuación se comprobará Hasta Que.');
+      const stop=reverse?number<=3:number>3;
+      checks++;
+      const comparison=number+(reverse?' <= 3':' > 3')+' → '+(stop?'Verdadero':'Falso');
+      add('check','Comprobar condición de salida',stop?'La condición es verdadera: no se ejecuta otra iteración.':'La condición es falsa: se vuelve al comienzo del cuerpo.',comparison,stop?'Se permite salir del ciclo.':'Corresponde ejecutar otra iteración.');
+      if(stop){
+        output.push('Fin del ciclo.');
+        const normal=!reverse&&start<=3;
+        add('after','Continuar después de Hasta Que','La ejecución alcanza el mensaje que está fuera del ciclo.',expression+' → Verdadero',
+          normal?'Se completaron '+iterations+' '+(iterations===1?'iteración.':'iteraciones.'):reverse?'La condición invertida hizo salir antes de mostrar todos los números hasta 3.':'El cuerpo se ejecutó una vez, aunque el valor inicial ya superaba 3.',normal?'complete':'notice');
+        break;
+      }
+      if(reverse&&number>3&&iterations>=4){
+        add('check','Demostración detenida','numero ya es mayor que 3 y seguirá aumentando. La condición de salida invertida nunca se volvería verdadera.',comparison,'Ciclo infinito en este ejemplo. La demostración se detiene después de 4 iteraciones sin alcanzar el mensaje final.','paused');
+        break;
+      }
+    }while(true);
+    return frames;
+  }
+  const repeatStart=$('#repeat-start');
+  if(repeatStart){
+    const modeInput=$('#repeat-condition-mode'),prev=$('#repeat-prev'),next=$('#repeat-next'),finish=$('#repeat-finish');
+    let repeatFrames=[],repeatPosition=0;
+    function renderRepeatTrace(){
+      const start=Number(repeatStart.value),mode=modeInput.value,f=repeatFrames[repeatPosition];
+      $('#repeat-start-value').textContent=start;
+      $('#repeat-code-start').textContent=start;
+      $('#repeat-code-condition').textContent=mode==='reverse'?'numero <= 3':'numero > 3';
+      for(const line of ['init','enter','write','update','check','after']){
+        const el=$('#repeat-line-'+line),active=f.line===line;
+        el.classList.toggle('current',active);
+        if(active)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+      }
+      $('#repeat-number').textContent=f.number===null?'—':f.number;
+      $('#repeat-iterations').textContent=f.iterations;
+      $('#repeat-checks').textContent=f.checks;
+      $('#repeat-frame-title').textContent='Paso '+repeatPosition+' · '+f.title;
+      $('#repeat-frame-detail').textContent=f.detail;
+      $('#repeat-frame-condition').textContent=f.condition;
+      $('#repeat-output').textContent=f.output.length?f.output.join('\n'):'Todavía no hay salida.';
+      const status=$('#repeat-status');
+      status.textContent=f.status;
+      status.classList.toggle('good',f.kind==='complete');
+      status.classList.toggle('bad',f.kind==='paused'||f.kind==='notice');
+      prev.disabled=repeatPosition===0;next.disabled=finish.disabled=repeatPosition===repeatFrames.length-1;
+    }
+    function resetRepeatTrace(){repeatFrames=buildRepeatTrace(Number(repeatStart.value),modeInput.value);repeatPosition=0;renderRepeatTrace();}
+    repeatStart.addEventListener('input',resetRepeatTrace);modeInput.addEventListener('change',resetRepeatTrace);
+    prev.addEventListener('click',()=>{if(repeatPosition>0){repeatPosition--;renderRepeatTrace();}});
+    next.addEventListener('click',()=>{if(repeatPosition<repeatFrames.length-1){repeatPosition++;renderRepeatTrace();}});
+    finish.addEventListener('click',()=>{repeatPosition=repeatFrames.length-1;renderRepeatTrace();});
+    $('#repeat-reset').addEventListener('click',resetRepeatTrace);
+    resetRepeatTrace();
+  }
+  // Parallel simulations share each read. Repetir has already started
+  // its first iteration when it pauses for the first input.
+  function initialRepeatValidation(){
+    return {value:null,reads:0,whileIterations:0,repeatIterations:1,done:false,output:[]};
+  }
+  function advanceRepeatValidation(state,value){
+    if(state.done)return state;
+    const low=value<1,high=value>10,invalid=low||high;
+    return {value,reads:state.reads+1,whileIterations:state.whileIterations+(invalid?1:0),repeatIterations:state.repeatIterations+(invalid?1:0),done:!invalid,low,high,output:[...state.output,'> '+value,invalid?'Fuera del intervalo: ambos solicitan otro dato.':'Cantidad aceptada: '+value]};
+  }
+  const repeatValForm=$('#repeat-val-form');
+  if(repeatValForm){
+    const input=$('#repeat-val-input'),submit=$('#repeat-val-submit'),status=$('#repeat-val-status'),terminal=$('#repeat-val-output');
+    let comparison=initialRepeatValidation();
+    const boolText=value=>value?'Verdadero':'Falso';
+    const highlight=(prefix,lines,active)=>{
+      for(const line of lines){
+        const el=$(prefix+line),current=line===active;
+        el.classList.toggle('current',current);
+        if(current)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+      }
+    };
+    function renderRepeatValidation(){
+      const s=comparison,initial=s.reads===0;
+      highlight('#repeat-vw-',['first','check','read','end','after'],initial?'first':s.done?'after':'read');
+      highlight('#repeat-vr-',['enter','read','check','after'],s.done?'after':'read');
+      $('#repeat-vw-state').textContent=initial?'Esperando primera lectura':s.done?'Falso · salir del ciclo':'Verdadero · repetir la lectura';
+      $('#repeat-vr-state').textContent=initial?'Esperando primera lectura':s.done?'Verdadero · salir del ciclo':'Falso · repetir la lectura';
+      $('#repeat-vw-detail').textContent=initial?'Todavía no ingresa al ciclo.':s.done?'El dato es válido. La ejecución continúa después de FinMientras.':'La cantidad es inválida. Espera en el Leer de la iteración '+s.whileIterations+'.';
+      $('#repeat-vr-detail').textContent=initial?'Ya ingresó a la primera iteración.':s.done?'El dato es válido. La ejecución continúa después de Hasta Que.':'La cantidad es inválida. Espera en el Leer de la iteración '+s.repeatIterations+'.';
+      $('#repeat-vw-condition').textContent=initial?'cantidad < 1 O cantidad > 10':s.value+' < 1 O '+s.value+' > 10 → '+boolText(s.low)+' O '+boolText(s.high)+' → '+boolText(!s.done);
+      $('#repeat-vr-condition').textContent=initial?'cantidad >= 1 Y cantidad <= 10':s.value+' >= 1 Y '+s.value+' <= 10 → '+boolText(!s.low)+' Y '+boolText(!s.high)+' → '+boolText(s.done);
+      $('#repeat-vw-count').textContent=s.whileIterations;
+      $('#repeat-vr-count').textContent=s.repeatIterations;
+      $('#repeat-val-value').textContent=initial?'—':s.value;
+      $('#repeat-val-reads').textContent=s.reads;
+      $('#repeat-val-checks').textContent=s.reads;
+      terminal.textContent=initial?'Esperando un dato…':s.output.join('\n');
+      terminal.scrollTop=terminal.scrollHeight;
+      status.textContent=initial?'Ingresa un valor para iniciar la comparación.':s.done?'Ambos algoritmos aceptaron el mismo dato y finalizaron la repetición.':'Ambas condiciones producen resultados opuestos, pero los dos algoritmos vuelven a solicitar una cantidad.';
+      status.classList.toggle('good',s.done);status.classList.toggle('bad',!initial&&!s.done);
+      input.disabled=submit.disabled=s.done;
+      input.removeAttribute('aria-invalid');
+    }
+    repeatValForm.addEventListener('submit',event=>{
+      event.preventDefault();
+      if(comparison.done)return;
+      const raw=input.value.trim(),value=Number(raw);
+      if(raw===''||!Number.isInteger(value)||value < -99999||value > 99999){
+        input.setAttribute('aria-invalid','true');
+        status.textContent='Ingresa un entero entre -99999 y 99999. Los algoritmos todavía esperan una lectura.';
+        status.classList.add('bad');status.classList.remove('good');return;
+      }
+      comparison=advanceRepeatValidation(comparison,value);
+      if(!comparison.done)input.value='';
+      renderRepeatValidation();
+      if(!comparison.done)input.focus();
+    });
+    $('#repeat-val-reset').addEventListener('click',()=>{comparison=initialRepeatValidation();input.value='0';renderRepeatValidation();});
+    renderRepeatValidation();
+  }
   navigate();
 })();

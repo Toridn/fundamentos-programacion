@@ -5,8 +5,8 @@
 <meta name="description" content="Manual abierto de fundamentos de programación: pensamiento lógico, PSeInt y Python.">
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
-<link rel="stylesheet" href="assets/styles.css?v=be4c5674228f">
-<script src="assets/app.js?v=b2b1b0e2233a" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=47b1b364c360">
+<script src="assets/app.js?v=93b61344c064" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -44,6 +44,7 @@
       <a href="#capitulo-15" class="nav-chapter"><span>15</span> Introducción a las estructuras repetitivas</a>
       <a href="#capitulo-16" class="nav-chapter"><span>16</span> Estructura repetitiva Para</a>
       <a href="#capitulo-17" class="nav-chapter"><span>17</span> Estructura repetitiva Mientras</a>
+      <a href="#capitulo-18" class="nav-chapter"><span>18</span> Estructura repetitiva Repetir</a>
       <p class="nav-heading">Parte III · Python</p><p class="nav-future">En preparación</p>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
@@ -77,6 +78,7 @@
       <a class="chapter-card" href="#capitulo-15"><div class="chapter-number">15</div><div><h3>Introducción a las estructuras repetitivas</h3><p>Iteraciones, control previo y posterior, condiciones de finalización y cambios de estado.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-16"><div class="chapter-number">16</div><div><h3>Estructura repetitiva Para</h3><p>Variable de control, inicio, límite, paso, seguimiento de iteraciones y ubicación de instrucciones.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-17"><div class="chapter-number">17</div><div><h3>Estructura repetitiva Mientras</h3><p>Condición de continuación, cambios de estado, ciclos infinitos, validaciones y valores centinela.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-18"><div class="chapter-number">18</div><div><h3>Estructura repetitiva Repetir</h3><p>Control posterior, condición de salida, validación de datos y comparación de los ciclos.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -2310,7 +2312,222 @@ FinMientras</code></pre><p>Debemos inicializar i, establecer la condición y act
 
 <section class="summary" aria-labelledby="c17-resumen"><h2 id="c17-resumen">Síntesis del capítulo</h2><ul><li>Mientras repite un bloque de instrucciones mientras una condición permanece verdadera.</li><li>La condición se evalúa antes de cada iteración; el cuerpo puede no ejecutarse ninguna vez.</li><li>La condición de continuación expresa cuándo repetir, no cuándo terminar.</li><li>El programador debe inicializar las variables necesarias y diseñar los cambios de estado que permitan finalizar.</li><li>Una condición siempre verdadera puede provocar un ciclo infinito si no existe una salida prevista.</li><li>Para validar un dato mediante Mientras se puede realizar una primera lectura antes del ciclo y volver a solicitar el dato dentro mientras sea inválido.</li><li>Un valor centinela permite decidir cuándo finalizar sin procesarlo como un dato normal.</li><li>Mientras es especialmente útil cuando el número de iteraciones depende de los estados o datos recibidos durante la ejecución.</li></ul></section>
 <section class="source-links" aria-labelledby="c17-fuentes"><h3 id="c17-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: lazos Mientras</a>.</p></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-16">← Capítulo 16 · Ciclo Para</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-16">← Capítulo 16 · Ciclo Para</a><a href="#capitulo-18">Capítulo 18 · Ciclo Repetir →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-18" data-view="capitulo-18" aria-labelledby="titulo-18">
+<header class="chapter-header"><p class="eyebrow">Parte II · Capítulo 18</p><h1 id="titulo-18">Estructura repetitiva Repetir</h1><p class="intro">Comprender los ciclos con control posterior, formular condiciones de salida y utilizar la repetición cuando es necesario ejecutar un procedimiento al menos una vez.</p></header>
+
+<h2 id="c18-1">18.1. Qué es Repetir y cuándo utilizarlo</h2>
+<p>En el capítulo anterior estudiamos que Mientras comprueba una condición antes de ingresar a su cuerpo. Hay situaciones en las que necesitamos realizar una acción antes de poder decidir si debemos volver a realizarla. Por ejemplo, solicitar una cantidad y verificar si es aceptable o mostrar un menú y esperar la elección del usuario.</p>
+<p>La estructura <strong>Repetir</strong> permite ejecutar un bloque de instrucciones y, al terminar ese bloque, evaluar una condición lógica. Si la condición es falsa, el programa regresa al comienzo del bloque. Si es verdadera, sale de la estructura y continúa con la instrucción que está después de <code>Hasta Que</code>.</p>
+<p>Esta forma de controlar la repetición recibe el nombre de <strong>control posterior</strong>, porque la decisión de regresar al cuerpo se toma después de ejecutar sus instrucciones. Por tanto, al alcanzar la estructura, el cuerpo se inicia al menos una vez, con independencia del estado inicial de las variables.</p>
+<div class="example"><h3>Solicitar un dato hasta obtener un valor aceptable</h3>
+<div class="while-flow"><div class="loop-task loop-active">Solicitar y leer una cantidad</div><div class="conditional-arrow" aria-hidden="true">↓</div><div class="loop-task">¿La cantidad es válida?</div><div class="while-flow-branches"><div><strong>Falso</strong><div class="conditional-arrow" aria-hidden="true">↓</div><div class="loop-return"><span aria-hidden="true">↻</span> Volver a solicitar la cantidad</div></div><div><strong>Verdadero</strong><div class="conditional-arrow" aria-hidden="true">↓</div><div class="loop-exit">Salir del ciclo y utilizar el dato</div></div></div></div>
+<p>No podemos comprobar la validez de la cantidad que el usuario acaba de ingresar sin antes solicitarla. Repetir permite expresar ese orden directamente.</p></div>
+<div class="callout"><strong>Mientras: verdadero significa continuar. Repetir: verdadero significa salir.</strong> No solo cambia el lugar en que se evalúa la condición; también cambia el significado de su resultado.</div>
+
+<h2 id="c18-2">18.2. Sintaxis del ciclo Repetir en PSeInt</h2>
+<pre><code class="language-pseint">Repetir
+    instrucciones;
+Hasta Que condicion</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Función</th></tr></thead><tbody>
+<tr><td><code>Repetir</code></td><td>Marca el inicio del bloque. No evalúa ninguna condición en esta línea.</td></tr>
+<tr><td>Cuerpo del ciclo</td><td>Instrucciones que se ejecutan en orden cada vez que se ingresa al bloque.</td></tr>
+<tr><td><code>Hasta Que</code></td><td>Marca el final del cuerpo y el punto en que se evalúa la condición.</td></tr>
+<tr><td>Condición de salida</td><td>Expresión lógica. Si es verdadera, finaliza la repetición; si es falsa, se vuelve al comienzo del cuerpo.</td></tr>
+</tbody></table></div>
+<p>La estructura no se cierra con <code>FinRepetir</code>. El propio <code>Hasta Que</code>, acompañado de la condición, indica el término del bloque. Como en las demás estructuras, utilizamos indentación para reconocer qué instrucciones están dentro y cuáles se ejecutan después.</p>
+<p>Observa un algoritmo que muestra los números del 1 al 3:</p>
+<pre><code class="language-pseint">Proceso MostrarNumeros
+    Definir numero Como Entero;
+    numero &lt;- 1;
+
+    Repetir
+        Escribir numero;
+        numero &lt;- numero + 1;
+    Hasta Que numero &gt; 3
+
+    Escribir "Fin del ciclo.";
+FinProceso</code></pre>
+<p>Al ingresar al ciclo se muestra 1, luego se incrementa la variable a 2 y recién entonces se comprueba la condición. Como 2 no es mayor que 3, el cuerpo se repite. Cuando se muestra 3, la actualización produce el valor 4. La condición pasa a ser verdadera y se escribe el mensaje final. El 4 no se muestra porque la comparación se realiza antes de regresar a Escribir.</p>
+<p>La condición no describe los números que queremos mostrar, sino el momento en que dejaremos de mostrarlos: cuando el siguiente número haya superado el límite.</p>
+
+<h2 id="c18-3">18.3. Orden de ejecución y cambios de estado</h2>
+<p>Para seguir un ciclo Repetir es útil separar tres momentos: el estado con que ingresa al cuerpo, las acciones que modifican ese estado y la evaluación de salida. La comprobación utiliza los valores que existen <em>después</em> de ejecutar todas las instrucciones del cuerpo.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Iteración</th><th scope="col">numero al ingresar</th><th scope="col">Salida de Escribir</th><th scope="col">numero después de sumar 1</th><th scope="col">¿numero &gt; 3?</th><th scope="col">Decisión</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>2</td><td>Falso</td><td>Repetir</td></tr>
+<tr><td>2</td><td>2</td><td>2</td><td>3</td><td>Falso</td><td>Repetir</td></tr>
+<tr><td>3</td><td>3</td><td>3</td><td>4</td><td>Verdadero</td><td>Salir</td></tr>
+</tbody></table></div>
+<p>Se realizan tres iteraciones y tres comprobaciones de la condición. En un recorrido normal de Repetir, cada iteración completa va seguida de una comprobación. En cambio, Mientras comprueba una vez antes de cada iteración y, en su salida normal, una vez más para decidir que no debe ingresar de nuevo.</p>
+<div class="callout"><strong>El valor inicial no se comprueba automáticamente.</strong> Si en el ejemplo se asigna 4 a numero antes de Repetir, se mostrará 4, se incrementará a 5 y solo entonces se comprobará la condición. Si el objetivo exige no mostrar valores fuera del intervalo, debe garantizarse antes del ciclo que existe un valor válido para procesar, o utilizar una estructura con control previo.</div>
+<section class="simulator" id="sim-repeat-trace" aria-labelledby="repeat-trace-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="repeat-trace-title">Simulador del ciclo Repetir</h3>
+<p>Cambia el valor inicial de numero y la condición de salida. Avanza paso a paso para identificar qué instrucción se ejecuta primero, qué valor llega a Hasta Que y cómo se decide si se vuelve al comienzo del cuerpo.</p>
+<div class="slider-row"><label for="repeat-start">Valor inicial de numero</label><input id="repeat-start" type="range" min="1" max="5" step="1" value="1"><output for="repeat-start" id="repeat-start-value">1</output></div>
+<div class="test-select"><label for="repeat-condition-mode">Condición después de Hasta Que</label><select id="repeat-condition-mode"><option value="exit" selected>numero &gt; 3</option><option value="reverse">numero &lt;= 3</option></select></div>
+<div class="for-code" aria-label="Fragmento del algoritmo">
+<div class="trace-line" id="repeat-line-init"><span class="line-num">1</span><code>numero &lt;- <span id="repeat-code-start">1</span>;</code></div>
+<div class="trace-line" id="repeat-line-enter"><span class="line-num">2</span><code>Repetir</code></div>
+<div class="trace-line" id="repeat-line-write"><span class="line-num">3</span><code>    Escribir numero;</code></div>
+<div class="trace-line" id="repeat-line-update"><span class="line-num">4</span><code>    numero &lt;- numero + 1;</code></div>
+<div class="trace-line" id="repeat-line-check"><span class="line-num">5</span><code>Hasta Que <span id="repeat-code-condition">numero &gt; 3</span></code></div>
+<div class="trace-line" id="repeat-line-after"><span class="line-num">6</span><code>Escribir "Fin del ciclo.";</code></div>
+</div>
+<div class="for-live" aria-live="polite" aria-atomic="true">
+<div class="for-metrics"><div><span>Valor de numero</span><strong id="repeat-number">—</strong></div><div><span>Iteraciones completadas</span><strong id="repeat-iterations">0</strong></div><div><span>Comprobaciones realizadas</span><strong id="repeat-checks">0</strong></div></div>
+<div class="loop-current"><strong id="repeat-frame-title">Paso 0 · Preparado</strong><p id="repeat-frame-detail">El algoritmo está listo para comenzar.</p><code id="repeat-frame-condition">Todavía no se evalúa la condición.</code></div>
+<div class="for-output-label">Salida en la consola</div><pre class="terminal-output for-output" id="repeat-output">Todavía no hay salida.</pre>
+<div class="status" id="repeat-status">Avanza para seguir la ejecución.</div>
+</div>
+<div class="trace-controls while-controls"><button type="button" class="reset-button" id="repeat-prev" disabled>← Paso anterior</button><button type="button" class="primary-button trace-button" id="repeat-next">Siguiente paso →</button><button type="button" class="reset-button" id="repeat-finish">Ver resultado del recorrido</button><button type="button" class="reset-button" id="repeat-reset">Reiniciar recorrido</button></div>
+<p class="hint">Compara el inicio en 1 y en 4 con la condición numero &gt; 3. Luego prueba numero &lt;= 3: según el valor inicial, saldrá demasiado pronto o no alcanzará su salida normal. La demostración de un ciclo infinito se pausa después de cuatro iteraciones sin ejecutar la línea final. Este recurso representa la lógica del algoritmo, no ejecuta el intérprete de PSeInt.</p>
+</section>
+
+<h2 id="c18-4">18.4. Cómo construir la condición de salida</h2>
+<p>Una buena forma de diseñar Repetir consiste en completar la frase «repetir el procedimiento hasta que…». A continuación identificamos el estado que significa que el objetivo se ha cumplido. Ese estado deberá expresarse mediante una comparación simple o una condición compuesta.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Objetivo de la repetición</th><th scope="col">Condición de salida</th><th scope="col">Cuándo repite</th></tr></thead><tbody>
+<tr><td>Obtener una cantidad positiva.</td><td><code>cantidad &gt; 0</code></td><td>Mientras la cantidad es menor o igual a 0.</td></tr>
+<tr><td>Obtener un entero entre 1 y 10, incluidos.</td><td><code>cantidad &gt;= 1 Y cantidad &lt;= 10</code></td><td>Mientras está por debajo de 1 o por encima de 10.</td></tr>
+<tr><td>Volver a mostrar un menú hasta que el usuario elija salir (opción 3).</td><td><code>opcion = 3</code></td><td>Mientras la opción es distinta de 3.</td></tr>
+<tr><td>Avanzar hasta cubrir o superar una meta.</td><td><code>progreso &gt;= meta</code></td><td>Mientras el progreso es menor que la meta.</td></tr>
+</tbody></table></div>
+<p>Cuando ambos límites de un intervalo deben cumplirse a la vez, utilizamos Y. No basta con que la cantidad sea mayor o igual al mínimo <em>o</em> menor o igual al máximo, porque cualquier número cumpliría al menos una de esas comparaciones.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Cantidad</th><th scope="col">cantidad &gt;= 1</th><th scope="col">cantidad &lt;= 10</th><th scope="col">Resultado con Y</th><th scope="col">Acción de Repetir</th></tr></thead><tbody>
+<tr><td>0</td><td>Falso</td><td>Verdadero</td><td>Falso</td><td>Repetir</td></tr>
+<tr><td>1</td><td>Verdadero</td><td>Verdadero</td><td>Verdadero</td><td>Salir</td></tr>
+<tr><td>10</td><td>Verdadero</td><td>Verdadero</td><td>Verdadero</td><td>Salir</td></tr>
+<tr><td>11</td><td>Verdadero</td><td>Falso</td><td>Falso</td><td>Repetir</td></tr>
+</tbody></table></div>
+<p>También es importante elegir comparaciones que permitan alcanzar el estado de salida. Si el progreso comienza en 0, aumenta de 2 en 2 y la meta es 5, la condición <code>progreso = 5</code> nunca será verdadera en ese recorrido: los valores serán 2, 4, 6, 8… Si la regla permite superar la meta, la expresión <code>progreso &gt;= 5</code> representa mejor la finalización. No se trata de sustituir siempre la igualdad, sino de revisar las reglas del problema y los posibles cambios de estado.</p>
+
+<h2 id="c18-5">18.5. Validación de datos mediante Repetir</h2>
+<p>En el capítulo anterior validamos una cantidad entera entre 1 y 10 con Mientras. Era necesario solicitar un primer dato antes del ciclo y volver a solicitarlo dentro de él si era inválido. Podemos resolver la misma necesidad usando Repetir, aprovechando que su cuerpo se ejecuta al menos una vez.</p>
+<pre><code class="language-pseint">Proceso ValidarCantidad
+    Definir cantidad Como Entero;
+
+    Repetir
+        Escribir "Ingrese una cantidad entre 1 y 10:";
+        Leer cantidad;
+
+        Si cantidad &lt; 1 O cantidad &gt; 10 Entonces
+            Escribir "Cantidad no valida.";
+        FinSi
+    Hasta Que cantidad &gt;= 1 Y cantidad &lt;= 10
+
+    Escribir "Cantidad aceptada: ", cantidad;
+FinProceso</code></pre>
+<p>La instrucción Leer aparece una sola vez en el código y se encuentra dentro del ciclo. En cada iteración solicita un valor nuevo. No necesitamos asignar una cantidad inicial artificial: antes de utilizar cantidad en la condición se ejecuta su lectura.</p>
+<p>Observa que el Si y el Hasta Que tienen propósitos distintos. El Si indica cuándo mostrar el mensaje de error. Hasta Que decide cuándo termina la repetición. Si el dato es válido, el mensaje de error no se muestra y la condición de salida es verdadera. Si no lo es, aparece el mensaje y la condición es falsa, por lo que el programa regresa a la solicitud.</p>
+<p>Esta validación verifica el intervalo permitido, suponiendo que la entrada se puede interpretar como un entero. No controla errores de tipo de dato, una cuestión diferente que estudiaremos más adelante.</p>
+
+<h2 id="c18-6">18.6. Comparar la misma validación con Mientras y Repetir</h2>
+<p>Ambas estructuras pueden dar solución al mismo problema cuando organizamos las lecturas y las condiciones de forma adecuada. Para comprender qué cambia, comparemos sus fragmentos esenciales sin los mensajes de error adicionales.</p>
+<div class="contrast"><div><h4>Control previo · Mientras</h4><pre><code class="language-pseint">Leer cantidad;
+Mientras cantidad &lt; 1 O cantidad &gt; 10 Hacer
+    Leer cantidad;
+FinMientras</code></pre><p>Primero lee el dato. Entra al cuerpo únicamente si la cantidad es inválida.</p></div><div><h4>Control posterior · Repetir</h4><pre><code class="language-pseint">Repetir
+    Leer cantidad;
+Hasta Que cantidad &gt;= 1 Y cantidad &lt;= 10</code></pre><p>Entra al cuerpo, lee el dato y sale únicamente si la cantidad es válida.</p></div></div>
+<p>Las condiciones son complementarias: un entero que está fuera del rango cumple la condición de continuación de Mientras; un entero que está dentro cumple la condición de salida de Repetir. En este caso, ambas condiciones siempre producen resultados lógicos opuestos para el mismo valor.</p>
+<section class="simulator" id="sim-repeat-validation" aria-labelledby="repeat-val-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="repeat-val-title">Una misma entrada, dos ciclos diferentes</h3>
+<p>Ingresa una cantidad entera. Los dos algoritmos recibirán el mismo dato en cada lectura; observa cómo las condiciones obtienen resultados opuestos, aunque ambos deciden seguir solicitando o aceptar el dato. Prueba con valores fuera y dentro del intervalo.</p>
+<form id="repeat-val-form" class="while-val-form" novalidate><div><label for="repeat-val-input">Cantidad para ambos algoritmos</label><input type="number" id="repeat-val-input" min="-99999" max="99999" step="1" required value="0"></div><button type="submit" class="primary-button trace-button" id="repeat-val-submit">Ingresar dato →</button></form>
+<div class="repeat-compare" aria-live="polite" aria-atomic="true">
+<div class="repeat-card"><h4>Mientras · condición de continuación</h4><div class="for-code" aria-label="Fragmento Mientras">
+<div class="trace-line current" id="repeat-vw-first" aria-current="step"><span class="line-num">1</span><code>Leer cantidad;</code></div>
+<div class="trace-line" id="repeat-vw-check"><span class="line-num">2</span><code>Mientras cantidad &lt; 1 O cantidad &gt; 10 Hacer</code></div>
+<div class="trace-line" id="repeat-vw-read"><span class="line-num">3</span><code>    Leer cantidad;</code></div>
+<div class="trace-line" id="repeat-vw-end"><span class="line-num">4</span><code>FinMientras</code></div>
+<div class="trace-line" id="repeat-vw-after"><span class="line-num">5</span><code>Escribir "Cantidad aceptada: ", cantidad;</code></div></div>
+<div class="loop-current"><strong id="repeat-vw-state">Esperando primera lectura</strong><p id="repeat-vw-detail">Todavía no ingresa al ciclo.</p><code id="repeat-vw-condition">cantidad &lt; 1 O cantidad &gt; 10</code></div>
+<div class="repeat-counter"><span>Iteraciones iniciadas</span><strong id="repeat-vw-count">0</strong></div>
+</div>
+<div class="repeat-card"><h4>Repetir · condición de salida</h4><div class="for-code" aria-label="Fragmento Repetir">
+<div class="trace-line" id="repeat-vr-enter"><span class="line-num">1</span><code>Repetir</code></div>
+<div class="trace-line current" id="repeat-vr-read" aria-current="step"><span class="line-num">2</span><code>    Leer cantidad;</code></div>
+<div class="trace-line" id="repeat-vr-check"><span class="line-num">3</span><code>Hasta Que cantidad &gt;= 1 Y cantidad &lt;= 10</code></div>
+<div class="trace-line" id="repeat-vr-after"><span class="line-num">4</span><code>Escribir "Cantidad aceptada: ", cantidad;</code></div></div>
+<div class="loop-current"><strong id="repeat-vr-state">Esperando primera lectura</strong><p id="repeat-vr-detail">Ya ingresó a la primera iteración.</p><code id="repeat-vr-condition">cantidad &gt;= 1 Y cantidad &lt;= 10</code></div>
+<div class="repeat-counter"><span>Iteraciones iniciadas</span><strong id="repeat-vr-count">1</strong></div>
+</div>
+<div class="repeat-shared"><div class="for-metrics"><div><span>Última cantidad leída</span><strong id="repeat-val-value">—</strong></div><div><span>Lecturas realizadas por algoritmo</span><strong id="repeat-val-reads">0</strong></div><div><span>Comprobaciones por algoritmo</span><strong id="repeat-val-checks">0</strong></div></div>
+<div class="for-output-label">Registro de entradas y resultado común</div><pre class="terminal-output while-val-output" id="repeat-val-output">Esperando un dato…</pre>
+<div class="status" id="repeat-val-status">Ingresa un valor para iniciar la comparación.</div></div>
+</div>
+<button type="button" class="reset-button" id="repeat-val-reset">Reiniciar comparación</button>
+<p class="hint">Se muestran las iteraciones iniciadas, incluso si el algoritmo se encuentra esperando en Leer. En ambos algoritmos cada dato ingresado se comprueba una vez. Al ingresar un valor válido, la siguiente instrucción es la que está después del ciclo. Reinicia e ingresa 1 directamente: Mientras inicia 0 iteraciones y Repetir, 1. La simulación acepta enteros entre -99999 y 99999.</p>
+</section>
+<p>Supongamos que los datos recibidos son 0, 12 y 10. En ambos casos el programa solicita tres datos y realiza tres comprobaciones, pero la primera lectura está fuera del Mientras y dentro del Repetir. El primero completa dos iteraciones y el segundo tres. Cuando la primera cantidad es válida, Mientras no ingresa a su cuerpo; Repetir ejecuta el suyo una vez.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Datos</th><th scope="col">Lecturas en cada solución</th><th scope="col">Iteraciones de Mientras</th><th scope="col">Iteraciones de Repetir</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>0, 10</td><td>2</td><td>1</td><td>2</td></tr><tr><td>0, 12, 10</td><td>3</td><td>2</td><td>3</td></tr>
+</tbody></table></div>
+<p>El hecho de que una solución tenga menos iteraciones no implica necesariamente que realice menos trabajo. Aquí el número de lecturas es igual y la diferencia se explica por la ubicación de las instrucciones.</p>
+
+<h2 id="c18-7">18.7. Un primer menú repetitivo</h2>
+<p>En el capítulo sobre Segun utilizamos un menú para seleccionar una acción. Al integrar Repetir podemos hacer que el menú vuelva a aparecer después de ejecutar una opción y que el programa finalice solamente cuando el usuario seleccione salir.</p>
+<pre><code class="language-pseint">Proceso MenuSimple
+    Definir opcion Como Entero;
+
+    Repetir
+        Escribir "1. Mostrar mensaje";
+        Escribir "2. Salir";
+        Escribir "Seleccione una opcion:";
+        Leer opcion;
+
+        Segun opcion Hacer
+            1:
+                Escribir "Bienvenido al programa.";
+            2:
+                Escribir "Cerrando el programa.";
+            De Otro Modo:
+                Escribir "Opcion no valida.";
+        FinSegun
+    Hasta Que opcion = 2
+
+    Escribir "Programa finalizado.";
+FinProceso</code></pre>
+<p>Repetir muestra las opciones por primera vez sin necesitar una opción inicial. Segun selecciona las instrucciones según el dato leído. Una vez que termina la selección, se evalúa <code>opcion = 2</code>. Las opciones 1 y las no válidas hacen que la condición sea falsa y se muestre el menú de nuevo; la opción 2 permite salir.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Opción leída</th><th scope="col">Mensaje</th><th scope="col">¿opcion = 2?</th><th scope="col">Decisión</th></tr></thead><tbody><tr><td>1</td><td>Bienvenido al programa.</td><td>Falso</td><td>Mostrar menú de nuevo.</td></tr><tr><td>7</td><td>Opcion no valida.</td><td>Falso</td><td>Mostrar menú de nuevo.</td></tr><tr><td>2</td><td>Cerrando el programa.</td><td>Verdadero</td><td>Salir y mostrar Programa finalizado.</td></tr></tbody></table></div>
+<p>La opción de salida participa en la selección y en la condición. No es la existencia del caso 2 dentro de Segun lo que termina el ciclo: es la evaluación verdadera de Hasta Que al llegar al final del cuerpo. Este ejemplo integra una estructura de selección dentro de una repetitiva; más adelante profundizaremos en cómo combinar estructuras para resolver problemas completos.</p>
+
+<h2 id="c18-8">18.8. Cómo elegir entre las estructuras repetitivas</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Aspecto</th><th scope="col">Para</th><th scope="col">Mientras</th><th scope="col">Repetir</th></tr></thead><tbody>
+<tr><td>Forma de control</td><td>Recorrido de una variable según inicio, límite y paso.</td><td>Condición previa de continuación.</td><td>Condición posterior de salida.</td></tr>
+<tr><td>Primera iteración</td><td>Depende de que exista un valor que pertenezca al recorrido.</td><td>Puede no iniciarse si la condición es falsa.</td><td>Se inicia al alcanzar Repetir.</td></tr>
+<tr><td>Actualización</td><td>Gestionada por la estructura según el paso.</td><td>Responsabilidad del programador.</td><td>Responsabilidad del programador.</td></tr>
+<tr><td>Uso típico</td><td>Recorrer una cantidad conocida de valores.</td><td>Procesar solo mientras se cumpla una condición.</td><td>Solicitar o ejecutar una acción al menos una vez y decidir después.</td></tr>
+</tbody></table></div>
+<p>La elección no depende solamente de cuántas iteraciones esperamos. Pregúntate también qué información existe antes de iniciar el procedimiento, si es posible que no debamos ejecutarlo ninguna vez, y si la regla del problema se expresa mejor como una condición de continuación o como una condición de salida.</p>
+<p>No es necesario forzar Repetir en todos los programas con entradas del usuario ni Mientras en todos los programas de duración indeterminada. Lo importante es que la estructura elegida respete el orden lógico del procedimiento y las restricciones del problema.</p>
+
+<h2 id="c18-9">18.9. Errores frecuentes y estrategia de lectura</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error frecuente</th><th scope="col">Cómo prevenirlo</th></tr></thead><tbody>
+<tr><td>Copiar directamente la condición de un Mientras en Hasta Que.</td><td>Reformularla para que sea verdadera en el estado de salida.</td></tr>
+<tr><td>Suponer que se revisa la condición antes de entrar.</td><td>Recorrer el cuerpo desde su primera instrucción, aunque inicialmente se cumpla la condición de salida.</td></tr>
+<tr><td>Utilizar O en vez de Y para aceptar un valor dentro de un intervalo.</td><td>Evaluar valores en ambos extremos y fuera del intervalo, comprobando que ambas restricciones se cumplan.</td></tr>
+<tr><td>Omitir una lectura o actualización que permita finalizar.</td><td>Identificar qué instrucción puede modificar los datos de la condición y si el objetivo es alcanzable.</td></tr>
+<tr><td>Creer que al cumplirse la condición en mitad del cuerpo se sale inmediatamente.</td><td>Seguir ejecutando el cuerpo hasta llegar a Hasta Que, salvo otras transferencias de control no estudiadas aquí.</td></tr>
+<tr><td>Procesar un dato inválido o un valor centinela antes de comprobarlo.</td><td>Comprobar el dato con un Si antes de utilizarlo, o elegir un ciclo con control previo si se adapta mejor.</td></tr>
+<tr><td>Colocar una lectura adicional antes de Repetir sin necesidad.</td><td>Verificar si la primera iteración puede solicitar el dato directamente.</td></tr>
+</tbody></table></div>
+<p>Para recorrer mentalmente un Repetir, registra primero los valores iniciales que ya se hayan asignado. Entra al cuerpo sin evaluar la condición de salida. Ejecuta las instrucciones en orden y anota cada cambio. Al llegar a Hasta Que, sustituye las variables por sus valores actuales y evalúa la expresión. Si resulta verdadera, continúa después del ciclo; si es falsa, regresa a su primera instrucción. Repite el análisis hasta terminar o hasta identificar un estado que nunca permitirá alcanzar la salida prevista.</p>
+
+<section class="summary" aria-labelledby="c18-resumen"><h2 id="c18-resumen">Síntesis del capítulo</h2><ul>
+<li>Repetir es una estructura de control posterior: primero realiza el cuerpo y después evalúa la condición.</li>
+<li>El cuerpo se inicia al menos una vez cuando se alcanza esta estructura.</li>
+<li>Hasta Que contiene la condición de salida: con Verdadero finaliza; con Falso repite.</li>
+<li>La condición se evalúa utilizando el estado que resulta después de ejecutar el cuerpo.</li>
+<li>La inicialización y la actualización dependen del algoritmo; Repetir no cambia las variables automáticamente.</li>
+<li>La validación de una cantidad dentro de un intervalo utiliza Y para comprobar ambos límites en la condición de salida.</li>
+<li>Un menú puede mostrarse dentro de Repetir y terminar cuando se selecciona una opción de salida.</li>
+<li>Para elegir una estructura debes considerar la cantidad de repeticiones, el momento de comprobar la condición y si es correcto ejecutar el cuerpo al menos una vez.</li>
+</ul></section>
+<section class="source-links" aria-labelledby="c18-fuentes"><h3 id="c18-fuentes">Recurso oficial de PSeInt</h3><p><a href="https://pseint.sourceforge.net/pseudocodigo.php" target="_blank" rel="noopener noreferrer">Documentación de pseudocódigo: estructura Repetir</a>.</p></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-17">← Capítulo 17 · Ciclo Mientras</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>
