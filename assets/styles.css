@@ -198,3 +198,43 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 #sim-python-range-tests .suite-metrics strong{overflow-wrap:anywhere}
 @media(max-width:580px){.threshold-row{grid-template-columns:1fr;gap:4px}.threshold-axis{margin-left:0}.chain-static-step{grid-template-columns:minmax(0,1fr) auto}.chain-static-step span{grid-column:1/-1}.threshold-axis span:nth-child(4){transform:translateX(-90%)}}
 @media print{.threshold-chart,.chain-static,.elif-branches{break-inside:avoid}#sim-python-elif-order input{display:none}#sim-python-elif-order .decision-skipped,#sim-python-range-tests .decision-skipped{opacity:1;color:#555}.threshold-track{border-color:#555}.threshold-band{background:#315b8a!important}#sim-python-range-tests .range-test-grid button{display:none}}
+
+/* Chapter 32: indentation levels, nested decision maps and path/state tracing. */
+.nested-map-branches{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.nested-map-inner{display:grid;gap:8px;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--soft);min-width:0}
+.nested-map-inner .decision-question{padding:8px;max-width:100%}
+.nested-indent-guide{display:grid;gap:5px;min-width:0;margin:14px 0}
+.nested-indent-line{display:grid;grid-template-columns:87px minmax(0,1fr) 90px;gap:8px;align-items:center;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:6px;padding:8px;background:var(--surface);min-width:0}
+.nested-indent-line.depth-one{border-left-color:var(--good);background:var(--soft)}
+.nested-indent-line.depth-two{border-left-color:var(--good);background:var(--good-soft)}
+.nested-indent-line span,.nested-indent-line b{font-size:.75rem;color:var(--muted)}
+.nested-indent-line code{font-size:.83rem;overflow-wrap:anywhere}
+.nested-decision-list{display:grid;gap:8px;min-width:0}
+.nested-decision-list>div{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:7px;padding:12px;display:grid;gap:7px;min-width:0}
+.nested-decision-list .nested-decision-list{margin-left:11px}
+.nested-decision-list .nested-decision-list>div{border-left-color:var(--good)}
+.nested-decision-list strong,.nested-decision-list span{font-size:.88rem;line-height:1.4;overflow-wrap:anywhere}
+.nested-decision-list span{color:var(--muted)}
+.nested-shared,.nested-common{padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--good-soft);font-size:.86rem;color:var(--good)}
+.nested-common{margin:8px 0;background:var(--accent-soft);color:var(--accent)}
+#sim-python-nested-else .for-code,#sim-python-nested-reservation .for-code{margin-top:0}
+#sim-python-nested-else .trace-line,#sim-python-nested-reservation .trace-line{grid-template-columns:22px minmax(0,1fr);font-size:.76rem}
+#sim-python-nested-else .decision-skipped,#sim-python-nested-reservation .decision-skipped{opacity:.7;border-left:3px dashed #b4c1d1}
+#sim-python-nested-else .decision-skipped code,#sim-python-nested-reservation .decision-skipped code{text-decoration:line-through}
+#sim-python-nested-else .nested-lab>div{min-width:0}
+#sim-python-nested-else .nested-evaluations{margin:8px 0 14px}
+#sim-python-nested-else .trace-output{min-height:90px}
+.nested-reservation-trace{align-items:start;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+#sim-python-nested-reservation .nested-memory{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 14px}
+#sim-python-nested-reservation .memory-cell{padding:9px 5px;gap:5px}
+#sim-python-nested-reservation .memory-value{font-size:1.12rem}
+#sim-python-nested-reservation .nested-evaluations{margin:8px 0 14px}
+.nested-evaluations>div.nested-evaluated-true{border-color:var(--good);background:var(--good-soft)}
+.nested-evaluations>div.nested-evaluated-omitted{border-style:dashed}
+#sim-python-nested-reservation .trace-output{min-height:95px}
+@media(max-width:720px){.nested-reservation-trace{grid-template-columns:1fr}.nested-indent-line{grid-template-columns:1fr 1fr;gap:4px}.nested-indent-line code{grid-column:1/-1;grid-row:2}.nested-indent-line b{text-align:right}.nested-map-branches{grid-template-columns:1fr}}
+@media(max-width:420px){.nested-map-inner .decision-branches{grid-template-columns:1fr}.nested-decision-list .nested-decision-list{margin-left:5px}.nested-decision-list>div{padding:8px}}
+@media print{.nested-indent-guide,.nested-map-inner,.nested-decision-list>div{break-inside:avoid}.nested-reservation-trace{grid-template-columns:1.5fr 1fr}#sim-python-nested-reservation input{display:none}#sim-python-nested-else .decision-skipped,#sim-python-nested-reservation .decision-skipped{opacity:1;color:#555}}
+
+#sim-python-nested-else .trace-line.visited:not(.current),#sim-python-nested-reservation .trace-line.visited:not(.current){border-left-color:#78ad8b;background:#203b38;color:#edf7ef}
+@media print{#sim-python-nested-else .trace-line.visited:not(.current),#sim-python-nested-reservation .trace-line.visited:not(.current){background:#e1eee3;color:#16281b;border-left-color:#3b7550}}

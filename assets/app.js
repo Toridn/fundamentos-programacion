@@ -2129,5 +2129,120 @@
     $('#prt-reset').addEventListener('click',()=>{variant.value='correct';caseSelect.value='500';results.clear();renderPythonRangeTests();variant.focus();});
     renderPythonRangeTests();
   }
+  // Chapter 32: nested branches, logical indentation and guarded state changes.
+  // The two pure models here simulate the fixed teaching programs.
+  function nestedElseModel(active,cupos,outerElse){
+    const lines=['if cuenta_activa:','    if cupos > 0:','        print("Acceso autorizado")',
+      outerElse?'else:':'    else:',outerElse?'    print("Sin cupos")':'        print("Sin cupos")','print("Fin de consulta")'];
+    const visited=[1],output=[];
+    let inner='No evaluada';
+    if(active){
+      visited.push(2);inner=cupos>0?'True':'False';
+      if(cupos>0){visited.push(3);output.push('Acceso autorizado');}
+      else if(!outerElse){visited.push(4,5);output.push('Sin cupos');}
+    }else if(outerElse){visited.push(4,5);output.push('Sin cupos');}
+    visited.push(6);output.push('Fin de consulta');
+    return {lines,visited,output,outer:active?'True':'False',inner};
+  }
+  function nestedReservationModel(initial,quantity){
+    const lines=['disponibles = '+initial,'cantidad = '+quantity,'total = 0',
+      'if cantidad > 0:','    if cantidad <= disponibles:','        if cantidad >= 4:',
+      '            tarifa = 2500','        else:','            tarifa = 3000',
+      '        total = cantidad * tarifa','        disponibles = disponibles - cantidad',
+      '        print("Reserva confirmada")','    else:','        print("Cupos insuficientes")',
+      'else:','    print("Cantidad no válida")','print("Total:", total)','print("Cupos restantes:", disponibles)'];
+    let state={stock:initial,qty:quantity,fee:null,total:null,valid:'Pendiente',capacity:'Pendiente',group:'Pendiente',visited:[1,2],skipped:[],output:[],line:2,title:'Datos iniciales asignados',detail:'La siguiente instrucción inicializa total.'};
+    const snapshots=[state];
+    function step(line,title,detail,change={},skip=[],output=null){
+      state={...state,...change,line,title,detail,visited:[...state.visited,line],skipped:[...state.skipped,...skip],output:output===null?[...state.output]:[...state.output,output]};
+      snapshots.push(state);
+    }
+    step(3,'Inicializar el total','El monto comienza en cero. Todavía no sabemos si la reserva será aceptada.',{total:0});
+    if(quantity<=0){
+      step(4,'Cantidad no válida','La condición exterior es False. Se omite todo su bloque verdadero, incluidas las dos decisiones interiores.',{valid:'False',capacity:'No evaluada',group:'No evaluada'},[5,6,7,8,9,10,11,12,13,14]);
+      step(15,'Alternativa exterior','El else exterior corresponde al requisito de cantidad positiva.');
+      step(16,'Informar cantidad no válida','Se rechaza la solicitud sin cambiar el total ni los cupos.',{},[],'Cantidad no válida');
+    }else{
+      step(4,'Cantidad válida','La condición exterior es True. Corresponde comprobar la disponibilidad.',{valid:'True'},[15,16]);
+      if(quantity>initial){
+        step(5,'Disponibilidad insuficiente','La condición interior es False. No se llega a seleccionar la tarifa ni a modificar los cupos.',{capacity:'False',group:'No evaluada'},[6,7,8,9,10,11,12]);
+        step(13,'Alternativa de disponibilidad','Este else pertenece al segundo if, no al exterior.');
+        step(14,'Informar cupos insuficientes','La cantidad es válida, pero los cupos no alcanzan. Se conserva el estado inicial.',{},[],'Cupos insuficientes');
+      }else{
+        step(5,'Disponibilidad suficiente','La segunda condición es True. La reserva puede realizarse y corresponde elegir la tarifa.',{capacity:'True'},[13,14]);
+        if(quantity>=4){
+          step(6,'Tarifa de grupo','Con cuatro o más personas, la tercera condición es True.',{group:'True'},[8,9]);
+          step(7,'Asignar tarifa reducida','La tarifa de grupo es 2500 por persona.',{fee:2500});
+        }else{
+          step(6,'Tarifa normal','La tercera condición es False; se elige su alternativa.',{group:'False'},[7]);
+          step(8,'Alternativa de tarifa','Este else pertenece a la decisión sobre el tamaño del grupo.');
+          step(9,'Asignar tarifa normal','La tarifa normal es 3000 por persona.',{fee:3000});
+        }
+        step(10,'Calcular el total','La instrucción está fuera de la decisión de tarifa, pero dentro del bloque de disponibilidad suficiente.',{total:quantity*state.fee});
+        step(11,'Descontar los cupos','Se modifica el estado únicamente porque la reserva puede realizarse.',{stock:initial-quantity});
+        step(12,'Confirmar la reserva','Se informa el resultado después de calcular el total y actualizar la disponibilidad.',{},[],'Reserva confirmada');
+      }
+    }
+    step(17,'Mostrar el total','La instrucción se encuentra fuera de todas las decisiones. El total existe en todos los recorridos.',{},[],'Total: '+state.total);
+    step(18,'Mostrar cupos restantes','La consulta ha terminado. Las instrucciones finales se ejecutan en cualquier recorrido.',{},[],'Cupos restantes: '+state.stock);
+    return {lines,snapshots};
+  }
+  function renderNestedCode(container,lines,visited=[],skipped=[],current=null){
+    container.replaceChildren();
+    lines.forEach((source,i)=>{
+      const n=i+1,row=document.createElement('div'),num=document.createElement('span'),code=document.createElement('code');
+      row.className='trace-line';
+      let note='Pendiente';
+      if(n===current){row.classList.add('current');note='Actual, ejecutada';}
+      else if(visited.includes(n)){row.classList.add('visited');note='Ejecutada';}
+      else if(skipped.includes(n)){row.classList.add('decision-skipped');note='Omitida';}
+      num.className='line-num';num.textContent=String(n);code.textContent=source;
+      row.setAttribute('aria-label','Línea '+n+' — '+note+': '+source.trim());row.append(num,code);container.append(row);
+    });
+  }
+  const nestedElse=$('#sim-python-nested-else');
+  if(nestedElse){
+    const active=$('#pne-active'),available=$('#pne-available'),status=$('#pne-status');
+    function renderNestedElse(run=false){
+      const a=nestedElseModel(active.value==='true',Number(available.value),false),b=nestedElseModel(active.value==='true',Number(available.value),true);
+      for(const [letter,model] of [['a',a],['b',b]]){
+        renderNestedCode($('#pne-code-'+letter),model.lines,run?model.visited:[],run?model.lines.map((_,i)=>i+1).filter(n=>!model.visited.includes(n)):[]);
+        $('#pne-'+letter+'-outer').textContent=run?model.outer:'Pendiente';
+        $('#pne-'+letter+'-inner').textContent=run?model.inner:'Pendiente';
+        $('#pne-output-'+letter).textContent=run?model.output.join('\n'):'Todavía no hay salida.';
+      }
+      const same=a.output.join('\n')===b.output.join('\n');
+      status.classList.toggle('good',run&&same);status.classList.toggle('bad',run&&!same);
+      $('#pne-title').textContent=!run?'Sin ejecutar':same?'Las salidas coinciden en este caso':'Las salidas son diferentes';
+      $('#pne-detail').textContent=!run?'La condición exterior determina si se llega a la condición interior.':same?'La cuenta activa y los cupos disponibles hacen que ambas versiones autoricen el acceso. Un solo caso no detecta el error.':active.value==='true'?'En A, el else interior informa que no hay cupos. En B, el else exterior queda omitido, porque la cuenta está activa.':'La condición interior no se evalúa en ninguna versión. En B se selecciona el else exterior y se informa erróneamente que no hay cupos.';
+    }
+    active.addEventListener('change',()=>renderNestedElse());available.addEventListener('change',()=>renderNestedElse());
+    $('#pne-run').addEventListener('click',()=>renderNestedElse(true));
+    $('#pne-reset').addEventListener('click',()=>{active.value='false';available.value='2';renderNestedElse();active.focus();});
+    renderNestedElse();
+  }
+  const nestedReservation=$('#sim-python-nested-reservation');
+  if(nestedReservation){
+    const initial=$('#pnr-stock'),qty=$('#pnr-qty'),next=$('#pnr-next'),complete=$('#pnr-complete'),status=$('#pnr-status');
+    let model,index;
+    function renderNestedReservation(){
+      const state=model.snapshots[index],finished=index===model.snapshots.length-1;
+      renderNestedCode($('#pnr-code'),model.lines,state.visited,state.skipped,index===0?null:state.line);
+      $('#pnr-stock-out').textContent=initial.value;$('#pnr-qty-out').textContent=qty.value;
+      for(const key of ['stock','qty','fee','total'])$('#pnr-memory-'+key).textContent=state[key]===null?'—':String(state[key]);
+      for(const [id,key] of [['valid','valid'],['stock','capacity'],['fee','group']]){
+        const el=$('#pnr-eval-'+id);el.textContent=state[key];el.parentElement.classList.toggle('nested-evaluated-true',state[key]==='True');el.parentElement.classList.toggle('nested-evaluated-omitted',state[key]==='No evaluada');
+      }
+      $('#pnr-output').textContent=state.output.length?state.output.join('\n'):'Todavía no hay salida.';
+      $('#pnr-title').textContent=state.title;$('#pnr-detail').textContent=state.detail;
+      status.classList.toggle('good',finished);next.disabled=finished;complete.disabled=finished;
+    }
+    function resetNestedReservation(){model=nestedReservationModel(Number(initial.value),Number(qty.value));index=0;renderNestedReservation();}
+    initial.addEventListener('input',resetNestedReservation);qty.addEventListener('input',resetNestedReservation);
+    next.addEventListener('click',()=>{if(index<model.snapshots.length-1){index++;renderNestedReservation();}});
+    complete.addEventListener('click',()=>{index=model.snapshots.length-1;renderNestedReservation();});
+    $('#pnr-reset').addEventListener('click',resetNestedReservation);
+    resetNestedReservation();
+  }
   navigate();
 })();

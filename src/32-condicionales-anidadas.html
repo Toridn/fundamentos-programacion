@@ -1,0 +1,334 @@
+<article class="view chapter" id="capitulo-32" data-view="capitulo-32" aria-labelledby="titulo-32">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 32</p><h1 id="titulo-32">Condicionales anidadas</h1><p class="intro">Representar decisiones que dependen de otras, reconocer a qué bloque pertenece cada instrucción y comprobar los distintos recorridos sin perder de vista las reglas del problema.</p></header>
+
+<h2 id="c32-1">32.1. Cuando una decisión depende de otra</h2>
+<p>En los capítulos anteriores hemos aprendido a tomar decisiones simples y dobles con <code>if</code> y <code>else</code>, y a organizar alternativas excluyentes mediante <code>elif</code>. Ahora estudiaremos problemas en los que una nueva decisión solo tiene sentido dentro de una alternativa anterior.</p>
+<p>Imaginemos que una plataforma permite acceder a una actividad cuando la cuenta de una persona está activa. Si está activa, todavía debemos comprobar si existen cupos disponibles. Si la cuenta está desactivada, no corresponde consultar la disponibilidad para autorizar el acceso.</p>
+<div class="example"><h3>La segunda pregunta tiene un requisito previo</h3>
+<div class="decision-map" aria-label="Si la cuenta no está activa, no se consulta disponibilidad. Si está activa, se comprueba si existen cupos y se determina si autorizar el acceso.">
+<div class="decision-question"><strong>Primera decisión</strong><code>¿Cuenta activa?</code></div>
+<div class="decision-branches nested-map-branches"><div><span>False</span><div class="decision-action">Cuenta inactiva</div><small>La comprobación de cupos queda omitida.</small></div><div><span>True</span><div class="nested-map-inner"><div class="decision-question"><strong>Segunda decisión</strong><code>¿Hay cupos?</code></div><div class="decision-branches"><div><span>False</span><div class="decision-action">Sin cupos</div></div><div><span>True</span><div class="decision-action">Acceso autorizado</div></div></div></div></div></div>
+<div class="decision-join"><span>↓</span><div>Continuación común</div></div></div>
+<p>No se trata de hacer las dos preguntas necesariamente, sino de determinar cuándo corresponde hacer cada una.</p></div>
+<p>Una <strong>condicional anidada</strong> es una estructura de decisión situada dentro de uno de los bloques de otra estructura condicional. La evaluación de la condición exterior determina si la ejecución llegará a la estructura interior. Esta puede ubicarse en el bloque de un <code>if</code>, en el de un <code>elif</code> o en el de un <code>else</code>.</p>
+<div class="callout"><strong>Anidar es expresar una dependencia.</strong> No significa simplemente escribir varios <code>if</code>. Es necesario establecer qué decisión pertenece a qué alternativa y qué instrucciones deben quedar fuera de todas ellas.</div>
+<p>Esta lógica ya fue estudiada en PSeInt en el <a href="#capitulo-12">capítulo 12</a>. En Python se conserva la dependencia, pero la indentación sustituye a los delimitadores explícitos de bloques, como <code>FinSi</code>.</p>
+
+<h2 id="c32-2">32.2. Sintaxis, niveles y pertenencia a un bloque</h2>
+<p>La estructura interior se escribe como cualquier otra condicional; la diferencia es que su encabezado se encuentra indentado dentro del bloque que la contiene. La indentación de las instrucciones aumenta con cada nivel de anidamiento.</p>
+<div class="contrast"><div><h4>PSeInt</h4><pre><code class="language-pseint">Si condicion_1 Entonces
+    Si condicion_2 Entonces
+        instrucciones_A;
+    Sino
+        instrucciones_B;
+    FinSi
+Sino
+    instrucciones_C;
+FinSi
+instrucciones_D;</code></pre></div><div><h4>Python</h4><pre><code class="language-python">if condicion_1:
+    if condicion_2:
+        instrucciones_A
+    else:
+        instrucciones_B
+else:
+    instrucciones_C
+instrucciones_D</code></pre></div></div>
+<p>Los nombres de estas instrucciones y condiciones representan elementos del problema; los fragmentos ilustran la estructura. En Python utilizaremos cuatro espacios por nivel, como vimos en el <a href="#capitulo-25">capítulo 25</a>. El lenguaje determina el bloque a partir de una indentación consistente; cuatro espacios es la convención que seguiremos.</p>
+<div class="example"><h3>Observar los niveles antes de leer los resultados</h3>
+<div class="nested-indent-guide" aria-label="Correspondencia entre la indentación y las estructuras exterior e interior">
+<div class="nested-indent-line"><span>0 espacios</span><code>if condicion_1:</code><b>Exterior</b></div>
+<div class="nested-indent-line depth-one"><span>4 espacios</span><code>&nbsp;&nbsp;&nbsp;&nbsp;if condicion_2:</code><b>Interior</b></div>
+<div class="nested-indent-line depth-two"><span>8 espacios</span><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;instrucciones_A</code><b>Bloque interior</b></div>
+<div class="nested-indent-line depth-one"><span>4 espacios</span><code>&nbsp;&nbsp;&nbsp;&nbsp;else:</code><b>Interior</b></div>
+<div class="nested-indent-line depth-two"><span>8 espacios</span><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;instrucciones_B</code><b>Bloque interior</b></div>
+<div class="nested-indent-line"><span>0 espacios</span><code>else:</code><b>Exterior</b></div>
+<div class="nested-indent-line depth-one"><span>4 espacios</span><code>&nbsp;&nbsp;&nbsp;&nbsp;instrucciones_C</code><b>Bloque exterior</b></div>
+<div class="nested-indent-line"><span>0 espacios</span><code>instrucciones_D</code><b>Fuera de ambas</b></div>
+</div>
+<p>El primer <code>else</code> se alinea con el <code>if</code> interior; el segundo se alinea con el <code>if</code> exterior. Volver al nivel inicial en <code>instrucciones_D</code> indica que esa instrucción está fuera de toda la estructura.</p></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Condición exterior</th><th scope="col">Condición interior</th><th scope="col">Bloque seleccionado</th><th scope="col">Instrucción común</th></tr></thead><tbody>
+<tr><td>True</td><td>True</td><td>A</td><td>D</td></tr>
+<tr><td>True</td><td>False</td><td>B</td><td>D</td></tr>
+<tr><td>False</td><td>No evaluada</td><td>C</td><td>D</td></tr>
+</tbody></table></div>
+<p>El programa no evalúa la condición interior si la exterior resulta falsa. Incluso si conocemos los datos y podemos calcular mentalmente el valor de esa comparación, durante ese recorrido no se realiza. Decir «no evaluada» es distinto de afirmar que su resultado fue <code>False</code>.</p>
+
+<h2 id="c32-3">32.3. Anidamiento dentro del bloque verdadero</h2>
+<p>Usamos una decisión interior dentro del bloque verdadero cuando la segunda pregunta depende de que se cumpla un requisito previo. Por ejemplo, una aplicación de registro de tiempos necesita calcular el promedio de minutos por sesión. El total de minutos debe ser mayor o igual a cero y el número de sesiones debe ser mayor que cero; dividir entre cero produciría un error.</p>
+<p>El enunciado establece que se comprueba primero el número de sesiones. Si es válido, se comprueba el tiempo registrado. Solo con ambos requisitos satisfechos se calcula el promedio.</p>
+<pre><code class="language-python">sesiones = int(input("Número de sesiones: "))
+minutos = int(input("Minutos totales: "))
+
+if sesiones &gt; 0:
+    if minutos &gt;= 0:
+        promedio = minutos / sesiones
+        print("Promedio de minutos:", promedio)
+    else:
+        print("Los minutos no pueden ser negativos")
+else:
+    print("Debe existir al menos una sesión")
+
+print("Consulta finalizada")</code></pre>
+<p>La instrucción de división se encuentra dentro del bloque verdadero de la condición interior; a su vez ese bloque está dentro de la condición exterior. Por lo tanto, el cálculo únicamente se realiza si las sesiones son positivas y los minutos no son negativos.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Sesiones</th><th scope="col">Minutos</th><th scope="col">Primera comprobación</th><th scope="col">Segunda comprobación</th><th scope="col">Salida principal</th></tr></thead><tbody>
+<tr><td>0</td><td>45</td><td>False</td><td>No evaluada</td><td>Debe existir al menos una sesión</td></tr>
+<tr><td>3</td><td>-1</td><td>True</td><td>False</td><td>Los minutos no pueden ser negativos</td></tr>
+<tr><td>1</td><td>0</td><td>True</td><td>True</td><td>Promedio de minutos: 0.0</td></tr>
+<tr><td>3</td><td>45</td><td>True</td><td>True</td><td>Promedio de minutos: 15.0</td></tr>
+<tr><td>0</td><td>-1</td><td>False</td><td>No evaluada</td><td>Debe existir al menos una sesión</td></tr>
+</tbody></table></div>
+<p>El mensaje «Consulta finalizada» se imprime después de cualquiera de estos recorridos. Si ambos datos son inválidos, se informa primero el requisito exterior. No es una casualidad: corresponde a la prioridad establecida por las reglas. Si el problema exigiera informar todos los datos inválidos en una sola consulta, deberíamos diseñar otra estrategia de comprobación.</p>
+<div class="callout"><strong>Alcance del ejemplo.</strong> Suponemos que las dos conversiones a <code>int</code> reciben texto convertible a entero. Esta solución protege el cálculo frente a cero y valida restricciones numéricas; no maneja entradas como «tres». Estudiaremos las excepciones y la validación completa más adelante.</div>
+<h3>Las instrucciones que dependen del requisito deben quedar dentro del bloque</h3>
+<p>Compáralo con este fragmento que pretende avisar al usuario cuando no existen sesiones, pero realiza la división fuera del bloque:</p>
+<div class="contrast"><div class="bad"><h4>La división no depende de la condición</h4><pre><code class="language-python">sesiones = 0
+minutos = 45
+
+if sesiones == 0:
+    print("Sin sesiones")
+
+promedio = minutos / sesiones</code></pre><p>Se informa «Sin sesiones», pero el programa continúa y produce <code>ZeroDivisionError</code>.</p></div><div class="good"><h4>La división depende de una condición válida</h4><pre><code class="language-python">sesiones = 0
+minutos = 45
+
+if sesiones &gt; 0:
+    promedio = minutos / sesiones
+    print(promedio)
+else:
+    print("Sin sesiones válidas")</code></pre><p>No se evalúa la división cuando el número de sesiones no es positivo. Este fragmento se centra en proteger el divisor.</p></div></div>
+<p>Una advertencia no cambia por sí sola el flujo de las instrucciones posteriores. Es la estructura de control la que determina si se ejecuta una operación.</p>
+
+<h2 id="c32-4">32.4. Anidar en diferentes alternativas y combinar con elif</h2>
+<p>No siempre necesitamos la decisión interior dentro del bloque verdadero. A veces aparece después de descartar una condición. Supongamos que un servicio acepta dos tipos de retiro: presencial y despacho. Si el retiro es presencial, no se cobra envío. En caso contrario, hay que comprobar que se haya seleccionado exactamente «despacho»; cualquier otra opción debe informarse como no válida.</p>
+<div class="contrast"><div><h4>Decisión dentro del else</h4><pre><code class="language-python">tipo = input("Tipo de retiro: ")
+
+if tipo == "presencial":
+    print("Sin costo de envío")
+else:
+    if tipo == "despacho":
+        print("Envío: 3000")
+    else:
+        print("Tipo no válido")</code></pre></div><div><h4>Alternativas en una cadena</h4><pre><code class="language-python">tipo = input("Tipo de retiro: ")
+
+if tipo == "presencial":
+    print("Sin costo de envío")
+elif tipo == "despacho":
+    print("Envío: 3000")
+else:
+    print("Tipo no válido")</code></pre></div></div>
+<p>En ambas versiones, la comparación con «despacho» se realiza solo si la primera comparación fue falsa. Como el bloque <code>else</code> de la primera versión contiene únicamente una decisión, podemos representar las tres alternativas con <code>elif</code> y reducir un nivel de indentación. Ambas soluciones son equivalentes para cualquier texto ingresado en este ejemplo.</p>
+<p>Sin embargo, no todos los anidamientos pueden reemplazarse de esta manera. Si el bloque exterior contiene otras acciones necesarias, debemos conservar su pertenencia. También es posible incluir una decisión anidada dentro de un <code>elif</code>.</p>
+<h3>Ejemplo: reglas distintas según una modalidad</h3>
+<p>Una actividad admite ingreso de visitantes solo si existen cupos, y permite el ingreso de organizadores con acreditación. Cada modalidad requiere una comprobación específica. Supongamos que conocemos el tipo de persona, un número de cupos no negativo y si tiene acreditación.</p>
+<pre><code class="language-python">tipo = "visitante"
+cupos = 2
+acreditado = False
+
+if tipo == "organizador":
+    if acreditado:
+        mensaje = "Ingreso de organizador"
+    else:
+        mensaje = "Falta acreditación"
+elif tipo == "visitante":
+    if cupos &gt; 0:
+        mensaje = "Ingreso de visitante"
+    else:
+        mensaje = "Sin cupos"
+else:
+    mensaje = "Tipo no válido"
+
+print(mensaje)</code></pre>
+<div class="terminal-output">Ingreso de visitante</div>
+<p>Primero se selecciona una alternativa según el tipo de persona. La decisión correspondiente a la acreditación pertenece solo a la alternativa «organizador», mientras que la comprobación de cupos pertenece a «visitante». Con los datos de ejemplo, no se evalúa <code>acreditado</code>, aunque su valor sea falso. La asignación de <code>mensaje</code> se realiza en todos los caminos: así podemos mostrarlo fuera de la estructura.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Tipo</th><th scope="col">Acreditado</th><th scope="col">Cupos</th><th scope="col">Comprobación interior</th><th scope="col">Mensaje</th></tr></thead><tbody>
+<tr><td>organizador</td><td>True</td><td>0</td><td>Acreditación</td><td>Ingreso de organizador</td></tr>
+<tr><td>organizador</td><td>False</td><td>2</td><td>Acreditación</td><td>Falta acreditación</td></tr>
+<tr><td>visitante</td><td>False</td><td>2</td><td>Disponibilidad</td><td>Ingreso de visitante</td></tr>
+<tr><td>visitante</td><td>True</td><td>0</td><td>Disponibilidad</td><td>Sin cupos</td></tr>
+<tr><td>otro</td><td>True</td><td>2</td><td>Ninguna</td><td>Tipo no válido</td></tr></tbody></table></div>
+<p>La cadena selecciona la categoría y el anidamiento aplica las reglas particulares de esa categoría. Ambas herramientas se complementan.</p>
+
+<h2 id="c32-5">32.5. Anidamiento, estructuras independientes y errores de indentación lógica</h2>
+<p>Dos encabezados <code>if</code> pueden estar uno dentro del otro o al mismo nivel. En el primer caso existe una dependencia de ejecución; en el segundo, cada condición se evalúa por separado, aunque las comparaciones utilicen los mismos datos.</p>
+<div class="contrast"><div><h4>Decisiones dependientes</h4><pre><code class="language-python">cuenta_activa = False
+cupos = 2
+
+if cuenta_activa:
+    if cupos &gt; 0:
+        print("Acceso autorizado")</code></pre><p>No hay salida. La segunda condición no se evalúa.</p></div><div class="bad"><h4>Decisiones independientes</h4><pre><code class="language-python">cuenta_activa = False
+cupos = 2
+
+if cuenta_activa:
+    print("Cuenta activa")
+if cupos &gt; 0:
+    print("Acceso autorizado")</code></pre><div class="terminal-output">Acceso autorizado</div><p>Se autoriza el acceso sin cumplir el requisito de la cuenta.</p></div></div>
+<p>El segundo programa puede ejecutarse sin un error de sintaxis. Su resultado, sin embargo, contradice la dependencia del enunciado. No debemos decidir si dos condiciones son independientes solo porque ambas tienen una comparación diferente.</p>
+<h3>Un else cambia de significado al cambiar de nivel</h3>
+<p>Para aislar el efecto de la indentación, retomemos la cuenta y los cupos con una regla concreta: si la cuenta está activa, informar si se autoriza el acceso o si no hay cupos. Si no está activa, no mostrar ninguno de esos dos mensajes. En todos los casos se muestra «Fin de consulta». En esta comparación la cuenta inactiva no requiere otro mensaje; es una decisión explícita del ejemplo.</p>
+<div class="contrast"><div class="good"><h4>Versión A: else interior</h4><pre><code class="language-python">if cuenta_activa:
+    if cupos &gt; 0:
+        print("Acceso autorizado")
+    else:
+        print("Sin cupos")
+print("Fin de consulta")</code></pre></div><div class="bad"><h4>Versión B: else exterior</h4><pre><code class="language-python">if cuenta_activa:
+    if cupos &gt; 0:
+        print("Acceso autorizado")
+else:
+    print("Sin cupos")
+print("Fin de consulta")</code></pre></div></div>
+<p>En la versión A, «Sin cupos» depende de que la cuenta esté activa y que no existan cupos. En la versión B, depende exclusivamente de que la cuenta esté inactiva. Cuando la cuenta está activa y los cupos son cero, esta última no emite ningún mensaje específico.</p>
+<section class="simulator" id="sim-python-nested-else" aria-labelledby="python-nested-else-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="python-nested-else-title">Laboratorio de indentación: ¿a qué if pertenece el else?</h3>
+<p>Selecciona el estado de la cuenta y la disponibilidad. Predice qué mostrará cada versión, pulsa «Comparar recorridos» y observa las líneas ejecutadas, las condiciones evaluadas y la salida. Solo cambia la indentación del <code>else</code> y de su instrucción. Las dos versiones son sintácticamente válidas.</p>
+<div class="debug-selects"><div class="test-select"><label for="pne-active">Estado de la cuenta</label><select id="pne-active"><option value="true">Activa (True)</option><option value="false" selected>Inactiva (False)</option></select></div><div class="test-select"><label for="pne-available">Cupos disponibles</label><select id="pne-available"><option value="0">0 · Sin cupos</option><option value="2" selected>2 · Hay cupos</option></select></div></div>
+<div class="trace-controls"><button type="button" class="primary-button" id="pne-run">Comparar recorridos</button><button type="button" class="reset-button" id="pne-reset">Reiniciar</button></div>
+<div class="contrast nested-lab">
+<div><h4>Versión A · else interior</h4><div class="for-code" id="pne-code-a" aria-label="Código de la versión A"></div><p class="label">Resultado de las condiciones</p><div class="nested-evaluations"><div><code>cuenta_activa</code><strong id="pne-a-outer">Pendiente</strong></div><div><code>cupos &gt; 0</code><strong id="pne-a-inner">Pendiente</strong></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pne-output-a" aria-live="polite">Todavía no hay salida.</div></div>
+<div><h4>Versión B · else exterior</h4><div class="for-code" id="pne-code-b" aria-label="Código de la versión B"></div><p class="label">Resultado de las condiciones</p><div class="nested-evaluations"><div><code>cuenta_activa</code><strong id="pne-b-outer">Pendiente</strong></div><div><code>cupos &gt; 0</code><strong id="pne-b-inner">Pendiente</strong></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pne-output-b" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pne-status" role="status"><strong id="pne-title">Sin ejecutar</strong><br><span id="pne-detail">La condición exterior determina si se llega a la condición interior.</span></div>
+<p class="hint"><span class="decision-legend used">Ejecutada</span> <span class="decision-legend skipped">Omitida</span> · Esta herramienta simula en JavaScript las dos versiones predefinidas; no ejecuta Python. Cambiar los datos reinicia ambos resultados. En los fragmentos se supone que las dos variables ya están asignadas.</p>
+</section>
+<p>Para comprobar esta diferencia basta examinar las cuatro combinaciones relevantes de cuenta y disponibilidad:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Cuenta</th><th scope="col">Cupos</th><th scope="col">Mensaje específico esperado y versión A</th><th scope="col">Mensaje específico de la versión B</th></tr></thead><tbody>
+<tr><td>Activa</td><td>Hay cupos</td><td>Acceso autorizado</td><td>Acceso autorizado</td></tr>
+<tr><td>Activa</td><td>Sin cupos</td><td>Sin cupos</td><td>Ninguno <strong>(incorrecto)</strong></td></tr>
+<tr><td>Inactiva</td><td>Hay cupos</td><td>Ninguno</td><td>Sin cupos <strong>(incorrecto)</strong></td></tr>
+<tr><td>Inactiva</td><td>Sin cupos</td><td>Ninguno</td><td>Sin cupos <strong>(incorrecto)</strong></td></tr>
+</tbody></table></div>
+<p>En todas ellas se imprime además «Fin de consulta». Probar únicamente una cuenta activa con cupos ocultaría el error, porque las dos versiones producen el mismo resultado con esos datos.</p>
+
+<h2 id="c32-6">32.6. Diseñar una solución con varias decisiones dependientes</h2>
+<p>Analicemos un problema completo antes de programarlo. Un taller ofrece inscripciones por grupo. Inicialmente dispone de seis cupos; una persona solicita reservar una cantidad entera de cupos. El taller establece las siguientes reglas:</p>
+<ol><li>La cantidad solicitada debe ser mayor que cero. Una cantidad inválida no modifica los cupos.</li><li>Si la cantidad es válida, se comprueba la disponibilidad. Si no hay cupos suficientes, se rechaza toda la reserva.</li><li>Solo cuando la reserva puede realizarse se determina el precio por persona: $2.500 para grupos de cuatro o más personas y $3.000 para grupos de una a tres personas.</li><li>Si se confirma la reserva, se calcula el total y se descuentan los cupos solicitados de los disponibles.</li><li>Al finalizar cualquier consulta, se informa el total a pagar y los cupos restantes. Si se rechaza la reserva, el total es cero.</li></ol>
+<h3>Identificar datos, decisiones y dependencias</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Responsabilidad</th></tr></thead><tbody>
+<tr><td><code>disponibles</code></td><td>Estado inicial y posterior de los cupos. Entero no negativo.</td></tr>
+<tr><td><code>cantidad</code></td><td>Cupos solicitados por el usuario; se valida que sea positiva.</td></tr>
+<tr><td><code>tarifa</code></td><td>Precio por persona. Solo se asigna cuando se puede aceptar la reserva.</td></tr>
+<tr><td><code>total</code></td><td>Monto a pagar; parte en cero y se calcula únicamente al confirmar.</td></tr>
+<tr><td>Salidas</td><td>Motivo del rechazo o confirmación, total y cupos restantes.</td></tr>
+</tbody></table></div>
+<p>La selección de tarifa depende de dos decisiones anteriores: la validez de la cantidad y la disponibilidad. El cálculo del total y el descuento de cupos dependen de esas mismas decisiones, pero no exclusivamente de que el grupo acceda al precio reducido. Se realizan para cualquiera de las dos tarifas.</p>
+<div class="example"><h3>Organización de los recorridos</h3>
+<div class="nested-decision-list">
+<div><strong>1. ¿Cantidad positiva?</strong><span>Si no, informar cantidad no válida.</span><div class="nested-decision-list">
+<div><strong>2. ¿Cupos suficientes?</strong><span>Si no, informar cupos insuficientes.</span><div class="nested-decision-list"><div><strong>3. ¿Grupo de cuatro o más?</strong><span>True: tarifa de 2.500.</span><span>False: tarifa de 3.000.</span></div></div><div class="nested-shared">Con cualquiera de las tarifas: calcular total, descontar cupos y confirmar.</div></div></div></div></div>
+<div class="nested-common">Fuera de todas las decisiones: mostrar total y cupos restantes.</div>
+<p>La jerarquía muestra qué operaciones son comunes dentro de un bloque y cuáles son comunes a toda la consulta.</p></div>
+<h3>Implementación</h3>
+<pre><code class="language-python" id="c32-reservation-code">disponibles = 6
+cantidad = int(input("Cupos a reservar: "))
+total = 0
+
+if cantidad &gt; 0:
+    if cantidad &lt;= disponibles:
+        if cantidad &gt;= 4:
+            tarifa = 2500
+        else:
+            tarifa = 3000
+        total = cantidad * tarifa
+        disponibles = disponibles - cantidad
+        print("Reserva confirmada")
+    else:
+        print("Cupos insuficientes")
+else:
+    print("Cantidad no válida")
+
+print("Total:", total)
+print("Cupos restantes:", disponibles)</code></pre>
+<p>Este programa realiza una única consulta. Trabaja con una disponibilidad inicialmente conocida y presupone una entrada convertible a entero. No necesita volver a pedir los datos todavía; trataremos la repetición y la validación de entradas en capítulos posteriores.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Nivel de indentación</th><th scope="col">Grupo de instrucciones</th><th scope="col">Cuándo se ejecuta</th></tr></thead><tbody>
+<tr><td>0 espacios</td><td>Entradas, inicialización de total, encabezado exterior y mensajes finales.</td><td>Secuencia principal. Los encabezados delimitan decisiones; los mensajes finales son comunes.</td></tr>
+<tr><td>4 espacios</td><td>Comprobación de disponibilidad y mensaje de cantidad inválida.</td><td>En alternativas distintas de la decisión exterior.</td></tr>
+<tr><td>8 espacios</td><td>Selección de tarifa, cálculo, descuento, confirmación y mensaje de cupos insuficientes.</td><td>En las alternativas de disponibilidad, solo cuando la cantidad es positiva.</td></tr>
+<tr><td>12 espacios</td><td>Asignaciones de tarifa.</td><td>Cuando la reserva es posible, según el tamaño del grupo.</td></tr>
+</tbody></table></div>
+<p>La línea <code>total = cantidad * tarifa</code> vuelve al nivel de ocho espacios. Esto cierra la selección de tarifa, pero no cierra la alternativa de disponibilidad. Por ello se ejecuta para ambas tarifas y permanece protegida por las dos primeras decisiones.</p>
+<h3>Seguir el estado de las variables</h3>
+<p>Con una disponibilidad de 6 y una solicitud de 4, el recorrido es el siguiente:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Paso</th><th scope="col">Disponibles</th><th scope="col">Cantidad</th><th scope="col">Tarifa</th><th scope="col">Total</th></tr></thead><tbody>
+<tr><td>Datos iniciales y total inicializado</td><td>6</td><td>4</td><td>Sin asignar</td><td>0</td></tr>
+<tr><td><code>cantidad &gt; 0</code> → True</td><td>6</td><td>4</td><td>Sin asignar</td><td>0</td></tr>
+<tr><td><code>cantidad &lt;= disponibles</code> → True</td><td>6</td><td>4</td><td>Sin asignar</td><td>0</td></tr>
+<tr><td><code>cantidad &gt;= 4</code> → True</td><td>6</td><td>4</td><td>Sin asignar</td><td>0</td></tr>
+<tr><td>Asignar tarifa de grupo</td><td>6</td><td>4</td><td>2500</td><td>0</td></tr>
+<tr><td>Calcular total</td><td>6</td><td>4</td><td>2500</td><td>10000</td></tr>
+<tr><td>Descontar cupos</td><td>2</td><td>4</td><td>2500</td><td>10000</td></tr>
+</tbody></table></div>
+<div class="terminal-output">Cupos a reservar: 4
+Reserva confirmada
+Total: 10000
+Cupos restantes: 2</div>
+
+<section class="simulator" id="sim-python-nested-reservation" aria-labelledby="python-nested-reservation-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="python-nested-reservation-title">Seguimiento de una reserva paso a paso</h3>
+<p>Selecciona los cupos iniciales y la cantidad solicitada. Antes de avanzar, identifica qué condiciones llegarán a evaluarse, qué tarifa se asignará y si cambiarán los cupos. Usa «Siguiente instrucción» para observar los cambios de estado y las líneas que se omiten; «Completar recorrido» permite comparar directamente tu predicción con el resultado final.</p>
+<div class="slider-row"><label for="pnr-stock">Cupos iniciales</label><input id="pnr-stock" type="range" min="0" max="8" step="1" value="6"><output id="pnr-stock-out" for="pnr-stock">6</output></div>
+<div class="slider-row"><label for="pnr-qty">Cantidad solicitada</label><input id="pnr-qty" type="range" min="-1" max="10" step="1" value="4"><output id="pnr-qty-out" for="pnr-qty">4</output></div>
+<div class="trace-controls"><button type="button" class="primary-button" id="pnr-next">Siguiente instrucción</button><button type="button" class="reset-button" id="pnr-complete">Completar recorrido</button><button type="button" class="reset-button" id="pnr-reset">Reiniciar recorrido</button></div>
+<div class="trace-grid nested-reservation-trace"><div><p class="label">Código y recorrido</p><div class="for-code" id="pnr-code" aria-label="Líneas del programa y estado del recorrido"></div><p class="hint"><span class="decision-legend current">Actual</span> <span class="decision-legend used">Ejecutada</span> <span class="decision-legend skipped">Omitida</span></p></div>
+<div><p class="label">Memoria del programa</p><div class="memory-grid nested-memory"><div class="memory-cell"><span class="memory-label">disponibles</span><span class="memory-value" id="pnr-memory-stock">6</span></div><div class="memory-cell"><span class="memory-label">cantidad</span><span class="memory-value" id="pnr-memory-qty">4</span></div><div class="memory-cell"><span class="memory-label">tarifa</span><span class="memory-value" id="pnr-memory-fee">—</span></div><div class="memory-cell"><span class="memory-label">total</span><span class="memory-value" id="pnr-memory-total">—</span></div></div>
+<p class="label">Evaluación de las condiciones</p><div class="nested-evaluations"><div><code>cantidad &gt; 0</code><strong id="pnr-eval-valid">Pendiente</strong></div><div><code>cantidad &lt;= disponibles</code><strong id="pnr-eval-stock">Pendiente</strong></div><div><code>cantidad &gt;= 4</code><strong id="pnr-eval-fee">Pendiente</strong></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pnr-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pnr-status" role="status"><strong id="pnr-title">Datos iniciales asignados</strong><br><span id="pnr-detail">La siguiente instrucción inicializa total.</span></div>
+<p class="hint">La herramienta simula este programa predefinido en JavaScript, no ejecuta un intérprete de Python. Para concentrarnos en las decisiones, la cantidad elegida y la disponibilidad ya están asignadas; la simulación comienza antes de inicializar total. El símbolo — indica que una variable todavía no tiene valor asignado. Cada cambio de los datos reinicia el recorrido; no se acumulan reservas entre simulaciones.</p>
+</section>
+
+<h2 id="c32-7">32.7. Comprobar todos los recorridos, no solo los resultados correctos</h2>
+<p>Para probar una estructura anidada debemos identificar las alternativas que realmente puede recorrer el programa. En la reserva existen cuatro tipos de recorrido completo:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Cantidad positiva</th><th scope="col">Cupos suficientes</th><th scope="col">Grupo de cuatro o más</th><th scope="col">Resultado</th></tr></thead><tbody>
+<tr><td>False</td><td>No evaluada</td><td>No evaluada</td><td>Rechazo: cantidad no válida.</td></tr>
+<tr><td>True</td><td>False</td><td>No evaluada</td><td>Rechazo: cupos insuficientes.</td></tr>
+<tr><td>True</td><td>True</td><td>False</td><td>Reserva con tarifa normal.</td></tr>
+<tr><td>True</td><td>True</td><td>True</td><td>Reserva con tarifa de grupo.</td></tr>
+</tbody></table></div>
+<p>No corresponden ocho recorridos por el hecho de existir tres condiciones booleanas. La cantidad de recorridos depende de qué comparaciones están contenidas en los bloques de las anteriores. Hay condiciones a las que no se llega en ciertos caminos. Para cada recorrido seleccionamos además valores cercanos a los límites.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Cupos iniciales</th><th scope="col">Cantidad</th><th scope="col">Resultado esperado</th><th scope="col">Total</th><th scope="col">Cupos finales</th></tr></thead><tbody>
+<tr><td>6</td><td>-1</td><td>Cantidad no válida</td><td>0</td><td>6</td></tr>
+<tr><td>6</td><td>0</td><td>Cantidad no válida</td><td>0</td><td>6</td></tr>
+<tr><td>6</td><td>1</td><td>Reserva confirmada · normal</td><td>3000</td><td>5</td></tr>
+<tr><td>6</td><td>3</td><td>Reserva confirmada · normal</td><td>9000</td><td>3</td></tr>
+<tr><td>6</td><td>4</td><td>Reserva confirmada · grupo</td><td>10000</td><td>2</td></tr>
+<tr><td>6</td><td>5</td><td>Reserva confirmada · grupo</td><td>12500</td><td>1</td></tr>
+<tr><td>6</td><td>6</td><td>Reserva confirmada · grupo</td><td>15000</td><td>0</td></tr>
+<tr><td>6</td><td>7</td><td>Cupos insuficientes</td><td>0</td><td>6</td></tr>
+<tr><td>0</td><td>1</td><td>Cupos insuficientes</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<p>Podemos comprobar los nueve casos ajustando los datos del recurso anterior. El caso con disponibilidad cero exige cambiar el valor inicial que contiene el programa de ejemplo. Los resultados deben respetar no solo los mensajes, sino también el estado final: una reserva rechazada no puede alterar los cupos ni generar un cobro; una reserva aceptada no puede dejar cupos negativos.</p>
+<h3>Un error frecuente: mover una instrucción común dentro de una única alternativa</h3>
+<p>Si las instrucciones de cálculo y descuento quedaran demasiado indentadas dentro del bloque de la tarifa normal, la reserva de un grupo de cuatro o más no efectuaría esas operaciones. Observa estos fragmentos, que presuponen cantidad positiva y disponibilidad suficiente:</p>
+<div class="contrast"><div class="bad"><h4>Solo actualiza con la tarifa normal</h4><pre><code class="language-python">if cantidad &gt;= 4:
+    tarifa = 2500
+else:
+    tarifa = 3000
+    total = cantidad * tarifa
+    disponibles = disponibles - cantidad</code></pre><p>Con cuatro personas solo se asigna la tarifa de grupo. El total y los cupos no se actualizan.</p></div><div class="good"><h4>Actualiza con cualquiera de las tarifas</h4><pre><code class="language-python">if cantidad &gt;= 4:
+    tarifa = 2500
+else:
+    tarifa = 3000
+total = cantidad * tarifa
+disponibles = disponibles - cantidad</code></pre><p>Dentro de una reserva aceptada, la actualización se realiza después de seleccionar cualquiera de las tarifas.</p></div></div>
+<p>Estos fragmentos están mostrados de manera aislada para observar la indentación relativa a la decisión de tarifa. En el programa completo deben seguir contenidos en el bloque que confirma disponibilidad. Mover los cálculos fuera de las dos condiciones exteriores también sería un error: podría intentar utilizar <code>tarifa</code> sin haberla asignado, además de actualizar una reserva rechazada.</p>
+<div class="callout"><strong>No confundir indentación con ámbito de variables.</strong> Un bloque <code>if</code> de Python no crea por sí mismo un nuevo ámbito de variables. Si asignamos <code>tarifa</code> dentro de una alternativa, se puede utilizar después de esa estructura si la ruta ejecutada la ha definido. El problema cuando una alternativa no la asigna es que ese nombre puede no existir en el recorrido actual. Estudiaremos el ámbito formalmente en el capítulo 50.</div>
+
+<h2 id="c32-8">32.8. Elegir la estructura adecuada a partir del problema</h2>
+<p>Antes de escribir las condiciones, conviene clasificar las reglas según sus dependencias. Podemos utilizar decisiones independientes, alternativas encadenadas, condicionales anidadas o una combinación de ellas. La elección no depende de la cantidad de líneas, sino del comportamiento que necesitamos representar.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Relación entre reglas</th><th scope="col">Estructura apropiada</th><th scope="col">Pregunta para el análisis</th></tr></thead><tbody>
+<tr><td>Acciones que pueden coexistir, cada una con su propio requisito.</td><td>Varios <code>if</code> independientes.</td><td>¿Cada condición debe evaluarse aunque otra resulte verdadera o falsa?</td></tr>
+<tr><td>Una sola categoría o alternativa seleccionada según prioridades.</td><td><code>if</code>, <code>elif</code>, <code>else</code>.</td><td>¿Se debe dejar de buscar alternativas cuando encontramos la correspondiente?</td></tr>
+<tr><td>Una comprobación que solo corresponde dentro de un camino anterior.</td><td>Condicional anidada.</td><td>¿Qué resultado previo necesito conocer antes de preguntar esto?</td></tr>
+<tr><td>Acciones que se ejecutan después de cualquier alternativa.</td><td>Instrucciones al nivel exterior de esa decisión.</td><td>¿Este cálculo o mensaje debe producirse aunque se seleccione otro bloque?</td></tr>
+</tbody></table></div>
+<p>Un mayor número de niveles puede hacer más difícil determinar dónde termina cada bloque. Para mantener el código comprensible, evita añadir niveles que no expresen una dependencia real. Usa <code>elif</code> cuando las alternativas pertenezcan a una misma clasificación, y conserva el anidamiento cuando haya acciones intermedias, resultados particulares o comprobaciones que dependan genuinamente de otras.</p>
+<p>Una estrategia útil al revisar tu solución es leer primero los encabezados exteriores, identificar sus bloques y después analizar las decisiones interiores. A continuación, sigue cada recorrido con datos concretos y revisa que todas las variables necesarias estén asignadas antes de utilizarse. Por último, cambia valores alrededor de los límites y comprueba los efectos en el estado.</p>
+<div class="callout"><strong>La solución debe expresar las reglas, no esconderlas.</strong> Si el código se entiende mejor al separar una condición en dos preguntas dependientes, el anidamiento puede ser apropiado. En el próximo capítulo veremos otra herramienta para representar condiciones compuestas y cuándo resulta conveniente simplificar una secuencia de comprobaciones.</div>
+
+<section class="summary" aria-labelledby="c32-resumen"><h2 id="c32-resumen">Síntesis del capítulo</h2><ul>
+<li>Una condicional anidada está contenida en el bloque de otra decisión. Puede aparecer en un <code>if</code>, un <code>elif</code> o un <code>else</code>.</li>
+<li>La condición exterior determina si se llega a evaluar una condición interior. Una condición omitida no equivale a una condición falsa.</li>
+<li>La indentación establece la pertenencia de encabezados e instrucciones. Un cambio de nivel puede producir un programa sintácticamente válido, pero lógicamente incorrecto.</li>
+<li>Las instrucciones comunes a varias alternativas deben ubicarse después de la decisión que las distingue, respetando todavía las condiciones exteriores de las que dependan.</li>
+<li>Seleccionar entre anidamiento, encadenamiento y decisiones independientes requiere analizar cómo se relacionan las reglas del problema.</li>
+<li>Para comprobar decisiones anidadas, sigue todos los recorridos posibles y sus casos límite; verifica las salidas, las asignaciones y los cambios de estado que corresponden a cada camino.</li>
+</ul></section>
+<p>En el próximo capítulo estudiaremos los <strong>operadores lógicos y condiciones compuestas (and, or, not)</strong>, que nos permitirán combinar comparaciones y representar requisitos simultáneos o alternativos sin perder su significado.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-31">← Capítulo 31 · Condicionales encadenadas y orden lógico</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

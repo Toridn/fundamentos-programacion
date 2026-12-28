@@ -60,5 +60,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 29: Operadores relacionales y expresiones booleanas (laboratorio de comparaciones y límites, y seguimiento de una expresión booleana almacenada).
 - Capítulo 30: Estructuras condicionales simples y dobles (if, else) (seguimiento de caminos de ejecución y comparación interactiva de una decisión doble frente a dos if independientes).
 - Capítulo 31: Condicionales encadenadas y orden lógico (elif) (explorador de seis órdenes de evaluación y laboratorio de pruebas de intervalos y límites).
+- Capítulo 32: Condicionales anidadas (laboratorio de pertenencia del else y seguimiento de los recorridos y del estado de una reserva).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.
