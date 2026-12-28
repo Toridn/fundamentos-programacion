@@ -4,7 +4,7 @@
 
 Este manual educativo público en español es un material de estudio autónomo y progresivo, no un programa de una asignatura, institución, evaluación o nivel particular. La lógica de resolución de problemas es el objetivo de aprendizaje; PSeInt y Python son medios para desarrollarla. Python será el lenguaje de implementación central, preparando al estudiante para transferir sus aprendizajes a otros lenguajes.
 
-La Parte I (capítulos 1–4) y la Parte II (capítulos 5–22, PSeInt) ya están publicadas. La siguiente entrega es el **capítulo 23: Introducción a Python**. No se ha creado todavía.
+La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y el capítulo 23: Introducción a Python están incorporados a main. La siguiente entrega es el **capítulo 24: Instalación, entorno de desarrollo y ejecución de programas**. Confirmar siempre el último capítulo disponible en el repositorio antes de continuar.
 
 ## Ruta acordada para Python
 
@@ -79,10 +79,10 @@ Publicación: GitHub Pages desde main, raíz.
 
 1. Revisar siempre la rama main y el estado actual del repositorio antes de editar; no confiar en una copia local antigua.
 2. Leer README.md y los capítulos anteriores pertinentes para mantener continuidad. Los archivos fuente de los capítulos están en src/, la estructura e índice en template.html, los simuladores en assets/app.js y los estilos en assets/styles.css.
-3. Crear un capítulo por entrega, con numeración continua y enlaces anterior/siguiente. Agregarlo al índice lateral, portada y README; al iniciar el capítulo 23, habilitar la Parte III en la navegación y reemplazar su indicador de preparación. Actualizar el enlace siguiente del capítulo 22.
+3. Crear un capítulo por entrega, con numeración continua y enlaces anterior/siguiente. Agregarlo al índice lateral, portada y README y actualizar el enlace siguiente del capítulo anterior.
 4. Generar index.html con python3 build.py, no editarlo manualmente. La compilación versiona los recursos CSS y JS por contenido.
 5. Comprobar la sintaxis de los scripts, identificadores únicos, enlaces internos y referencias de accesibilidad; validar los casos de los simuladores. Para los ejemplos Python, ejecutar pruebas con un intérprete Python cuando sea posible y declarar cualquier limitación.
-6. Publicar los cambios de forma coherente en GitHub (evitar sobrescribir cambios concurrentes). Comprobar la acción de Pages y, cuando sea posible, verificar los recursos del sitio publicado. No declarar una publicación o verificación sin confirmación.
-7. Entregar al propietario un resumen del capítulo, recursos interactivos, enlace directo y propuesta del siguiente capítulo.
+6. El propietario autoriza expresamente publicar directamente en main cada capítulo que solicite desarrollar, tras completar las comprobaciones; no es necesario pedir una aprobación adicional ni abrir una solicitud de incorporación por cada capítulo si la integración directa está permitida. Publicar de forma coherente y sin sobrescribir cambios concurrentes. Comprobar la acción de Pages y, cuando sea posible, verificar los recursos del sitio publicado. No declarar una publicación o verificación sin confirmación. Si las herramientas bloquean una publicación, informar al propietario y respetar sus mecanismos de autorización.
+7. Después de publicar, confirmar brevemente el estado y facilitar el enlace directo al capítulo. No elaborar resúmenes rutinarios: el propietario revisa el contenido directamente en la página. Informar solo las limitaciones, incidencias o decisiones sustanciales que deba conocer.
 
 Este documento conserva las decisiones acordadas e indica cómo continuar desde cualquier conversación vinculada al proyecto.
