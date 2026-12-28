@@ -53,5 +53,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 22: Validación de datos, depuración y pruebas de algoritmos (laboratorio de casos de prueba y depurador de un contador).
 - Capítulo 23: Introducción a Python (comparación interactiva de una secuencia en PSeInt y Python).
 - Capítulo 24: Instalación, entorno de desarrollo y ejecución de programas (explorador interactivo de terminal e intérprete).
+- Capítulo 25: Sintaxis, indentación, comentarios y convenciones (explorador interactivo de bloques y errores de indentación).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

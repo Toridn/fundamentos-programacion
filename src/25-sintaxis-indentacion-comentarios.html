@@ -1,0 +1,182 @@
+<article class="view chapter" id="capitulo-25" data-view="capitulo-25" aria-labelledby="titulo-25">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 25</p><h1 id="titulo-25">Sintaxis, indentación, comentarios y convenciones</h1><p class="intro">Comprender las reglas que permiten escribir código de Python correctamente, interpretar la organización de las instrucciones y desarrollar hábitos que faciliten la lectura y revisión de nuestras soluciones.</p></header>
+
+<h2 id="c25-1">25.1. Escribir instrucciones que Python pueda comprender</h2>
+<p>En los capítulos anteriores creamos y ejecutamos nuestros primeros programas. A partir de ahora incorporaremos nuevas instrucciones y estructuras que nos permitirán resolver problemas cada vez más variados. Para utilizarlas correctamente, debemos comprender tanto qué hacen como la manera en que se escriben.</p>
+<p>La <strong>sintaxis</strong> es el conjunto de reglas que establece cómo se deben combinar palabras, símbolos y otros elementos para formar instrucciones válidas en un lenguaje de programación. Una instrucción bien escrita puede ser interpretada por Python. Esto no garantiza que la acción realizada corresponda necesariamente al problema que deseamos resolver.</p>
+<div class="contrast"><div><h4>En PSeInt</h4><pre><code class="language-pseint">Proceso Saludo
+    Escribir "Hola";
+FinProceso</code></pre></div><div><h4>En Python</h4><pre><code class="language-python">print("Hola")</code></pre></div></div>
+<p>Ambos ejemplos representan la misma acción: mostrar un mensaje. En PSeInt utilizamos una instrucción y una estructura propias de ese pseudolenguaje. En Python usamos la función incorporada <code>print()</code>, las comillas para delimitar el mensaje y los paréntesis para indicar la información que deseamos entregar.</p>
+<div class="callout"><strong>La sintaxis nos permite expresar una solución; no decide qué solución debemos construir.</strong> Para desarrollar un programa necesitamos comprender el problema, decidir qué acciones realizar y escribirlas empleando las reglas del lenguaje.</div>
+
+<h2 id="c25-2">25.2. Elementos básicos de la sintaxis</h2>
+<p>Analicemos una línea que ya sabemos ejecutar. Cada parte cumple una función y no podemos cambiarla arbitrariamente.</p>
+<pre><code class="language-python">print("Bienvenido")</code></pre>
+<div class="syntax-anatomy" aria-label="Elementos de una instrucción de salida"><div><code>print</code><strong>Nombre</strong><span>Función incorporada.</span></div><div><code>(</code><strong>Apertura</strong><span>Comienza la información que entregamos a la función.</span></div><div><code>"Bienvenido"</code><strong>Texto</strong><span>Mensaje delimitado por comillas.</span></div><div><code>)</code><strong>Cierre</strong><span>Completa la llamada.</span></div></div>
+<p>Por ahora utilizaremos la forma sencilla de <code>print()</code> para comprender estos elementos. La construcción de funciones propias pertenece a una etapa posterior de este manual.</p>
+<h3>Mayúsculas y minúsculas</h3>
+<p>Python distingue entre letras mayúsculas y minúsculas. Un nombre escrito con una letra diferente puede referirse a otro elemento. Por ejemplo, la función incorporada que muestra información se llama <code>print</code>, no <code>Print</code>.</p>
+<div class="contrast"><div class="good"><h4>Nombre correcto</h4><pre><code class="language-python">print("Hola")</code></pre><p>Salida: Hola.</p></div><div class="bad"><h4>Nombre no reconocido</h4><pre><code class="language-python">Print("Hola")</code></pre><p>En un programa que no ha definido ese nombre, se produce un <code>NameError</code>.</p></div></div>
+<p>El segundo fragmento tiene una estructura sintáctica que puede analizarse, pero Python no encuentra un nombre llamado <code>Print</code> al ejecutarlo. Conviene distinguir esta situación de una instrucción que está incompleta o viola directamente las reglas sintácticas.</p>
+<h3>Comillas y paréntesis</h3>
+<p>En los textos sencillos podemos utilizar comillas dobles o simples, siempre que la apertura y el cierre sean compatibles. En este manual utilizaremos principalmente comillas dobles para los mensajes, manteniendo la consistencia de los ejemplos.</p>
+<div class="contrast"><div class="good"><h4>Dos formas válidas</h4><pre><code class="language-python">print("Hola")
+print('Hola')</code></pre></div><div class="bad"><h4>Instrucción incompleta</h4><pre><code class="language-python">print("Hola)</code></pre><p>Falta la comilla doble que cierra el texto.</p></div></div>
+<p>Una instrucción que deja un paréntesis abierto, como <code>print("Hola"</code>, tampoco está completa. Utiliza comillas rectas del editor de código, no las comillas tipográficas que pueden introducir algunos procesadores de texto.</p>
+<h3>Una instrucción por línea</h3>
+<p>Normalmente escribiremos las instrucciones sencillas en líneas independientes. No necesitamos terminar cada línea con punto y coma; Python permite otros formatos en determinadas situaciones, pero no los utilizaremos para nuestros primeros programas.</p>
+<pre><code class="language-python">print("Inicio del programa")
+print("Procesando información")
+print("Fin del programa")</code></pre>
+<p>Python ejecuta las instrucciones de este ejemplo en el orden en que aparecen. Podemos añadir líneas en blanco para separar partes del código sin que estas líneas generen mensajes.</p>
+
+<h2 id="c25-3">25.3. ¿Qué es la indentación?</h2>
+<p>La <strong>indentación</strong>, también llamada sangría, es el espacio que existe al comienzo de una línea de código. Una instrucción con indentación se desplaza hacia la derecha respecto de otra. En PSeInt utilizábamos la indentación para distinguir visualmente qué instrucciones pertenecían a una estructura, pero la pertenencia se indicaba principalmente mediante palabras que abrían y cerraban sus bloques.</p>
+<p>En Python, la indentación cumple además una función sintáctica: establece la agrupación de las instrucciones que pertenecen a un bloque. Un <strong>bloque</strong> es un conjunto de instrucciones que están asociadas a una estructura, por ejemplo, las acciones que se realizan cuando se cumple una condición.</p>
+<div class="contrast"><div><h4>Bloque en PSeInt</h4><pre><code class="language-pseint">Proceso Ejemplo
+    Si Verdadero Entonces
+        Escribir "Acción";
+    FinSi
+    Escribir "Fin";
+FinProceso</code></pre></div><div><h4>Bloque en Python</h4><pre><code class="language-python">if True:
+    print("Acción")
+print("Fin")</code></pre></div></div>
+<p>En el ejemplo de Python, <code>if True:</code> representa una decisión cuya condición se cumple siempre: <code>True</code> significa verdadero. Aún no necesitamos estudiar cómo se construyen las condiciones; lo haremos a partir de los capítulos dedicados a los datos, operadores y decisiones. Aquí nos interesa solamente observar la organización del bloque.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Línea</th><th scope="col">Indentación</th><th scope="col">Papel en la estructura</th></tr></thead><tbody><tr><td><code>if True:</code></td><td>0 espacios</td><td>Inicia una estructura que requiere un bloque.</td></tr><tr><td><code>print("Acción")</code></td><td>4 espacios</td><td>Pertenece al bloque de la decisión.</td></tr><tr><td><code>print("Fin")</code></td><td>0 espacios</td><td>Está fuera de la decisión. Se ejecuta después de ella.</td></tr></tbody></table></div>
+<p>Observa que Python no necesita una instrucción equivalente a <code>FinSi</code>. Al regresar una instrucción al nivel de indentación anterior, indicamos que dejó de pertenecer al bloque. En capítulos posteriores utilizaremos esta misma idea para decisiones anidadas, ciclos y funciones.</p>
+<div class="callout"><strong>La indentación es parte del significado del programa.</strong> Desplazar una instrucción hacia la derecha o hacia la izquierda puede cambiar las acciones que realiza la solución, incluso cuando todas las palabras son idénticas.</div>
+
+<h2 id="c25-4">25.4. Niveles de indentación y reglas de los bloques</h2>
+<p>Utilizaremos cuatro espacios por cada nivel de indentación. Es una convención de estilo ampliamente utilizada y recomendada por PEP 8. Python no exige exactamente cuatro espacios en todos los casos, pero sí exige que los niveles de cada bloque sean coherentes.</p>
+<p>Veamos un ejemplo con dos estructuras. La segunda se encuentra dentro de la primera. Ambas decisiones tienen condiciones fijas para que podamos observar los niveles sin introducir todavía cálculos ni reglas complejas.</p>
+<pre><code class="language-python">print("Inicio")
+if True:
+    print("Primer nivel")
+    if True:
+        print("Segundo nivel")
+    print("Regreso al primer nivel")
+print("Fin")</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Nivel</th><th scope="col">Espacios iniciales</th><th scope="col">Instrucciones</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>Inicio, primera decisión y Fin.</td></tr><tr><td>1</td><td>4</td><td>Primer nivel, segunda decisión y Regreso al primer nivel.</td></tr><tr><td>2</td><td>8</td><td>Segundo nivel.</td></tr></tbody></table></div>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output" aria-label="Salida del ejemplo de niveles">Inicio
+Primer nivel
+Segundo nivel
+Regreso al primer nivel
+Fin</div></div>
+<p>El nivel de cada instrucción depende de la estructura a la que pertenece, no del número de línea ni de la distancia que nos parezca visualmente conveniente. Si dos instrucciones pertenecen directamente al mismo bloque deben comenzar con la misma indentación.</p>
+<h3>Errores de indentación</h3>
+<div class="contrast"><div class="good"><h4>Bloque correctamente agrupado</h4><pre><code class="language-python">if True:
+    print("Acción 1")
+    print("Acción 2")</code></pre></div><div class="bad"><h4>Falta la indentación del bloque</h4><pre><code class="language-python">if True:
+print("Acción 1")
+print("Acción 2")</code></pre></div></div>
+<p>En el segundo ejemplo, la línea que sigue a la decisión no está desplazada hacia la derecha. Python requiere al menos una instrucción dentro del bloque, por lo que se genera un <code>IndentationError</code>.</p>
+<div class="contrast"><div class="bad"><h4>Indentación sin una estructura</h4><pre><code class="language-python">print("Inicio")
+    print("Fin")</code></pre><p>La segunda línea tiene indentación inesperada.</p></div><div class="bad"><h4>Regreso a un nivel inexistente</h4><pre><code class="language-python">if True:
+    print("Acción 1")
+  print("Acción 2")</code></pre><p>La tercera línea regresa a un nivel de dos espacios que no existía en esa estructura.</p></div></div>
+<p>Ambos fragmentos producen errores de indentación. No intentes corregirlos agregando o quitando espacios al azar: primero determina a qué estructura debe pertenecer cada instrucción.</p>
+<h3>Espacios y tabulaciones</h3>
+<p>Los editores permiten insertar espacios o tabulaciones. Una tabulación puede verse igual que varios espacios, pero no es el mismo carácter. Mezclarlos puede ocasionar agrupaciones inesperadas o un <code>TabError</code> cuando las reglas de sangría son inconsistentes.</p>
+<p>Configura el editor para insertar cuatro espacios al indentar. Por ejemplo, VS Code permite revisar el tipo de indentación y el tamaño de tabulación desde la barra de estado del editor. Si tienes dudas, activa la visualización de espacios en blanco. Al copiar código desde el manual, conserva los espacios iniciales de las líneas.</p>
+
+<h2 id="c25-5">25.5. Una diferencia de indentación puede ser un error lógico</h2>
+<p>Hasta ahora hemos observado que una indentación incorrecta puede impedir la ejecución. Sin embargo, también existe una dificultad más sutil: dos programas pueden estar bien escritos y producir comportamientos diferentes porque una instrucción pertenece a otro bloque.</p>
+<p>Supongamos que un sistema de preparación de materiales debe mostrar «Preparar material» y «Registrar entrega» solamente cuando se permite realizar una entrega. Para representar ambos estados emplearemos <code>True</code> (permitida) o <code>False</code> (no permitida), sin calcular todavía condiciones.</p>
+<div class="contrast"><div class="good"><h4>Las dos acciones dependen de la decisión</h4><pre><code class="language-python">print("Inicio")
+if False:
+    print("Preparar material")
+    print("Registrar entrega")
+print("Fin")</code></pre><div class="terminal-output">Inicio
+Fin</div></div><div class="bad"><h4>El registro quedó fuera de la decisión</h4><pre><code class="language-python">print("Inicio")
+if False:
+    print("Preparar material")
+print("Registrar entrega")
+print("Fin")</code></pre><div class="terminal-output">Inicio
+Registrar entrega
+Fin</div></div></div>
+<p>En la primera versión, ninguna de las dos acciones se ejecuta porque la condición es falsa. En la segunda, la instrucción que registra la entrega está fuera del bloque y se ejecuta igualmente, aunque no se haya preparado material. El código es sintácticamente válido, pero incumple la regla del problema.</p>
+<p>Si cambiamos la condición a <code>True</code>, ambas versiones mostrarán todos los mensajes. Probar solamente ese caso no permitiría detectar la diferencia. Este es un ejemplo de por qué debemos anticipar los resultados en distintas situaciones y no limitarnos a comprobar si el programa se ejecuta.</p>
+<section class="simulator" id="sim-python-indent" aria-labelledby="python-indent-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="python-indent-title">Explorador de bloques e indentación</h3>
+<p>Selecciona si la entrega está permitida y modifica la indentación de las instrucciones. Observa cómo se agrupan las líneas y qué mensajes se generan. Compara las dos versiones válidas cuando la condición es falsa, y luego prueba los casos con errores de sintaxis.</p>
+<div class="logic-selects"><div class="test-select"><label for="pi-condition">Estado de la decisión</label><select id="pi-condition"><option value="false">False · entrega no permitida</option><option value="true">True · entrega permitida</option></select></div><div class="test-select"><label for="pi-mode">Indentación de las acciones</label><select id="pi-mode"><option value="inside">Ambas dentro del bloque (4 espacios)</option><option value="outside">Registrar entrega fuera (0 espacios)</option><option value="misaligned">Registrar entrega con 2 espacios</option><option value="missing">Ninguna acción indentada</option></select></div></div>
+<p class="label">Código resultante</p>
+<div class="trace-code" id="pi-code" aria-label="Código del ejemplo">
+<div class="trace-line" id="pi-line-1"><span class="line-num">1</span><code>print("Inicio")</code></div>
+<div class="trace-line" id="pi-line-2"><span class="line-num">2</span><code>if False:</code></div>
+<div class="trace-line" id="pi-line-3"><span class="line-num">3</span><code>    print("Preparar material")</code></div>
+<div class="trace-line" id="pi-line-4"><span class="line-num">4</span><code>    print("Registrar entrega")</code></div>
+<div class="trace-line" id="pi-line-5"><span class="line-num">5</span><code>print("Fin")</code></div>
+</div>
+<div class="status good" id="pi-status" role="status"><strong id="pi-title">Cumple la regla del problema</strong><br><span id="pi-detail">Las dos instrucciones tienen 4 espacios iniciales y pertenecen al mismo bloque.</span></div>
+<p class="label">Salida esperada del archivo</p><div class="terminal-output trace-output" id="pi-output" aria-live="polite">Inicio
+Fin</div>
+<p class="hint" id="pi-note">Con False ninguna acción del bloque se ejecuta. Inicio y Fin están fuera de la decisión.</p>
+<button type="button" class="reset-button" id="pi-reset">Restablecer ejemplo</button>
+<p class="hint">La visualización simula en JavaScript el comportamiento de estos programas predefinidos. No ejecuta código Python en el navegador. Cuando se detecta un error de indentación en este archivo, no llega a ejecutarse ninguna de sus instrucciones; el texto del error puede variar entre versiones.</p>
+</section>
+<p>Para revisar la indentación, lee primero el propósito de la estructura. Después identifica qué acciones dependen de ella, comprueba que compartan un nivel coherente y prueba los caminos en que la condición se cumple y no se cumple.</p>
+
+<h2 id="c25-6">25.6. Comentarios</h2>
+<p>Un <strong>comentario</strong> es texto incorporado al código fuente para ayudar a entenderlo. Python no ejecuta los comentarios ordinarios como instrucciones del programa. Para crear uno, utilizamos el signo numeral <code>#</code> fuera de un texto entre comillas; el comentario continúa hasta el final de esa línea.</p>
+<h3>Comentario en una línea independiente</h3>
+<pre><code class="language-python"># Mostrar el mensaje de bienvenida
+print("Bienvenido")</code></pre>
+<p>La primera línea explica el propósito de la segunda. Solo se muestra «Bienvenido» durante la ejecución.</p>
+<h3>Comentario después de una instrucción</h3>
+<pre><code class="language-python">print("Fin del programa")  # Mensaje de cierre</code></pre>
+<p>Python ejecuta la instrucción anterior al signo <code>#</code>. El texto situado después es un comentario y no se imprime. Para escribir un comentario de varias líneas, podemos comenzar cada una con ese signo:</p>
+<pre><code class="language-python"># Este programa muestra un saludo.
+# El mensaje permite comprobar la ejecución.
+print("Hola")</code></pre>
+<p>Las comillas triples permiten representar cadenas de texto que abarcan varias líneas; no son una sintaxis específica para comentarios. En nuestros ejemplos utilizaremos <code>#</code> para comentar el código.</p>
+<h3>Un numeral dentro de un texto no crea un comentario</h3>
+<pre><code class="language-python">print("Referencia #001")</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">Referencia #001</div><p>El numeral forma parte del mensaje porque está dentro de las comillas.</p></div>
+<h3>¿Qué conviene comentar?</h3>
+<p>Los comentarios son especialmente útiles para explicar la intención de una parte de la solución, un requerimiento que debemos respetar o una decisión que puede ser difícil de deducir al leer el código. No es necesario describir mecánicamente cada acción evidente.</p>
+<div class="contrast"><div><h4>Comentario redundante</h4><pre><code class="language-python"># Mostrar el texto Entrega registrada
+print("Entrega registrada")</code></pre><p>Repite lo que ya podemos leer en la instrucción.</p></div><div class="good"><h4>Comentario con contexto</h4><pre><code class="language-python"># Mensaje de confirmación requerido por el sistema
+print("Entrega registrada")</code></pre><p>Explica por qué el mensaje forma parte de la solución.</p></div></div>
+<p>Durante el aprendizaje también podemos usar comentarios para ordenar las etapas de un problema antes de completar el código. Cuando la solución cambie, revisa los comentarios para que no contradigan las instrucciones.</p>
+
+<h2 id="c25-7">25.7. Convenciones para escribir código legible</h2>
+<p>Una convención es una manera acordada de presentar y organizar el código. Algunas convenciones no son requisitos obligatorios del intérprete, pero facilitan la lectura, la colaboración y la corrección de programas. En Python existe una guía de estilo conocida como <a href="https://peps.python.org/pep-0008/" target="_blank" rel="noopener noreferrer">PEP 8</a>, de la cual adoptaremos gradualmente las recomendaciones pertinentes a nuestro aprendizaje.</p>
+<p>No necesitamos memorizar una guía completa de estilo ahora. Comenzaremos con hábitos sencillos que podremos mantener a lo largo de los siguientes capítulos.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Convención del manual</th><th scope="col">Utilidad</th></tr></thead><tbody>
+<tr><td>Indentar con 4 espacios por nivel.</td><td>Reconocer con facilidad la pertenencia de las instrucciones a cada bloque.</td></tr><tr><td>Usar una instrucción sencilla por línea.</td><td>Seguir el orden de las acciones.</td></tr><tr><td>Utilizar espacios alrededor de operadores cuando corresponda.</td><td>Distinguir los valores y las operaciones; por ejemplo, <code>4 + 3</code> es más fácil de leer que <code>4+3</code>.</td></tr><tr><td>Evitar espacios innecesarios inmediatamente dentro de los paréntesis.</td><td>Conservar una presentación uniforme: <code>print("Hola")</code>.</td></tr><tr><td>Separar grupos lógicos con líneas en blanco.</td><td>Reconocer partes del programa sin alterar su comportamiento.</td></tr><tr><td>Escoger nombres descriptivos y consistentes.</td><td>Reconocer qué representa cada dato o componente. Por ejemplo, <code>total_piezas</code> indica mejor su finalidad que <code>x</code>.</td></tr><tr><td>Escribir comentarios útiles y actualizados.</td><td>Explicar las razones de una acción o una regla del problema.</td></tr>
+</tbody></table></div>
+<p>En los próximos capítulos utilizaremos nombres para almacenar valores. Como convención, escribiremos muchos de estos nombres en minúsculas y separaremos palabras mediante guiones bajos, por ejemplo <code>cantidad_total</code>. Esta forma de escritura se denomina <em>snake_case</em>. Aprenderemos las reglas de los identificadores cuando estudiemos las variables.</p>
+<h3>La presentación también ayuda a revisar el programa</h3>
+<p>Los siguientes dos fragmentos tienen la misma salida. El primero puede ejecutarse, pero el segundo organiza la información mediante líneas en blanco, espacios coherentes y comentarios que explican la intención.</p>
+<div class="contrast"><div><h4>Válido, pero menos legible</h4><pre><code class="language-python">print( "Registro de materiales" )
+print("Total de piezas:")
+print(4+3)
+print("Fin del registro")</code></pre></div><div class="good"><h4>Válido y organizado</h4><pre><code class="language-python">print("Registro de materiales")
+
+# Total de las dos cajas
+print("Total de piezas:")
+print(4 + 3)
+
+print("Fin del registro")</code></pre></div></div>
+<p>Las líneas en blanco y los comentarios no agregan mensajes a la salida. El resultado seguirá siendo el mismo. Los espacios de indentación inicial, en cambio, sí pueden modificar la agrupación de las instrucciones. No debemos confundir ambas situaciones.</p>
+
+<h2 id="c25-8">25.8. Reconocer errores y revisar el código</h2>
+<p>Cuando un programa no pueda ejecutarse correctamente, el intérprete puede mostrar un mensaje que orienta la revisión. Un mismo mensaje puede tener causas distintas; conviene utilizarlo como información para investigar el problema, no como una orden de cambiar una línea sin comprenderla.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Tipo de dificultad</th><th scope="col">Qué revisar</th></tr></thead><tbody>
+<tr><td>Una comilla o un paréntesis sin cerrar.</td><td><code>SyntaxError</code></td><td>La estructura de la instrucción y las líneas cercanas.</td></tr>
+<tr><td>Falta la sangría de un bloque o aparece una indentación inesperada.</td><td><code>IndentationError</code> (un tipo de error de sintaxis).</td><td>El nivel requerido y las estructuras que lo determinan.</td></tr>
+<tr><td>Se mezclan tabulaciones y espacios de manera inconsistente.</td><td><code>TabError</code></td><td>Los caracteres de indentación del archivo; utilizar espacios consistentemente.</td></tr>
+<tr><td>Se escribe un nombre que Python no reconoce al ejecutar, como <code>Print</code>.</td><td><code>NameError</code></td><td>La escritura exacta del nombre y si está definido.</td></tr>
+<tr><td>Se desplaza una acción fuera de su bloque sin intención.</td><td>Error lógico si cambia un comportamiento requerido.</td><td>La pertenencia de las instrucciones y los resultados esperados de cada situación.</td></tr>
+<tr><td>El código funciona, pero cuesta comprenderlo.</td><td>Dificultad de legibilidad.</td><td>Convenciones, nombres, espacios, agrupación y comentarios.</td></tr>
+</tbody></table></div>
+<p>Por ejemplo, si ejecutamos un archivo con una comilla sin cerrar, Python puede señalar la línea donde detecta la dificultad. Un error podría originarse antes del punto indicado. Antes de corregir, revisa cómo comienza y termina la instrucción, y si pertenece al bloque correcto.</p>
+<p>La distinción entre errores sintácticos, de ejecución y lógicos se retomará más adelante, cuando trabajemos con datos y validaciones. Mientras tanto, puedes recorrer el código y preguntarte: ¿qué instrucción debe realizarse?, ¿cuándo debe realizarse?, ¿a qué bloque pertenece? y ¿qué salida espero obtener?</p>
+<div class="callout"><strong>Leer el código es parte de aprender a programar.</strong> Una presentación coherente nos permite concentrarnos en el razonamiento, localizar errores y comunicar la solución a otras personas.</div>
+<p>En el próximo capítulo aprenderemos a almacenar información en variables, a asignar valores y a distinguir los tipos de datos que utilizaremos en nuestros programas.</p>
+
+<section class="summary" aria-labelledby="c25-resumen"><h2 id="c25-resumen">Síntesis del capítulo</h2><ul><li>La sintaxis establece las reglas con las que se construyen las instrucciones de Python.</li><li>Python distingue mayúsculas y minúsculas; las comillas y los paréntesis deben utilizarse correctamente.</li><li>La indentación inicial determina la pertenencia de las instrucciones a un bloque.</li><li>Utilizaremos cuatro espacios por nivel y mantendremos una agrupación coherente.</li><li>Una indentación sintácticamente válida puede modificar el comportamiento y provocar un error lógico.</li><li>Los comentarios comienzan con <code>#</code> fuera de una cadena de texto; explican el código sin ejecutarse como instrucciones.</li><li>Las convenciones de estilo favorecen la comprensión y el mantenimiento de los programas.</li><li>Leer los mensajes de error y comprobar los resultados ayuda a localizar la causa de una dificultad antes de corregirla.</li></ul></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-24">← Capítulo 24 · Instalación, entorno y ejecución</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

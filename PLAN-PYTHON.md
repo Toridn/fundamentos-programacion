@@ -4,7 +4,7 @@
 
 Este manual educativo público en español es un material de estudio autónomo y progresivo, no un programa de una asignatura, institución, evaluación o nivel particular. La lógica de resolución de problemas es el objetivo de aprendizaje; PSeInt y Python son medios para desarrollarla. Python será el lenguaje de implementación central, preparando al estudiante para transferir sus aprendizajes a otros lenguajes.
 
-La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y los capítulos 23–24 de la Parte III están incorporados a main. La siguiente entrega es el **capítulo 25: Sintaxis, indentación, comentarios y convenciones**. Confirmar siempre el último capítulo disponible en el repositorio antes de continuar.
+La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y los capítulos 23–25 de la Parte III están incorporados a main. La siguiente entrega es el **capítulo 26: Variables, asignación y tipos de datos**. Confirmar siempre el último capítulo disponible en el repositorio antes de continuar.
 
 ## Ruta acordada para Python
 
@@ -73,7 +73,7 @@ Los títulos y el orden se han acordado como ruta de aprendizaje. Si al desarrol
 
 ## Bibliografía y recursos al cierre del manual
 
-Al finalizar la Parte III, incorporar una sección de bibliografía y enlaces de interés: documentación oficial, libros, páginas y recursos de aprendizaje de Python. Seleccionar materiales pertinentes a la ruta del manual, priorizar recursos accesibles y en español cuando sea posible, identificar el idioma y verificar la vigencia y disponibilidad de los enlaces. Los recursos oficiales específicos de cada capítulo pueden conservarse como referencia inmediata. Esta sección se desarrollará al final, no es un nuevo capítulo que altere la numeración acordada.
+Al finalizar la Parte III, incorporar una sección de bibliografía y enlaces de interés: documentación oficial, libros, páginas y recursos de aprendizaje de Python. Seleccionar materiales pertinentes a la ruta del manual, priorizar recursos accesibles y en español cuando sea posible, identificar el idioma y verificar la vigencia y disponibilidad de los enlaces. Incluir enlaces específicos dentro de los capítulos únicamente cuando sean pertinentes para comprender o aplicar el contenido; no añadir una sección de recursos de forma rutinaria. Los recursos oficiales ya incorporados pueden conservarse como referencia inmediata. Esta sección se desarrollará al final, no es un nuevo capítulo que altere la numeración acordada.
 
 ## Flujo de trabajo técnico
 

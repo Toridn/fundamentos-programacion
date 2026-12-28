@@ -1475,5 +1475,43 @@
     system.addEventListener('change',renderTerminalDemo);scenario.addEventListener('change',renderTerminalDemo);
     $('#pt-reset').addEventListener('click',()=>{system.value='win';scenario.value='version';renderTerminalDemo();system.focus();});renderTerminalDemo();
   }
+  // Explore how indentation affects block membership, output and syntax.
+  const indentDemo=$('#sim-python-indent');
+  if(indentDemo){
+    const condition=$('#pi-condition'),mode=$('#pi-mode');
+    function renderIndentDemo(){
+      const allowed=condition.value==='true',choice=mode.value;
+      const spaces3=choice==='missing'?0:4;
+      const spaces4=choice==='inside'?4:choice==='misaligned'?2:0;
+      const lines=['print("Inicio")','if '+(allowed?'True':'False')+':',' '.repeat(spaces3)+'print("Preparar material")',' '.repeat(spaces4)+'print("Registrar entrega")','print("Fin")'];
+      lines.forEach((line,i)=>$('#pi-line-'+(i+1)+' code').textContent=line);
+      const status=$('#pi-status'),output=$('#pi-output');
+      let title,detail,note,kind;
+      if(choice==='missing'||choice==='misaligned'){
+        const missing=choice==='missing';kind='bad';
+        title='Error de indentación';
+        detail=missing?'La estructura if requiere un bloque indentado. La línea 3 tiene 0 espacios.':'La línea 4 tiene 2 espacios, un nivel que no corresponde al bloque ni al nivel anterior.';
+        output.textContent=missing?'IndentationError: expected an indented block':'IndentationError: unindent does not match any outer indentation level';
+        note='El archivo contiene un error de sintaxis y no se ejecuta, aunque la condición sea '+(allowed?'True':'False')+'.';
+      }else{
+        const inside=choice==='inside',result=['Inicio'];
+        if(allowed)result.push('Preparar material');
+        if(allowed||!inside)result.push('Registrar entrega');
+        result.push('Fin');output.textContent=result.join('\n');
+        title=inside?'Cumple la regla del problema':allowed?'Coincide en este caso, pero la agrupación es incorrecta':'Código válido con un error lógico';
+        detail=inside?'Las dos instrucciones tienen 4 espacios iniciales y pertenecen al mismo bloque.':'La línea 4 tiene 0 espacios: Registrar entrega quedó fuera del bloque.';
+        note=inside?(allowed?'Con True ambas acciones se ejecutan. Inicio y Fin están fuera de la decisión.':'Con False ninguna acción del bloque se ejecuta. Inicio y Fin están fuera de la decisión.'):(allowed?'Con True se ven los mismos mensajes, pero Registrar entrega no depende de la condición. Prueba False para detectar la diferencia.':'Con False no se prepara el material, pero aparece Registrar entrega. La solución incumple su regla.');
+        kind=inside?'good':'bad';
+      }
+      $('#pi-title').textContent=title;$('#pi-detail').textContent=detail;$('#pi-note').textContent=note;
+      status.classList.toggle('good',kind==='good');status.classList.toggle('bad',kind==='bad');
+      // Highlight the instruction whose membership changes; focus remains on the control.
+      $('#pi-line-3').classList.toggle('current',choice==='missing');
+      $('#pi-line-4').classList.toggle('current',choice!=='inside'&&choice!=='missing');
+    }
+    condition.addEventListener('change',renderIndentDemo);mode.addEventListener('change',renderIndentDemo);
+    $('#pi-reset').addEventListener('click',()=>{condition.value='false';mode.value='inside';renderIndentDemo();condition.focus();});
+    renderIndentDemo();
+  }
   navigate();
 })();
