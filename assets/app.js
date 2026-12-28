@@ -1454,5 +1454,26 @@
     reset.addEventListener('click',()=>{step=0;renderBridge();next.focus();});
     renderBridge();
   }
+  // Fixed terminal scenarios: clarify where a command belongs without running it.
+  const terminalDemo=$('#sim-python-terminal');
+  if(terminalDemo){
+    const system=$('#pt-system'),scenario=$('#pt-case');
+    function renderTerminalDemo(){
+      const command=system.value==='win'?'python':'python3';
+      const examples={
+        version:{title:'Consultar el intérprete',detail:'La terminal solicita la versión de Python disponible.',transcript:'Terminal: '+command+' --version\nPython 3.14.0',explanation:'El comando se escribe en la terminal del sistema y devuelve una versión; no lo escribimos dentro de Python.',kind:'good'},
+        interactive:{title:'Probar una instrucción',detail:'El intérprete se inicia y presenta el indicador >>>.',transcript:'Terminal: '+command+'\nPython 3.14.0 (información de inicio)\n>>> print("Hola, mundo")\nHola, mundo\n>>> quit()\nTerminal: ',explanation:'print se escribe en Python. quit() cierra el modo interactivo y devuelve el control a la terminal del sistema.',kind:'good'},
+        file:{title:'Ejecutar el archivo',detail:'La terminal está en la carpeta fundamentos-python.',transcript:'Terminal: '+command+' saludo.py\nHola, mundo\nMi primer archivo de Python\nTerminal: ',explanation:'El intérprete lee el archivo guardado y ejecuta sus dos instrucciones en orden. Los mensajes coinciden con el resultado esperado.',kind:'good'},
+        missing:{title:'Archivo no encontrado',detail:'La carpeta actual no contiene saludo.py.',transcript:'Terminal: '+command+' saludo.py\nError: no se encuentra el archivo saludo.py',explanation:'Revisa la carpeta actual con '+(system.value==='win'?'dir':'ls')+' y cambia a la carpeta que realmente contiene el archivo, o utiliza su ruta correcta. No es necesario modificar el código.',kind:'bad'},
+        'wrong-context':{title:'Comando en un contexto incorrecto',detail:'El indicador >>> muestra que estamos dentro del intérprete de Python.',transcript:'>>> '+command+' saludo.py\nSyntaxError: invalid syntax\n>>> quit()\nTerminal: '+command+' saludo.py\nHola, mundo\nMi primer archivo de Python',explanation:'El comando de ejecución de un archivo pertenece a la terminal del sistema. Sal con quit() y ejecútalo desde la carpeta correcta.',kind:'bad'}
+      };
+      const frame=examples[scenario.value];
+      $('#pt-title').textContent=frame.title;$('#pt-detail').textContent=frame.detail;
+      $('#pt-transcript').textContent=frame.transcript;$('#pt-explanation').textContent=frame.explanation;
+      $('#pt-status').classList.toggle('good',frame.kind==='good');$('#pt-status').classList.toggle('bad',frame.kind==='bad');
+    }
+    system.addEventListener('change',renderTerminalDemo);scenario.addEventListener('change',renderTerminalDemo);
+    $('#pt-reset').addEventListener('click',()=>{system.value='win';scenario.value='version';renderTerminalDemo();system.focus();});renderTerminalDemo();
+  }
   navigate();
 })();

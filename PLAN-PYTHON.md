@@ -4,7 +4,7 @@
 
 Este manual educativo público en español es un material de estudio autónomo y progresivo, no un programa de una asignatura, institución, evaluación o nivel particular. La lógica de resolución de problemas es el objetivo de aprendizaje; PSeInt y Python son medios para desarrollarla. Python será el lenguaje de implementación central, preparando al estudiante para transferir sus aprendizajes a otros lenguajes.
 
-La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y el capítulo 23: Introducción a Python están incorporados a main. La siguiente entrega es el **capítulo 24: Instalación, entorno de desarrollo y ejecución de programas**. Confirmar siempre el último capítulo disponible en el repositorio antes de continuar.
+La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y los capítulos 23–24 de la Parte III están incorporados a main. La siguiente entrega es el **capítulo 25: Sintaxis, indentación, comentarios y convenciones**. Confirmar siempre el último capítulo disponible en el repositorio antes de continuar.
 
 ## Ruta acordada para Python
 
@@ -70,6 +70,10 @@ Los títulos y el orden se han acordado como ruta de aprendizaje. Si al desarrol
 - Mantener el formato y estilo de los capítulos existentes. Todo recurso interactivo debe estar identificado visiblemente con “Recurso interactivo” antes de la explicación, ofrecer instrucciones claras y ser funcional; explicar si simula la lógica o ejecuta realmente el lenguaje.
 - Conservar la impresión por capítulo (incluido guardar como PDF), navegación, búsqueda, accesibilidad, versión móvil, tema claro/oscuro y copia de código.
 - Se puede estudiar la ejecución real de Python en el navegador para esta parte, sin imponerla si compromete el acceso público, el rendimiento o la sencillez. Si se incorpora una dependencia externa o un entorno de ejecución, evaluar su alcance, rendimiento, seguridad, disponibilidad sin cuenta y compatibilidad antes de elegirlo. No confundir una simulación JavaScript con una ejecución de Python.
+
+## Bibliografía y recursos al cierre del manual
+
+Al finalizar la Parte III, incorporar una sección de bibliografía y enlaces de interés: documentación oficial, libros, páginas y recursos de aprendizaje de Python. Seleccionar materiales pertinentes a la ruta del manual, priorizar recursos accesibles y en español cuando sea posible, identificar el idioma y verificar la vigencia y disponibilidad de los enlaces. Los recursos oficiales específicos de cada capítulo pueden conservarse como referencia inmediata. Esta sección se desarrollará al final, no es un nuevo capítulo que altere la numeración acordada.
 
 ## Flujo de trabajo técnico
 

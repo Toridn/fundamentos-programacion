@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
 <link rel="stylesheet" href="assets/styles.css?v=10ec35e4aa2f">
-<script src="assets/app.js?v=897a8d59168f" defer></script>
+<script src="assets/app.js?v=4de1d52691f5" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -52,6 +52,7 @@
       <div class="nav-divider"></div>
       <p class="nav-heading">Parte III · Python</p>
       <a href="#capitulo-23" class="nav-chapter"><span>23</span> Introducción a Python</a>
+      <a href="#capitulo-24" class="nav-chapter"><span>24</span> Instalación, entorno de desarrollo y ejecución de programas</a>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
   </aside>
@@ -92,6 +93,7 @@
       </section>
       <section class="chapter-list" aria-labelledby="python-title"><p class="eyebrow">Parte III</p><h2 id="python-title">Programación con Python</h2>
       <a class="chapter-card" href="#capitulo-23"><div class="chapter-number">23</div><div><h3>Introducción a Python</h3><p>El lenguaje, ejecución de programas, primeras instrucciones y transferencia de la lógica aprendida en PSeInt.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-24"><div class="chapter-number">24</div><div><h3>Instalación, entorno de desarrollo y ejecución de programas</h3><p>Preparación del entorno, creación de archivos, uso de la terminal y ejecución de programas.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -3607,7 +3609,155 @@ print(4 + 3)</code></pre></div></div>
 
 <section class="summary" aria-labelledby="c23-resumen"><h2 id="c23-resumen">Síntesis del capítulo</h2><ul><li>Python es un lenguaje de alto nivel y de propósito general; en este manual utilizaremos Python 3.</li><li>El lenguaje, el editor y el intérprete cumplen funciones diferentes.</li><li>Podemos guardar código fuente en un archivo <code>.py</code> y ejecutarlo mediante un intérprete de Python.</li><li>La sintaxis cambia respecto de PSeInt, pero la lógica de resolución de problemas sigue siendo transferible.</li><li>La función incorporada <code>print()</code> permite mostrar información, y puede utilizarse de manera sencilla para observar la salida.</li><li>Podemos anticipar el resultado de una secuencia antes de ejecutarla mediante una prueba de escritorio.</li><li>Que un programa pueda ejecutarse no significa que cumpla todos los requerimientos.</li><li>La comprensión, el diseño, la implementación, las pruebas y la corrección seguirán guiando nuestro aprendizaje.</li></ul></section>
 <section class="source-links" aria-labelledby="c23-fuentes"><h3 id="c23-fuentes">Recursos oficiales de Python</h3><ul><li><a href="https://www.python.org/about/" target="_blank" rel="noopener noreferrer">Acerca de Python</a></li><li><a href="https://docs.python.org/es/3/tutorial/" target="_blank" rel="noopener noreferrer">Tutorial oficial de Python 3 en español</a></li><li><a href="https://docs.python.org/es/3/library/functions.html#print" target="_blank" rel="noopener noreferrer">Referencia de la función print()</a></li></ul><p>Estos recursos complementan el manual; no es necesario recorrerlos completamente para seguir esta introducción.</p></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-22">← Capítulo 22 · Validación, depuración y pruebas</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-22">← Capítulo 22 · Validación, depuración y pruebas</a><a href="#capitulo-24">Capítulo 24 · Instalación, entorno y ejecución →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-24" data-view="capitulo-24" aria-labelledby="titulo-24">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 24</p><h1 id="titulo-24">Instalación, entorno de desarrollo y ejecución de programas</h1><p class="intro">Preparar las herramientas necesarias para programar en Python, organizar los archivos de trabajo y comprender cómo escribir, guardar, ejecutar y comprobar un programa.</p></header>
+
+<h2 id="c24-1">24.1. ¿Qué necesitamos para programar en Python?</h2>
+<p>En el capítulo anterior diferenciamos el lenguaje, el editor y el intérprete. Ahora prepararemos un entorno de trabajo que nos permita escribir programas y observar sus resultados. Es importante comprender qué función cumple cada herramienta: instalar un editor no significa que Python esté instalado, y guardar un archivo no significa que su contenido haya sido ejecutado.</p>
+<div class="flow" aria-label="Herramientas que intervienen al desarrollar un programa"><div class="flow-node"><p class="label">Editor</p><strong>Escribir y guardar</strong><span>Archivo saludo.py</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node accent-bg"><p class="label">Intérprete</p><strong>Ejecutar</strong><span>Python 3</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node good"><p class="label">Consola</p><strong>Observar</strong><span>Salida y mensajes</span></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Herramienta</th><th scope="col">Para qué la utilizaremos</th></tr></thead><tbody>
+<tr><td>Intérprete de Python 3</td><td>Leer y ejecutar las instrucciones del lenguaje.</td></tr>
+<tr><td>Editor o entorno de desarrollo</td><td>Crear y modificar archivos de código fuente. Puede ofrecer ayudas de escritura y opciones de ejecución.</td></tr>
+<tr><td>Terminal o consola</td><td>Introducir comandos, iniciar el intérprete, ejecutar archivos y observar mensajes y resultados.</td></tr>
+<tr><td>Carpeta de trabajo</td><td>Conservar los archivos de nuestros programas y encontrarlos cuando los necesitemos.</td></tr>
+</tbody></table></div>
+<p>Para aprender los fundamentos basta con Python 3 y un editor. No necesitaremos instalar bibliotecas externas, servidores ni servicios de inteligencia artificial. Podemos utilizar un editor integrado con un entorno de trabajo o un editor sencillo y la terminal del sistema.</p>
+<div class="callout"><strong>Elige un entorno que te permita trabajar con comodidad.</strong> Aprender a programar no depende de memorizar una aplicación específica. Las instrucciones de Python y la lógica de nuestros programas son independientes del editor que utilicemos.</div>
+
+<h2 id="c24-2">24.2. Comprobar si Python ya está instalado</h2>
+<p>Antes de instalar un programa, conviene comprobar si el equipo dispone de él. Abre la aplicación de terminal de tu sistema: PowerShell o Terminal en Windows, Terminal en macOS, o una terminal de tu distribución de GNU/Linux.</p>
+<p>Escribe el comando correspondiente y presiona Enter. Un comando de terminal es una instrucción que entregamos al sistema para solicitar una acción, como consultar una versión o ejecutar un archivo.</p>
+<div class="contrast"><div><h4>Windows</h4><pre><code>python --version</code></pre><p>Si no funciona, también puedes comprobar:</p><pre><code>py --version</code></pre></div><div><h4>macOS y GNU/Linux</h4><pre><code>python3 --version</code></pre><p>Utilizaremos <code>python3</code> como comando de referencia para estos sistemas.</p></div></div>
+<div class="example"><h3>Ejemplo de respuesta</h3><div class="terminal-output" aria-label="Ejemplo de versión">Python 3.14.0</div><p>Este número es ilustrativo. Tu equipo puede indicar otra versión de Python 3. No es necesario que coincida exactamente con la del ejemplo.</p></div>
+<p>Si aparece una versión de Python 3 mantenida y adecuada para tu sistema, ya podrás comenzar. Si el sistema no reconoce el comando, puede significar que Python no está instalado o que el sistema no encuentra el ejecutable. El comando de Windows también podría abrir la tienda o solicitar la instalación de un intérprete. En estos casos, revisa la instalación siguiendo el apartado correspondiente.</p>
+<p>El comando <code>--version</code> consulta información sobre el intérprete; no ejecuta un archivo de nuestro programa. Observa también que no escribimos <code>print()</code> para consultar la versión: estamos solicitando una acción a la terminal, no escribiendo una instrucción dentro de Python.</p>
+
+<h2 id="c24-3">24.3. Instalación de Python 3</h2>
+<p>Si necesitas instalar Python, utiliza una versión estable y mantenida que sea compatible con tu sistema operativo. Las versiones cambian con el tiempo, por lo que consultaremos las instrucciones oficiales en lugar de depender de un número de versión o de una captura de pantalla que pueda quedar desactualizada.</p>
+<h3>Windows</h3>
+<ol class="steps"><li>Abre la <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener noreferrer">página oficial de descargas para Windows</a>.</li><li>Utiliza el método de instalación recomendado para tu versión de Windows. En los sistemas compatibles, el administrador de instalación de Python (Python install manager) permite obtener y gestionar el intérprete. Sigue las indicaciones oficiales; si utilizas un instalador tradicional de una versión anterior compatible, revisa la opción para agregar Python a PATH, cuando esté disponible.</li><li>Una vez instalado el administrador o el intérprete, cierra y abre nuevamente la terminal. Escribe <code>python</code> si utilizas el administrador y sigue las indicaciones para instalar o iniciar el intérprete si es necesario. Si aparece el indicador <code>&gt;&gt;&gt;</code>, sal con <code>quit()</code>.</li><li>Comprueba la instalación con <code>python --version</code> o <code>py --version</code>.</li></ol>
+<p><strong>¿Qué es PATH?</strong> Es una configuración del sistema que indica dónde buscar programas cuando escribimos un comando en la terminal. En algunos métodos de instalación se configura automáticamente. Si no encuentras Python, revisa la guía oficial de instalación de Windows antes de modificar rutas manualmente.</p>
+<h3>macOS</h3>
+<ol class="steps"><li>Abre la <a href="https://www.python.org/downloads/macos/" target="_blank" rel="noopener noreferrer">página oficial de descargas para macOS</a>.</li><li>Obtén el paquete de instalación compatible con tu equipo y tu versión del sistema. Los paquetes oficiales disponibles pueden admitir procesadores Intel y Apple Silicon.</li><li>Abre el archivo <code>.pkg</code> y sigue los pasos del instalador. Completa las instrucciones adicionales que muestre la distribución oficial, como ejecutar <code>Install Certificates.command</code> cuando se incluya.</li><li>Abre una nueva terminal y comprueba la versión mediante <code>python3 --version</code>.</li></ol>
+<p>macOS puede disponer de un Python destinado a las herramientas del sistema. No lo elimines ni lo sustituyas manualmente. Una instalación adicional para desarrollar tus programas puede coexistir con la del sistema.</p>
+<h3>GNU/Linux</h3>
+<p>Muchas distribuciones ya incluyen Python 3. Si <code>python3 --version</code> no devuelve una versión disponible, utiliza el gestor de paquetes y las indicaciones oficiales de tu distribución.</p>
+<p>Por ejemplo, en una distribución Debian o Ubuntu, un equipo con autorización para instalar programas puede utilizar:</p>
+<pre><code>sudo apt update
+sudo apt install python3</code></pre>
+<p>Estos comandos son específicos de distribuciones que utilizan APT; en otras se utiliza un gestor diferente. Una vez finalizada la instalación, comprueba el intérprete con <code>python3 --version</code>. No es necesario compilar Python desde su código fuente ni reemplazar la versión que utiliza el sistema para aprender los fundamentos.</p>
+<div class="callout"><strong>Verifica antes de avanzar.</strong> La instalación termina para nuestros fines cuando podemos ejecutar Python 3 correctamente. En un equipo compartido o administrado, solicita ayuda a quien gestione el equipo si no tienes permisos de instalación.</div>
+
+<h2 id="c24-4">24.4. Elegir y preparar un entorno de desarrollo</h2>
+<p>Un entorno de desarrollo reúne las herramientas necesarias para crear programas. Algunos editores integran un explorador de archivos, una terminal, ayudas de sintaxis, ejecución y depuración. Otros proporcionan únicamente un espacio para escribir y guardar texto; ambos pueden utilizarse para trabajar con Python.</p>
+<p>En este manual usaremos Visual Studio Code (VS Code) como entorno de referencia por su disponibilidad en Windows, macOS y GNU/Linux. No es obligatorio: IDLE u otro editor que permita crear archivos de texto con extensión <code>.py</code> también sirven para seguir los ejemplos.</p>
+<div class="environment-grid" aria-label="Representación conceptual de un entorno de desarrollo">
+<div class="environment-editor"><span class="environment-kicker">Editor de código</span><pre class="environment-code"><code class="language-python">print("Hola, mundo")</code></pre><p>Escribes y guardas las instrucciones del programa.</p></div>
+<div class="environment-toolbar"><span class="environment-kicker">Archivos y herramientas</span><div class="environment-tools"><span>saludo.py</span><span>Guardar</span><span>Ejecutar</span></div><p>Seleccionas el archivo y las acciones sobre él.</p></div>
+<div class="environment-output"><span class="environment-kicker">Terminal de ejecución</span><div class="terminal-output">Hola, mundo</div><p>Observas la salida o los mensajes de error.</p></div>
+<div class="environment-help"><span class="environment-kicker">Intérprete seleccionado</span><p>Python 3 es el programa encargado de ejecutar tu código; el editor debe saber qué intérprete utilizar.</p></div>
+</div>
+<p class="figure-caption">Representación conceptual de un entorno, no una captura de una aplicación. Los nombres, la disposición de los paneles y las opciones pueden variar.</p>
+<h3>Preparar Visual Studio Code</h3>
+<ol class="steps">
+<li>Descarga e instala el editor desde <a href="https://code.visualstudio.com/download" target="_blank" rel="noopener noreferrer">su sitio oficial</a>, seleccionando la plataforma correspondiente. Abre VS Code.</li>
+<li>Abre el panel de extensiones (Extensions). Busca la extensión <strong>Python</strong>, comprueba que su editor sea Microsoft e instálala.</li>
+<li>Crea una carpeta de trabajo, por ejemplo <code>fundamentos-python</code>, mediante el explorador de archivos del sistema. En VS Code, abre esa carpeta con <strong>Archivo → Abrir carpeta</strong> (File → Open Folder).</li>
+<li>Abre la paleta de comandos desde el menú Ver (View) o con <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> en Windows y GNU/Linux, o <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> en macOS.</li>
+<li>Busca <strong>Python: Select Interpreter</strong> (Seleccionar intérprete) y elige el Python 3 de la instalación que acabas de comprobar.</li>
+</ol>
+<p>Si el editor propone crear un entorno virtual, se trata de una forma de aislar herramientas y dependencias de un proyecto. Es una práctica útil en proyectos que requieren paquetes, pero nuestros primeros archivos no necesitan dependencias adicionales. Podemos utilizar un intérprete de Python 3 disponible y abordar otros entornos cuando surja la necesidad.</p>
+<div class="callout"><strong>VS Code, su extensión y Python son tres elementos distintos.</strong> El editor permite trabajar con el código, la extensión añade soporte para el lenguaje dentro del editor y el intérprete lo ejecuta. Instalar la extensión no sustituye la instalación del intérprete.</div>
+<h3>Alternativa: IDLE</h3>
+<p>IDLE es un entorno sencillo que suele acompañar a las distribuciones oficiales de Python y proporciona una consola interactiva y un editor. En algunas distribuciones GNU/Linux puede requerir la instalación de un paquete adicional.</p>
+<p>Si prefieres utilizar IDLE, abre su editor mediante <strong>File → New File</strong>, escribe y guarda un archivo <code>.py</code>, y luego selecciona <strong>Run → Run Module</strong>. La salida se mostrará en la ventana Shell. Puedes seguir el resto del manual con esta alternativa; el código de los ejemplos no cambia.</p>
+
+<h2 id="c24-5">24.5. Dos maneras de utilizar el intérprete</h2>
+<p>Es posible utilizar Python para realizar una operación inmediata o ejecutar un conjunto de instrucciones almacenadas en un archivo. Estas dos formas resultan útiles para distintos propósitos.</p>
+<h3>Modo interactivo</h3>
+<p>Desde la terminal del sistema, escribe <code>python</code> (o <code>py</code>) en Windows, o <code>python3</code> en macOS y GNU/Linux, sin indicar un nombre de archivo. Si el intérprete está instalado y se inicia correctamente, aparece información de inicio y un indicador formado habitualmente por tres signos <code>&gt;&gt;&gt;</code>.</p>
+<p>Cuando veas ese indicador, escribe únicamente la siguiente instrucción y presiona Enter:</p>
+<pre><code class="language-python">print("Hola, mundo")</code></pre>
+<div class="example"><h3>Consola interactiva</h3><div class="terminal-output" aria-label="Transcripción del modo interactivo">&gt;&gt;&gt; print("Hola, mundo")
+Hola, mundo
+&gt;&gt;&gt; </div><p>Los signos <code>&gt;&gt;&gt;</code> informan que Python espera instrucciones; no forman parte del código que debes escribir.</p></div>
+<p>El modo interactivo permite experimentar con una instrucción y ver su efecto al momento. Para regresar a la terminal del sistema, escribe <code>quit()</code> en el intérprete y presiona Enter.</p>
+<h3>Ejecución de un archivo</h3>
+<p>Cuando elaboramos una solución con varias instrucciones, nos interesa conservarlas, revisarlas y volver a ejecutarlas. Para ello escribimos el código en un editor y lo guardamos en un archivo de texto con extensión <code>.py</code>. A ese archivo también podemos llamarlo un <em>script</em>.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Modo interactivo</th><th scope="col">Ejecución de un archivo</th></tr></thead><tbody><tr><td>Se introduce código directamente en el intérprete.</td><td>Se escribe y guarda el código en un archivo <code>.py</code>.</td></tr><tr><td>Se observa el resultado de cada instrucción sencilla al introducirla.</td><td>Se ejecutan las instrucciones del archivo siguiendo su flujo.</td></tr><tr><td>Es útil para comprobar rápidamente una idea.</td><td>Es útil para desarrollar, revisar y ejecutar soluciones completas.</td></tr><tr><td>Las instrucciones no se convierten automáticamente en un archivo de código fuente.</td><td>El código se conserva y podemos modificarlo después.</td></tr></tbody></table></div>
+<p>En este manual trabajaremos principalmente con archivos, aunque el modo interactivo será útil para comprobar conceptos puntuales.</p>
+
+<h2 id="c24-6">24.6. Crear, guardar y ejecutar nuestro primer archivo</h2>
+<p>Retomemos el propósito del capítulo anterior: mostrar un saludo. Esta vez queremos crear un archivo reutilizable que también muestre un segundo mensaje. Ya conocemos el resultado esperado, por lo que podremos verificar si ejecutamos el programa correcto.</p>
+<h3>1. Crear la carpeta y el archivo</h3>
+<p>Dentro de la carpeta <code>fundamentos-python</code> que abrimos anteriormente, crea un archivo llamado <code>saludo.py</code>. Si trabajas con VS Code, utiliza el botón de nuevo archivo del explorador. Si utilizas otro editor, escoge la carpeta y el nombre mediante Guardar como.</p>
+<div class="example"><h3>Organización de los archivos</h3><pre><code>fundamentos-python/
+└── saludo.py</code></pre><p>La carpeta reúne nuestros programas. El archivo contiene las instrucciones. Evita guardarlo como <code>saludo.py.txt</code>; algunos editores agregan una extensión de texto por defecto.</p></div>
+<h3>2. Escribir y guardar el código</h3>
+<pre><code class="language-python">print("Hola, mundo")
+print("Mi primer archivo de Python")</code></pre>
+<p>Guarda los cambios. No incluyas números de línea, signos de la consola ni explicaciones externas al código. Las dos líneas son instrucciones independientes que se ejecutarán en secuencia.</p>
+<h3>3. Ejecutar desde el editor</h3>
+<p>Con <code>saludo.py</code> abierto en VS Code, selecciona la acción <strong>Run Python File in Terminal</strong> (Ejecutar archivo de Python en la terminal), disponible mediante el botón de ejecución del archivo o las opciones del editor. Comprueba que corresponde al archivo completo y al intérprete seleccionado, no a la ejecución de una línea o selección aislada.</p>
+<p>Si utilizas IDLE, utiliza Run → Run Module. La salida de nuestro código será la misma en ambos entornos.</p>
+<h3>4. Verificar la salida</h3>
+<div class="example"><h3>Resultado esperado</h3><div class="terminal-output" aria-label="Salida esperada del archivo saludo.py">Hola, mundo
+Mi primer archivo de Python</div><p>La terminal puede mostrar también el comando utilizado, la ruta del archivo y otros datos propios del entorno. Esos elementos no forman parte de los mensajes generados por el programa.</p></div>
+<p>Debemos comprobar que aparecen ambos mensajes y que se presentan en el orden definido. Si el resultado es diferente, revisaremos si utilizamos el archivo esperado, si lo guardamos correctamente y qué instrucciones contiene.</p>
+
+<h2 id="c24-7">24.7. Ejecutar un archivo desde la terminal</h2>
+<p>El botón de ejecución de un editor simplifica una operación que podemos realizar nosotros mismos. Desde la terminal del sistema podemos indicar qué intérprete se debe utilizar y qué archivo debe ejecutar. Comprender esta relación permite trabajar incluso sin un editor integrado.</p>
+<h3>Ubicación de la terminal</h3>
+<p>La terminal posee una carpeta de trabajo actual. Si indicamos únicamente <code>saludo.py</code>, Python buscará el archivo utilizando esa ubicación. Por ello, antes de ejecutarlo comprueba que la terminal está situada en la carpeta <code>fundamentos-python</code>.</p>
+<p>En VS Code, abre la terminal integrada con Terminal → Nueva terminal; normalmente comienza en la carpeta abierta como espacio de trabajo. Si procede, puedes abrir la carpeta en una terminal desde el explorador de archivos del sistema o cambiar de directorio con el comando <code>cd</code>.</p>
+<p>Por ejemplo, si la terminal está en la carpeta que contiene <code>fundamentos-python</code>, puedes entrar a ella con:</p>
+<pre><code>cd fundamentos-python</code></pre>
+<p>Si la carpeta no está en la ubicación actual, debes utilizar su ruta real, entre comillas cuando contenga espacios. Para revisar los archivos disponibles usa <code>dir</code> en Windows o <code>ls</code> en macOS y GNU/Linux.</p>
+<h3>Comandos para ejecutar el archivo</h3>
+<div class="contrast"><div><h4>Windows</h4><pre><code>python saludo.py</code></pre><p>Si comprobaste la instalación con el comando <code>py</code>, puedes utilizar en su lugar:</p><pre><code>py saludo.py</code></pre></div><div><h4>macOS y GNU/Linux</h4><pre><code>python3 saludo.py</code></pre><p>El nombre del archivo debe coincidir exactamente con el que has guardado.</p></div></div>
+<p>El primer elemento del comando identifica el intérprete que queremos utilizar; el segundo identifica el archivo que deseamos ejecutar. Al terminar el programa, la terminal queda disponible para recibir un nuevo comando. No necesitas escribir <code>saludo.py</code> dentro del modo interactivo de Python.</p>
+<section class="simulator" id="sim-python-terminal" aria-labelledby="python-terminal-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="python-terminal-title">Explorar la terminal y el intérprete</h3>
+<p>Selecciona tu sistema operativo y una situación. Observa qué escribimos, desde dónde lo hacemos y qué resultado podemos esperar. Compara los casos de ejecución correcta con los que requieren revisar la ubicación o salir del modo interactivo.</p>
+<div class="logic-selects"><div class="test-select"><label for="pt-system">Sistema operativo</label><select id="pt-system"><option value="win">Windows</option><option value="unix">macOS / GNU/Linux</option></select></div><div class="test-select"><label for="pt-case">Situación</label><select id="pt-case"><option value="version">Consultar la versión</option><option value="interactive">Usar el modo interactivo</option><option value="file">Ejecutar saludo.py</option><option value="missing">Ejecutar desde otra carpeta</option><option value="wrong-context">Escribir el comando en el intérprete</option></select></div></div>
+<div class="status" id="pt-status" role="status"><strong id="pt-title">Consultar el intérprete</strong><br><span id="pt-detail">La terminal solicita la versión de Python disponible.</span></div>
+<p class="label">Transcripción ilustrativa</p><div class="terminal-output trace-output" id="pt-transcript" aria-live="polite">Terminal: python --version
+Python 3.14.0</div>
+<div class="example"><h4>Qué debes observar</h4><p id="pt-explanation">El comando se escribe en la terminal del sistema y devuelve una versión; no lo escribimos dentro de Python.</p></div>
+<button class="reset-button" type="button" id="pt-reset">Restablecer ejemplo</button>
+<p class="hint">Esta simulación representa situaciones predefinidas mediante JavaScript. No instala ni ejecuta Python en tu dispositivo. Las rutas, versiones y mensajes de error reales pueden variar según el sistema y la versión.</p>
+</section>
+<div class="callout"><strong>Reconoce el indicador antes de escribir.</strong> Los comandos como <code>python saludo.py</code> pertenecen a la terminal del sistema. Las instrucciones como <code>print("Hola")</code> pertenecen al código de Python y pueden escribirse en el archivo o en el modo interactivo.</div>
+
+<h2 id="c24-8">24.8. Modificar, ejecutar nuevamente y comprobar</h2>
+<p>Crear un programa raramente es una acción que realizamos una sola vez. Una vez que obtenemos el resultado, podemos cambiar el código para adaptar la solución a un requerimiento diferente. Supongamos que queremos modificar nuestro saludo para que muestre lo siguiente:</p>
+<pre><code class="language-python">print("Hola, mundo")
+print("Estamos aprendiendo a resolver problemas")</code></pre>
+<p>Realiza el cambio en el archivo, guárdalo y ejecuta nuevamente la versión actualizada. El primer mensaje debe mantenerse y el segundo debe cambiar. Si aún aparece el mensaje original, comprueba que estás ejecutando el mismo archivo que modificaste y que los cambios fueron guardados.</p>
+<div class="flow" aria-label="Flujo de desarrollo de un programa"><div class="flow-node"><p class="label">1. Editar</p><strong>Modificar el código</strong><span>Resolver o corregir</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node accent-bg"><p class="label">2. Ejecutar</p><strong>Guardar y probar</strong><span>Observar la salida</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node good"><p class="label">3. Comprobar</p><strong>Comparar resultados</strong><span>Revisar si es necesario</span></div></div>
+<p>El ciclo de trabajo se repite tantas veces como sea necesario. Más adelante, al trabajar con datos, condiciones y ciclos, las pruebas deberán considerar situaciones diferentes. Por ahora, comprobar mensajes sencillos permite consolidar la relación entre la instrucción escrita y el comportamiento del programa.</p>
+
+<h2 id="c24-9">24.9. Problemas frecuentes del entorno de trabajo</h2>
+<p>Durante las primeras experiencias con Python es posible que un programa no funcione debido a una configuración del entorno, aunque las instrucciones estén correctamente escritas. Antes de cambiar el código, conviene identificar la clase de dificultad que estamos experimentando.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Qué revisar</th></tr></thead><tbody>
+<tr><td>La terminal no reconoce <code>python</code> o <code>python3</code>.</td><td>Confirma que Python esté instalado, que utilizas el comando apropiado para tu sistema y que abriste una terminal nueva después de instalarlo.</td></tr>
+<tr><td>El comando indica que no encuentra el archivo.</td><td>Comprueba la carpeta actual, el nombre y la extensión del archivo. Usa su ruta correcta.</td></tr>
+<tr><td>La terminal muestra <code>&gt;&gt;&gt;</code> y el comando para ejecutar un archivo no funciona.</td><td>Estás en el modo interactivo de Python. Escribe <code>quit()</code> para volver a la terminal del sistema.</td></tr>
+<tr><td>VS Code no encuentra un intérprete.</td><td>Verifica la instalación de Python y la extensión. Selecciona el intérprete mediante Python: Select Interpreter.</td></tr>
+<tr><td>Se ejecuta una versión anterior del programa.</td><td>Guarda los cambios y comprueba qué archivo y ruta se están ejecutando.</td></tr>
+<tr><td>La salida incluye un mensaje de error del intérprete.</td><td>Lee el mensaje y localiza la línea indicada antes de corregir. El error puede estar en la sintaxis o en la ejecución del programa.</td></tr>
+<tr><td>Se abre una ventana y se cierra rápidamente.</td><td>Ejecuta el archivo desde la terminal abierta o desde el editor para poder observar la salida con calma.</td></tr>
+</tbody></table></div>
+<p>Si el código se ejecuta y no contiene los resultados esperados, regresa al análisis de la solución. Si el intérprete ni siquiera encuentra el archivo, revisa primero el entorno. Diferenciar estos problemas evita modificar instrucciones que no son la causa de la dificultad.</p>
+<p>Con las herramientas preparadas ya podremos concentrarnos en la escritura y la lectura de código. En el siguiente capítulo estudiaremos las reglas sintácticas, la indentación, los comentarios y las convenciones que utilizaremos a lo largo de Python.</p>
+
+<section class="summary" aria-labelledby="c24-resumen"><h2 id="c24-resumen">Síntesis del capítulo</h2><ul><li>El editor, el intérprete y la terminal cumplen funciones diferentes.</li><li>Antes de instalar Python 3 es recomendable comprobar si ya existe una versión disponible mediante <code>--version</code>.</li><li>Utilizamos el comando <code>python</code> o <code>py</code> en Windows y <code>python3</code> como referencia en macOS y GNU/Linux.</li><li>Podemos utilizar VS Code, IDLE u otro editor que permita crear y guardar archivos <code>.py</code>.</li><li>La consola interactiva de Python utiliza normalmente el indicador <code>&gt;&gt;&gt;</code>; desde ella podemos probar instrucciones y salir con <code>quit()</code>.</li><li>Para ejecutar un archivo desde la terminal debemos indicar el intérprete y el archivo, teniendo en cuenta la carpeta de trabajo.</li><li>Editar, guardar, ejecutar, comprobar y corregir son acciones distintas dentro del proceso de desarrollo.</li></ul></section>
+<section class="source-links" aria-labelledby="c24-fuentes"><h3 id="c24-fuentes">Recursos oficiales del entorno de trabajo</h3><ul><li><a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Descargas de Python</a> e instrucciones para <a href="https://docs.python.org/es/3/using/windows.html" target="_blank" rel="noopener noreferrer">Windows</a>, <a href="https://docs.python.org/es/3/using/mac.html" target="_blank" rel="noopener noreferrer">macOS</a> y <a href="https://docs.python.org/es/3/using/unix.html" target="_blank" rel="noopener noreferrer">GNU/Linux y Unix</a>.</li><li><a href="https://docs.python.org/es/3/tutorial/interpreter.html" target="_blank" rel="noopener noreferrer">Uso del intérprete de Python</a>.</li><li><a href="https://code.visualstudio.com/docs/python/python-tutorial" target="_blank" rel="noopener noreferrer">Primeros pasos con Python en VS Code</a> (documentación oficial en inglés).</li><li><a href="https://code.visualstudio.com/docs/python/environments" target="_blank" rel="noopener noreferrer">Selección del intérprete y entornos en VS Code</a> (en inglés).</li><li><a href="https://docs.python.org/es/3/library/idle.html" target="_blank" rel="noopener noreferrer">IDLE: editor y consola de Python</a>.</li></ul></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-23">← Capítulo 23 · Introducción a Python</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>
