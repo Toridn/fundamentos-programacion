@@ -54,5 +54,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 23: Introducción a Python (comparación interactiva de una secuencia en PSeInt y Python).
 - Capítulo 24: Instalación, entorno de desarrollo y ejecución de programas (explorador interactivo de terminal e intérprete).
 - Capítulo 25: Sintaxis, indentación, comentarios y convenciones (explorador interactivo de bloques y errores de indentación).
+- Capítulo 26: Variables, asignación y tipos de datos (explorador de tipos y seguimiento interactivo de asignaciones y cambios de estado).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

@@ -1513,5 +1513,89 @@
     $('#pi-reset').addEventListener('click',()=>{condition.value='false';mode.value='inside';renderIndentDemo();condition.focus();});
     renderIndentDemo();
   }
+  // Fixed literal examples: show Python's display and type without evaluating user code.
+  const pythonTypes=$('#sim-python-types');
+  if(pythonTypes){
+    const select=$('#pvt-literal');
+    const examples={
+      integer:{literal:'12',display:'12',type:'int',detail:'El valor 12 es un número entero.'},
+      decimal:{literal:'12.0',display:'12.0',type:'float',detail:'El punto decimal determina que este literal represente un float, aunque no tenga una parte fraccionaria distinta de cero.'},
+      text:{literal:'"12"',display:'12',type:'str',detail:'Las comillas delimitan una cadena de texto, aunque la salida se vea igual que la del entero 12.'},
+      zero_code:{literal:'"0012"',display:'0012',type:'str',detail:'El código es texto y conserva los ceros iniciales.'},
+      true:{literal:'True',display:'True',type:'bool',detail:'True sin comillas representa el valor lógico verdadero.'},
+      true_text:{literal:'"True"',display:'True',type:'str',detail:'El texto "True" no es un valor booleano, aunque print() muestre los mismos caracteres.'},
+      false:{literal:'False',display:'False',type:'bool',detail:'False sin comillas representa el valor lógico falso.'},
+      empty:{literal:'""',display:'',type:'str',detail:'La cadena vacía no contiene caracteres. print(dato) deja una línea en blanco antes del tipo.'}
+    };
+    function renderPythonType(){
+      const e=examples[select.value];
+      $('#pvt-code').textContent='dato = '+e.literal;
+      $('#pvt-output').textContent=e.display+"\n<class '"+e.type+"'>";
+      $('#pvt-title').textContent='Tipo: '+e.type;$('#pvt-detail').textContent=e.detail;
+    }
+    select.addEventListener('change',renderPythonType);
+    $('#pvt-reset').addEventListener('click',()=>{select.value='integer';renderPythonType();select.focus();});
+    renderPythonType();
+  }
+  // Trace fixed Python assignments, retaining the difference between initial and current state.
+  const pythonVariables=$('#sim-python-variables');
+  if(pythonVariables){
+    const order=$('#pv-order'),next=$('#pv-next');
+    const initial={code:'ejemplares = 8',target:'ejemplares',value:8,label:'Asignación inicial',detail:'El nombre ejemplares queda asociado al entero 8.'};
+    const save={code:'cantidad_inicial = ejemplares',target:'inicial',copy:true,label:'Conservar un estado'};
+    const returned={code:'ejemplares = ejemplares + 2',target:'ejemplares',delta:2,label:'Registrar devolución'};
+    const loaned={code:'ejemplares = ejemplares - 3',target:'ejemplares',delta:-3,label:'Registrar préstamo'};
+    const showInitial={code:'print(cantidad_inicial)',read:'inicial',label:'Mostrar la cantidad inicial'};
+    const showCurrent={code:'print(ejemplares)',read:'ejemplares',label:'Mostrar la cantidad actual'};
+    let step=0;
+    function renderPythonVariables(){
+      const actions=order.value==='before'?[initial,save,returned,loaned,showInitial,showCurrent]:[initial,returned,loaned,save,showInitial,showCurrent];
+      let values={ejemplares:null,inicial:null},output=[],detail='Todavía no se han asignado valores.',label='Preparado para ejecutar';
+      actions.forEach((action,i)=>{
+        const line=$('#pv-line-'+(i+1));
+        $('code',line).textContent=action.code;
+        line.classList.toggle('current',i+1===step);
+        if(i+1===step)line.setAttribute('aria-current','step');else line.removeAttribute('aria-current');
+        if(i>=step)return;
+        label='Línea '+(i+1)+' · '+action.label;
+        if(action.copy){
+          values.inicial=values.ejemplares;
+          detail='cantidad_inicial recibe el valor actual de ejemplares: '+values.inicial+'. '+(order.value==='before'?'Conserva el estado de partida.':'Ya se realizaron los movimientos; no conserva el estado de partida.');
+        }else if(action.delta!==undefined){
+          const previous=values.ejemplares;
+          values.ejemplares=previous+action.delta;
+          detail='Se evalúa '+previous+(action.delta>0?' + ':' - ')+Math.abs(action.delta)+' = '+values.ejemplares+'. Después se asigna ese resultado a ejemplares.';
+        }else if(action.read){
+          output.push(String(values[action.read]));
+          detail='Se muestra '+values[action.read]+' sin modificar las variables.';
+        }else{
+          values[action.target]=action.value;detail=action.detail;
+        }
+      });
+      for(const name of ['ejemplares','inicial']){
+        const value=values[name];
+        $('#pv-'+name).textContent=value===null?'—':String(value);
+        $('#pv-'+name+'-state').textContent=value===null?'Sin asignar':'Tipo: int';
+        $('#pv-'+name+'-cell').classList.toggle('got-value',value!==null);
+      }
+      const terminal=$('#pv-output');
+      terminal.replaceChildren();
+      if(output.length)terminal.textContent=output.join('\n');
+      else{const placeholder=document.createElement('span');placeholder.className='terminal-placeholder';placeholder.textContent='Todavía no hay mensajes.';terminal.append(placeholder);}
+      const finished=step===actions.length;
+      if(finished){
+        label='Ejecución finalizada · '+(order.value==='before'?'Resultado correcto':'Error lógico');
+        detail+=' '+(order.value==='before'?'Se conservaron los 8 ejemplares iniciales y el estado final es 7.':'La cantidad inicial debía ser 8, pero se guardó 7 después de los movimientos.');
+      }
+      $('#pv-title').textContent=label;$('#pv-detail').textContent=detail;
+      $('#pv-status').classList.toggle('good',finished&&order.value==='before');
+      $('#pv-status').classList.toggle('bad',finished&&order.value==='after');
+      next.disabled=finished;next.textContent=finished?'Ejecución finalizada':'Siguiente paso';
+    }
+    next.addEventListener('click',()=>{if(step<6){step++;renderPythonVariables();}});
+    order.addEventListener('change',()=>{step=0;renderPythonVariables();});
+    $('#pv-reset').addEventListener('click',()=>{step=0;renderPythonVariables();next.focus();});
+    renderPythonVariables();
+  }
   navigate();
 })();

@@ -5,8 +5,8 @@
 <meta name="description" content="Manual abierto de fundamentos de programación: pensamiento lógico, PSeInt y Python.">
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
-<link rel="stylesheet" href="assets/styles.css?v=10ec35e4aa2f">
-<script src="assets/app.js?v=f7da1944ae61" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=ad7c6f1c896a">
+<script src="assets/app.js?v=b2dbd16b89fb" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -54,6 +54,7 @@
       <a href="#capitulo-23" class="nav-chapter"><span>23</span> Introducción a Python</a>
       <a href="#capitulo-24" class="nav-chapter"><span>24</span> Instalación, entorno de desarrollo y ejecución de programas</a>
       <a href="#capitulo-25" class="nav-chapter"><span>25</span> Sintaxis, indentación, comentarios y convenciones</a>
+      <a href="#capitulo-26" class="nav-chapter"><span>26</span> Variables, asignación y tipos de datos</a>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
   </aside>
@@ -96,6 +97,7 @@
       <a class="chapter-card" href="#capitulo-23"><div class="chapter-number">23</div><div><h3>Introducción a Python</h3><p>El lenguaje, ejecución de programas, primeras instrucciones y transferencia de la lógica aprendida en PSeInt.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-24"><div class="chapter-number">24</div><div><h3>Instalación, entorno de desarrollo y ejecución de programas</h3><p>Preparación del entorno, creación de archivos, uso de la terminal y ejecución de programas.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-25"><div class="chapter-number">25</div><div><h3>Sintaxis, indentación, comentarios y convenciones</h3><p>Reglas de escritura, organización de bloques, lectura de código y buenas prácticas iniciales.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-26"><div class="chapter-number">26</div><div><h3>Variables, asignación y tipos de datos</h3><p>Representación de información, tipos básicos, tipado dinámico y seguimiento de cambios de estado.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -3943,7 +3945,294 @@ print("Fin del registro")</code></pre></div></div>
 <p>En el próximo capítulo aprenderemos a almacenar información en variables, a asignar valores y a distinguir los tipos de datos que utilizaremos en nuestros programas.</p>
 
 <section class="summary" aria-labelledby="c25-resumen"><h2 id="c25-resumen">Síntesis del capítulo</h2><ul><li>La sintaxis establece las reglas con las que se construyen las instrucciones de Python.</li><li>Python distingue mayúsculas y minúsculas; las comillas y los paréntesis deben utilizarse correctamente.</li><li>La indentación inicial determina la pertenencia de las instrucciones a un bloque.</li><li>Utilizaremos cuatro espacios por nivel y mantendremos una agrupación coherente.</li><li>Una indentación sintácticamente válida puede modificar el comportamiento y provocar un error lógico.</li><li>Los comentarios comienzan con <code>#</code> fuera de una cadena de texto; explican el código sin ejecutarse como instrucciones.</li><li>Las convenciones de estilo favorecen la comprensión y el mantenimiento de los programas.</li><li>Leer los mensajes de error y comprobar los resultados ayuda a localizar la causa de una dificultad antes de corregirla.</li></ul></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-24">← Capítulo 24 · Instalación, entorno y ejecución</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-24">← Capítulo 24 · Instalación, entorno y ejecución</a><a href="#capitulo-26">Capítulo 26 · Variables, asignación y tipos de datos →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-26" data-view="capitulo-26" aria-labelledby="titulo-26">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 26</p><h1 id="titulo-26">Variables, asignación y tipos de datos</h1><p class="intro">Representar la información de un problema mediante variables, comprender cómo evolucionan sus valores durante la ejecución y elegir tipos de datos adecuados en Python.</p></header>
+
+<h2 id="c26-1">26.1. Representar los datos de un problema</h2>
+<p>Hasta ahora hemos utilizado Python para ejecutar instrucciones sencillas. Para resolver problemas necesitamos, además, conservar información que podremos consultar, modificar o utilizar en otras instrucciones.</p>
+<p>Una <strong>variable</strong> es un nombre que nos permite acceder a un valor durante la ejecución de un programa. Ese valor puede representar una cantidad, una temperatura, el nombre de una persona o el estado de un proceso. El nombre nos ayuda a identificar qué representa la información; el valor corresponde al dato concreto que tenemos en un momento determinado.</p>
+<p>Imaginemos que una biblioteca debe gestionar la disponibilidad de sus materiales. Antes de escribir código, podemos identificar qué información necesitamos representar:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Información</th><th scope="col">Nombre propuesto</th><th scope="col">Valor de ejemplo</th><th scope="col">Naturaleza del dato</th></tr></thead><tbody>
+<tr><td>Título de un libro</td><td><code>titulo</code></td><td>"Introducción a la lógica"</td><td>Texto</td></tr>
+<tr><td>Ejemplares disponibles</td><td><code>ejemplares</code></td><td>8</td><td>Número entero</td></tr>
+<tr><td>Peso de un ejemplar en kilogramos</td><td><code>peso_kg</code></td><td>0.75</td><td>Número con parte decimal</td></tr>
+<tr><td>Si el préstamo está habilitado</td><td><code>prestamo_habilitado</code></td><td>True</td><td>Valor lógico</td></tr>
+</tbody></table></div>
+<p>Esta selección no depende de que utilicemos Python, PSeInt u otro lenguaje. Surge del análisis del problema. El lenguaje nos proporciona los mecanismos para representar esos datos y trabajar con ellos.</p>
+<div class="callout"><strong>Primero identifica qué necesitas recordar y para qué.</strong> Una variable no es solo un nombre escrito en el código: representa información que interviene en la solución de un problema.</div>
+
+<h2 id="c26-2">26.2. Crear variables y asignar valores</h2>
+<p>En PSeInt distinguíamos la declaración de una variable de la asignación de un valor. En Python, para los programas que estamos construyendo, no tenemos que declarar previamente el tipo de cada variable. Podemos utilizar una asignación sencilla para asociar un nombre a un valor.</p>
+<div class="contrast"><div><h4>En PSeInt</h4><pre><code class="language-pseint">Proceso Ejemplares
+    Definir ejemplares Como Entero;
+    ejemplares &lt;- 8;
+    Escribir ejemplares;
+FinProceso</code></pre></div><div><h4>En Python</h4><pre><code class="language-python">ejemplares = 8
+print(ejemplares)</code></pre></div></div>
+<p>Ambos programas muestran el número 8. En Python empleamos <code>=</code> como símbolo de asignación, en lugar de <code>&lt;-</code>. Observemos los tres componentes de la primera instrucción:</p>
+<div class="syntax-anatomy" aria-label="Componentes de la asignación"><div><code>ejemplares</code><strong>Nombre</strong><span>Identifica la información.</span></div><div><code>=</code><strong>Asignación</strong><span>Asocia el nombre con el resultado de la derecha.</span></div><div><code>8</code><strong>Valor</strong><span>Dato entero que se asigna.</span></div></div>
+<p>Leemos <code>ejemplares = 8</code> como «asignar el valor 8 a la variable ejemplares» o «ejemplares recibe 8». No estamos formulando una pregunta sobre igualdad. Python utiliza <code>==</code> para comparar valores; estudiaremos esa operación en el capítulo de operadores relacionales.</p>
+<p>Por ahora podemos imaginar una variable como una etiqueta que nos permite consultar un dato. Más precisamente, Python asocia nombres a objetos que representan valores y tienen un tipo. No necesitamos conocer todavía la organización física de la memoria. Usaremos el modelo de seguimiento de nombres y valores porque resulta suficiente para razonar sobre nuestros programas con datos sencillos.</p>
+<h3>Asignar no significa mostrar</h3>
+<pre><code class="language-python">ejemplares = 8
+titulo = "Introducción a la lógica"</code></pre>
+<p>Al ejecutar estas instrucciones como un archivo, no se muestra información en la pantalla. Los nombres quedan asociados a sus valores. Si deseamos conocerlos, debemos solicitar una salida mediante <code>print()</code>:</p>
+<pre><code class="language-python">ejemplares = 8
+titulo = "Introducción a la lógica"
+
+print(ejemplares)
+print(titulo)</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">8
+Introducción a la lógica</div></div>
+<h3>El valor tiene que estar disponible cuando se necesita</h3>
+<div class="contrast"><div class="good"><h4>Asignación antes de consultar</h4><pre><code class="language-python">cantidad = 5
+print(cantidad)</code></pre><p>Muestra 5.</p></div><div class="bad"><h4>Consulta antes de asignar</h4><pre><code class="language-python">print(cantidad)
+cantidad = 5</code></pre><p>En un archivo independiente, se produce un <code>NameError</code> en la primera línea.</p></div></div>
+<p>Python ejecuta las instrucciones de estos ejemplos en orden. No busca una asignación posterior para resolver automáticamente un nombre todavía inexistente. Al seguir un programa, debemos considerar el estado de las variables justo en el momento en que cada instrucción se ejecuta.</p>
+
+<h2 id="c26-3">26.3. Identificadores y nombres significativos</h2>
+<p>Los nombres de variables son <strong>identificadores</strong>. Para nuestros programas utilizaremos letras, números y guiones bajos (<code>_</code>), sin comenzar con un número, sin espacios ni signos especiales distintos del guion bajo. Python también permite muchas letras de otros alfabetos y caracteres Unicode; como convención del manual, preferiremos nombres sin tildes ni caracteres especiales para mantener una escritura uniforme.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Identificador</th><th scope="col">¿Válido en Python?</th><th scope="col">Observación</th></tr></thead><tbody>
+<tr><td><code>cantidad</code></td><td>Sí</td><td>Nombre sencillo y descriptivo.</td></tr>
+<tr><td><code>cantidad_total</code></td><td>Sí</td><td>Dos palabras separadas por guion bajo.</td></tr>
+<tr><td><code>producto2</code></td><td>Sí</td><td>Puede contener números después de una letra.</td></tr>
+<tr><td><code>_temporal</code></td><td>Sí</td><td>Puede comenzar con guion bajo, aunque no es necesario en nuestros primeros programas.</td></tr>
+<tr><td><code>2producto</code></td><td>No</td><td>No puede comenzar por un dígito.</td></tr>
+<tr><td><code>precio final</code></td><td>No</td><td>Contiene un espacio.</td></tr>
+<tr><td><code>precio-final</code></td><td>No</td><td>El guion medio se interpreta como signo de resta, no como parte del identificador.</td></tr>
+<tr><td><code>if</code>, <code>True</code></td><td>No</td><td>Son palabras reservadas del lenguaje.</td></tr>
+<tr><td><code>print</code>, <code>type</code></td><td>Sí, pero desaconsejados</td><td>Son nombres de funciones incorporadas. Asignarles un valor ocultaría su significado habitual.</td></tr>
+</tbody></table></div>
+<p>Python distingue entre mayúsculas y minúsculas. Los nombres <code>cantidad</code> y <code>Cantidad</code> son diferentes; no conviene alternarlos para representar el mismo dato. Utilizaremos la convención <em>snake_case</em>: palabras en minúsculas unidas mediante guiones bajos, como <code>cantidad_disponible</code>.</p>
+<div class="contrast"><div><h4>Nombres válidos, pero poco claros</h4><pre><code class="language-python">a = 8
+b = 3
+c = a - b</code></pre></div><div class="good"><h4>Nombres relacionados con el problema</h4><pre><code class="language-python">ejemplares = 8
+prestados = 3
+disponibles = ejemplares - prestados</code></pre></div></div>
+<p>Ambos fragmentos calculan 5, pero en el segundo podemos reconocer la finalidad de cada dato sin depender de comentarios adicionales. Elegir un buen nombre obliga a pensar qué representa cada variable.</p>
+
+<h2 id="c26-4">26.4. Tipos de datos básicos</h2>
+<p>El <strong>tipo de un dato</strong> determina cómo se interpreta un valor y qué operaciones podemos realizar con él. Python dispone de diversos tipos; comenzaremos con cuatro que nos permiten representar la mayor parte de la información de nuestros primeros programas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Tipo en Python</th><th scope="col">Significado</th><th scope="col">Ejemplos de valores</th><th scope="col">Usos</th></tr></thead><tbody>
+<tr><td><code>int</code></td><td>Número entero.</td><td><code>15</code>, <code>0</code>, <code>-4</code></td><td>Cantidades, unidades completas, contadores.</td></tr>
+<tr><td><code>float</code></td><td>Número de punto flotante, que puede representar valores con parte decimal.</td><td><code>1.75</code>, <code>-0.5</code>, <code>10.0</code></td><td>Mediciones, promedios, distancias.</td></tr>
+<tr><td><code>str</code></td><td>Cadena de texto.</td><td><code>"Hola"</code>, <code>"A"</code>, <code>"0012"</code>, <code>""</code></td><td>Nombres, mensajes, códigos e identificadores.</td></tr>
+<tr><td><code>bool</code></td><td>Valor lógico o booleano.</td><td><code>True</code>, <code>False</code></td><td>Estados, condiciones, indicadores.</td></tr>
+</tbody></table></div>
+<h3>Números enteros y números con parte decimal</h3>
+<pre><code class="language-python">ejemplares = 8
+temperatura = -2.5
+peso_kg = 0.75</code></pre>
+<p>El tipo <code>int</code> representa enteros positivos, negativos o cero. El tipo <code>float</code> permite trabajar con valores de punto flotante: en Python escribimos el separador decimal con un punto, no con una coma. <code>8.0</code> pertenece al tipo <code>float</code>, aunque represente numéricamente el mismo valor que el entero 8.</p>
+<p>Los números de punto flotante representan muchas fracciones decimales de manera aproximada. Esta particularidad puede provocar pequeñas diferencias al calcular; la retomaremos cuando estudiemos las operaciones aritméticas. Por ahora utilizaremos valores sencillos.</p>
+<h3>Cadenas de texto</h3>
+<pre><code class="language-python">nombre = "Camila"
+codigo = "0012"
+categoria = "A"
+observacion = ""</code></pre>
+<p>Python representa el texto con <code>str</code>. Puede tener varios caracteres, uno solo o ninguno (cadena vacía). A diferencia de algunos lenguajes, no necesitamos un tipo separado para almacenar un carácter individual. Los números escritos entre comillas también son texto. Por ejemplo, <code>"0012"</code> conserva los ceros iniciales de un código, que podrían perderse si lo tratáramos como cantidad numérica.</p>
+<h3>Valores booleanos</h3>
+<pre><code class="language-python">prestamo_habilitado = True
+devuelto = False</code></pre>
+<p>El tipo <code>bool</code> representa dos estados lógicos: verdadero (<code>True</code>) y falso (<code>False</code>). Los escribimos con la primera letra en mayúscula y sin comillas. <code>"False"</code> es un texto, no el valor lógico falso. Más adelante, los booleanos nos permitirán representar el resultado de condiciones y controlar las decisiones de nuestros programas.</p>
+<h3>Correspondencia con PSeInt</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">PSeInt</th><th scope="col">Python</th><th scope="col">Ejemplo de asignación en Python</th></tr></thead><tbody>
+<tr><td>Entero</td><td><code>int</code></td><td><code>cantidad = 8</code></td></tr><tr><td>Real</td><td><code>float</code></td><td><code>altura = 1.75</code></td></tr><tr><td>Carácter / Cadena</td><td><code>str</code></td><td><code>nombre = "Camila"</code></td></tr><tr><td>Lógico</td><td><code>bool</code></td><td><code>activo = True</code></td></tr>
+</tbody></table></div>
+<p>Esta tabla relaciona los tipos por su finalidad en nuestros ejemplos; no significa que tengan necesariamente la misma implementación interna en ambos lenguajes.</p>
+
+<h2 id="c26-5">26.5. Conocer el tipo de un valor y comprender el tipado dinámico</h2>
+<p>Python incorpora la función <code>type()</code>, que nos permite consultar el tipo de un valor. Utilizaremos <code>print(type(...))</code> para verlo en pantalla. Por ahora solo necesitamos comprender su efecto; estudiaremos las funciones formalmente en capítulos posteriores.</p>
+<pre><code class="language-python">cantidad = 8
+peso = 8.0
+codigo = "8"
+habilitado = True
+
+print(type(cantidad))
+print(type(peso))
+print(type(codigo))
+print(type(habilitado))</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">&lt;class 'int'&gt;
+&lt;class 'float'&gt;
+&lt;class 'str'&gt;
+&lt;class 'bool'&gt;</div><p>La palabra <code>class</code> forma parte de la representación que Python muestra del tipo. No necesitamos estudiar clases para utilizar esta función.</p></div>
+<p>Python tiene <strong>tipado dinámico</strong>: un nombre puede asociarse a un valor de cierto tipo y, posteriormente, a otro de un tipo diferente. El tipo pertenece al valor (objeto) al que se refiere el nombre, no a una declaración fija de la variable.</p>
+<pre><code class="language-python">dato = 12
+print(type(dato))
+
+dato = "12"
+print(type(dato))</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">&lt;class 'int'&gt;
+&lt;class 'str'&gt;</div></div>
+<p>La segunda asignación no convierte automáticamente el entero en una cadena: asocia el nombre <code>dato</code> con otro valor, ahora de tipo <code>str</code>. En muchos problemas conviene mantener el mismo significado y tipo de dato de una variable durante su ejecución, aunque Python permita modificarlo.</p>
+<div class="callout"><strong>Tipado dinámico no significa ausencia de tipos.</strong> Python distingue textos de números y no transforma automáticamente todos los valores para que cualquier operación sea posible. Elegir y conservar tipos coherentes sigue siendo responsabilidad de quien programa.</div>
+
+<section class="simulator" id="sim-python-types" aria-labelledby="python-types-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-types-title">Explorador de valores y tipos</h3>
+<p>Selecciona un valor para asignarlo a <code>dato</code>. Compara el código, lo que mostraría <code>print(dato)</code> y el tipo que Python identificaría con <code>type(dato)</code>. En especial, observa los pares 12 y "12", True y "True", y el valor decimal 12.0.</p>
+<div class="test-select"><label for="pvt-literal">Valor escrito en el código</label><select id="pvt-literal"><option value="integer">12</option><option value="decimal">12.0</option><option value="text">"12"</option><option value="zero_code">"0012"</option><option value="true">True</option><option value="true_text">"True"</option><option value="false">False</option><option value="empty">"" (cadena vacía)</option></select></div>
+<div class="trace-grid"><div><p class="label">Código</p><div class="trace-code"><div class="trace-line"><span class="line-num">1</span><code id="pvt-code">dato = 12</code></div><div class="trace-line"><span class="line-num">2</span><code>print(dato)</code></div><div class="trace-line"><span class="line-num">3</span><code>print(type(dato))</code></div></div></div><div><p class="label">Salida esperada</p><div class="terminal-output trace-output" id="pvt-output" aria-live="polite">12
+&lt;class 'int'&gt;</div></div></div>
+<div class="status" role="status"><strong id="pvt-title">Tipo: int</strong><br><span id="pvt-detail">El valor 12 es un número entero.</span></div>
+<button type="button" class="reset-button" id="pvt-reset">Restablecer ejemplo</button>
+<p class="hint">Esta demostración simula en JavaScript las salidas de los valores predefinidos. No ejecuta código Python en el navegador. Las comillas delimitan el texto en el código, pero normalmente no aparecen al mostrarlo con print().</p>
+</section>
+
+<h2 id="c26-6">26.6. Elegir un tipo según el significado del dato</h2>
+<p>No debemos elegir un tipo basándonos únicamente en los caracteres que vemos. Debemos preguntarnos qué representa el dato y qué necesitamos hacer con él.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Dato</th><th scope="col">Tipo apropiado para el ejemplo</th><th scope="col">Razón</th></tr></thead><tbody>
+<tr><td>Cantidad de libros prestados</td><td><code>int</code></td><td>Contaremos unidades completas.</td></tr>
+<tr><td>Distancia medida en kilómetros</td><td><code>float</code></td><td>Puede contener una parte decimal.</td></tr>
+<tr><td>Código de inventario "0012"</td><td><code>str</code></td><td>Es un identificador y debe conservar sus ceros iniciales.</td></tr>
+<tr><td>Número telefónico de contacto</td><td><code>str</code></td><td>Identifica un contacto; puede incluir un prefijo y no se utiliza para sumar teléfonos.</td></tr>
+<tr><td>Material prestado o no prestado</td><td><code>bool</code></td><td>Representa un estado de dos posibilidades.</td></tr>
+</tbody></table></div>
+<h3>El aspecto de la salida no basta</h3>
+<pre><code class="language-python">cantidad = 12
+codigo = "12"
+
+print(cantidad)
+print(codigo)
+
+print(type(cantidad))
+print(type(codigo))</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">12
+12
+&lt;class 'int'&gt;
+&lt;class 'str'&gt;</div></div>
+<p>Las primeras dos líneas se ven iguales, pero una representa un entero y la otra una cadena. Esta diferencia es importante porque las operaciones dependen del tipo de dato: por ejemplo, la suma de dos números no tiene el mismo significado que la unión de dos cadenas.</p>
+<div class="contrast"><div><h4>Operación con números</h4><pre><code class="language-python">print(12 + 3)</code></pre><div class="terminal-output">15</div></div><div><h4>Operación con texto</h4><pre><code class="language-python">print("12" + "3")</code></pre><div class="terminal-output">123</div></div></div>
+<p>En el segundo caso, <code>+</code> une los textos. En cambio, <code>print("12" + 3)</code> genera un <code>TypeError</code> porque no podemos sumar directamente una cadena y un entero de esa forma. Veremos cómo convertir datos en el siguiente capítulo.</p>
+<p>También debemos distinguir el tipo de la <strong>validez del dato para el problema</strong>. El número entero -5 tiene un tipo adecuado para representar cantidades enteras, pero no es válido como cantidad de ejemplares disponibles. Python puede almacenar ese valor sin conocer las reglas de nuestra biblioteca. La validación de esas reglas será parte de nuestra solución.</p>
+
+<h2 id="c26-7">26.7. Actualizar el valor de una variable</h2>
+<p>Una misma variable puede cambiar a lo largo de un programa. Si inicialmente hay 8 ejemplares disponibles y se prestan 3, el estado de la cantidad disponible debe actualizarse.</p>
+<pre><code class="language-python">ejemplares = 8
+print(ejemplares)
+
+ejemplares = 5
+print(ejemplares)</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">8
+5</div></div>
+<p>La segunda asignación hace que <code>ejemplares</code> se refiera al nuevo valor 5. Si necesitamos calcular ese resultado a partir del valor anterior, podemos escribir la actualización de la siguiente forma:</p>
+<pre><code class="language-python">ejemplares = 8
+ejemplares = ejemplares - 3
+print(ejemplares)</code></pre>
+<div class="syntax-anatomy" aria-label="Etapas de una actualización"><div><code>ejemplares - 3</code><strong>Evaluar</strong><span>Consultar el valor anterior (8) y restar 3.</span></div><div><code>5</code><strong>Obtener</strong><span>Resultado del cálculo.</span></div><div><code>ejemplares = 5</code><strong>Asignar</strong><span>El nombre queda asociado al nuevo valor.</span></div></div>
+<p>Python evalúa la expresión situada a la derecha del símbolo <code>=</code> antes de asociar el resultado al nombre de la izquierda. No debemos leer <code>ejemplares = ejemplares - 3</code> como una igualdad matemática. Se trata de una instrucción que transforma el estado de la variable.</p>
+<h3>La posición de una instrucción importa</h3>
+<p>Supongamos que necesitamos mostrar la cantidad que teníamos al inicio y la que queda después de un préstamo. Si utilizamos una sola variable y la actualizamos, ya no podremos consultar el valor anterior mediante ese mismo nombre.</p>
+<div class="contrast"><div class="bad"><h4>No conserva la cantidad inicial</h4><pre><code class="language-python">ejemplares = 8
+ejemplares = ejemplares - 3
+
+print("Inicial:", ejemplares)
+print("Actual:", ejemplares)</code></pre><div class="terminal-output">Inicial: 5
+Actual: 5</div></div><div class="good"><h4>Conserva ambos estados</h4><pre><code class="language-python">ejemplares = 8
+cantidad_inicial = ejemplares
+ejemplares = ejemplares - 3
+
+print("Inicial:", cantidad_inicial)
+print("Actual:", ejemplares)</code></pre><div class="terminal-output">Inicial: 8
+Actual: 5</div></div></div>
+<p>En estos ejemplos, utilizamos la forma sencilla de <code>print()</code> con un texto y una variable separados por coma para mostrar ambos datos en una misma línea. La estudiaremos con más detalle en el siguiente capítulo.</p>
+<p>Al ejecutar <code>cantidad_inicial = ejemplares</code>, ambos nombres hacen referencia al mismo valor entero 8. Reasignar posteriormente <code>ejemplares</code> a 5 no modifica <code>cantidad_inicial</code>. Con los números, textos y booleanos de este capítulo, podemos razonar como si conserváramos el valor anterior. Cuando estudiemos estructuras modificables, como listas, examinaremos por qué asignar un nombre a otro no siempre implica crear una copia independiente de los datos.</p>
+
+<h2 id="c26-8">26.8. Seguir las variables paso a paso</h2>
+<p>La prueba de escritorio que utilizamos en PSeInt sigue siendo una de nuestras principales estrategias. Consiste en recorrer mentalmente las instrucciones y registrar los valores que resultan de cada una, sin necesitar ejecutar el programa para saber qué debería ocurrir.</p>
+<p>La biblioteca dispone inicialmente de 8 ejemplares. Recibe una devolución de 2 ejemplares y después realiza un préstamo de 3. Necesita conservar la cantidad inicial y mostrar la cantidad final.</p>
+<pre><code class="language-python">ejemplares = 8
+cantidad_inicial = ejemplares
+ejemplares = ejemplares + 2
+ejemplares = ejemplares - 3
+print(cantidad_inicial)
+print(ejemplares)</code></pre>
+<p>Antes de ejecutar, determinamos los estados que deberían observarse. El símbolo — indica que el nombre todavía no recibió una asignación.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Línea e instrucción</th><th scope="col">ejemplares</th><th scope="col">cantidad_inicial</th><th scope="col">Salida acumulada</th></tr></thead><tbody>
+<tr><td>1. <code>ejemplares = 8</code></td><td>8</td><td>—</td><td>—</td></tr>
+<tr><td>2. <code>cantidad_inicial = ejemplares</code></td><td>8</td><td>8</td><td>—</td></tr>
+<tr><td>3. <code>ejemplares = ejemplares + 2</code></td><td>10</td><td>8</td><td>—</td></tr>
+<tr><td>4. <code>ejemplares = ejemplares - 3</code></td><td>7</td><td>8</td><td>—</td></tr>
+<tr><td>5. <code>print(cantidad_inicial)</code></td><td>7</td><td>8</td><td>8</td></tr>
+<tr><td>6. <code>print(ejemplares)</code></td><td>7</td><td>8</td><td>8<br>7</td></tr>
+</tbody></table></div>
+<p>Observa que las instrucciones de salida no modifican los valores. El resultado depende de cuándo se efectuó la asignación de <code>cantidad_inicial</code>, no de cuándo se muestra.</p>
+<section class="simulator" id="sim-python-variables" aria-labelledby="python-variables-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-variables-title">Seguimiento de asignaciones y cambios de estado</h3>
+<p>Avanza una línea a la vez. Antes de pulsar «Siguiente paso», anticipa los valores que tendrán las variables y la salida del programa. Compara la solución original con la versión en que se conserva la cantidad inicial demasiado tarde.</p>
+<div class="test-select"><label for="pv-order">Momento en que se guarda la cantidad inicial</label><select id="pv-order"><option value="before">Antes de los movimientos (correcto)</option><option value="after">Después de los movimientos</option></select></div>
+<div class="trace-grid variable-trace"><div><p class="label">Código Python</p><div class="trace-code" aria-label="Líneas del programa">
+<div class="trace-line" id="pv-line-1"><span class="line-num">1</span><code>ejemplares = 8</code></div>
+<div class="trace-line" id="pv-line-2"><span class="line-num">2</span><code>cantidad_inicial = ejemplares</code></div>
+<div class="trace-line" id="pv-line-3"><span class="line-num">3</span><code>ejemplares = ejemplares + 2</code></div>
+<div class="trace-line" id="pv-line-4"><span class="line-num">4</span><code>ejemplares = ejemplares - 3</code></div>
+<div class="trace-line" id="pv-line-5"><span class="line-num">5</span><code>print(cantidad_inicial)</code></div>
+<div class="trace-line" id="pv-line-6"><span class="line-num">6</span><code>print(ejemplares)</code></div>
+</div></div><div><p class="label">Estado de las variables</p><div class="memory-grid trace-memory memory-pair">
+<div class="memory-cell" id="pv-ejemplares-cell"><span class="memory-label">ejemplares</span><span class="memory-value" id="pv-ejemplares">—</span><span class="memory-caption" id="pv-ejemplares-state">Sin asignar</span></div>
+<div class="memory-cell" id="pv-inicial-cell"><span class="memory-label">cantidad_inicial</span><span class="memory-value" id="pv-inicial">—</span><span class="memory-caption" id="pv-inicial-state">Sin asignar</span></div>
+</div><p class="label">Salida del programa</p><div class="terminal-output trace-output variable-output" id="pv-output" aria-live="polite"><span class="terminal-placeholder">Todavía no hay mensajes.</span></div></div></div>
+<div class="status" id="pv-status" role="status"><strong id="pv-title">Preparado para ejecutar</strong><br><span id="pv-detail">Todavía no se han asignado valores.</span></div>
+<div class="trace-controls"><button type="button" class="primary-button trace-button" id="pv-next">Siguiente paso</button><button type="button" class="reset-button" id="pv-reset">Reiniciar</button></div>
+<p class="hint">Cambiar el orden reinicia el seguimiento. La representación simula ambos programas en JavaScript y muestra los valores asociados a los nombres; no ejecuta Python ni representa físicamente la memoria.</p></section>
+<p>La segunda versión también puede ejecutarse sin errores de sintaxis. Sin embargo, guarda 7 en <code>cantidad_inicial</code>, incumpliendo el propósito de esa variable. Este es un <strong>error lógico</strong>: el resultado no coincide con lo que exige el problema. Una prueba de escritorio nos permite localizar la instrucción cuyo orden genera la diferencia.</p>
+
+<h2 id="c26-9">26.9. Valores fijos e inicialización</h2>
+<p>En algunos problemas existen datos que no deberían cambiar mientras se ejecuta el programa, como la cantidad de minutos que componen una hora. Podemos representarlos con nombres descriptivos en mayúsculas, una convención habitual para identificar constantes.</p>
+<pre><code class="language-python">MINUTOS_POR_HORA = 60
+horas = 2
+minutos = horas * MINUTOS_POR_HORA
+
+print(minutos)</code></pre>
+<p>La salida es 120. Al usar <code>MINUTOS_POR_HORA</code> resulta más claro qué significa el número 60 en el cálculo. Python no impide automáticamente reasignar ese nombre: las mayúsculas expresan la intención de mantenerlo fijo.</p>
+<p><strong>Inicializar una variable</strong> significa darle su valor de partida. Ese valor debe tener sentido para el problema. Si estamos comenzando a contabilizar los préstamos realizados durante el día, es razonable partir de cero; si estamos trabajando con el inventario que ya existe, debemos partir de la cantidad real de ejemplares en ese momento.</p>
+<pre><code class="language-python">prestamos_realizados = 0
+ejemplares = 8</code></pre>
+<p>El valor 0 es un entero válido y representa una cantidad conocida. No es lo mismo que un nombre que todavía no tiene asignación. Tampoco es equivalente a una cadena vacía (<code>""</code>) o a <code>False</code>, que representan datos de tipos y significados distintos.</p>
+
+<h2 id="c26-10">26.10. Diseñar una solución a partir de los datos</h2>
+<p>Consideremos el siguiente problema: un centro de materiales quiere mostrar el estado de un tipo de artículo. Tiene 14 unidades, entrega 4 y registra posteriormente la devolución de 2. Cada artículo se identifica con un código de cuatro caracteres, y su préstamo está habilitado.</p>
+<h3>Comprender y organizar</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Etapa</th><th scope="col">Decisión</th></tr></thead><tbody><tr><td>Datos</td><td>Identificar el material, cantidad inicial, unidades entregadas y devueltas, y estado de habilitación.</td></tr><tr><td>Tipos</td><td>Texto para el código; enteros para cantidades; booleano para habilitación.</td></tr><tr><td>Proceso</td><td>Conservar la cantidad inicial y actualizar la cantidad disponible según cada movimiento.</td></tr><tr><td>Salida</td><td>Mostrar el código, el estado y ambas cantidades con mensajes claros.</td></tr></tbody></table></div>
+<h3>Implementar</h3>
+<pre><code class="language-python">codigo = "0047"
+prestamo_habilitado = True
+cantidad_inicial = 14
+cantidad_entregada = 4
+cantidad_devuelta = 2
+
+disponibles = cantidad_inicial
+disponibles = disponibles - cantidad_entregada
+disponibles = disponibles + cantidad_devuelta
+
+print("Código:", codigo)
+print("Préstamo habilitado:", prestamo_habilitado)
+print("Cantidad inicial:", cantidad_inicial)
+print("Cantidad disponible:", disponibles)</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">Código: 0047
+Préstamo habilitado: True
+Cantidad inicial: 14
+Cantidad disponible: 12</div></div>
+<h3>Comprobar el resultado</h3>
+<p>Partimos de 14, restamos 4 y obtenemos 10; agregamos las 2 unidades devueltas y obtenemos 12. El código conserva sus ceros iniciales, el estado se mantiene como valor lógico y la variable que guarda la cantidad inicial sigue siendo 14.</p>
+<p>En este ejemplo los datos están definidos directamente y los movimientos son válidos. Todavía no solicitamos información a una persona ni implementamos reglas para impedir una entrega cuando no hay stock suficiente o cuando el préstamo no está habilitado. Esas funcionalidades requerirán las entradas, condiciones y validaciones que estudiaremos más adelante.</p>
+<div class="callout"><strong>Un programa conserva el estado que construyen sus instrucciones.</strong> Para resolver problemas debemos identificar qué datos cambian, qué información debe mantenerse, en qué orden ocurren los cambios y qué resultados esperamos.</div>
+
+<h2 id="c26-11">26.11. Errores frecuentes al trabajar con variables</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Consecuencia</th><th scope="col">Qué revisar</th></tr></thead><tbody>
+<tr><td>Consultar un nombre antes de asignarle un valor.</td><td><code>NameError</code> si el nombre no existe.</td><td>El orden de las instrucciones y la inicialización.</td></tr>
+<tr><td>Escribir <code>print(cantidad)</code> y <code>print("cantidad")</code> como si fueran equivalentes.</td><td>La primera muestra el valor; la segunda, el texto literal cantidad.</td><td>Si queremos acceder a un dato o mostrar un mensaje.</td></tr>
+<tr><td>Escribir <code>cantidad = "8"</code> y utilizarla como un número en <code>cantidad - 3</code>.</td><td><code>TypeError</code>.</td><td>El tipo requerido por la operación.</td></tr>
+<tr><td>Escribir <code>peso = 1,5</code> pensando en 1.5.</td><td>Python produce una tupla de dos valores, no un <code>float</code>. Las tuplas se estudiarán más adelante.</td><td>Usar punto como separador decimal.</td></tr>
+<tr><td>Escribir <code>activo = "False"</code> para representar un estado lógico.</td><td>Se obtiene una cadena de texto.</td><td>Utilizar <code>False</code> sin comillas.</td></tr>
+<tr><td>Guardar el valor inicial después de actualizarlo.</td><td>Error lógico si se necesitaba el valor anterior.</td><td>Cuándo se debe conservar cada estado.</td></tr>
+<tr><td>Escribir <code>print = 8</code>.</td><td>Oculta la función incorporada <code>print()</code>; una llamada posterior a ese nombre producirá <code>TypeError</code>.</td><td>Evitar nombres de funciones incorporadas para las variables.</td></tr>
+</tbody></table></div>
+<p>Cuando el resultado no sea el esperado, recorre las instrucciones en orden. Pregúntate qué valor tiene cada nombre en ese instante, de qué tipo es, qué acción realiza la instrucción y cuál debería ser el estado posterior. Si el dato o el orden no corresponde al problema, corrige la causa y vuelve a comprobarlo.</p>
+<section class="summary" aria-labelledby="c26-resumen"><h2 id="c26-resumen">Síntesis del capítulo</h2><ul><li>Las variables nos permiten acceder a la información durante la ejecución de un programa.</li><li>En Python, una asignación con <code>=</code> asocia un nombre al resultado de la expresión de la derecha; no exige una declaración previa de tipo.</li><li>Utilizaremos identificadores significativos en <em>snake_case</em> y evitaremos palabras reservadas y nombres de funciones incorporadas.</li><li><code>int</code>, <code>float</code>, <code>str</code> y <code>bool</code> permiten representar enteros, números de punto flotante, textos y estados lógicos.</li><li>El tipado dinámico permite reasignar un nombre a valores de diferentes tipos, pero cada valor sigue teniendo un tipo.</li><li>La elección del tipo depende del significado y uso del dato, no solo de su representación visual.</li><li>Actualizar una variable requiere considerar el valor anterior, la operación y el nuevo estado. Si necesitamos conservar un dato previo, debemos hacerlo en el momento adecuado.</li><li>La prueba de escritorio nos permite anticipar los cambios de estado y detectar errores de tipo, de orden y de lógica.</li></ul></section>
+<p>En el próximo capítulo aprenderemos a solicitar información mediante el teclado, mostrar resultados y convertir los datos cuando debamos utilizarlos de una manera diferente.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-25">← Capítulo 25 · Sintaxis, indentación, comentarios y convenciones</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>
