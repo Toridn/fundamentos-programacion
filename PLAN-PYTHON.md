@@ -1,0 +1,88 @@
+# Plan de continuidad · Parte III: Python
+
+## Propósito del libro
+
+Este manual educativo público en español es un material de estudio autónomo y progresivo, no un programa de una asignatura, institución, evaluación o nivel particular. La lógica de resolución de problemas es el objetivo de aprendizaje; PSeInt y Python son medios para desarrollarla. Python será el lenguaje de implementación central, preparando al estudiante para transferir sus aprendizajes a otros lenguajes.
+
+La Parte I (capítulos 1–4) y la Parte II (capítulos 5–22, PSeInt) ya están publicadas. La siguiente entrega es el **capítulo 23: Introducción a Python**. No se ha creado todavía.
+
+## Ruta acordada para Python
+
+### Bloque 1. Introducción y fundamentos
+23. Introducción a Python.
+24. Instalación, entorno de desarrollo y ejecución de programas.
+25. Sintaxis, indentación, comentarios y convenciones.
+26. Variables, asignación y tipos de datos.
+27. Entrada y salida de información y conversión de datos.
+28. Operadores aritméticos y expresiones.
+29. Operadores relacionales y expresiones booleanas.
+
+### Bloque 2. Estructuras de decisión
+30. Estructuras condicionales simples y dobles (if, else).
+31. Condicionales encadenadas y orden lógico (elif).
+32. Condicionales anidadas.
+33. Operadores lógicos y condiciones compuestas (and, or, not).
+
+### Bloque 3. Estructuras repetitivas e integración lógica
+34. Estructura repetitiva for y uso de range().
+35. Estructura repetitiva while.
+36. Contadores y acumuladores.
+37. Ciclos anidados.
+38. Control del flujo de los ciclos: break y continue.
+39. Manejo de errores y excepciones: try, except, else y finally.
+40. Validación de datos.
+41. Menús repetitivos e integración de estructuras de control.
+
+### Bloque 4. Cadenas de texto y estructuras de datos
+42. Cadenas de texto: índices, recorridos, métodos y manipulación.
+43. Listas: creación, acceso y modificación.
+44. Recorrido, búsqueda y procesamiento de listas.
+45. Tuplas y conjuntos.
+46. Diccionarios.
+47. Estructuras de datos anidadas y combinadas.
+
+### Bloque 5. Funciones y programación modular
+48. Introducción a las funciones.
+49. Parámetros, argumentos y valores de retorno.
+50. Ámbito de las variables.
+51. Descomposición de problemas y programación modular.
+52. Módulos, importaciones y biblioteca estándar.
+
+### Bloque 6. Persistencia, calidad e integración
+53. Lectura y escritura de archivos.
+54. Almacenamiento y recuperación de información con JSON.
+55. Depuración y pruebas de programas en Python.
+56. Buenas prácticas, legibilidad y mantenibilidad del código.
+57. Diseño y desarrollo de una solución integradora.
+
+Los títulos y el orden se han acordado como ruta de aprendizaje. Si al desarrollar un tema surge una mejora sustancial en la secuencia, presentar la propuesta al propietario antes de modificarla. La guía llega a la programación estructurada y modular; POO, bases de datos, interfaces gráficas, desarrollo web, frameworks y programación avanzada quedan fuera de este manual.
+
+## Criterios pedagógicos y editoriales
+
+- Enseñar una lógica transferible: comprensión del enunciado, entradas/procesos/salidas, reglas y restricciones, descomposición, diseño, implementación, seguimiento y pruebas. Python es el medio, no el objetivo exclusivo.
+- Aprovechar conocimientos de PSeInt sin reproducir mecánicamente esa parte. Explicar las diferencias semánticas de Python (por ejemplo, range, indentación, tipado, entrada de texto) cuando corresponda.
+- Priorizar el orden de aprendizaje y no introducir contenidos avanzados como requisitos de ejemplos tempranos. Si se usa una función incorporada indispensable, explicar su efecto sin adelantar su implementación. Las funciones definidas por el usuario y las importaciones se desarrollan formalmente en los capítulos previstos; random o math son ejemplos de módulos, no temas aislados adelantados.
+- Desarrollar teoría clara, explicaciones completas, ejemplos puntuales resueltos para comprender conceptos, tablas de seguimiento y síntesis. Comenzar con print sencillo y añadir recursos de formato cuando el aprendizaje lo justifique.
+- Enfatizar lectura de código, razonamiento de condiciones, evolución de variables, casos límite y casos inválidos. Distinguir validación lógica, validación de tipo y excepciones.
+- No añadir colecciones de ejercicios ni actividades de evaluación dentro del manual: se preparará un anexo de ejercicios y solucionario por separado.
+- No segmentar por niveles del estudiante. Una única ruta progresiva permite avanzar al propio ritmo.
+- Ejemplos independientes de un curso o evaluación concreta. Evitar introducir contenidos solo porque alguna vez fueron enseñados como extras de una clase.
+- Mantener el formato y estilo de los capítulos existentes. Todo recurso interactivo debe estar identificado visiblemente con “Recurso interactivo” antes de la explicación, ofrecer instrucciones claras y ser funcional; explicar si simula la lógica o ejecuta realmente el lenguaje.
+- Conservar la impresión por capítulo (incluido guardar como PDF), navegación, búsqueda, accesibilidad, versión móvil, tema claro/oscuro y copia de código.
+- Se puede estudiar la ejecución real de Python en el navegador para esta parte, sin imponerla si compromete el acceso público, el rendimiento o la sencillez. Si se incorpora una dependencia externa o un entorno de ejecución, evaluar su alcance, rendimiento, seguridad, disponibilidad sin cuenta y compatibilidad antes de elegirlo. No confundir una simulación JavaScript con una ejecución de Python.
+
+## Flujo de trabajo técnico
+
+Repositorio: https://github.com/Toridn/fundamentos-programacion
+Sitio público: https://toridn.github.io/fundamentos-programacion/
+Publicación: GitHub Pages desde main, raíz.
+
+1. Revisar siempre la rama main y el estado actual del repositorio antes de editar; no confiar en una copia local antigua.
+2. Leer README.md y los capítulos anteriores pertinentes para mantener continuidad. Los archivos fuente de los capítulos están en src/, la estructura e índice en template.html, los simuladores en assets/app.js y los estilos en assets/styles.css.
+3. Crear un capítulo por entrega, con numeración continua y enlaces anterior/siguiente. Agregarlo al índice lateral, portada y README; al iniciar el capítulo 23, habilitar la Parte III en la navegación y reemplazar su indicador de preparación. Actualizar el enlace siguiente del capítulo 22.
+4. Generar index.html con python3 build.py, no editarlo manualmente. La compilación versiona los recursos CSS y JS por contenido.
+5. Comprobar la sintaxis de los scripts, identificadores únicos, enlaces internos y referencias de accesibilidad; validar los casos de los simuladores. Para los ejemplos Python, ejecutar pruebas con un intérprete Python cuando sea posible y declarar cualquier limitación.
+6. Publicar los cambios de forma coherente en GitHub (evitar sobrescribir cambios concurrentes). Comprobar la acción de Pages y, cuando sea posible, verificar los recursos del sitio publicado. No declarar una publicación o verificación sin confirmación.
+7. Entregar al propietario un resumen del capítulo, recursos interactivos, enlace directo y propuesta del siguiente capítulo.
+
+Este documento conserva las decisiones acordadas e indica cómo continuar desde cualquier conversación vinculada al proyecto.
