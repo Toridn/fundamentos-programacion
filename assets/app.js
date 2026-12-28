@@ -1597,5 +1597,79 @@
     $('#pv-reset').addEventListener('click',()=>{step=0;renderPythonVariables();next.focus();});
     renderPythonVariables();
   }
+
+  // Fixed Python input example: retain the submitted line as text without trimming.
+  const pythonIO=$('#sim-python-io');
+  if(pythonIO){
+    const form=$('#pio-form'),input=$('#pio-input');
+    const prompts=['Ingrese su nombre: ','Ingrese el código del material: '];
+    let state={stage:0,nombre:null,codigo:null,lines:[prompts[0]]};
+    function renderPythonIO(){
+      const finished=state.stage===2;
+      for(let i=1;i<=4;i++){
+        const line=$('#pio-line-'+i),current=!finished&&i===state.stage+1;
+        line.classList.toggle('current',current);
+        line.classList.toggle('visited',finished||i<=state.stage);
+        if(current)line.setAttribute('aria-current','step');else line.removeAttribute('aria-current');
+      }
+      for(const name of ['nombre','codigo']){
+        const value=state[name],awaiting=(name==='nombre'&&state.stage===0)||(name==='codigo'&&state.stage===1);
+        $('#pio-'+name).textContent=value===null?'—':JSON.stringify(value);
+        $('#pio-'+name+'-state').textContent=value===null?(awaiting?'Esperando entrada':'Sin asignar'):'Tipo: str';
+        $('#pio-'+name+'-cell').classList.toggle('got-value',value!==null);
+      }
+      const consoleOut=$('#pio-console');
+      consoleOut.textContent=state.lines.join('\n');consoleOut.scrollTop=consoleOut.scrollHeight;
+      $('#pio-title').textContent=finished?'Ejecución finalizada':state.stage===0?'Esperando el nombre':'Esperando el código';
+      $('#pio-detail').textContent=finished?'Las dos lecturas devolvieron texto y las instrucciones print() mostraron los resultados.':state.stage===0?'El programa está detenido en la primera llamada a input(). Aún no ha asignado ningún valor.':'nombre ya tiene un valor de tipo str. El programa espera completar la segunda lectura.';
+      $('#pio-status').classList.toggle('good',finished);
+      form.hidden=finished;input.value='';
+      $('#pio-label').textContent=state.stage===0?'Nombre de ejemplo':'Código de ejemplo';
+      input.placeholder=state.stage===0?'Ejemplo: Camila':'Ejemplo: 0047';
+    }
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      if(state.stage===2)return;
+      const value=input.value;
+      state.lines[state.lines.length-1]+=value;
+      if(state.stage===0){
+        state.nombre=value;state.stage=1;state.lines.push(prompts[1]);
+      }else{
+        state.codigo=value;state.stage=2;
+        state.lines.push('Nombre: '+state.nombre,'Código: '+state.codigo);
+      }
+      renderPythonIO();
+      if(state.stage===2)$('#pio-reset').focus();else input.focus();
+    });
+    $('#pio-reset').addEventListener('click',()=>{
+      state={stage:0,nombre:null,codigo:null,lines:[prompts[0]]};renderPythonIO();input.focus();
+    });
+    renderPythonIO();
+  }
+  // Precomputed Python outcomes for the eight fixed strings and three treatments.
+  const pythonConversion=$('#sim-python-conversion');
+  if(pythonConversion){
+    const selection=$('#pcv-input'),mode=$('#pcv-mode');
+    const cases={"integer":{"raw":"12","values":{"str":{"display":"12","memory":"\"12\""},"int":{"display":"12","memory":"12"},"float":{"display":"12.0","memory":"12.0"}}},"code":{"raw":"0047","values":{"str":{"display":"0047","memory":"\"0047\""},"int":{"display":"47","memory":"47"},"float":{"display":"47.0","memory":"47.0"}}},"negative":{"raw":"-3","values":{"str":{"display":"-3","memory":"\"-3\""},"int":{"display":"-3","memory":"-3"},"float":{"display":"-3.0","memory":"-3.0"}}},"decimal":{"raw":"3.5","values":{"str":{"display":"3.5","memory":"\"3.5\""},"int":{"error":"ValueError: invalid literal for int() with base 10: '3.5'"},"float":{"display":"3.5","memory":"3.5"}}},"spaces":{"raw":" 12 ","values":{"str":{"display":" 12 ","memory":"\" 12 \""},"int":{"display":"12","memory":"12"},"float":{"display":"12.0","memory":"12.0"}}},"comma":{"raw":"3,5","values":{"str":{"display":"3,5","memory":"\"3,5\""},"int":{"error":"ValueError: invalid literal for int() with base 10: '3,5'"},"float":{"error":"ValueError: could not convert string to float: '3,5'"}}},"word":{"raw":"hola","values":{"str":{"display":"hola","memory":"\"hola\""},"int":{"error":"ValueError: invalid literal for int() with base 10: 'hola'"},"float":{"error":"ValueError: could not convert string to float: 'hola'"}}},"empty":{"raw":"","values":{"str":{"display":"","memory":"\"\""},"int":{"error":"ValueError: invalid literal for int() with base 10: ''"},"float":{"error":"ValueError: could not convert string to float: ''"}}}};
+    function renderPythonConversion(){
+      const chosen=cases[selection.value],type=mode.value,outcome=chosen.values[type];
+      const read='input("Dato: ")',expression=type==='str'?read:type+'('+read+')';
+      $('#pcv-code').textContent='dato = '+expression;
+      $('#pcv-raw').textContent=JSON.stringify(chosen.raw);
+      const error=Boolean(outcome.error),terminal=$('#pcv-output');
+      terminal.textContent='Dato: '+chosen.raw+'\n'+(error?outcome.error:'Valor: '+outcome.display+"\n<class '"+type+"'>");
+      $('#pcv-result').textContent=error?'—':outcome.memory;
+      $('#pcv-result-type').textContent=error?'Sin asignar':'Tipo: '+type;
+      $('#pcv-result-cell').classList.toggle('got-value',!error);
+      $('#pcv-line-1').classList.toggle('current',error);
+      $('#pcv-title').textContent=error?'Conversión fallida · ValueError':'Asignación completada';
+      $('#pcv-detail').textContent=error?'El texto no representa un valor aceptable para '+type+'(). La asignación no se completa y las instrucciones print() no se ejecutan.':type==='str'?'El dato se conserva como texto. No se realiza ninguna conversión.':'Se obtiene un valor de tipo '+type+'. La conversión correcta no comprueba las reglas del problema.';
+      $('#pcv-status').classList.toggle('good',!error);$('#pcv-status').classList.toggle('bad',error);
+    }
+    selection.addEventListener('change',renderPythonConversion);
+    mode.addEventListener('change',renderPythonConversion);
+    $('#pcv-reset').addEventListener('click',()=>{selection.value='integer';mode.value='str';renderPythonConversion();selection.focus();});
+    renderPythonConversion();
+  }
   navigate();
 })();

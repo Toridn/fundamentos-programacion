@@ -77,3 +77,9 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 #sim-python-variables .memory-label{overflow-wrap:anywhere}
 @media(max-width:520px){#capitulo-26 .syntax-anatomy{grid-template-columns:1fr}}
 @media print{#capitulo-26 .syntax-anatomy{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Text input and conversion states in chapter 27. */
+#sim-python-io .memory-value,#sim-python-conversion .memory-value{overflow-wrap:anywhere;font-size:1.1rem}
+#sim-python-conversion .trace-output{min-height:98px;white-space:pre-wrap}
+#sim-python-conversion .test-select{grid-template-columns:1fr;min-width:0}
+#sim-python-conversion .test-select select{min-width:0;width:100%}

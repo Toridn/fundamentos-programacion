@@ -5,8 +5,8 @@
 <meta name="description" content="Manual abierto de fundamentos de programación: pensamiento lógico, PSeInt y Python.">
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
-<link rel="stylesheet" href="assets/styles.css?v=ad7c6f1c896a">
-<script src="assets/app.js?v=b2dbd16b89fb" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=1fb833f98792">
+<script src="assets/app.js?v=d4a9a40e8f05" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -55,6 +55,7 @@
       <a href="#capitulo-24" class="nav-chapter"><span>24</span> Instalación, entorno de desarrollo y ejecución de programas</a>
       <a href="#capitulo-25" class="nav-chapter"><span>25</span> Sintaxis, indentación, comentarios y convenciones</a>
       <a href="#capitulo-26" class="nav-chapter"><span>26</span> Variables, asignación y tipos de datos</a>
+      <a href="#capitulo-27" class="nav-chapter"><span>27</span> Entrada y salida de información y conversión de datos</a>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
   </aside>
@@ -98,6 +99,7 @@
       <a class="chapter-card" href="#capitulo-24"><div class="chapter-number">24</div><div><h3>Instalación, entorno de desarrollo y ejecución de programas</h3><p>Preparación del entorno, creación de archivos, uso de la terminal y ejecución de programas.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-25"><div class="chapter-number">25</div><div><h3>Sintaxis, indentación, comentarios y convenciones</h3><p>Reglas de escritura, organización de bloques, lectura de código y buenas prácticas iniciales.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-26"><div class="chapter-number">26</div><div><h3>Variables, asignación y tipos de datos</h3><p>Representación de información, tipos básicos, tipado dinámico y seguimiento de cambios de estado.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-27"><div class="chapter-number">27</div><div><h3>Entrada y salida de información y conversión de datos</h3><p>Interacción mediante input() y print(), representación del texto ingresado y conversiones de datos.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -4232,7 +4234,322 @@ Cantidad disponible: 12</div></div>
 <p>Cuando el resultado no sea el esperado, recorre las instrucciones en orden. Pregúntate qué valor tiene cada nombre en ese instante, de qué tipo es, qué acción realiza la instrucción y cuál debería ser el estado posterior. Si el dato o el orden no corresponde al problema, corrige la causa y vuelve a comprobarlo.</p>
 <section class="summary" aria-labelledby="c26-resumen"><h2 id="c26-resumen">Síntesis del capítulo</h2><ul><li>Las variables nos permiten acceder a la información durante la ejecución de un programa.</li><li>En Python, una asignación con <code>=</code> asocia un nombre al resultado de la expresión de la derecha; no exige una declaración previa de tipo.</li><li>Utilizaremos identificadores significativos en <em>snake_case</em> y evitaremos palabras reservadas y nombres de funciones incorporadas.</li><li><code>int</code>, <code>float</code>, <code>str</code> y <code>bool</code> permiten representar enteros, números de punto flotante, textos y estados lógicos.</li><li>El tipado dinámico permite reasignar un nombre a valores de diferentes tipos, pero cada valor sigue teniendo un tipo.</li><li>La elección del tipo depende del significado y uso del dato, no solo de su representación visual.</li><li>Actualizar una variable requiere considerar el valor anterior, la operación y el nuevo estado. Si necesitamos conservar un dato previo, debemos hacerlo en el momento adecuado.</li><li>La prueba de escritorio nos permite anticipar los cambios de estado y detectar errores de tipo, de orden y de lógica.</li></ul></section>
 <p>En el próximo capítulo aprenderemos a solicitar información mediante el teclado, mostrar resultados y convertir los datos cuando debamos utilizarlos de una manera diferente.</p>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-25">← Capítulo 25 · Sintaxis, indentación, comentarios y convenciones</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-25">← Capítulo 25 · Sintaxis, indentación, comentarios y convenciones</a><a href="#capitulo-27">Capítulo 27 · Entrada y salida de información y conversión de datos →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-27" data-view="capitulo-27" aria-labelledby="titulo-27">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 27</p><h1 id="titulo-27">Entrada y salida de información y conversión de datos</h1><p class="intro">Construir programas que reciban información del usuario, la representen con el tipo de dato adecuado y comuniquen los resultados de manera clara.</p></header>
+
+<h2 id="c27-1">27.1. De un programa con datos fijos a un programa interactivo</h2>
+<p>En el capítulo anterior asignamos valores directamente a nuestras variables. Esto fue útil para comprender qué son los datos y cómo cambian durante la ejecución. Sin embargo, un programa que siempre trabaja con los mismos valores tiene una utilidad limitada cuando el problema requiere información que cambia cada vez que lo utilizamos.</p>
+<p>Supongamos que queremos calcular cuántas unidades quedan de un material después de realizar una entrega. Una solución con datos fijos sería:</p>
+<pre><code class="language-python">cantidad_inicial = 20
+cantidad_entregada = 6
+disponibles = cantidad_inicial - cantidad_entregada
+print(disponibles)</code></pre>
+<p>El resultado será siempre 14. Si mañana hay 30 unidades y se entregan 8, tendremos que modificar el código. Lo que realmente necesitamos es un programa que permita ingresar esas cantidades cada vez que se ejecute.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Etapa</th><th scope="col">Qué debemos identificar</th><th scope="col">En este problema</th></tr></thead><tbody>
+<tr><td>Entrada</td><td>Información que debemos obtener antes de resolver el problema.</td><td>Cantidad inicial y cantidad entregada.</td></tr>
+<tr><td>Proceso</td><td>Acciones necesarias para transformar los datos.</td><td>Restar la cantidad entregada a la cantidad inicial.</td></tr>
+<tr><td>Salida</td><td>Información que debemos comunicar.</td><td>Cantidad de unidades disponibles.</td></tr>
+</tbody></table></div>
+<p>Esta organización es la misma que utilizamos en PSeInt. Lo que cambia es la forma de expresar las instrucciones y una característica importante de Python: la información que leemos mediante el teclado llega inicialmente como texto.</p>
+<div class="callout"><strong>El problema determina qué información debemos solicitar.</strong> Antes de escribir una instrucción de entrada, identifica para qué se necesita el dato, cómo debe representarse y de qué manera se utilizará.</div>
+
+<h2 id="c27-2">27.2. Mostrar información con print()</h2>
+<p>La función incorporada <code>print()</code> permite mostrar información en la salida estándar, que normalmente veremos en la terminal cuando ejecutemos un archivo Python. Ya la hemos utilizado para mostrar mensajes, valores y resultados de operaciones.</p>
+<h3>Mostrar textos y valores</h3>
+<pre><code class="language-python">print("Registro de materiales")
+print(12)
+print(True)</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">Registro de materiales
+12
+True</div></div>
+<p>Cuando queremos mostrar un texto literal, lo escribimos entre comillas. Cuando deseamos mostrar el valor de una variable, escribimos su nombre sin comillas.</p>
+<pre><code class="language-python">material = "Cable"
+print("material")
+print(material)</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">material
+Cable</div></div>
+<h3>Combinar mensajes con datos</h3>
+<p>Una salida útil debe indicar qué representa el valor. Podemos entregar varios elementos a <code>print()</code>, separados por comas, sin tener que convertirlos previamente a texto.</p>
+<pre><code class="language-python">material = "Cable"
+cantidad = 12
+peso = 0.75
+
+print("Material:", material)
+print("Cantidad disponible:", cantidad, "unidades")
+print("Peso unitario:", peso, "kg")</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">Material: Cable
+Cantidad disponible: 12 unidades
+Peso unitario: 0.75 kg</div></div>
+<p>Por defecto, <code>print()</code> separa los elementos que recibe con un espacio y, al finalizar, agrega un salto de línea. Por eso el mensaje y el valor se muestran juntos sin que necesitemos agregar la separación manualmente. Las comas de la instrucción no aparecen en el resultado.</p>
+<p>Si utilizamos <code>+</code> para unir un texto y un número, como en <code>print("Cantidad: " + 12)</code>, se produce un <code>TypeError</code>. En cambio, <code>print("Cantidad:", 12)</code> es válido porque le entregamos dos elementos distintos a <code>print()</code>.</p>
+<h3>Organizar la salida</h3>
+<p>Podemos utilizar llamadas independientes para separar las partes de un mensaje. Una llamada a <code>print()</code> sin argumentos escribe un salto de línea, lo que permite agregar una línea en blanco.</p>
+<pre><code class="language-python">print("Registro de materiales")
+print()
+print("Cantidad inicial:", 20)
+print("Cantidad disponible:", 14)</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">Registro de materiales
+
+Cantidad inicial: 20
+Cantidad disponible: 14</div></div>
+<p>En nuestros primeros programas utilizaremos principalmente estas formas sencillas de salida. Python también permite personalizar el separador, el final de cada mensaje y el formato de los datos, pero no necesitamos hacerlo para comenzar a resolver problemas.</p>
+
+<h2 id="c27-3">27.3. Solicitar información con input()</h2>
+<p>La función incorporada <code>input()</code> permite leer una línea de información desde la entrada estándar, normalmente a través del teclado. En una ejecución interactiva, el programa espera a que la persona ingrese el dato y presione Enter. Luego, <code>input()</code> devuelve el texto ingresado, sin incluir el salto de línea final.</p>
+<p>Podemos entregar a <code>input()</code> un mensaje que explique qué información se solicita y asignar el resultado a una variable:</p>
+<pre><code class="language-python">nombre = input("Ingrese su nombre: ")
+print("Bienvenido,", nombre)</code></pre>
+<div class="syntax-anatomy" aria-label="Componentes de una instrucción de entrada"><div><code>nombre =</code><strong>Asignación</strong><span>Conserva el resultado en la variable nombre.</span></div><div><code>input</code><strong>Lectura</strong><span>Espera y devuelve la información ingresada.</span></div><div><code>"Ingrese su nombre: "</code><strong>Mensaje</strong><span>Orienta a la persona que utiliza el programa.</span></div><div><code>( )</code><strong>Paréntesis</strong><span>Delimitan la información entregada a la función.</span></div></div>
+<div class="example"><h3>Ejemplo de una ejecución</h3><div class="terminal-output">Ingrese su nombre: Camila
+Bienvenido, Camila</div><p>Camila es el dato escrito por la persona. El mensaje de bienvenida lo genera el programa al continuar su ejecución.</p></div>
+<p>El mensaje de <code>input()</code> aparece antes de esperar la respuesta, sin agregar automáticamente un salto de línea al final. En nuestros ejemplos dejamos un espacio después de los dos puntos para que el dato no quede visualmente pegado al mensaje.</p>
+<h3>Dos maneras de orientar la entrada</h3>
+<div class="contrast"><div><h4>Mensaje separado de la lectura</h4><pre><code class="language-python">print("Ingrese su nombre:")
+nombre = input()</code></pre><div class="terminal-output">Ingrese su nombre:
+Camila</div></div><div class="good"><h4>Mensaje dentro de input()</h4><pre><code class="language-python">nombre = input("Ingrese su nombre: ")</code></pre><div class="terminal-output">Ingrese su nombre: Camila</div></div></div>
+<p>Ambos programas almacenan el texto <code>"Camila"</code> en la variable. La diferencia está en la presentación del mensaje. Si escribimos <code>input()</code> sin un mensaje ni una instrucción anterior que indique qué se espera, la persona puede pensar que el programa no está funcionando.</p>
+<h3>Comparación con PSeInt</h3>
+<div class="contrast"><div><h4>En PSeInt</h4><pre><code class="language-pseint">Proceso Saludo
+    Definir nombre Como Caracter;
+    Escribir "Ingrese su nombre:";
+    Leer nombre;
+    Escribir "Bienvenido, ", nombre;
+FinProceso</code></pre></div><div><h4>En Python</h4><pre><code class="language-python">nombre = input("Ingrese su nombre: ")
+print("Bienvenido,", nombre)</code></pre></div></div>
+<p>En PSeInt utilizábamos <code>Leer</code> para almacenar un dato en una variable cuyo tipo habíamos establecido. En Python, <code>input()</code> devuelve un valor de tipo <code>str</code>. Si necesitamos otro tipo, debemos realizar una conversión explícita.</p>
+
+<h2 id="c27-4">27.4. El orden de las lecturas y la interacción con el usuario</h2>
+<p>Cada llamada a <code>input()</code> corresponde a una lectura. Si el programa necesita un nombre y un código, normalmente utilizaremos dos llamadas independientes. La segunda lectura no comienza hasta que se completa la primera.</p>
+<pre><code class="language-python">nombre = input("Ingrese su nombre: ")
+codigo = input("Ingrese el código del material: ")
+
+print("Nombre:", nombre)
+print("Código:", codigo)</code></pre>
+<div class="example"><h3>Ejemplo de una ejecución</h3><div class="terminal-output">Ingrese su nombre: Camila
+Ingrese el código del material: 0047
+Nombre: Camila
+Código: 0047</div></div>
+<p>El código <code>"0047"</code> conserva los ceros iniciales porque <code>input()</code> devuelve texto. No debemos convertir un código a número simplemente porque esté compuesto por dígitos.</p>
+<section class="simulator" id="sim-python-io" aria-labelledby="python-io-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-io-title">Simulador de lectura desde la consola</h3><p>Introduce un nombre de ejemplo y un código, uno a la vez. Observa cuándo cambia cada variable y en qué momento aparecen los mensajes de salida. Prueba un código con ceros iniciales o deja una entrada vacía para comprobar qué recibe el programa.</p>
+<div class="io-grid"><div><p class="label">Código Python</p><div class="trace-code" aria-label="Instrucciones del programa">
+<div class="trace-line current" id="pio-line-1"><span class="line-num">1</span><code>nombre = input("Ingrese su nombre: ")</code></div>
+<div class="trace-line" id="pio-line-2"><span class="line-num">2</span><code>codigo = input("Ingrese el código del material: ")</code></div>
+<div class="trace-line" id="pio-line-3"><span class="line-num">3</span><code>print("Nombre:", nombre)</code></div>
+<div class="trace-line" id="pio-line-4"><span class="line-num">4</span><code>print("Código:", codigo)</code></div>
+</div><p class="label io-memory-label">Valores de las variables</p><div class="memory-grid memory-pair trace-memory">
+<div class="memory-cell" id="pio-nombre-cell"><span class="memory-label">nombre</span><span class="memory-value" id="pio-nombre">—</span><span class="memory-caption" id="pio-nombre-state">Esperando entrada</span></div>
+<div class="memory-cell" id="pio-codigo-cell"><span class="memory-label">codigo</span><span class="memory-value" id="pio-codigo">—</span><span class="memory-caption" id="pio-codigo-state">Sin asignar</span></div></div></div>
+<div><p class="label">Consola de ejecución</p><div class="terminal-output io-console" id="pio-console" role="log" aria-live="polite" aria-label="Consola de entrada y salida de Python">Ingrese su nombre: </div></div></div>
+<div class="status" id="pio-status" role="status"><strong id="pio-title">Esperando el nombre</strong><br><span id="pio-detail">El programa está detenido en la primera llamada a input(). Aún no ha asignado ningún valor.</span></div>
+<form id="pio-form" class="io-form" autocomplete="off"><label for="pio-input" id="pio-label">Nombre de ejemplo</label><div class="io-form-line"><input type="text" id="pio-input" name="dato" placeholder="Ejemplo: Camila" maxlength="60"><button type="submit" class="primary-button trace-button">Ingresar dato</button></div></form>
+<button type="button" id="pio-reset" class="reset-button">Reiniciar ejecución</button>
+<p class="hint">Este recurso simula en JavaScript el programa mostrado; acepta una línea de hasta 60 caracteres en cada lectura. Los datos quedan dentro de la demostración y no se envían a un servidor. Las comillas en las variables permiten distinguir una cadena vacía, un espacio o un valor que todavía no se ha asignado.</p></section>
+<h3>¿Qué sucede si no ingresamos información?</h3>
+<p>Si presionamos Enter sin escribir caracteres, <code>input()</code> devuelve una cadena vacía (<code>""</code>). Si ingresamos espacios, esos espacios forman parte del texto: <code>input()</code> no elimina automáticamente los espacios al comienzo o al final. La lectura tampoco comprueba por sí sola si un nombre o un código cumple los requisitos del problema.</p>
+<p>Para determinar dónde espera información un programa, podemos recorrer sus instrucciones y reconocer cada llamada a <code>input()</code>. Si no se muestra un resultado, revisemos si el programa está esperando otra entrada antes de suponer que tiene un error.</p>
+
+<h2 id="c27-5">27.5. El tipo de dato que devuelve input()</h2>
+<p>Una de las dificultades más habituales al comenzar con Python consiste en creer que escribir un número en el teclado hace que <code>input()</code> entregue automáticamente un dato numérico.</p>
+<pre><code class="language-python">cantidad = input("Ingrese la cantidad: ")
+print(cantidad)
+print(type(cantidad))</code></pre>
+<div class="example"><h3>Ejemplo de una ejecución</h3><div class="terminal-output">Ingrese la cantidad: 12
+12
+&lt;class 'str'&gt;</div></div>
+<p>Aunque la salida muestra 12, el valor asignado a <code>cantidad</code> es la cadena <code>"12"</code>, no el entero 12. Esto resulta fundamental cuando necesitamos utilizar el dato para realizar operaciones.</p>
+<h3>Un programa que se ejecuta, pero entrega un resultado incorrecto</h3>
+<p>Se requiere sumar la cantidad de artículos recibidos durante dos entregas. Podemos intentar resolverlo con el siguiente programa:</p>
+<pre><code class="language-python">primera = input("Cantidad de la primera entrega: ")
+segunda = input("Cantidad de la segunda entrega: ")
+
+total = primera + segunda
+print("Total:", total)</code></pre>
+<div class="example"><h3>Resultado obtenido</h3><div class="terminal-output">Cantidad de la primera entrega: 12
+Cantidad de la segunda entrega: 3
+Total: 123</div></div>
+<p>El programa no presenta un error de sintaxis. Tampoco se detiene por un error de ejecución. El problema es que ambas variables contienen cadenas. Con esos datos, <code>+</code> une los textos en lugar de sumar números.</p>
+<p>Esperábamos 15, pero obtuvimos <code>"123"</code>. Estamos frente a un error lógico relacionado con la representación de los datos. No debemos cambiar el símbolo de suma ni modificar los valores de entrada para intentar corregirlo. Necesitamos convertir los datos a números antes de calcular.</p>
+<div class="callout"><strong>Un dato que parece numérico no es necesariamente un número.</strong> La forma en que se representa determina qué operaciones realiza Python. Cuando la fuente es input(), siempre comenzamos con texto.</div>
+
+<h2 id="c27-6">27.6. Conversión de datos</h2>
+<p>La <strong>conversión de datos</strong> consiste en obtener un valor de un tipo a partir de otro, cuando esa transformación es posible. Python proporciona funciones incorporadas para realizar conversiones. Las más frecuentes en nuestro trabajo inicial serán <code>int()</code>, <code>float()</code> y <code>str()</code>.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Función</th><th scope="col">Para qué la usaremos</th><th scope="col">Ejemplo</th><th scope="col">Resultado</th></tr></thead><tbody>
+<tr><td><code>int()</code></td><td>Obtener un número entero.</td><td><code>int("12")</code></td><td><code>12</code> (int)</td></tr>
+<tr><td><code>float()</code></td><td>Obtener un número de punto flotante.</td><td><code>float("1.75")</code></td><td><code>1.75</code> (float)</td></tr>
+<tr><td><code>str()</code></td><td>Obtener una representación de texto.</td><td><code>str(12)</code></td><td><code>"12"</code> (str)</td></tr>
+</tbody></table></div>
+<h3>Convertir a un número entero</h3>
+<p>Cuando necesitamos contar unidades completas, podemos convertir una cadena que represente un entero mediante <code>int()</code>.</p>
+<pre><code class="language-python">texto = "12"
+cantidad = int(texto)
+
+print(type(texto))
+print(type(cantidad))
+print(cantidad + 3)</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">&lt;class 'str'&gt;
+&lt;class 'int'&gt;
+15</div></div>
+<p>La función devuelve un nuevo resultado. No modifica automáticamente la variable <code>texto</code>. Si queremos reemplazar el valor asociado a una variable, debemos efectuar una asignación, por ejemplo <code>cantidad = int(cantidad)</code>, siempre que el valor anterior pueda convertirse correctamente.</p>
+<h3>Convertir a un número con parte decimal</h3>
+<p>Cuando esperamos una medición que puede tener parte decimal, como una distancia, un peso o una temperatura, utilizaremos <code>float()</code>.</p>
+<pre><code class="language-python">texto = "1.75"
+altura = float(texto)
+
+print(altura)
+print(type(altura))</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">1.75
+&lt;class 'float'&gt;</div></div>
+<p><code>float("12")</code> también funciona y devuelve <code>12.0</code> de tipo <code>float</code>. En cambio, <code>int("12.5")</code> no convierte ese texto en entero: la cadena contiene una notación decimal. Si se intenta convertir <code>"1,75"</code> directamente mediante <code>float()</code>, también se produce un error. Para los ejemplos del manual solicitaremos explícitamente que el separador decimal sea un punto.</p>
+<h3>Convertir un valor a texto</h3>
+<pre><code class="language-python">cantidad = 12
+texto = str(cantidad)
+print(type(texto))
+print("Código: " + texto)</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">&lt;class 'str'&gt;
+Código: 12</div></div>
+<p>Esta conversión puede ser útil cuando necesitamos construir una cadena. No es necesario utilizar <code>str()</code> para mostrar un número mediante <code>print()</code>, ya que la función admite directamente distintos tipos de valores. Además, convertir un código de texto en número y luego volver a texto no recupera los ceros iniciales que se hayan perdido: <code>str(int("0047"))</code> produce <code>"47"</code>.</p>
+<h3>Convertir no siempre conserva exactamente el valor original</h3>
+<p>Con un valor numérico de tipo <code>float</code>, <code>int()</code> descarta la parte fraccionaria en dirección a cero. No redondea al entero más cercano.</p>
+<pre><code class="language-python">print(int(3.9))
+print(int(-3.9))
+print(float(8))</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">3
+-3
+8.0</div></div>
+<p>Por ello no debemos convertir cualquier cantidad decimal a entero para evitar un error sin preguntarnos primero si el problema permite perder información. Por ejemplo, si se solicitan unidades enteras, aceptar 3.9 y transformarlo en 3 podría incumplir la regla de entrada.</p>
+<h3>Una precaución con los valores booleanos</h3>
+<p>Existe también <code>bool()</code>, que obtiene un valor lógico según las reglas de verdad de Python. No interpreta automáticamente el significado de los mensajes escritos por una persona. Una cadena no vacía, incluso <code>"False"</code> o <code>"0"</code>, se interpreta como verdadera; una cadena vacía se interpreta como falsa.</p>
+<pre><code class="language-python">print(bool("False"))
+print(bool("0"))
+print(bool(""))</code></pre>
+<div class="example"><h3>Salida esperada</h3><div class="terminal-output">True
+True
+False</div></div>
+<p>Si el usuario responde con «sí» o «no», necesitaremos analizar esa respuesta mediante condiciones, que estudiaremos más adelante. Por ahora no utilizaremos <code>bool(input())</code> como método para decidir si una respuesta significa verdadero o falso.</p>
+
+<h2 id="c27-7">27.7. Leer y convertir en una misma instrucción</h2>
+<p>Podemos separar la lectura y la conversión en dos instrucciones, lo que nos permite observar el estado de ambas variables:</p>
+<pre><code class="language-python">texto = input("Ingrese una cantidad entera: ")
+cantidad = int(texto)
+print("Cantidad:", cantidad)</code></pre>
+<p>Si necesitamos únicamente el valor numérico, podemos combinar ambas operaciones en una misma línea:</p>
+<pre><code class="language-python">cantidad = int(input("Ingrese una cantidad entera: "))
+print("Cantidad:", cantidad)</code></pre>
+<p>En este caso, Python ejecuta primero la llamada interna a <code>input()</code>. Después utiliza el texto obtenido como argumento de <code>int()</code>. Finalmente, si la conversión tiene éxito, asigna a la variable el entero resultante.</p>
+<div class="syntax-anatomy" aria-label="Orden de una lectura con conversión"><div><code>input(...)</code><strong>1. Leer</strong><span>Se ingresa 12. El resultado es "12" (str).</span></div><div><code>int("12")</code><strong>2. Convertir</strong><span>El resultado es 12 (int).</span></div><div><code>cantidad = 12</code><strong>3. Asignar</strong><span>Se conserva el valor entero.</span></div><div><code>print(cantidad)</code><strong>4. Mostrar</strong><span>Se puede utilizar el número en instrucciones posteriores.</span></div></div>
+<p>Combinar operaciones puede hacer que el código sea más breve, pero debemos saber qué ocurre en cada etapa. Si la conversión falla, la asignación no se completa y el programa no llega a las instrucciones siguientes, salvo que el error se maneje explícitamente (tema de un capítulo posterior).</p>
+<p>Ahora podemos corregir el problema de las dos entregas:</p>
+<pre><code class="language-python">primera = int(input("Cantidad de la primera entrega: "))
+segunda = int(input("Cantidad de la segunda entrega: "))
+
+total = primera + segunda
+print("Total:", total)</code></pre>
+<div class="example"><h3>Resultado esperado</h3><div class="terminal-output">Cantidad de la primera entrega: 12
+Cantidad de la segunda entrega: 3
+Total: 15</div></div>
+<p>La estrategia de resolución no cambió: el programa debe sumar las dos cantidades. Lo que corregimos fue la representación de los datos que intervienen en esa operación.</p>
+
+<h2 id="c27-8">27.8. Reconocer conversiones válidas y errores</h2>
+<p>No toda cadena puede convertirse en un número. Python necesita que el texto represente un valor aceptable para la función de conversión elegida. Por ejemplo:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada (texto)</th><th scope="col">int()</th><th scope="col">float()</th><th scope="col">Observación</th></tr></thead><tbody>
+<tr><td><code>"12"</code></td><td>12</td><td>12.0</td><td>Ambas conversiones son posibles.</td></tr>
+<tr><td><code>"0047"</code></td><td>47</td><td>47.0</td><td>Se pierde la representación del código con ceros iniciales.</td></tr>
+<tr><td><code>"-3"</code></td><td>-3</td><td>-3.0</td><td>Es un número válido aunque una regla del problema pueda exigir valores positivos.</td></tr>
+<tr><td><code>"3.5"</code></td><td><code>ValueError</code></td><td>3.5</td><td>La cadena decimal no representa directamente un entero.</td></tr>
+<tr><td><code>" 12 "</code></td><td>12</td><td>12.0</td><td>Ambas funciones aceptan espacios alrededor de un número válido.</td></tr>
+<tr><td><code>"3,5"</code></td><td><code>ValueError</code></td><td><code>ValueError</code></td><td>La coma no funciona como separador decimal en estas conversiones.</td></tr>
+<tr><td><code>"hola"</code></td><td><code>ValueError</code></td><td><code>ValueError</code></td><td>El texto no representa un número.</td></tr>
+<tr><td><code>""</code></td><td><code>ValueError</code></td><td><code>ValueError</code></td><td>La cadena vacía no representa automáticamente el número cero.</td></tr>
+</tbody></table></div>
+<p>Cuando una conversión como <code>int("hola")</code> recibe una cadena con el tipo esperado pero cuyo contenido no representa un entero válido, Python genera un <code>ValueError</code>. Es diferente del <code>TypeError</code> que vimos al intentar sumar directamente un texto con un entero.</p>
+<section class="simulator" id="sim-python-conversion" aria-labelledby="python-conversion-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-conversion-title">Explorador de entrada y conversión</h3>
+<p>Selecciona el dato que una persona escribiría y la forma de tratarlo. Compara el texto que recibe <code>input()</code>, el valor y tipo resultantes, o el error que impide completar la asignación.</p>
+<div class="logic-selects"><div class="test-select"><label for="pcv-input">Dato ingresado (texto)</label><select id="pcv-input"><option value="integer">12</option><option value="code">0047</option><option value="negative">-3</option><option value="decimal">3.5</option><option value="spaces">12 con un espacio a cada lado</option><option value="comma">3,5</option><option value="word">hola</option><option value="empty">Entrada vacía (solo Enter)</option></select></div><div class="test-select"><label for="pcv-mode">Tratamiento del dato</label><select id="pcv-mode"><option value="str">Conservar el texto · input()</option><option value="int">Convertir a entero · int(input())</option><option value="float">Convertir a decimal · float(input())</option></select></div></div>
+<div class="trace-grid"><div><p class="label">Código resultante</p><div class="trace-code" aria-label="Código del programa"><div class="trace-line" id="pcv-line-1"><span class="line-num">1</span><code id="pcv-code">dato = input("Dato: ")</code></div><div class="trace-line" id="pcv-line-2"><span class="line-num">2</span><code>print("Valor:", dato)</code></div><div class="trace-line" id="pcv-line-3"><span class="line-num">3</span><code>print(type(dato))</code></div></div><p class="label">Valor de entrada</p><div class="memory-cell"><span class="memory-label">Resultado de input()</span><span class="memory-value" id="pcv-raw">"12"</span><span class="memory-caption">Tipo: str</span></div></div>
+<div><p class="label">Consola de ejecución</p><div class="terminal-output trace-output" id="pcv-output" aria-live="polite">Dato: 12
+Valor: 12
+&lt;class 'str'&gt;</div><p class="label">Variable después de la primera línea</p><div class="memory-cell got-value" id="pcv-result-cell"><span class="memory-label">dato</span><span class="memory-value" id="pcv-result">"12"</span><span class="memory-caption" id="pcv-result-type">Tipo: str</span></div></div></div>
+<div class="status good" id="pcv-status" role="status"><strong id="pcv-title">Asignación completada</strong><br><span id="pcv-detail">El dato se conserva como texto. Que la salida muestre 12 no lo convierte en un número.</span></div>
+<button type="button" id="pcv-reset" class="reset-button">Restablecer ejemplo</button>
+<p class="hint">Esta simulación en JavaScript reproduce combinaciones predefinidas y su comportamiento en Python; no ejecuta código Python. Ante un error se muestra su clase y mensaje de referencia, no el rastreo completo de la ejecución.</p></section>
+<h3>Conversión y validación no son lo mismo</h3>
+<p>Supongamos que el programa necesita una cantidad de artículos mayor que cero. Pensemos en estos tres casos:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada</th><th scope="col">¿Puede convertirse a int?</th><th scope="col">¿Cumple la regla de ser mayor que cero?</th></tr></thead><tbody>
+<tr><td><code>"5"</code></td><td>Sí, se obtiene 5.</td><td>Sí.</td></tr>
+<tr><td><code>"-3"</code></td><td>Sí, se obtiene -3.</td><td>No.</td></tr>
+<tr><td><code>"hola"</code></td><td>No, se genera un ValueError.</td><td>No se puede comprobar como cantidad numérica sin tratar primero el problema de conversión.</td></tr>
+</tbody></table></div>
+<p>La conversión permite obtener un dato del tipo necesario; la validación permite comprobar las restricciones del problema. Esta diferencia será importante cuando aprendamos el manejo de excepciones y la validación de datos. En los ejemplos de este capítulo, cuando se indique que se espera una entrada numérica válida, asumiremos que la persona respeta esa instrucción. No incluiremos todavía mecanismos para recuperar un programa después de una entrada inválida.</p>
+
+<h2 id="c27-9">27.9. Ejemplo integrado: registrar una entrega de materiales</h2>
+<p>Un centro de materiales necesita un programa que solicite el código de un artículo, la cantidad de unidades disponibles al inicio y la cantidad que se entregará. El sistema debe mostrar el código del artículo y el saldo disponible después de la entrega. En esta primera versión asumiremos que el código es válido y que ambas cantidades son enteros no negativos, siendo la cantidad entregada menor o igual a la cantidad inicial.</p>
+<h3>1. Identificar los datos y sus tipos</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Dato</th><th scope="col">Nombre</th><th scope="col">Tipo requerido</th><th scope="col">Forma de obtenerlo</th></tr></thead><tbody>
+<tr><td>Código del artículo</td><td><code>codigo</code></td><td>str</td><td>Solicitarlo mediante input().</td></tr>
+<tr><td>Unidades iniciales</td><td><code>cantidad_inicial</code></td><td>int</td><td>Leer y convertir a entero.</td></tr>
+<tr><td>Unidades entregadas</td><td><code>cantidad_entregada</code></td><td>int</td><td>Leer y convertir a entero.</td></tr>
+<tr><td>Saldo de unidades</td><td><code>disponibles</code></td><td>int</td><td>Calcular a partir de las dos cantidades.</td></tr>
+</tbody></table></div>
+<h3>2. Diseñar las acciones</h3>
+<ol class="steps"><li>Mostrar un título que explique qué hace el programa.</li><li>Solicitar el código y las dos cantidades, indicando que se esperan enteros.</li><li>Restar la cantidad entregada a la cantidad inicial.</li><li>Mostrar el artículo y los resultados con mensajes claros.</li></ol>
+<h3>3. Implementar en Python</h3>
+<pre><code class="language-python">print("Registro de entrega de materiales")
+
+codigo = input("Ingrese el código del artículo: ")
+cantidad_inicial = int(input("Unidades iniciales (entero): "))
+cantidad_entregada = int(input("Unidades entregadas (entero): "))
+
+disponibles = cantidad_inicial - cantidad_entregada
+
+print()
+print("Resultado de la entrega")
+print("Código:", codigo)
+print("Unidades iniciales:", cantidad_inicial)
+print("Unidades entregadas:", cantidad_entregada)
+print("Unidades disponibles:", disponibles)</code></pre>
+<div class="example"><h3>Ejemplo de una ejecución</h3><div class="terminal-output">Registro de entrega de materiales
+Ingrese el código del artículo: 0047
+Unidades iniciales (entero): 20
+Unidades entregadas (entero): 6
+
+Resultado de la entrega
+Código: 0047
+Unidades iniciales: 20
+Unidades entregadas: 6
+Unidades disponibles: 14</div></div>
+<h3>4. Realizar una prueba de escritorio</h3>
+<p>Con los datos anteriores, observamos cómo cambian las variables. Los valores entre comillas son textos; los valores sin comillas de las cantidades son enteros.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Acción ejecutada</th><th scope="col">codigo (str)</th><th scope="col">cantidad_inicial (int)</th><th scope="col">cantidad_entregada (int)</th><th scope="col">disponibles (int)</th></tr></thead><tbody>
+<tr><td>Leer código.</td><td>"0047"</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Leer y convertir unidades iniciales.</td><td>"0047"</td><td>20</td><td>—</td><td>—</td></tr>
+<tr><td>Leer y convertir unidades entregadas.</td><td>"0047"</td><td>20</td><td>6</td><td>—</td></tr>
+<tr><td>Calcular el saldo.</td><td>"0047"</td><td>20</td><td>6</td><td>14</td></tr>
+<tr><td>Mostrar resultados.</td><td>"0047"</td><td>20</td><td>6</td><td>14</td></tr>
+</tbody></table></div>
+<h3>5. Comprobar diferentes entradas</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Cantidad inicial</th><th scope="col">Cantidad entregada</th><th scope="col">Resultado esperado de esta versión</th><th scope="col">Interpretación</th></tr></thead><tbody>
+<tr><td>20</td><td>6</td><td>14</td><td>Caso habitual.</td></tr><tr><td>10</td><td>10</td><td>0</td><td>Se entregan todas las unidades.</td></tr><tr><td>10</td><td>0</td><td>10</td><td>No se entrega ninguna unidad.</td></tr><tr><td>5</td><td>8</td><td>-3</td><td>El programa calcula, pero el dato incumple una regla del problema.</td></tr><tr><td>5</td><td>hola</td><td><code>ValueError</code></td><td>La segunda cantidad no puede convertirse a entero; no se calcula ni se muestra el saldo.</td></tr>
+</tbody></table></div>
+<p>La versión inicial resuelve correctamente las entradas que satisfacen las restricciones. Los dos últimos casos muestran las tareas pendientes: controlar las reglas del inventario y manejar entradas que no son convertibles. Reconocer estas limitaciones nos permitirá mejorar la solución en etapas posteriores sin confundir el objetivo de este capítulo con contenidos aún no estudiados.</p>
+
+<h2 id="c27-10">27.10. Errores frecuentes y recomendaciones</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Consecuencia</th><th scope="col">Qué revisar</th></tr></thead><tbody>
+<tr><td>Utilizar <code>input("Nombre: ")</code> sin asignar su resultado.</td><td>El programa recibe el texto, pero no conserva una variable con él para utilizarlo después.</td><td>Asignar el resultado a un nombre cuando necesitemos recordar ese dato.</td></tr>
+<tr><td>Utilizar <code>input()</code> sin orientar a la persona.</td><td>Puede parecer que la ejecución se detuvo sin motivo.</td><td>Incluir un mensaje de entrada claro.</td></tr>
+<tr><td>Sumar dos valores obtenidos directamente de input().</td><td>Se concatenan cadenas de texto.</td><td>Si son cantidades, convertirlas antes de calcular.</td></tr>
+<tr><td>Convertir un texto decimal mediante <code>int()</code>.</td><td><code>ValueError</code> si contiene una notación como "3.5".</td><td>Elegir el tipo según el significado y la regla del problema.</td></tr>
+<tr><td>Convertir un código "0047" a número.</td><td>Se pierde su representación con ceros iniciales.</td><td>Conservar como texto los identificadores.</td></tr>
+<tr><td>Pensar que una conversión correcta garantiza una entrada válida.</td><td>Puede aceptarse un número que incumple las restricciones del problema.</td><td>Distinguir la conversión del control de reglas.</td></tr>
+<tr><td>Mostrar solamente un número sin indicar qué representa.</td><td>El usuario puede interpretar mal el resultado.</td><td>Incluir mensajes descriptivos y unidades cuando correspondan.</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>Diseñar la interacción forma parte de resolver el problema.</strong> Solicitar los datos adecuados, elegir su tipo y comunicar resultados comprensibles son decisiones que debemos tomar antes de escribir el código.</div>
+<section class="summary" aria-labelledby="c27-resumen"><h2 id="c27-resumen">Síntesis del capítulo</h2><ul><li><code>print()</code> permite comunicar datos y mensajes; puede recibir varios elementos separados por comas.</li><li><code>input()</code> permite solicitar una línea de información y devuelve siempre una cadena de texto cuando la lectura se completa.</li><li>El orden de las instrucciones de entrada determina cuándo se obtienen y almacenan los datos.</li><li><code>int()</code>, <code>float()</code> y <code>str()</code> permiten convertir valores cuando la transformación es posible.</li><li>En <code>int(input(...))</code>, la lectura se realiza primero y la conversión después; la asignación se completa solo si ambas operaciones tienen éxito.</li><li>Una conversión puede cambiar la representación o perder información; no debemos convertir códigos de texto simplemente porque contengan números.</li><li>Un <code>ValueError</code> puede indicar que el texto no tiene una representación aceptable para la conversión.</li><li>Convertir a un tipo adecuado no garantiza que el dato cumpla las reglas del problema.</li><li>La prueba de escritorio sigue siendo una herramienta para anticipar las entradas, los estados de las variables y las salidas.</li></ul></section>
+<p>En el próximo capítulo profundizaremos en las operaciones aritméticas, la construcción de expresiones y el orden en que Python evalúa los cálculos.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-26">← Capítulo 26 · Variables, asignación y tipos de datos</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>
