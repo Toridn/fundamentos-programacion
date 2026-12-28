@@ -1963,5 +1963,171 @@
     $('#pci-reset').addEventListener('click',()=>{stock.value='12';quantity.value='8';renderPythonIndependent();stock.focus();});
     renderPythonIndependent();
   }
+  // Chapter 31: compare orderings and show exactly which alternatives are evaluated.
+  const pythonElifOrder=$('#sim-python-elif-order');
+  if(pythonElifOrder){
+    const order=$('#peo-order'),score=$('#peo-score'),next=$('#peo-next');
+    const names={90:'Avanzado',70:'Intermedio',50:'Básico'};
+    const expected=n=>n>=90?'Avanzado':n>=70?'Intermedio':n>=50?'Básico':'Inicial';
+    const classify=(n,thresholds)=>{
+      const chosen=thresholds.findIndex(t=>n>=t);
+      return {index:chosen<0?3:chosen,level:chosen<0?'Inicial':names[thresholds[chosen]]};
+    };
+    let thresholds=[],n=75,states=[],evaluated=0,selected=-1,finished=false;
+    function renderElifCode(){
+      const code=$('#peo-code');code.replaceChildren();
+      const rows=[{text:'puntaje = '+n,css:'visited',message:'Asignada'}];
+      thresholds.forEach((t,i)=>{
+        const state=states[i],chosen=state==='true';
+        rows.push({text:(i===0?'if ':'elif ')+'puntaje >= '+t+':',css:chosen?'current':state==='false'?'visited':state==='skipped'?'decision-skipped':'',message:chosen?'True':state==='false'?'False':state==='skipped'?'No evaluada':'Pendiente'});
+        rows.push({text:'    nivel = "'+names[t]+'"',css:chosen?'visited':state==='false'||state==='skipped'?'decision-skipped':'',message:chosen?'Asignada':state==='false'||state==='skipped'?'Omitida':'Pendiente'});
+      });
+      const last=states[3],chosen=last==='true';
+      rows.push({text:'else:',css:chosen?'current':last==='skipped'?'decision-skipped':'',message:chosen?'Seleccionada':last==='skipped'?'Omitida':'Pendiente'});
+      rows.push({text:'    nivel = "Inicial"',css:chosen?'visited':last==='skipped'?'decision-skipped':'',message:chosen?'Asignada':last==='skipped'?'Omitida':'Pendiente'});
+      rows.push({text:'print(nivel)',css:finished?'current':'',message:finished?'Ejecutada':'Pendiente'});
+      rows.forEach((r,i)=>{
+        const row=document.createElement('div'),num=document.createElement('span'),source=document.createElement('code');
+        row.className='trace-line '+r.css;
+        num.className='line-num';num.textContent=String(i+1);source.textContent=r.text;
+        row.setAttribute('aria-label','Línea '+(i+1)+': '+r.text+' — '+r.message);
+        if(r.css==='current'&&!finished)row.setAttribute('aria-current','step');
+        if(finished&&i===rows.length-1)row.setAttribute('aria-current','step');
+        if(finished&&i!==rows.length-1&&r.css==='current')row.className='trace-line visited';
+        row.append(num,source);code.append(row);
+      });
+      const branches=$('#peo-branches');branches.replaceChildren();
+      states.forEach((state,i)=>{
+        const card=document.createElement('div'),expr=document.createElement('code'),verdict=document.createElement('span');
+        card.className='elif-branch '+state;
+        expr.textContent=i===3?'else:':(i===0?'if ':'elif ')+'puntaje >= '+thresholds[i]+':';
+        verdict.textContent=state==='true'?(i===3?'Seleccionada · Inicial':'True · '+names[thresholds[i]]):state==='false'?'False · continuar':state==='skipped'?(i===3?'Omitida':'No evaluada'):'Pendiente';
+        card.append(expr,verdict);branches.append(card);
+      });
+    }
+    function renderPythonElifOrder(){
+      renderElifCode();
+      $('#peo-score-out').textContent=String(n);$('#peo-expected').textContent=expected(n);
+      const actual=selected<0?'—':selected===3?'Inicial':names[thresholds[selected]];
+      $('#peo-actual').textContent=actual;
+      const consoleOutput=$('#peo-output');
+      if(finished)consoleOutput.textContent=actual;
+      else{const p=document.createElement('span');p.className='terminal-placeholder';p.textContent='Todavía no hay salida.';consoleOutput.replaceChildren(p);}
+      const ok=actual===expected(n),status=$('#peo-status');
+      status.classList.toggle('good',finished&&ok);status.classList.toggle('bad',selected>=0&&!ok);
+      if(finished){
+        $('#peo-title').textContent=ok?'Clasificación correcta':'Clasificación incorrecta';
+        $('#peo-detail').textContent=ok?'Se ejecutó print(nivel) con la alternativa seleccionada.':'El programa muestra '+actual+', pero la regla exige '+expected(n)+'. Una condición anterior ocultó la alternativa requerida.';
+      }else if(selected>=0){
+        $('#peo-title').textContent='Alternativa seleccionada: '+actual;
+        $('#peo-detail').textContent=(selected===3?'Todas las comparaciones fueron falsas; se asigna el nivel del else.':'La condición '+n+' >= '+thresholds[selected]+' es True; se asigna el nivel. Las alternativas posteriores se omiten.')+(ok?'':' La categoría asignada no coincide con la regla.');
+      }else if(evaluated>0){
+        $('#peo-title').textContent='Condición falsa';
+        $('#peo-detail').textContent=n+' >= '+thresholds[evaluated-1]+' es False. '+(evaluated===3?'No queda ninguna comparación; corresponde else.':'Se puede evaluar la siguiente condición.');
+      }else{
+        $('#peo-title').textContent='Antes de evaluar';
+        $('#peo-detail').textContent='El puntaje está asignado. La evaluación comienza por la primera condición.';
+      }
+      next.disabled=finished;next.textContent=finished?'Programa finalizado':selected>=0?'Mostrar resultado':evaluated===3?'Seleccionar else':'Evaluar siguiente';
+    }
+    function restartPythonElifOrder(){
+      thresholds=order.value.split(',').map(Number);n=Number(score.value);states=['pending','pending','pending','pending'];evaluated=0;selected=-1;finished=false;
+      const hits=[0,0,0,0];let good=0;
+      for(let p=0;p<=100;p++){
+        const r=classify(p,thresholds);hits[r.index]++;if(r.level===expected(p))good++;
+      }
+      $('#peo-correct').textContent=String(good);$('#peo-errors').textContent=String(101-good);
+      const unreachable=hits.slice(0,3).map((hit,i)=>hit===0?names[thresholds[i]]:null).filter(Boolean);
+      $('#peo-unreachable').textContent=unreachable.length?'Alternativas que nunca se seleccionan en la escala de 0 a 100: '+unreachable.join(', ')+'.':'Todas las alternativas pueden seleccionarse para al menos un puntaje.';
+      renderPythonElifOrder();
+    }
+    next.addEventListener('click',()=>{
+      if(finished)return;
+      if(selected>=0)finished=true;
+      else if(evaluated===3){selected=3;states[3]='true';}
+      else{
+        const i=evaluated++;
+        if(n>=thresholds[i]){
+          selected=i;states[i]='true';for(let j=i+1;j<4;j++)states[j]='skipped';
+        }else states[i]='false';
+      }
+      renderPythonElifOrder();
+    });
+    order.addEventListener('change',restartPythonElifOrder);score.addEventListener('input',restartPythonElifOrder);
+    $('#peo-reset').addEventListener('click',()=>{restartPythonElifOrder();next.focus();});
+    restartPythonElifOrder();
+  }
+
+  // Chapter 31: run a boundary test suite against several fixed range classifications.
+  const pythonRangeTests=$('#sim-python-range-tests');
+  if(pythonRangeTests){
+    const variant=$('#prt-variant'),caseSelect=$('#prt-case');
+    const cases=[-1,0,1,499,500,501,999,1000,1001,1999,2000,2001];
+    const invalid={category:'No válido',fee:0},light={category:'Liviano',fee:1500},medium={category:'Mediano',fee:2500},heavy={category:'Pesado',fee:4000};
+    const expected=p=>p<1||p>2000?invalid:p<=500?light:p<=1000?medium:heavy;
+    const rule=(expr,test,result)=>({expr,test,result});
+    const low=rule('peso < 1',p=>p<1,invalid),l=rule('peso <= 500',p=>p<=500,light),m=rule('peso <= 1000',p=>p<=1000,medium),h=rule('peso <= 2000',p=>p<=2000,heavy),end=rule('',null,invalid);
+    const versions={
+      correct:[low,l,m,h,end],
+      strict:[low,rule('peso < 500',p=>p<500,light),rule('peso < 1000',p=>p<1000,medium),rule('peso < 2000',p=>p<2000,heavy),end],
+      broad:[low,m,l,h,end],
+      missing:[l,m,h,end],
+      unbounded:[low,l,m,rule('',null,heavy)]
+    };
+    let results=new Map();
+    const format=r=>r.category+' · $'+r.fee.toLocaleString('es-CL');
+    function execute(p){
+      const rules=versions[variant.value],i=rules.findIndex(r=>!r.test||r.test(p)),result=rules[i].result,wanted=expected(p);
+      return {i,result,wanted,correct:result.category===wanted.category&&result.fee===wanted.fee};
+    }
+    function renderRangeCode(){
+      const code=$('#prt-code'),selected=results.get(Number(caseSelect.value));code.replaceChildren();let line=0;
+      versions[variant.value].forEach((r,i)=>{
+        const lines=[r.expr?(i===0?'if ':'elif ')+r.expr+':':'else:','    categoria = "'+r.result.category+'"','    tarifa = '+r.result.fee];
+        lines.forEach((text,j)=>{
+          const row=document.createElement('div'),num=document.createElement('span'),src=document.createElement('code');
+          let note='Pendiente';row.className='trace-line';
+          if(selected){
+            if(i===selected.i){row.className+=' current';note='Alternativa seleccionada';}
+            else if(i<selected.i&&j===0){row.className+=' visited';note='False';}
+            else{row.className+=' decision-skipped';note=i>selected.i&&j===0&&r.expr?'No evaluada':'Omitida';}
+          }
+          num.className='line-num';num.textContent=String(++line);src.textContent=text;
+          row.setAttribute('aria-label','Línea '+line+': '+text+' — '+note);row.append(num,src);code.append(row);
+        });
+      });
+    }
+    function renderPythonRangeTests(){
+      const p=Number(caseSelect.value),selected=results.get(p),status=$('#prt-case-status');
+      $('#prt-expected').textContent=format(expected(p));$('#prt-actual').textContent=selected?format(selected.result):'—';
+      status.classList.toggle('good',!!selected&&selected.correct);status.classList.toggle('bad',!!selected&&!selected.correct);
+      $('#prt-case-title').textContent=selected?(selected.correct?'Resultado correcto':'Resultado incorrecto'):'Sin probar';
+      if(selected){
+        const r=versions[variant.value][selected.i],header=r.expr?(selected.i===0?'if ':'elif ')+r.expr+':':'else:';
+        $('#prt-case-detail').textContent='Se seleccionó '+header+' '+(selected.correct?'Coincide con la regla prevista.':'No coincide con la categoría o la tarifa prevista. Revisa la condición y las anteriores.');
+      }else $('#prt-case-detail').textContent='Ejecuta la comparación del caso seleccionado.';
+      renderRangeCode();
+      const body=$('#prt-results');body.replaceChildren();
+      let passed=0,failed=0;
+      for(const weight of cases){
+        const test=results.get(weight),row=document.createElement('tr');
+        if(test){if(test.correct){row.className='suite-pass';passed++;}else{row.className='suite-fail';failed++;}}
+        const values=[String(weight),format(expected(weight)),test?format(test.result):'—',test?(test.correct?'Correcto':'Incorrecto'):'Pendiente'];
+        values.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===3)td.className='suite-verdict';row.append(td);});body.append(row);
+      }
+      $('#prt-tested').textContent=results.size+'/'+cases.length;
+      $('#prt-correct').textContent=String(passed);$('#prt-failed').textContent=String(failed);
+      const suite=$('#prt-suite-status');
+      suite.classList.toggle('bad',failed>0);suite.classList.toggle('good',results.size===cases.length&&failed===0);
+      $('#prt-suite-title').textContent=failed>0?'Se detectaron '+failed+' '+(failed===1?'caso incorrecto':'casos incorrectos'):results.size===cases.length?'Todos los casos de la serie coinciden':results.size?'Pruebas parciales correctas':'Pruebas pendientes';
+      $('#prt-suite-detail').textContent=failed>0?'Compara las filas incorrectas con las reglas del problema; las condiciones se evalúan en orden.':results.size===cases.length?'La versión coincide con estos doce casos. Aun así, una serie de pruebas no reemplaza el diseño correcto de las reglas.':results.size?'Faltan '+(cases.length-results.size)+' casos de la serie.':'Los resultados se incorporarán al ejecutar cada caso o la serie completa.';
+    }
+    variant.addEventListener('change',()=>{results.clear();renderPythonRangeTests();});
+    caseSelect.addEventListener('change',renderPythonRangeTests);
+    $('#prt-run-one').addEventListener('click',()=>{const p=Number(caseSelect.value);results.set(p,execute(p));renderPythonRangeTests();});
+    $('#prt-run-all').addEventListener('click',()=>{for(const p of cases)results.set(p,execute(p));renderPythonRangeTests();});
+    $('#prt-reset').addEventListener('click',()=>{variant.value='correct';caseSelect.value='500';results.clear();renderPythonRangeTests();variant.focus();});
+    renderPythonRangeTests();
+  }
   navigate();
 })();

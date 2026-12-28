@@ -1,0 +1,347 @@
+<article class="view chapter" id="capitulo-31" data-view="capitulo-31" aria-labelledby="titulo-31">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 31</p><h1 id="titulo-31">Condicionales encadenadas y orden lógico (elif)</h1><p class="intro">Construir decisiones con varias alternativas, comprender la evaluación según el orden de las condiciones y transformar reglas, prioridades e intervalos en recorridos coherentes de ejecución.</p></header>
+
+<h2 id="c31-1">31.1. Cuando un problema tiene más de dos alternativas</h2>
+<p>Las estructuras del capítulo anterior nos permitieron ejecutar una acción opcional mediante <code>if</code> o seleccionar entre dos alternativas con <code>if</code> y <code>else</code>. Sin embargo, muchos problemas contienen más de dos resultados posibles.</p>
+<p>Imaginemos un sistema que clasifica un puntaje entero entre 0 y 100. La clasificación debe ser única:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Rango de puntajes</th><th scope="col">Nivel</th></tr></thead><tbody><tr><td>90 a 100.</td><td>Avanzado.</td></tr><tr><td>70 a 89.</td><td>Intermedio.</td></tr><tr><td>50 a 69.</td><td>Básico.</td></tr><tr><td>0 a 49.</td><td>Inicial.</td></tr></tbody></table></div>
+<p>Un puntaje de 95 debe clasificarse como Avanzado, aunque también sea mayor que 70 y mayor que 50. La dificultad consiste en seleccionar la alternativa que corresponde según las reglas completas, sin ejecutar varias categorías para un mismo valor.</p>
+<p>Python ofrece la palabra reservada <code>elif</code>, que proviene de <em>else if</em>. Introduce una condición adicional que solo se evalúa cuando todas las condiciones anteriores de esa misma estructura fueron falsas. Podemos utilizar varios <code>elif</code> para construir una <strong>estructura condicional encadenada</strong>.</p>
+<div class="callout"><strong>Una cadena de decisiones no es una lista de preguntas independientes.</strong> Su orden forma parte de la solución: cada nueva condición se evalúa únicamente si no se seleccionó una alternativa anterior.</div>
+
+<h2 id="c31-2">31.2. Sintaxis y recorrido de if, elif y else</h2>
+<pre><code class="language-python">if condicion_1:
+    instrucciones_1
+elif condicion_2:
+    instrucciones_2
+elif condicion_3:
+    instrucciones_3
+else:
+    instrucciones_alternativas</code></pre>
+<p>La estructura comienza con un único <code>if</code>, puede contener uno o más <code>elif</code> y puede terminar con un único <code>else</code>. Los nombres utilizados en el fragmento representan condiciones y acciones que reemplazaremos por las expresiones e instrucciones de nuestro problema.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Función</th><th scope="col">Cuándo se selecciona su bloque</th></tr></thead><tbody>
+<tr><td><code>if</code></td><td>Plantea la primera condición.</td><td>Si resulta verdadera.</td></tr>
+<tr><td><code>elif</code></td><td>Plantea una condición siguiente.</td><td>Si todas las anteriores fueron falsas y esta resulta verdadera.</td></tr>
+<tr><td><code>else</code></td><td>Representa los casos restantes. Es opcional.</td><td>Si ninguna condición resultó verdadera.</td></tr>
+</tbody></table></div>
+<p>Los encabezados <code>if</code>, <code>elif</code> y <code>else</code> deben quedar alineados, al mismo nivel de indentación. Cada bloque necesita sus instrucciones indentadas respecto del encabezado. Escribimos dos puntos al final de cada encabezado. <code>elif</code> requiere una condición y <code>else</code> no la admite.</p>
+<div class="example"><h3>Evaluación de arriba hacia abajo</h3><div class="chain-static" aria-label="La primera condición es falsa, la segunda verdadera, se selecciona la segunda alternativa y las siguientes condiciones no se evalúan">
+<div class="chain-static-step rejected"><span>1 · if</span><code>condicion_1</code><strong>False</strong></div><p class="chain-connector">↓ Evaluar la siguiente</p>
+<div class="chain-static-step accepted"><span>2 · elif</span><code>condicion_2</code><strong>True</strong></div><p class="chain-selected-action">Ejecutar instrucciones_2</p>
+<div class="chain-static-step skipped"><span>3 · elif</span><code>condicion_3</code><strong>No evaluada</strong></div>
+<div class="chain-static-step skipped"><span>4 · else</span><code>Alternativa restante</code><strong>Omitida</strong></div>
+<div class="chain-continuation">↓ Continúa después de la estructura</div></div>
+<p>La primera condición verdadera detiene la búsqueda de alternativas dentro de esta cadena. Las condiciones siguientes <strong>no se evalúan</strong>; no es correcto afirmar que todas resultaron falsas. En una ejecución normal se selecciona como máximo un bloque de la estructura.</p></div>
+<p>Si ninguna condición es verdadera y existe un <code>else</code>, se selecciona su bloque. Si no existe, se omiten todos los bloques. Después la ejecución continúa en la siguiente instrucción que se encuentra fuera de la estructura, siempre que no se haya producido una excepción u otra interrupción del flujo.</p>
+<h3>Ejemplo: seleccionar una acción a partir de un código</h3>
+<pre><code class="language-python">print("1. Consultar cantidad")
+print("2. Consultar precio")
+print("3. Consultar descripción")
+
+opcion = int(input("Seleccione una opción: "))
+
+if opcion == 1:
+    print("Cantidad: 12")
+elif opcion == 2:
+    print("Precio: 2500")
+elif opcion == 3:
+    print("Descripción: Cuaderno")
+else:
+    print("Opción no válida")
+
+print("Consulta finalizada")</code></pre>
+<div class="terminal-output">1. Consultar cantidad
+2. Consultar precio
+3. Consultar descripción
+Seleccione una opción: 2
+Precio: 2500
+Consulta finalizada</div>
+<p>Al ingresar 2, la primera condición es falsa y la segunda es verdadera. La comparación con 3 se omite y tampoco se ejecuta el <code>else</code>. El mensaje final pertenece a la secuencia común. Por ahora la selección se realiza una sola vez; construiremos menús repetitivos cuando estudiemos ciclos.</p>
+<p>Este ejemplo se relaciona con la selección de casos de PSeInt del <a href="#capitulo-14">capítulo 14</a>. A diferencia de una selección basada solamente en códigos concretos, <code>elif</code> permite evaluar también relaciones de orden, cálculos y otras condiciones.</p>
+
+<h2 id="c31-3">31.3. El orden lógico en condiciones que se superponen</h2>
+<p>Retomemos los rangos de puntaje. Supongamos que el dato ya es un entero entre 0 y 100. Un estudiante podría escribir el programa comenzando por el requisito de 50 puntos y después agregar las demás categorías.</p>
+<div class="contrast"><div class="bad"><h4>Condición amplia antes de las específicas</h4><pre><code class="language-python">puntaje = 95
+
+if puntaje &gt;= 50:
+    nivel = "Básico"
+elif puntaje &gt;= 70:
+    nivel = "Intermedio"
+elif puntaje &gt;= 90:
+    nivel = "Avanzado"
+else:
+    nivel = "Inicial"
+
+print(nivel)</code></pre><div class="terminal-output">Básico</div></div><div class="good"><h4>Condiciones de mayor a menor umbral</h4><pre><code class="language-python">puntaje = 95
+
+if puntaje &gt;= 90:
+    nivel = "Avanzado"
+elif puntaje &gt;= 70:
+    nivel = "Intermedio"
+elif puntaje &gt;= 50:
+    nivel = "Básico"
+else:
+    nivel = "Inicial"
+
+print(nivel)</code></pre><div class="terminal-output">Avanzado</div></div></div>
+<p>Ambos programas son sintácticamente válidos. En el primero, <code>95 &gt;= 50</code> es verdadero, por lo que el programa selecciona Básico y no llega a evaluar las condiciones siguientes. Incluso los puntajes 70 y 90 se clasificarían como Básico.</p>
+<p>La expresión <code>puntaje &gt;= 50</code> es más amplia que <code>puntaje &gt;= 70</code>, y esta última es más amplia que <code>puntaje &gt;= 90</code>. Todos los puntajes que satisfacen el umbral de 90 satisfacen también los umbrales inferiores. Cuando la regla pide asignar el nivel más alto alcanzado, necesitamos revisar primero el umbral más exigente.</p>
+<div class="example"><h3>Qué valores satisface cada comparación, antes de considerar el orden</h3>
+<div class="threshold-chart" aria-label="Con puntajes de cero a cien, mayor o igual a cincuenta abarca cincuenta a cien, mayor o igual a setenta abarca setenta a cien y mayor o igual a noventa abarca noventa a cien">
+<div class="threshold-axis"><span>0</span><span>50</span><span>70</span><span>90</span><span>100</span></div>
+<div class="threshold-row"><code>puntaje &gt;= 50</code><div class="threshold-track"><div class="threshold-band" style="--from:50%;--width:50%"></div></div></div>
+<div class="threshold-row"><code>puntaje &gt;= 70</code><div class="threshold-track"><div class="threshold-band" style="--from:70%;--width:30%"></div></div></div>
+<div class="threshold-row"><code>puntaje &gt;= 90</code><div class="threshold-track"><div class="threshold-band" style="--from:90%;--width:10%"></div></div></div></div>
+<p>Las zonas se superponen. La comparación de 50 contiene las zonas de 70 y 90. Si la evaluamos primero, las alternativas más exigentes quedan ocultas para todo el dominio de puntajes válidos. El problema no es que las comparaciones estén escritas incorrectamente, sino que la prioridad de evaluación no coincide con la clasificación deseada.</p></div>
+<h3>Leer las condiciones con el contexto que ya conocemos</h3>
+<p>Cuando llega la ejecución al segundo <code>elif</code> de la versión correcta, sabemos algo que no aparece literalmente en esa segunda expresión: las condiciones anteriores fueron falsas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Encabezado de la versión correcta</th><th scope="col">Información que sabemos al llegar</th><th scope="col">Intervalo que realmente selecciona</th></tr></thead><tbody>
+<tr><td><code>if puntaje &gt;= 90:</code></td><td>Aún no se ha descartado ningún rango.</td><td>90 a 100.</td></tr>
+<tr><td><code>elif puntaje &gt;= 70:</code></td><td>El puntaje es menor que 90.</td><td>70 a 89.</td></tr>
+<tr><td><code>elif puntaje &gt;= 50:</code></td><td>El puntaje es menor que 70 (y por tanto menor que 90).</td><td>50 a 69.</td></tr>
+<tr><td><code>else:</code></td><td>El puntaje es menor que 50.</td><td>0 a 49.</td></tr>
+</tbody></table></div>
+<p>El límite superior se deduce de la evaluación previa. No es necesario repetirlo en cada <code>elif</code> en esta estructura y con el dominio definido. En el capítulo 33 estudiaremos cómo representar varias restricciones simultáneamente mediante operadores lógicos.</p>
+
+<section class="simulator" id="sim-python-elif-order" aria-labelledby="python-elif-order-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="python-elif-order-title">Explorador del orden de evaluación</h3>
+<p>Elige el orden de los tres umbrales y un puntaje. Antes de avanzar, predice qué nivel obtendrá. Pulsa «Evaluar siguiente» para revisar cada comparación a la que realmente llega el programa. Después compara la clasificación obtenida con la regla original. Cambiar el orden o el puntaje reinicia el recorrido.</p>
+<div class="test-select"><label for="peo-order">Orden de los umbrales</label><select id="peo-order"><option value="90,70,50">90 → 70 → 50</option><option value="90,50,70">90 → 50 → 70</option><option value="70,90,50">70 → 90 → 50</option><option value="70,50,90">70 → 50 → 90</option><option value="50,90,70">50 → 90 → 70</option><option value="50,70,90">50 → 70 → 90</option></select></div>
+<div class="slider-row"><label for="peo-score">Puntaje (entero)</label><input id="peo-score" type="range" min="0" max="100" value="75" step="1"><output id="peo-score-out" for="peo-score">75</output></div>
+<div class="trace-grid elif-trace"><div><p class="label">Código y recorrido</p><div class="for-code" id="peo-code" aria-label="Código y estado de evaluación"><div class="trace-line"><span class="line-num">1</span><code>puntaje = 75</code></div><div class="trace-line"><span class="line-num">2</span><code>if puntaje &gt;= 90:</code></div><div class="trace-line"><span class="line-num">3</span><code>    nivel = "Avanzado"</code></div><div class="trace-line"><span class="line-num">4</span><code>elif puntaje &gt;= 70:</code></div><div class="trace-line"><span class="line-num">5</span><code>    nivel = "Intermedio"</code></div><div class="trace-line"><span class="line-num">6</span><code>elif puntaje &gt;= 50:</code></div><div class="trace-line"><span class="line-num">7</span><code>    nivel = "Básico"</code></div><div class="trace-line"><span class="line-num">8</span><code>else:</code></div><div class="trace-line"><span class="line-num">9</span><code>    nivel = "Inicial"</code></div><div class="trace-line"><span class="line-num">10</span><code>print(nivel)</code></div></div>
+<div class="trace-controls"><button type="button" class="primary-button trace-button" id="peo-next">Evaluar siguiente</button><button type="button" class="reset-button" id="peo-reset">Reiniciar recorrido</button></div></div>
+<div><p class="label">Estado de las alternativas</p><div id="peo-branches" class="elif-branches" aria-label="Estados de las comparaciones" aria-live="polite"><div class="elif-branch"><code>if puntaje &gt;= 90:</code><span>Pendiente</span></div><div class="elif-branch"><code>elif puntaje &gt;= 70:</code><span>Pendiente</span></div><div class="elif-branch"><code>elif puntaje &gt;= 50:</code><span>Pendiente</span></div><div class="elif-branch"><code>else:</code><span>Pendiente</span></div></div><div class="debug-result elif-result"><div><span>Nivel esperado</span><strong id="peo-expected">Intermedio</strong></div><div><span>Nivel obtenido</span><strong id="peo-actual">—</strong></div></div>
+<p class="label">Salida de consola</p><div id="peo-output" class="terminal-output trace-output" aria-live="polite"><span class="terminal-placeholder">Todavía no hay salida.</span></div></div></div>
+<div class="status" id="peo-status" role="status"><strong id="peo-title">Antes de evaluar</strong><br><span id="peo-detail">El puntaje está asignado. La evaluación comienza por la primera condición.</span></div>
+<div class="example"><h4>Comportamiento del orden elegido en toda la escala</h4><div class="debug-result"><div><span>Clasificaciones correctas de 101 puntajes</span><strong id="peo-correct">101</strong></div><div><span>Clasificaciones incorrectas</span><strong id="peo-errors">0</strong></div></div><p class="hint" id="peo-unreachable" aria-live="polite">Todas las alternativas pueden seleccionarse para al menos un puntaje.</p></div>
+<p class="hint">La visualización ejecuta una simulación de estos programas predefinidos en JavaScript, no código Python. Considera puntajes enteros de 0 a 100. Cada tarjeta indica si una comparación se evaluó, se seleccionó o se omitió. Si una condición anterior fue verdadera, no se calcula el resultado de las posteriores.</p>
+</section>
+
+<h2 id="c31-4">31.4. El sentido del orden depende de cómo formulamos las condiciones</h2>
+<p>Ordenar los umbrales de mayor a menor es adecuado para el ejemplo anterior porque utilizamos <code>&gt;=</code>. Pero no constituye una regla universal para todas las decisiones. También podemos expresar la misma clasificación mediante límites superiores, desde el menor al mayor.</p>
+<div class="contrast"><div><h4>Límites inferiores decrecientes</h4><pre><code class="language-python">if puntaje &gt;= 90:
+    nivel = "Avanzado"
+elif puntaje &gt;= 70:
+    nivel = "Intermedio"
+elif puntaje &gt;= 50:
+    nivel = "Básico"
+else:
+    nivel = "Inicial"</code></pre></div><div><h4>Límites superiores crecientes</h4><pre><code class="language-python">if puntaje &lt; 50:
+    nivel = "Inicial"
+elif puntaje &lt; 70:
+    nivel = "Básico"
+elif puntaje &lt; 90:
+    nivel = "Intermedio"
+else:
+    nivel = "Avanzado"</code></pre></div></div>
+<p>Ambos fragmentos producen la misma clasificación para todos los puntajes enteros entre 0 y 100. El orden cambia porque cada comparación está expresada de una forma distinta. En la segunda versión, al llegar a <code>elif puntaje &lt; 70:</code> sabemos que <code>puntaje &lt; 50</code> fue falso, por lo que el intervalo efectivo es 50 a 69.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Puntaje</th><th scope="col">Orden decreciente con &gt;=</th><th scope="col">Orden creciente con &lt;</th></tr></thead><tbody>
+<tr><td>49</td><td>Inicial (else).</td><td>Inicial (if).</td></tr><tr><td>50</td><td>Básico (segundo elif).</td><td>Básico (primer elif).</td></tr><tr><td>69</td><td>Básico.</td><td>Básico.</td></tr><tr><td>70</td><td>Intermedio (primer elif).</td><td>Intermedio (segundo elif).</td></tr><tr><td>89</td><td>Intermedio.</td><td>Intermedio.</td></tr><tr><td>90</td><td>Avanzado (if).</td><td>Avanzado (else).</td></tr>
+</tbody></table></div>
+<p>El objetivo no es memorizar «de mayor a menor» o «de menor a mayor», sino analizar qué valores acepta cada condición y qué valores quedan disponibles después de descartarla.</p>
+<h3>Cuando las condiciones representan casos excluyentes</h3>
+<p>En el ejemplo de la selección por códigos, <code>opcion == 1</code>, <code>opcion == 2</code> y <code>opcion == 3</code> no pueden ser verdaderas a la vez para un mismo entero. En ese contexto, cambiar el orden de los tres casos no modifica qué código se selecciona. Aun así, resulta conveniente ordenar las opciones de una manera comprensible para el usuario y quien lea el código.</p>
+<h3>Cuando existe una prioridad especial</h3>
+<p>Supongamos que un sistema de inventario debe emitir un único mensaje: «Sin stock» si quedan cero unidades, «Stock bajo» si quedan de 1 a 4, y «Stock suficiente» a partir de 5. El dato ya es un entero no negativo.</p>
+<div class="contrast"><div class="bad"><h4>Caso general primero</h4><pre><code class="language-python">stock = 0
+
+if stock &lt; 5:
+    print("Stock bajo")
+elif stock == 0:
+    print("Sin stock")
+else:
+    print("Stock suficiente")</code></pre><div class="terminal-output">Stock bajo</div></div><div class="good"><h4>Excepción específica primero</h4><pre><code class="language-python">stock = 0
+
+if stock == 0:
+    print("Sin stock")
+elif stock &lt; 5:
+    print("Stock bajo")
+else:
+    print("Stock suficiente")</code></pre><div class="terminal-output">Sin stock</div></div></div>
+<p>En este caso no ordenamos todos los umbrales en una dirección numérica: damos prioridad al caso específico de cero porque está contenido en la condición más general <code>stock &lt; 5</code>. Si el problema exigiera dos avisos simultáneos cuando el stock es cero, necesitaríamos decisiones independientes en lugar de una sola cadena, como estudiamos en el capítulo 30.</p>
+<div class="callout"><strong>El orden expresa una prioridad, no una preferencia estética.</strong> Antes de programar, identifica qué reglas pueden cumplirse al mismo tiempo, si las acciones se excluyen entre sí y cuál debe prevalecer en los casos compartidos.</div>
+
+<h2 id="c31-5">31.5. Distinguir condiciones falsas, omitidas y alternativas independientes</h2>
+<p>Una fuente frecuente de errores consiste en escribir todas las condiciones como <code>if</code>, suponiendo que Python detendrá automáticamente la evaluación después de la primera que se cumpla. Compara estas versiones que utilizan los mismos umbrales:</p>
+<div class="contrast"><div class="bad"><h4>Varios if independientes</h4><pre><code class="language-python">puntaje = 95
+
+if puntaje &gt;= 90:
+    nivel = "Avanzado"
+if puntaje &gt;= 70:
+    nivel = "Intermedio"
+if puntaje &gt;= 50:
+    nivel = "Básico"
+else:
+    nivel = "Inicial"
+
+print(nivel)</code></pre><div class="terminal-output">Básico</div></div><div class="good"><h4>Una cadena de alternativas</h4><pre><code class="language-python">puntaje = 95
+
+if puntaje &gt;= 90:
+    nivel = "Avanzado"
+elif puntaje &gt;= 70:
+    nivel = "Intermedio"
+elif puntaje &gt;= 50:
+    nivel = "Básico"
+else:
+    nivel = "Inicial"
+
+print(nivel)</code></pre><div class="terminal-output">Avanzado</div></div></div>
+<p>En el primer ejemplo, las tres condiciones son verdaderas y sus asignaciones se ejecutan sucesivamente. La variable adquiere primero el valor Avanzado, después Intermedio y finalmente Básico. El <code>else</code> corresponde únicamente al tercer <code>if</code>, no a todos los anteriores.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Comparación con puntaje = 95</th><th scope="col">If independientes</th><th scope="col">Cadena if / elif</th></tr></thead><tbody>
+<tr><td><code>puntaje &gt;= 90</code></td><td>True; nivel = Avanzado.</td><td>True; nivel = Avanzado.</td></tr>
+<tr><td><code>puntaje &gt;= 70</code></td><td>True; nivel = Intermedio.</td><td>No evaluada.</td></tr>
+<tr><td><code>puntaje &gt;= 50</code></td><td>True; nivel = Básico.</td><td>No evaluada.</td></tr>
+<tr><td><code>else</code></td><td>Omitido; la tercera condición fue verdadera.</td><td>Omitido; ya se seleccionó la primera rama.</td></tr>
+<tr><td>Salida final.</td><td>Básico.</td><td>Avanzado.</td></tr></tbody></table></div>
+<p>A veces el único síntoma que observamos es un resultado final incorrecto. La variable puede haberse asignado de manera correcta al principio y haber sido sobrescrita posteriormente. Revisar la secuencia de cambios de valor permite encontrar este tipo de error.</p>
+<p>Una cadena no evalúa las comparaciones posteriores después de una condición verdadera, aunque matemáticamente también se cumplan. Esto es diferente de evaluar una condición y obtener <code>False</code>. No se puede interpretar una condición omitida como una condición falsa.</p>
+
+<h2 id="c31-6">31.6. El papel de else y la cobertura de los casos</h2>
+<p><code>else</code> representa el conjunto de valores que no fue seleccionado por ninguna condición anterior. No significa necesariamente «valor correcto», «valor incorrecto» o «última categoría». Su significado depende del problema y de las condiciones que hayamos escrito.</p>
+<h3>Una cadena sin else</h3>
+<pre><code class="language-python">codigo = "Z"
+
+if codigo == "A":
+    print("Área administrativa")
+elif codigo == "B":
+    print("Área de atención")
+
+print("Registro finalizado")</code></pre>
+<div class="terminal-output">Registro finalizado</div>
+<p>Al no existir <code>else</code> y resultar falsas ambas condiciones, no se ejecuta ningún bloque de la decisión. Si el enunciado pide realizar una acción únicamente cuando el código corresponde a una de las dos áreas, esta forma puede ser adecuada. Si debe informar que el código no existe, falta una alternativa.</p>
+<p>Una cadena sin <code>else</code> también requiere cuidado con las asignaciones. Si las únicas instrucciones que asignan <code>area</code> pertenecen a los bloques de <code>if</code> y <code>elif</code>, utilizar la variable después puede producir un <code>NameError</code> en un archivo independiente cuando ninguna condición se cumple. Debemos garantizar su valor en todos los recorridos que lo necesitan.</p>
+<h3>Un else que recibe valores fuera del dominio</h3>
+<p>La clasificación de puntajes anterior supone valores entre 0 y 100. Con un puntaje de 110, la versión decreciente asignaría Avanzado; con -1 asignaría Inicial. En ambos casos la condición funciona según lo escrito, pero el dato incumple la restricción del problema.</p>
+<p>Podemos incorporar comprobaciones de ambos límites en la propia cadena, de manera que los datos inválidos se descarten antes de las categorías. Por ahora basta con comprobar cada extremo por separado, sin condiciones compuestas.</p>
+<pre><code class="language-python">puntaje = int(input("Puntaje de 0 a 100: "))
+
+if puntaje &lt; 0:
+    nivel = "Puntaje no válido"
+elif puntaje &gt; 100:
+    nivel = "Puntaje no válido"
+elif puntaje &gt;= 90:
+    nivel = "Avanzado"
+elif puntaje &gt;= 70:
+    nivel = "Intermedio"
+elif puntaje &gt;= 50:
+    nivel = "Básico"
+else:
+    nivel = "Inicial"
+
+print(nivel)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada</th><th scope="col">Resultado esperado</th><th scope="col">Motivo</th></tr></thead><tbody>
+<tr><td>-1</td><td>Puntaje no válido.</td><td>El primer límite detecta el valor negativo.</td></tr><tr><td>0</td><td>Inicial.</td><td>Está dentro del dominio y no alcanza 50.</td></tr><tr><td>90</td><td>Avanzado.</td><td>El límite pertenece a la categoría superior.</td></tr><tr><td>100</td><td>Avanzado.</td><td>El extremo superior es válido.</td></tr><tr><td>101</td><td>Puntaje no válido.</td><td>Supera el máximo, antes de llegar a las categorías.</td></tr>
+</tbody></table></div>
+<p>Esta versión comprueba que el entero pertenece al intervalo requerido, pero todavía no controla una entrada como <code>"hola"</code> o <code>"7.5"</code>: <code>int()</code> puede producir una excepción antes de llegar a la estructura. Comprobar restricciones del valor y comprobar que el dato se puede convertir al tipo necesario son tareas diferentes que retomaremos en los capítulos de manejo de errores y validación.</p>
+
+<h2 id="c31-7">31.7. Diseñar una solución por rangos: clasificar paquetes</h2>
+<p>Un centro de despacho clasifica paquetes según su peso entero en gramos. El peso admisible es mayor que cero y como máximo de 2.000 gramos. El programa debe mostrar una categoría y una tarifa según las reglas establecidas:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Peso (gramos)</th><th scope="col">Categoría</th><th scope="col">Tarifa</th></tr></thead><tbody>
+<tr><td>1 a 500.</td><td>Liviano.</td><td>$1.500.</td></tr>
+<tr><td>501 a 1.000.</td><td>Mediano.</td><td>$2.500.</td></tr>
+<tr><td>1.001 a 2.000.</td><td>Pesado.</td><td>$4.000.</td></tr>
+<tr><td>Menor que 1 o mayor que 2.000.</td><td>No válido.</td><td>No corresponde cobrar.</td></tr>
+</tbody></table></div>
+<h3>1. Comprender el dominio y los resultados</h3>
+<p>La entrada será un valor de tipo <code>int</code>. Una categoría corresponde únicamente a uno de los rangos establecidos; los valores fuera del dominio no deben recibir una tarifa. Los extremos 500, 1.000 y 2.000 están incluidos en las categorías indicadas en la tabla.</p>
+<p>Necesitamos conservar dos resultados relacionados: <code>categoria</code> y <code>tarifa</code>. En un caso inválido inicializaremos la tarifa en cero como representación de que no se realiza cobro; el mensaje de salida aclarará la categoría no válida. El valor 0 no convierte un paquete inválido en una operación permitida.</p>
+<h3>2. Formular las condiciones con el orden adecuado</h3>
+<p>Podemos recorrer los límites superiores en orden creciente. Primero debemos descartar pesos inferiores a 1, porque también satisfarían la condición <code>peso &lt;= 500</code>. Después evaluamos los tres límites superiores y dejamos para <code>else</code> los pesos que superan 2.000.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Condición</th><th scope="col">Lo que ya se descartó</th><th scope="col">Valores seleccionados</th></tr></thead><tbody>
+<tr><td><code>peso &lt; 1</code></td><td>Nada.</td><td>Enteros menores que 1.</td></tr>
+<tr><td><code>peso &lt;= 500</code></td><td>Inferiores a 1.</td><td>1 a 500.</td></tr>
+<tr><td><code>peso &lt;= 1000</code></td><td>Hasta 500.</td><td>501 a 1.000.</td></tr>
+<tr><td><code>peso &lt;= 2000</code></td><td>Hasta 1.000.</td><td>1.001 a 2.000.</td></tr>
+<tr><td><code>else</code></td><td>Todos los valores hasta 2.000.</td><td>Más de 2.000.</td></tr>
+</tbody></table></div>
+<p>Los límites se escriben con <code>&lt;=</code> porque el último valor de cada intervalo pertenece a ese intervalo. Si usáramos <code>&lt;</code>, el valor exacto del extremo pasaría a la alternativa siguiente.</p>
+<h3>3. Implementar la solución</h3>
+<pre><code class="language-python">peso = int(input("Peso del paquete en gramos: "))
+
+if peso &lt; 1:
+    categoria = "No válido"
+    tarifa = 0
+elif peso &lt;= 500:
+    categoria = "Liviano"
+    tarifa = 1500
+elif peso &lt;= 1000:
+    categoria = "Mediano"
+    tarifa = 2500
+elif peso &lt;= 2000:
+    categoria = "Pesado"
+    tarifa = 4000
+else:
+    categoria = "No válido"
+    tarifa = 0
+
+print("Categoría:", categoria)
+print("Tarifa:", tarifa)</code></pre>
+<div class="contrast"><div><h4>Entrada: 1.000 gramos</h4><div class="terminal-output">Peso del paquete en gramos: 1000
+Categoría: Mediano
+Tarifa: 2500</div></div><div><h4>Entrada: 2.001 gramos</h4><div class="terminal-output">Peso del paquete en gramos: 2001
+Categoría: No válido
+Tarifa: 0</div></div></div>
+<p>Ambos resultados se asignan dentro del mismo bloque. De esta forma, la categoría y la tarifa permanecen asociadas. Las instrucciones de salida se ejecutan después de la decisión y no es necesario repetirlas en cada alternativa.</p>
+<h3>4. Realizar una prueba de escritorio</h3>
+<p>Para una entrada de 1.000 gramos, la ejecución sigue este recorrido:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Expresión o etapa</th><th scope="col">Estado</th><th scope="col">categoria</th><th scope="col">tarifa</th></tr></thead><tbody>
+<tr><td><code>1000 &lt; 1</code></td><td>False.</td><td>—</td><td>—</td></tr>
+<tr><td><code>1000 &lt;= 500</code></td><td>False.</td><td>—</td><td>—</td></tr>
+<tr><td><code>1000 &lt;= 1000</code></td><td>True; asignar la categoría y tarifa.</td><td>Mediano</td><td>2500</td></tr>
+<tr><td><code>peso &lt;= 2000</code></td><td>No evaluada.</td><td>Mediano</td><td>2500</td></tr>
+<tr><td><code>else</code></td><td>Omitida.</td><td>Mediano</td><td>2500</td></tr>
+<tr><td>Mostrar los resultados.</td><td>Fuera de la decisión.</td><td>Mediano</td><td>2500</td></tr></tbody></table></div>
+
+<h2 id="c31-8">31.8. Comprobar los rangos y descubrir errores de orden</h2>
+<p>Para verificar una clasificación no basta con escoger un valor situado en el centro de cada intervalo. Los errores de orden, inclusividad y cobertura aparecen con frecuencia junto a los extremos. Antes de ejecutar el código, determina qué categoría y tarifa debe producir cada entrada según el enunciado.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Peso</th><th scope="col">Por qué probarlo</th><th scope="col">Categoría prevista</th><th scope="col">Tarifa prevista</th></tr></thead><tbody>
+<tr><td>0</td><td>Justo fuera del mínimo válido.</td><td>No válido</td><td>$0</td></tr>
+<tr><td>1</td><td>Mínimo válido.</td><td>Liviano</td><td>$1.500</td></tr>
+<tr><td>499</td><td>Antes del primer límite.</td><td>Liviano</td><td>$1.500</td></tr>
+<tr><td>500</td><td>Último peso liviano.</td><td>Liviano</td><td>$1.500</td></tr>
+<tr><td>501</td><td>Primer peso mediano.</td><td>Mediano</td><td>$2.500</td></tr>
+<tr><td>999</td><td>Antes del segundo límite.</td><td>Mediano</td><td>$2.500</td></tr>
+<tr><td>1000</td><td>Último peso mediano.</td><td>Mediano</td><td>$2.500</td></tr>
+<tr><td>1001</td><td>Primer peso pesado.</td><td>Pesado</td><td>$4.000</td></tr>
+<tr><td>1999</td><td>Antes del máximo válido.</td><td>Pesado</td><td>$4.000</td></tr>
+<tr><td>2000</td><td>Máximo válido.</td><td>Pesado</td><td>$4.000</td></tr>
+<tr><td>2001</td><td>Justo fuera del máximo válido.</td><td>No válido</td><td>$0</td></tr>
+</tbody></table></div>
+<section class="simulator" id="sim-python-range-tests" aria-labelledby="python-range-tests-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-range-tests-title">Laboratorio de pruebas: rangos de peso y límites</h3>
+<p>Selecciona una versión de la solución y examina las condiciones. Elige un caso, anticipa su resultado y pulsa «Probar caso», o ejecuta la serie completa. El laboratorio compara la salida con la categoría y la tarifa definidas por las reglas del problema. Las filas incorrectas indican qué valores permiten detectar el error lógico.</p>
+<div class="debug-selects"><div class="test-select"><label for="prt-variant">Versión del programa</label><select id="prt-variant"><option value="correct">Límites superiores en orden correcto</option><option value="strict">Usar &lt; en lugar de &lt;=</option><option value="broad">Límite de 1.000 antes del de 500</option><option value="missing">Sin descartar pesos inferiores a 1</option><option value="unbounded">Usar else para la categoría Pesado</option></select></div><div class="test-select"><label for="prt-case">Caso de prueba (gramos)</label><select id="prt-case"><option value="-1">-1</option><option value="0">0</option><option value="1">1</option><option value="499">499</option><option value="500" selected>500</option><option value="501">501</option><option value="999">999</option><option value="1000">1000</option><option value="1001">1001</option><option value="1999">1999</option><option value="2000">2000</option><option value="2001">2001</option></select></div></div>
+<div class="trace-grid range-test-grid"><div><p class="label">Condiciones y resultados del programa</p><div class="for-code" id="prt-code" aria-label="Código de la versión seleccionada"><div class="trace-line"><span class="line-num">1</span><code>if peso &lt; 1:</code></div><div class="trace-line"><span class="line-num">2</span><code>    categoria = "No válido"</code></div><div class="trace-line"><span class="line-num">3</span><code>    tarifa = 0</code></div></div><p class="hint">El fragmento presupone que peso ya contiene el entero de la prueba.</p></div><div><p class="label">Caso seleccionado</p><div class="debug-result range-detail"><div><span>Esperado</span><strong id="prt-expected">Liviano · $1.500</strong></div><div><span>Obtenido</span><strong id="prt-actual">—</strong></div></div><div class="status" id="prt-case-status" role="status"><strong id="prt-case-title">Sin probar</strong><br><span id="prt-case-detail">Ejecuta la comparación del caso seleccionado.</span></div><button type="button" class="primary-button" id="prt-run-one">Probar caso</button><button type="button" class="reset-button" id="prt-run-all">Probar todos</button></div></div>
+<div class="for-metrics suite-metrics" aria-live="polite"><div><span>Probados</span><strong id="prt-tested">0/12</strong></div><div><span>Correctos</span><strong id="prt-correct">0</strong></div><div><span>Incorrectos</span><strong id="prt-failed">0</strong></div></div>
+<div class="table-scroll"><table class="suite-table range-test-table"><thead><tr><th scope="col">Gramos</th><th scope="col">Esperado</th><th scope="col">Obtenido</th><th scope="col">Comprobación</th></tr></thead><tbody id="prt-results"></tbody></table></div>
+<div class="status" id="prt-suite-status" role="status"><strong id="prt-suite-title">Pruebas pendientes</strong><br><span id="prt-suite-detail">Los resultados se incorporarán al ejecutar cada caso o la serie completa.</span></div>
+<button type="button" class="reset-button" id="prt-reset">Restablecer laboratorio</button>
+<p class="hint">Las versiones son fragmentos de Python predefinidos simulados en JavaScript. Los casos de prueba son entradas enteras y comprueban tanto la categoría como la tarifa. La simulación no ejecuta un intérprete Python ni evalúa entradas de texto o decimales. Cambiar de versión limpia los resultados anteriores.</p>
+</section>
+<h3>Qué buscar en una revisión de rangos</h3>
+<div class="debug-process"><div><b>1. Identificar el dominio</b><p>Definir el tipo de dato y los valores admitidos, incluyendo sus límites inferior y superior.</p></div><div><b>2. Definir resultados antes del código</b><p>Construir intervalos sin ambigüedad, establecer qué extremos pertenecen a cada uno y qué debe ocurrir si el dato es inválido.</p></div><div><b>3. Comparar cada condición con las anteriores</b><p>Preguntar qué valores quedan después de cada resultado falso y si una condición más amplia oculta otra que debería tener prioridad.</p></div><div><b>4. Comprobar cobertura y salidas</b><p>Verificar que cada dato previsto reciba exactamente la respuesta requerida y que las variables necesarias queden definidas.</p></div><div><b>5. Probar límites y ramas</b><p>Revisar valores inmediatamente anteriores, iguales y posteriores a los umbrales, además de casos válidos e inválidos. Para otros tipos numéricos, elegir valores próximos conforme a la precisión del problema.</p></div></div>
+<p>Si un resultado no coincide, revisa primero el caso que falla. Haz el seguimiento manual de las comparaciones que se evaluaron y de las que se omitieron. No cambies símbolos u orden al azar: identifica qué condición seleccionó un valor que debía pertenecer a otra alternativa.</p>
+
+<h2 id="c31-9">31.9. Errores frecuentes y síntesis del orden lógico</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error o situación</th><th scope="col">Consecuencia</th><th scope="col">Cómo corregirlo</th></tr></thead><tbody>
+<tr><td>Escribir <code>else if</code> en lugar de <code>elif</code> en un encabezado.</td><td>Sintaxis inválida.</td><td>Utilizar <code>elif condicion:</code>.</td></tr>
+<tr><td>Colocar <code>elif</code> después de <code>else</code>.</td><td>La estructura no se puede analizar correctamente.</td><td>Dejar el único <code>else</code> opcional al final.</td></tr>
+<tr><td>Desalinear los encabezados o no indentar el cuerpo.</td><td>Error de sintaxis o una pertenencia a bloques distinta de la deseada.</td><td>Alinear las alternativas y conservar la indentación de cada bloque.</td></tr>
+<tr><td>Evaluar primero una condición demasiado amplia.</td><td>Una alternativa específica puede quedar inalcanzable.</td><td>Analizar solapamientos y dar prioridad a la regla correcta.</td></tr>
+<tr><td>Utilizar un operador estricto en un límite inclusivo.</td><td>El extremo se asigna a otra categoría.</td><td>Comprobar qué intervalo incluye el límite exacto.</td></tr>
+<tr><td>Utilizar varios <code>if</code> cuando se requiere una única categoría.</td><td>Se pueden ejecutar varios bloques o sobrescribir resultados.</td><td>Utilizar <code>if</code> / <code>elif</code> / <code>else</code> para alternativas excluyentes.</td></tr>
+<tr><td>Suponer que las comparaciones omitidas son falsas.</td><td>Se interpreta incorrectamente el recorrido.</td><td>Distinguir True, False y no evaluada.</td></tr>
+<tr><td>Usar <code>else</code> como última categoría sin estudiar los valores restantes.</td><td>Datos fuera del dominio pueden resultar clasificados como válidos.</td><td>Comprobar el dominio y establecer una respuesta para valores no válidos.</td></tr>
+<tr><td>Dejar variables sin asignar en algún recorrido.</td><td>Posibles errores al utilizarlas o resultados que no representan la regla.</td><td>Revisar que todos los caminos necesarios definan sus resultados.</td></tr>
+</tbody></table></div>
+<section class="summary" aria-labelledby="c31-resumen"><h2 id="c31-resumen">Síntesis del capítulo</h2><ul>
+<li><code>elif</code> permite agregar alternativas a una estructura de decisión. Python evalúa las condiciones de arriba hacia abajo y selecciona la primera cuyo resultado es verdadero.</li>
+<li>Las comparaciones posteriores a la alternativa seleccionada no se evalúan; no equivalen a condiciones falsas.</li>
+<li>El orden expresa las prioridades del problema. Una condición amplia puede impedir alcanzar una condición más específica.</li>
+<li>En la clasificación estudiada, los umbrales con <code>&gt;=</code> se ordenan de mayor a menor y los umbrales con <code>&lt;</code> de menor a mayor. Lo importante es analizar los intervalos efectivos y sus extremos, no aplicar mecánicamente uno de esos órdenes.</li>
+<li>Dos reglas mutuamente excluyentes requieren una única alternativa; varias reglas que pueden generar acciones simultáneas pueden requerir decisiones independientes.</li>
+<li><code>else</code> es opcional y representa los casos restantes, no necesariamente una categoría válida. Es importante distinguir el dominio de los datos de las reglas de clasificación.</li>
+<li>Para comprobar un programa por rangos, determina los resultados previstos y prueba cada alternativa y los valores cercanos a sus límites.</li>
+</ul></section>
+<p>En el próximo capítulo estudiaremos las <strong>condicionales anidadas</strong>: decisiones que dependen de otras decisiones, en las que la pertenencia a un bloque y la indentación adquieren un papel especialmente importante.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-30">← Capítulo 30 · Estructuras condicionales simples y dobles</a><a href="#inicio">Volver al índice →</a></nav>
+</article>
