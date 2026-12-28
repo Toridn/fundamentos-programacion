@@ -57,5 +57,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 26: Variables, asignación y tipos de datos (explorador de tipos y seguimiento interactivo de asignaciones y cambios de estado).
 - Capítulo 27: Entrada y salida de información y conversión de datos (simulador de consola y explorador interactivo de conversiones).
 - Capítulo 28: Operadores aritméticos y expresiones (explorador de división y agrupación, y visualizador paso a paso de la precedencia).
+- Capítulo 29: Operadores relacionales y expresiones booleanas (laboratorio de comparaciones y límites, y seguimiento de una expresión booleana almacenada).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

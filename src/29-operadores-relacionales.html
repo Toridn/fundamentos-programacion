@@ -1,0 +1,277 @@
+<article class="view chapter" id="capitulo-29" data-view="capitulo-29" aria-labelledby="titulo-29">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 29</p><h1 id="titulo-29">Operadores relacionales y expresiones booleanas</h1><p class="intro">Traducir las reglas de un problema a comparaciones precisas, interpretar sus resultados y preparar las expresiones que permitirán tomar decisiones en Python.</p></header>
+
+<h2 id="c29-1">29.1. De calcular resultados a comprobar reglas</h2>
+<p>Hasta ahora hemos utilizado variables y expresiones aritméticas para calcular resultados. Sin embargo, muchos problemas nos piden algo diferente: determinar si se cumple una regla. Por ejemplo, ¿queda espacio suficiente para una nueva reserva?, ¿una cantidad alcanza el mínimo requerido?, ¿el código ingresado coincide con el registrado?</p>
+<p>Para responder estas preguntas necesitamos <strong>operadores relacionales</strong> (también llamados operadores de comparación). Estos permiten comparar dos valores y, en los tipos de datos básicos que estudiaremos, obtener un resultado de tipo <code>bool</code>.</p>
+<div class="contrast"><div><h4>Expresión aritmética</h4><div class="math-line">30 - 18 → 12</div><p>¿Cuántos lugares quedan disponibles?</p></div><div><h4>Expresión relacional</h4><div class="math-line">12 &gt;= 10 → True</div><p>¿Hay al menos 10 lugares disponibles?</p></div></div>
+<p>Una <strong>expresión booleana</strong> es, en el contexto de estas comparaciones, una expresión cuyo resultado es verdadero o falso. Cuando utilizamos ese resultado para determinar si corresponde ejecutar una acción, estamos utilizando una condición. Por ahora aprenderemos a formular y evaluar las condiciones sin modificar el recorrido del programa. El próximo capítulo nos enseñará a utilizarlas para decidir qué instrucciones ejecutar.</p>
+<pre><code class="language-python">capacidad = 30
+ocupados = 18
+disponibles = capacidad - ocupados
+
+print(disponibles)
+print(disponibles &gt;= 10)</code></pre>
+<div class="terminal-output">12
+True</div>
+<p>Observa que Python primero realiza el cálculo y después evalúa la comparación con el valor obtenido. La última instrucción muestra el resultado de la pregunta, pero no realiza una reserva ni altera la cantidad disponible.</p>
+<div class="callout"><strong>Antes de escribir una condición, expresa la pregunta con tus propias palabras.</strong> Identifica qué dato se compara, con qué valor o expresión debe compararse y qué relación exige el problema. Una comparación correcta es una traducción de esa regla, no una elección arbitraria de símbolos.</div>
+
+<h2 id="c29-2">29.2. Los valores booleanos de Python</h2>
+<p>En el <a href="#c26-4">capítulo 26</a> conocimos el tipo <code>bool</code>. Python escribe sus dos valores como <code>True</code> (verdadero) y <code>False</code> (falso), respetando las mayúsculas. No son cadenas de texto ni palabras traducidas al español dentro del código.</p>
+<pre><code class="language-python">cumple = 12 &gt;= 10
+print(cumple)
+print(type(cumple))
+
+texto = "True"
+print(type(texto))</code></pre>
+<div class="terminal-output">True
+&lt;class 'bool'&gt;
+&lt;class 'str'&gt;</div>
+<p>Aunque al mostrar <code>True</code> y <code>"True"</code> con <code>print()</code> se vea la misma palabra, son valores de distinto tipo. El booleano representa una respuesta lógica; el texto es una secuencia de caracteres. Escribir <code>true</code> o <code>verdadero</code> tampoco representa el valor booleano de Python.</p>
+<p><strong>False no es un error.</strong> Si tenemos cinco lugares y una solicitud requiere seis, la comparación <code>5 &gt;= 6</code> devuelve <code>False</code>. Python ha realizado correctamente la operación: la regla no se cumple. Un error como intentar ordenar datos de tipos incompatibles, en cambio, puede impedir que se obtenga un resultado.</p>
+
+<h2 id="c29-3">29.3. Operadores de comparación</h2>
+<div class="example"><div class="syntax-anatomy operand-anatomy" aria-label="Cantidad es el primer operando, mayor o igual es el operador y diez es el segundo operando"><div><code>cantidad</code><span>Primer operando</span></div><div><code>&gt;=</code><span>Operador relacional</span></div><div><code>10</code><span>Segundo operando</span></div></div><p>La expresión pregunta si el valor de <code>cantidad</code> es al menos 10. El orden de los operandos forma parte de la pregunta.</p></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operador</th><th scope="col">Significado</th><th scope="col">Ejemplo con True</th><th scope="col">Ejemplo con False</th></tr></thead><tbody>
+<tr><td><code>&gt;</code></td><td>Mayor que.</td><td><code>8 &gt; 5</code></td><td><code>5 &gt; 5</code></td></tr>
+<tr><td><code>&lt;</code></td><td>Menor que.</td><td><code>3 &lt; 5</code></td><td><code>5 &lt; 3</code></td></tr>
+<tr><td><code>==</code></td><td>Igual a.</td><td><code>5 == 5</code></td><td><code>5 == 8</code></td></tr>
+<tr><td><code>!=</code></td><td>Distinto de.</td><td><code>5 != 8</code></td><td><code>5 != 5</code></td></tr>
+<tr><td><code>&gt;=</code></td><td>Mayor o igual que.</td><td><code>5 &gt;= 5</code></td><td><code>3 &gt;= 5</code></td></tr>
+<tr><td><code>&lt;=</code></td><td>Menor o igual que.</td><td><code>5 &lt;= 5</code></td><td><code>8 &lt;= 5</code></td></tr>
+</tbody></table></div>
+<p>Los operadores de dos caracteres se escriben juntos y en el orden indicado: <code>&gt;=</code>, no <code>=&gt;</code>; <code>&lt;=</code>, no <code>=&lt;</code>. También debemos respetar la dirección de la comparación. <code>3 &lt; 5</code> y <code>5 &gt; 3</code> son equivalentes, pero <code>5 &lt; 3</code> plantea una relación distinta.</p>
+<h3>De PSeInt a Python</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operación</th><th scope="col">PSeInt</th><th scope="col">Python</th></tr></thead><tbody>
+<tr><td>Asignar un valor.</td><td><code>cantidad &lt;- 10</code></td><td><code>cantidad = 10</code></td></tr>
+<tr><td>Comparar igualdad.</td><td><code>cantidad = 10</code></td><td><code>cantidad == 10</code></td></tr>
+<tr><td>Comparar diferencia.</td><td><code>cantidad &lt;&gt; 10</code></td><td><code>cantidad != 10</code></td></tr>
+<tr><td>Comparar orden.</td><td><code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code></td><td><code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code></td></tr>
+<tr><td>Valores lógicos.</td><td><code>Verdadero</code>, <code>Falso</code></td><td><code>True</code>, <code>False</code></td></tr>
+</tbody></table></div>
+<p>La lógica de las comparaciones no cambia; debemos aprender a expresarla con la sintaxis del nuevo lenguaje. En Python 3, <code>&lt;&gt;</code> no es un operador válido.</p>
+
+<h2 id="c29-4">29.4. Asignar no es comparar</h2>
+<p>Una confusión frecuente al comenzar a programar en Python es utilizar el mismo símbolo para asignar y para comprobar igualdad. Ambos propósitos deben distinguirse desde el inicio.</p>
+<div class="contrast"><div><h4>Asignación: =</h4><pre><code class="language-python">cantidad = 10</code></pre><p>Asocia el valor 10 a la variable. Si antes contenía otro valor, este cambia.</p></div><div class="good"><h4>Comparación: ==</h4><pre><code class="language-python">cantidad == 10</code></pre><p>Pregunta si el valor actual es 10. No modifica la variable.</p></div></div>
+<pre><code class="language-python">cantidad = 8
+print(cantidad == 10)
+print(cantidad)
+
+cantidad = 10
+print(cantidad == 10)</code></pre>
+<div class="terminal-output">False
+8
+True</div>
+<p>La primera comparación no convierte la cantidad 8 en 10. La variable cambia únicamente cuando ejecutamos la asignación. En un archivo de Python podemos escribir una comparación aislada como <code>cantidad == 10</code>, pero su valor se descarta si no lo utilizamos; no se muestra automáticamente como puede suceder en una consola interactiva.</p>
+<p>También pueden aparecer ambos símbolos en una misma instrucción:</p>
+<pre><code class="language-python">cantidad = 10
+es_exacta = cantidad == 10
+print(es_exacta)</code></pre>
+<div class="terminal-output">True</div>
+<div class="example"><h3>Orden de evaluación</h3><div class="syntax-anatomy operand-anatomy" aria-label="Primero se evalúa cantidad igual a diez y después se asigna el resultado a es_exacta"><div><code>es_exacta</code><span>Variable destino</span></div><div><code>=</code><span>Asignar</span></div><div><code>cantidad == 10</code><span>Evaluar primero → True</span></div></div><p>Primero se obtiene el resultado booleano de la comparación. Luego se almacena ese resultado en <code>es_exacta</code>. La variable <code>cantidad</code> sigue teniendo el valor 10.</p></div>
+
+<h2 id="c29-5">29.5. Traducir las reglas y reconocer los valores límite</h2>
+<p>Conocer los operadores no basta para construir una condición correcta. Debemos interpretar el significado de expresiones como «al menos», «más de», «hasta» o «como máximo». Una sola diferencia en el operador puede producir un error lógico, incluso si el programa se ejecuta sin problemas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Regla del problema</th><th scope="col">Expresión en Python</th><th scope="col">¿Incluye el valor 10?</th></tr></thead><tbody>
+<tr><td>Más de 10 unidades.</td><td><code>cantidad &gt; 10</code></td><td>No.</td></tr>
+<tr><td>10 unidades o más; al menos 10.</td><td><code>cantidad &gt;= 10</code></td><td>Sí.</td></tr>
+<tr><td>Menos de 10 unidades.</td><td><code>cantidad &lt; 10</code></td><td>No.</td></tr>
+<tr><td>Hasta 10 unidades; como máximo 10.</td><td><code>cantidad &lt;= 10</code></td><td>Sí.</td></tr>
+<tr><td>Exactamente 10 unidades.</td><td><code>cantidad == 10</code></td><td>Sí, únicamente 10.</td></tr>
+<tr><td>Cualquier cantidad distinta de 10.</td><td><code>cantidad != 10</code></td><td>No.</td></tr>
+</tbody></table></div>
+<h3>Probar por debajo, en el límite y por encima</h3>
+<p>Un fabricante exige preparar al menos 10 unidades para iniciar un despacho. La comparación adecuada es <code>cantidad &gt;= 10</code>. Si utilizamos <code>cantidad &gt; 10</code> por error, se excluirá un despacho de exactamente diez unidades.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Cantidad</th><th scope="col">Resultado esperado según la regla</th><th scope="col"><code>cantidad &gt;= 10</code></th><th scope="col"><code>cantidad &gt; 10</code></th></tr></thead><tbody>
+<tr><td>9</td><td>No cumple.</td><td>False</td><td>False</td></tr>
+<tr><td><strong>10</strong></td><td><strong>Sí cumple.</strong></td><td>True</td><td class="rel-mismatch">False (error lógico)</td></tr>
+<tr><td>11</td><td>Sí cumple.</td><td>True</td><td>True</td></tr>
+</tbody></table></div>
+<p>Probar únicamente con 9 y 11 no permite detectar esta equivocación. El valor 10 es el caso que diferencia ambas comparaciones. Para cantidades enteras, es útil verificar también los valores inmediatamente anterior y posterior al límite. Para otros datos, debemos elegir valores próximos de acuerdo con la precisión y las unidades del problema.</p>
+
+<section class="simulator" id="sim-python-relations" aria-labelledby="python-relations-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-relations-title">Laboratorio de comparaciones y valores límite</h3>
+<p>Selecciona una relación y ajusta la cantidad y el límite. Antes de comprobar el resultado, interpreta la regla con palabras. La fila de siete valores representa lo que ocurre alrededor del límite elegido. Prueba una misma cantidad igual al límite con <code>&gt;</code> y <code>&gt;=</code>, o con <code>==</code> y <code>!=</code>.</p>
+<div class="for-params relation-params"><div><label for="prl-quantity">Cantidad</label><input id="prl-quantity" type="range" min="0" max="30" value="10" step="1"><output id="prl-quantity-out" for="prl-quantity">10</output></div><div><label for="prl-limit">Límite</label><input id="prl-limit" type="range" min="3" max="27" value="10" step="1"><output id="prl-limit-out" for="prl-limit">10</output></div></div>
+<div class="test-select"><label for="prl-op">Operador relacional</label><select id="prl-op"><option value="gt">&gt; · Mayor que</option><option value="ge" selected>&gt;= · Mayor o igual que</option><option value="lt">&lt; · Menor que</option><option value="le">&lt;= · Menor o igual que</option><option value="eq">== · Igual a</option><option value="ne">!= · Distinto de</option></select></div>
+<div class="expression-stage"><p class="label" id="prl-rule">La cantidad debe ser al menos 10.</p><output id="prl-expression" class="expression-value" aria-live="polite">10 &gt;= 10</output></div>
+<div id="prl-status" class="status good relation-result" role="status" aria-atomic="true"><span class="relation-result-label">Resultado de tipo bool</span><strong id="prl-result">True</strong><span id="prl-detail">La cantidad es igual al límite y el operador incluye esa igualdad.</span></div>
+<p class="label">Comportamiento cerca del límite</p><div class="boundary-strip relation-strip" id="prl-strip" aria-label="Comparaciones alrededor del límite"><div class="boundary-item outside"><strong>7</strong><span>False</span></div><div class="boundary-item outside"><strong>8</strong><span>False</span></div><div class="boundary-item outside"><strong>9</strong><span>False</span></div><div class="boundary-item inside edge selected"><strong>10</strong><span>True</span><small>Límite · Actual</small></div><div class="boundary-item inside"><strong>11</strong><span>True</span></div><div class="boundary-item inside"><strong>12</strong><span>True</span></div><div class="boundary-item inside"><strong>13</strong><span>True</span></div></div>
+<p class="hint" id="prl-band-note">La cantidad seleccionada está dentro de los siete valores representados. Los textos True y False indican el resultado, independientemente del color.</p>
+<button type="button" class="reset-button" id="prl-reset">Restablecer ejemplo</button>
+<p class="hint">Esta visualización simula en JavaScript comparaciones de cantidades enteras no negativas. No ejecuta código Python ni comprueba la validez de otras entradas.</p>
+</section>
+<p>Cuando un enunciado no especifica si el valor límite se incluye, lo primero es aclarar la regla. No debemos inventar un criterio únicamente para poder escribir código.</p>
+
+<h2 id="c29-6">29.6. Comparar números, textos y tipos de datos</h2>
+<h3>Comparar valores numéricos</h3>
+<p>Python permite comparar enteros y valores de punto flotante (<code>int</code> y <code>float</code>) según sus valores numéricos. Dos datos pueden ser numéricamente iguales y, aun así, tener tipos distintos.</p>
+<pre><code class="language-python">print(5 == 5.0)
+print(5 &lt; 5.5)
+print(5 != 5.0)</code></pre>
+<div class="terminal-output">True
+True
+False</div>
+<p>Recuerda la aproximación de los valores <code>float</code> del capítulo anterior. Una igualdad exacta puede producir un resultado distinto del esperado matemáticamente:</p>
+<pre><code class="language-python">print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)</code></pre>
+<div class="terminal-output">0.30000000000000004
+False</div>
+<p>No es un fallo del operador de igualdad. Si el problema admite aproximaciones, debemos definir una tolerancia adecuada; si exige exactitud, utilizar una representación apropiada, por ejemplo enteros en la unidad mínima correspondiente. No se debe sustituir automáticamente toda comparación decimal por un redondeo sin considerar la regla.</p>
+<h3>Comparar textos</h3>
+<p>La igualdad de cadenas de texto (<code>str</code>) considera los caracteres en su orden exacto. Las mayúsculas, minúsculas y espacios pueden cambiar el resultado.</p>
+<pre><code class="language-python">print("activo" == "activo")
+print("Activo" == "activo")
+print("activo " == "activo")
+print("A07" != "A08")</code></pre>
+<div class="terminal-output">True
+False
+False
+True</div>
+<p>Si un problema requiere ignorar mayúsculas o espacios, esa es una regla que habrá que implementar explícitamente. Estudiaremos los métodos de cadenas en el capítulo 42.</p>
+<p>Las cadenas también admiten comparaciones de orden. Python las ordena lexicográficamente de acuerdo con los puntos de código Unicode de sus caracteres, no con reglas de orden alfabético de una lengua ni interpretando automáticamente el valor numérico de los textos.</p>
+<pre><code class="language-python">print("2" &gt; "10")
+print(2 &gt; 10)</code></pre>
+<div class="terminal-output">True
+False</div>
+<p>En la primera comparación se examina el carácter <code>"2"</code> frente al primer carácter de <code>"10"</code>, que es <code>"1"</code>. En la segunda se comparan los números dos y diez. Cuando se trata de cantidades debemos convertir la entrada a un tipo numérico.</p>
+<h3>¿Qué ocurre al comparar tipos diferentes?</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Expresión</th><th scope="col">Resultado</th><th scope="col">Explicación</th></tr></thead><tbody>
+<tr><td><code>5 == 5.0</code></td><td>True</td><td>Comparación numérica.</td></tr>
+<tr><td><code>"5" == 5</code></td><td>False</td><td>Un texto no es igual a un número.</td></tr>
+<tr><td><code>"5" != 5</code></td><td>True</td><td>Son valores distintos.</td></tr>
+<tr><td><code>"5" &gt; 3</code></td><td><code>TypeError</code></td><td>No existe ese orden entre str e int.</td></tr>
+<tr><td><code>int("5") &gt; 3</code></td><td>True</td><td>Primero se convierte el texto a entero.</td></tr>
+</tbody></table></div>
+<p>No todas las comparaciones entre tipos diferentes producen una excepción: algunas devuelven <code>False</code> o <code>True</code> según la relación. Por eso debemos saber qué tipo de dato requiere el problema en lugar de confiar únicamente en que no haya errores de ejecución.</p>
+<pre><code class="language-python">cantidad = input("Ingrese una cantidad: ")
+print(cantidad == 10)
+print(int(cantidad) == 10)</code></pre>
+<div class="terminal-output">Ingrese una cantidad: 10
+False
+True</div>
+<p>La primera comparación pregunta si el texto <code>"10"</code> es igual al entero 10. La segunda convierte la entrada antes de compararla y obtiene el resultado esperado. Si la entrada no representa un entero, <code>int()</code> puede producir un <code>ValueError</code>. Más adelante estudiaremos cómo manejar esa situación. También conviene recordar que un código identificador como <code>"0010"</code> puede necesitar conservar su tipo de texto: no todo valor formado por dígitos representa una cantidad.</p>
+
+<h2 id="c29-7">29.7. Expresiones aritméticas y relacionales en conjunto</h2>
+<p>Los operandos de una comparación pueden ser resultados de otras expresiones. En Python, las operaciones aritméticas tienen mayor precedencia que los operadores relacionales estudiados. Primero se evalúan los cálculos necesarios y luego se comparan los valores.</p>
+<h3>Ejemplo 1. Comprobar un promedio</h3>
+<pre><code class="language-python">puntaje_1 = 70
+puntaje_2 = 85
+puntaje_3 = 85
+
+alcanza_minimo = (puntaje_1 + puntaje_2 + puntaje_3) / 3 &gt;= 80
+print(alcanza_minimo)</code></pre>
+<div class="terminal-output">True</div>
+<div class="debug-process"><div><b>1. Evaluar los paréntesis</b><p><code>70 + 85 + 85 → 240</code></p></div><div><b>2. Calcular el promedio</b><p><code>240 / 3 → 80.0</code></p></div><div><b>3. Comparar con el mínimo</b><p><code>80.0 &gt;= 80 → True</code></p></div><div><b>4. Almacenar la respuesta</b><p><code>alcanza_minimo = True</code></p></div></div>
+<p>Podemos expresar lo mismo en dos instrucciones, usando una variable intermedia <code>promedio</code>. Esa alternativa facilita la revisión cuando necesitamos conocer tanto el promedio como el resultado lógico.</p>
+<h3>Ejemplo 2. Comprobar si un entero es par</h3>
+<p>Un número entero es par si el resto de dividirlo entre dos es cero. La operación del módulo obtiene el resto; la comparación determina si se cumple la regla.</p>
+<pre><code class="language-python">numero = int(input("Ingrese un entero: "))
+
+resto = numero % 2
+es_par = resto == 0
+print("¿Es par?", es_par)</code></pre>
+<div class="terminal-output">Ingrese un entero: 17
+¿Es par? False</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Número</th><th scope="col">Resto de dividir por 2</th><th scope="col"><code>resto == 0</code></th></tr></thead><tbody>
+<tr><td>17</td><td>1</td><td>False</td></tr><tr><td>18</td><td>0</td><td>True</td></tr><tr><td>0</td><td>0</td><td>True</td></tr><tr><td>-4</td><td>0</td><td>True</td></tr></tbody></table></div>
+<p>La expresión compacta <code>numero % 2 == 0</code> también es correcta, porque el módulo se calcula antes de la comparación. El valor booleano obtenido no es el resto; representa la respuesta a la pregunta sobre la paridad.</p>
+<div class="callout"><strong>Una particularidad de Python:</strong> expresiones encadenadas como <code>0 &lt; cantidad &lt;= 10</code> comprueban simultáneamente que la cantidad es mayor que cero y menor o igual que diez. A diferencia de sumar varios operadores aritméticos, no se compara primero un booleano con 10. Retomaremos estas comparaciones de intervalos junto con las condiciones compuestas en el capítulo 33. Por ahora formularemos y revisaremos cada regla por separado.</div>
+
+<h2 id="c29-8">29.8. Almacenar una comparación y seguir sus cambios</h2>
+<p>Una variable booleana puede conservar la respuesta a una pregunta para utilizarla más adelante. El nombre debe comunicar qué significa el resultado: <code>hay_cupo</code>, <code>es_par</code> o <code>coincide_codigo</code> suelen ser más claros que <code>resultado</code> o <code>bandera</code> cuando representan reglas específicas.</p>
+<p>El resultado almacenado corresponde al momento en que se evaluó la expresión. Si cambia alguno de sus operandos, la variable booleana no se recalcula automáticamente.</p>
+<section class="simulator" id="sim-python-bool-trace" aria-labelledby="python-bool-trace-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-bool-trace-title">Seguimiento de una comparación almacenada</h3>
+<p>Avanza instrucción por instrucción y observa la memoria. Al cambiar la cantidad disponible, predice qué ocurrirá con <code>hay_cupo</code> antes de volver a evaluar la comparación. Las instrucciones ya ejecutadas se distinguen de la que acaba de ejecutarse.</p>
+<div class="trace-grid"><div><div class="for-code" id="pbt-code" aria-label="Código del programa">
+<div class="trace-line" data-bool-line="1"><span class="line-num">1</span><code>disponibles = 12</code></div>
+<div class="trace-line" data-bool-line="2"><span class="line-num">2</span><code>solicitados = 10</code></div>
+<div class="trace-line" data-bool-line="3"><span class="line-num">3</span><code>hay_cupo = solicitados &lt;= disponibles</code></div>
+<div class="trace-line" data-bool-line="4"><span class="line-num">4</span><code>disponibles = 8</code></div>
+<div class="trace-line" data-bool-line="5"><span class="line-num">5</span><code>print(hay_cupo)</code></div>
+<div class="trace-line" data-bool-line="6"><span class="line-num">6</span><code>hay_cupo = solicitados &lt;= disponibles</code></div>
+<div class="trace-line" data-bool-line="7"><span class="line-num">7</span><code>print(hay_cupo)</code></div></div>
+<div class="trace-controls"><button type="button" class="primary-button trace-button" id="pbt-next">Ejecutar siguiente línea</button><button type="button" class="reset-button" id="pbt-reset">Reiniciar</button></div></div>
+<div><p class="label">Valores almacenados</p><div class="memory-grid trace-memory bool-memory" aria-label="Memoria de variables" aria-live="polite"><div class="memory-cell"><span class="memory-label">disponibles</span><strong class="memory-value" id="pbt-available">—</strong></div><div class="memory-cell"><span class="memory-label">solicitados</span><strong class="memory-value" id="pbt-requested">—</strong></div><div class="memory-cell" id="pbt-bool-cell"><span class="memory-label">hay_cupo</span><strong class="memory-value" id="pbt-bool">—</strong><span class="memory-caption" id="pbt-bool-caption">Sin asignar</span></div></div>
+<p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pbt-output" aria-live="polite"><span class="terminal-placeholder">Todavía no hay salida.</span></div></div></div>
+<div class="status" id="pbt-status" role="status"><strong id="pbt-title">Antes de ejecutar</strong><br><span id="pbt-detail">Ninguna de las tres variables tiene aún un valor asignado.</span></div>
+<p class="hint">El seguimiento representa las siete instrucciones del ejemplo, con estados comprobados en Python. Es una simulación en JavaScript, no un intérprete de código.</p>
+</section>
+<h3>Prueba de escritorio</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Línea ejecutada</th><th scope="col">disponibles</th><th scope="col">solicitados</th><th scope="col">hay_cupo</th><th scope="col">Salida nueva</th></tr></thead><tbody>
+<tr><td>1</td><td>12</td><td>—</td><td>—</td><td>—</td></tr><tr><td>2</td><td>12</td><td>10</td><td>—</td><td>—</td></tr><tr><td>3 · Comparar y asignar.</td><td>12</td><td>10</td><td>True</td><td>—</td></tr><tr><td>4 · Cambiar disponibles.</td><td>8</td><td>10</td><td>True</td><td>—</td></tr><tr><td>5 · Mostrar.</td><td>8</td><td>10</td><td>True</td><td>True</td></tr><tr><td>6 · Comparar otra vez.</td><td>8</td><td>10</td><td>False</td><td>—</td></tr><tr><td>7 · Mostrar.</td><td>8</td><td>10</td><td>False</td><td>False</td></tr>
+</tbody></table></div>
+<p>El primer <code>True</code> representa el resultado almacenado en la línea 3, no la situación actual de los cupos. Solo después de volver a ejecutar la comparación y asignarla en la línea 6 cambia <code>hay_cupo</code>. Este mismo razonamiento será importante en programas que modifican su estado durante la ejecución.</p>
+
+<h2 id="c29-9">29.9. Ejemplo integrado: comprobar una solicitud de cupos</h2>
+<p>Un espacio de trabajo cuenta con 30 cupos. Se necesita un programa que solicite cuántos están ocupados y cuántos se desean reservar. Debe calcular la disponibilidad y mostrar tres resultados independientes: si la solicitud es positiva, si la ocupación no supera la capacidad y si los cupos solicitados caben en los disponibles. Se asume que la ocupación ingresada es un entero no negativo y que ambas entradas son enteros. No se pide efectuar la reserva.</p>
+<h3>1. Identificar datos, cálculos y reglas</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Dato, cálculo o regla</th><th scope="col">Variable</th><th scope="col">Cómo se obtiene</th></tr></thead><tbody>
+<tr><td>Capacidad total.</td><td><code>CAPACIDAD</code></td><td>Constante con valor 30.</td></tr>
+<tr><td>Cupos ya ocupados.</td><td><code>ocupados</code></td><td>Entrada entera no negativa.</td></tr>
+<tr><td>Cupos solicitados.</td><td><code>solicitados</code></td><td>Entrada entera.</td></tr>
+<tr><td>Disponibilidad.</td><td><code>disponibles</code></td><td><code>CAPACIDAD - ocupados</code></td></tr>
+<tr><td>La solicitud es positiva.</td><td><code>solicitud_positiva</code></td><td><code>solicitados &gt; 0</code></td></tr>
+<tr><td>No se supera la capacidad.</td><td><code>ocupacion_correcta</code></td><td><code>ocupados &lt;= CAPACIDAD</code></td></tr>
+<tr><td>La cantidad cabe en lo disponible.</td><td><code>hay_cupo</code></td><td><code>solicitados &lt;= disponibles</code></td></tr>
+</tbody></table></div>
+<p>La palabra «suficiente» significa que la cantidad solicitada puede ser igual a la disponible. Por tanto, corresponde utilizar <code>&lt;=</code> en la última comparación. La condición que comprueba si la solicitud es positiva excluye el cero, por lo que utilizamos <code>&gt;</code>.</p>
+<h3>2. Implementar la solución</h3>
+<pre><code class="language-python">CAPACIDAD = 30
+
+ocupados = int(input("Cupos ocupados: "))
+solicitados = int(input("Cupos solicitados: "))
+
+disponibles = CAPACIDAD - ocupados
+solicitud_positiva = solicitados &gt; 0
+ocupacion_correcta = ocupados &lt;= CAPACIDAD
+hay_cupo = solicitados &lt;= disponibles
+
+print("Disponibles:", disponibles)
+print("Solicitud positiva:", solicitud_positiva)
+print("No supera la capacidad:", ocupacion_correcta)
+print("La cantidad cabe:", hay_cupo)</code></pre>
+<div class="example"><h3>Ejemplo de ejecución</h3><div class="terminal-output">Cupos ocupados: 18
+Cupos solicitados: 12
+Disponibles: 12
+Solicitud positiva: True
+No supera la capacidad: True
+La cantidad cabe: True</div></div>
+<h3>3. Contrastar los resultados con las reglas</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Ocupados</th><th scope="col">Solicitados</th><th scope="col">Disponibles</th><th scope="col">Solicitud positiva</th><th scope="col">Ocupación correcta</th><th scope="col">Hay cupo</th></tr></thead><tbody>
+<tr><td>18</td><td>11</td><td>12</td><td>True</td><td>True</td><td>True</td></tr>
+<tr><td>18</td><td>12</td><td>12</td><td>True</td><td>True</td><td>True</td></tr>
+<tr><td>18</td><td>13</td><td>12</td><td>True</td><td>True</td><td>False</td></tr>
+<tr><td>18</td><td>0</td><td>12</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>18</td><td>-1</td><td>12</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>30</td><td>1</td><td>0</td><td>True</td><td>True</td><td>False</td></tr>
+<tr><td>31</td><td>1</td><td>-1</td><td>True</td><td>False</td><td>False</td></tr></tbody></table></div>
+<p>En los casos con cero o una cantidad negativa solicitada, la última comparación puede devolver <code>True</code>: matemáticamente esas cantidades son menores que los cupos disponibles. Eso no significa que sea una reserva válida. Una sola comparación no representa necesariamente todas las reglas del problema.</p>
+<p>En el último caso, la ocupación supera la capacidad y la resta da un valor negativo. El programa todavía no impide esa entrada ni detiene los cálculos. La comparación permite identificar ese incumplimiento. Más adelante utilizaremos estructuras condicionales, condiciones compuestas y validación de datos para decidir qué hacer cuando una o varias reglas no se cumplen. Si se ingresara una ocupación negativa, quedaría fuera del supuesto establecido; también requeriría una comprobación de límite inferior en una versión completa.</p>
+<div class="callout"><strong>Separar las reglas ayuda a razonar.</strong> Primero podemos responder cada pregunta con su propia expresión booleana. Después decidiremos qué acciones realizar y qué condiciones deben cumplirse de manera conjunta. Evita confundir una respuesta parcial con una autorización para ejecutar todo el proceso.</div>
+
+<h2 id="c29-10">29.10. Errores frecuentes y revisión de condiciones</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error o situación</th><th scope="col">Qué ocurre</th><th scope="col">Cómo revisar</th></tr></thead><tbody>
+<tr><td>Utilizar <code>=</code> al comparar igualdad.</td><td>Es una asignación, o una sintaxis inválida según el contexto.</td><td>Utilizar <code>==</code> para comprobar igualdad.</td></tr>
+<tr><td>Escribir <code>&lt;&gt;</code>, <code>=&gt;</code> o <code>=&lt;</code>.</td><td>La sintaxis del operador no es válida.</td><td>Escribir <code>!=</code>, <code>&gt;=</code> o <code>&lt;=</code> respectivamente.</td></tr>
+<tr><td>Usar <code>&gt;</code> para «al menos».</td><td>Se excluye indebidamente el valor límite.</td><td>Interpretar la regla y probar con el límite exacto.</td></tr>
+<tr><td>Invertir operandos sin cambiar la dirección.</td><td>Se está preguntando algo diferente.</td><td>Leer la comparación en voz alta.</td></tr>
+<tr><td>Comparar una entrada de <code>input()</code> con un número.</td><td>La igualdad puede dar False o una comparación de orden puede producir TypeError.</td><td>Convertir el texto si el dato requerido es numérico.</td></tr>
+<tr><td>Escribir <code>"False"</code> para representar un booleano.</td><td>Se guarda un texto, no el valor lógico.</td><td>Utilizar <code>False</code>, sin comillas.</td></tr>
+<tr><td>Esperar que una variable booleana se actualice sola.</td><td>Conserva el resultado de la última evaluación almacenada.</td><td>Evaluar y asignar de nuevo cuando corresponda.</td></tr>
+<tr><td>Confundir una condición falsa con una excepción.</td><td>Se interpreta como fallo una respuesta lógica válida.</td><td>Verificar si se obtuvo un booleano o si ocurrió un error de ejecución.</td></tr>
+<tr><td>Interpretar una única condición como validación completa.</td><td>Podemos omitir otras restricciones del problema.</td><td>Identificar y comprobar cada regla de manera independiente.</td></tr>
+</tbody></table></div>
+<section class="summary" aria-labelledby="c29-resumen"><h2 id="c29-resumen">Síntesis del capítulo</h2><ul>
+<li>Las comparaciones permiten responder preguntas sobre los datos y, con los tipos básicos estudiados, producen valores de tipo <code>bool</code>: <code>True</code> o <code>False</code>.</li>
+<li>Python utiliza los operadores <code>&gt;</code>, <code>&lt;</code>, <code>==</code>, <code>!=</code>, <code>&gt;=</code> y <code>&lt;=</code>. La asignación utiliza <code>=</code>.</li>
+<li>El operador debe representar el significado de la regla. Los casos anteriores, iguales y posteriores a un límite permiten detectar errores lógicos.</li>
+<li>Los tipos de datos afectan el resultado de las comparaciones. Los textos se comparan como caracteres, no como números, y ciertas comparaciones entre tipos incompatibles producen errores.</li>
+<li>Las operaciones aritméticas se evalúan antes que las comparaciones. Separar cálculos y preguntas facilita el seguimiento de una solución.</li>
+<li>Almacenar una comparación conserva el resultado obtenido en ese momento. Si los datos cambian, es necesario reevaluarla para obtener un resultado actualizado.</li>
+<li>Una comparación falsa es un resultado válido. Una regla parcial no determina por sí sola si se cumplen todos los requisitos de una solución.</li>
+</ul></section>
+<p>En el próximo capítulo utilizaremos las expresiones booleanas para controlar el flujo de un programa mediante las estructuras condicionales <code>if</code> y <code>else</code>.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-28">← Capítulo 28 · Operadores aritméticos y expresiones</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

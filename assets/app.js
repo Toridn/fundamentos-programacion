@@ -1750,5 +1750,98 @@
     $('#ppe-reset').addEventListener('click',()=>{step=0;renderPythonPrecedence();next.focus();});
     renderPythonPrecedence();
   }
+  // Chapter 29: evaluate integer comparisons and show the seven values around the limit.
+  const pythonRelations=$('#sim-python-relations');
+  if(pythonRelations){
+    const quantity=$('#prl-quantity'),limit=$('#prl-limit'),op=$('#prl-op');
+    const relations={
+      gt:{symbol:'>',test:(a,b)=>a>b,rule:b=>'La cantidad debe ser mayor que '+b+'.'},
+      ge:{symbol:'>=',test:(a,b)=>a>=b,rule:b=>'La cantidad debe ser al menos '+b+'.'},
+      lt:{symbol:'<',test:(a,b)=>a<b,rule:b=>'La cantidad debe ser menor que '+b+'.'},
+      le:{symbol:'<=',test:(a,b)=>a<=b,rule:b=>'La cantidad debe ser como máximo '+b+'.'},
+      eq:{symbol:'==',test:(a,b)=>a===b,rule:b=>'La cantidad debe ser exactamente '+b+'.'},
+      ne:{symbol:'!=',test:(a,b)=>a!==b,rule:b=>'La cantidad debe ser distinta de '+b+'.'}
+    };
+    const boolText=value=>value?'True':'False';
+    function renderPythonRelations(){
+      const a=Number(quantity.value),b=Number(limit.value),r=relations[op.value],result=r.test(a,b);
+      $('#prl-quantity-out').textContent=String(a);$('#prl-limit-out').textContent=String(b);
+      $('#prl-rule').textContent=r.rule(b);
+      $('#prl-expression').textContent=a+' '+r.symbol+' '+b;
+      $('#prl-result').textContent=boolText(result);
+      $('#prl-status').classList.toggle('good',result);
+      const relation=a===b?'La cantidad es igual al límite':a<b?'La cantidad es menor que el límite':'La cantidad es mayor que el límite';
+      $('#prl-detail').textContent=a===b
+        ? relation+' y el operador '+(result?'acepta':'excluye')+' esa igualdad.'
+        : relation+'. '+(result?'Se cumple':'No se cumple')+' la relación seleccionada.';
+      const strip=$('#prl-strip');strip.replaceChildren();
+      for(let value=b-3;value<=b+3;value++){
+        const cell=document.createElement('div'),number=document.createElement('strong'),verdict=document.createElement('span');
+        const match=r.test(value,b);
+        cell.className='boundary-item '+(match?'inside':'outside')+(value===b?' edge':'')+(value===a?' selected':'');
+        number.textContent=String(value);verdict.textContent=boolText(match);cell.append(number,verdict);
+        if(value===b||value===a){
+          const caption=document.createElement('small');
+          caption.textContent=value===b&&value===a?'Límite · Actual':value===b?'Límite':'Actual';
+          cell.append(caption);
+        }
+        strip.append(cell);
+      }
+      $('#prl-band-note').textContent=(Math.abs(a-b)<=3?'La cantidad seleccionada está dentro de los siete valores representados.':'La cantidad seleccionada está fuera de los siete valores representados; su resultado aparece arriba.')+' Los textos True y False indican el resultado, independientemente del color.';
+    }
+    [quantity,limit].forEach(input=>input.addEventListener('input',renderPythonRelations));
+    op.addEventListener('change',renderPythonRelations);
+    $('#prl-reset').addEventListener('click',()=>{quantity.value='10';limit.value='10';op.value='ge';renderPythonRelations();quantity.focus();});
+    renderPythonRelations();
+  }
+
+  // A stored comparison is a value, not an automatic link to its operands.
+  const pythonBoolTrace=$('#sim-python-bool-trace');
+  if(pythonBoolTrace){
+    let step=0,available=null,requested=null,stored=null,output=[];
+    const messages=[
+      ['Antes de ejecutar','Ninguna de las tres variables tiene aún un valor asignado.'],
+      ['Asignar disponibles','Se almacenan 12 cupos disponibles.'],
+      ['Asignar solicitados','Se almacenan 10 cupos solicitados. Todavía no se evalúa la comparación.'],
+      ['Evaluar y asignar','10 <= 12 produce True. Se almacena el resultado en hay_cupo.'],
+      ['Cambiar disponibles','Ahora hay 8 cupos. hay_cupo conserva True porque no se ha vuelto a evaluar la comparación.'],
+      ['Mostrar el valor almacenado','print(hay_cupo) muestra True, el resultado guardado en la línea 3, no una nueva comparación.'],
+      ['Reevaluar y asignar','10 <= 8 produce False. Se sustituye el resultado anterior por el nuevo valor booleano.'],
+      ['Mostrar el resultado actualizado','Se muestra False. El programa ha terminado; ahora hay_cupo representa la nueva disponibilidad.']
+    ];
+    const next=$('#pbt-next'),lines=$$('[data-bool-line]',pythonBoolTrace);
+    function renderPythonBoolTrace(){
+      const stale=step===4||step===5,finished=step===7,show=v=>v===null?'—':typeof v==='boolean'?(v?'True':'False'):String(v);
+      $('#pbt-available').textContent=show(available);$('#pbt-requested').textContent=show(requested);$('#pbt-bool').textContent=show(stored);
+      $('#pbt-bool-caption').textContent=stored===null?'Sin asignar':stale?'Resultado anterior':'bool';
+      $('#pbt-bool-cell').classList.toggle('stale-bool',stale);
+      const consoleOutput=$('#pbt-output');
+      if(output.length)consoleOutput.textContent=output.join('\n');
+      else {const placeholder=document.createElement('span');placeholder.className='terminal-placeholder';placeholder.textContent='Todavía no hay salida.';consoleOutput.replaceChildren(placeholder);}
+      lines.forEach((line,i)=>{
+        const current=i+1===step;
+        line.classList.toggle('current',current);line.classList.toggle('visited',i+1<=step);
+        if(current)line.setAttribute('aria-current','step');else line.removeAttribute('aria-current');
+      });
+      $('#pbt-title').textContent=messages[step][0];$('#pbt-detail').textContent=messages[step][1];
+      $('#pbt-status').classList.toggle('bad',stale);$('#pbt-status').classList.toggle('good',finished);
+      next.disabled=finished;next.textContent=finished?'Programa finalizado':'Ejecutar siguiente línea';
+    }
+    function advancePythonBoolTrace(){
+      if(step>=7)return;
+      step++;
+      switch(step){
+        case 1:available=12;break;
+        case 2:requested=10;break;
+        case 3:case 6:stored=requested<=available;break;
+        case 4:available=8;break;
+        case 5:case 7:output.push(stored?'True':'False');break;
+      }
+      renderPythonBoolTrace();
+    }
+    next.addEventListener('click',advancePythonBoolTrace);
+    $('#pbt-reset').addEventListener('click',()=>{step=0;available=requested=stored=null;output=[];renderPythonBoolTrace();next.focus();});
+    renderPythonBoolTrace();
+  }
   navigate();
 })();
