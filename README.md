@@ -52,4 +52,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 21: Menús repetitivos e integración de estructuras de control (simulador de una sesión y comparación de inicializaciones).
 - Capítulo 22: Validación de datos, depuración y pruebas de algoritmos (laboratorio de casos de prueba y depurador de un contador).
 
+- Capítulo 23: Introducción a Python (comparación interactiva de una secuencia en PSeInt y Python).
+
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

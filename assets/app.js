@@ -1420,5 +1420,39 @@
     finish.addEventListener('click',()=>{position=frames.length-1;renderCounterDebug();});
     $('#dc-reset').addEventListener('click',resetCounterDebug);resetCounterDebug();
   }
+  // Compare equivalent output-producing actions in two fixed programs.
+  const bridge=$('#sim-python-bridge');
+  if(bridge){
+    const actions=[
+      {title:'Preparado',detail:'Todavía no se han ejecutado las acciones que generan la salida.'},
+      {title:'Mostrar el encabezado',detail:'Escribir y print muestran el mismo texto: Registro de materiales.',output:'Registro de materiales'},
+      {title:'Identificar el resultado',detail:'Ambas instrucciones añaden un segundo mensaje: Total de piezas:',output:'Total de piezas:'},
+      {title:'Calcular y mostrar el total',detail:'Ambos programas evalúan la suma 4 + 3 y muestran 7. La secuencia ha terminado.',output:String(4+3)}
+    ];
+    let step=0;
+    const prev=$('#bridge-prev'),next=$('#bridge-next'),finish=$('#bridge-finish'),reset=$('#bridge-reset'),output=$('#bridge-output');
+    function renderBridge(){
+      const frame=actions[step];
+      $('#bridge-step').textContent='Paso '+step+' de 3 · '+frame.title;
+      $('#bridge-detail').textContent=frame.detail;
+      $$('.trace-line[data-bridge-step]',bridge).forEach(line=>{
+        const active=Number(line.dataset.bridgeStep)===step;
+        line.classList.toggle('current',active);
+        if(active)line.setAttribute('aria-current','step');else line.removeAttribute('aria-current');
+      });
+      output.replaceChildren();
+      if(step===0){
+        const placeholder=document.createElement('span');placeholder.className='terminal-placeholder';placeholder.textContent='Todavía no hay mensajes.';output.append(placeholder);
+      }else output.textContent=actions.slice(1,step+1).map(action=>action.output).join('\n');
+      prev.disabled=step===0;
+      next.disabled=finish.disabled=step===actions.length-1;
+      $('#bridge-status').classList.toggle('good',step===actions.length-1);
+    }
+    prev.addEventListener('click',()=>{if(step>0){step--;renderBridge();}});
+    next.addEventListener('click',()=>{if(step<actions.length-1){step++;renderBridge();}});
+    finish.addEventListener('click',()=>{step=actions.length-1;renderBridge();});
+    reset.addEventListener('click',()=>{step=0;renderBridge();next.focus();});
+    renderBridge();
+  }
   navigate();
 })();

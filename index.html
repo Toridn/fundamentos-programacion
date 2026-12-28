@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
 <link rel="stylesheet" href="assets/styles.css?v=10ec35e4aa2f">
-<script src="assets/app.js?v=fbc74f017e46" defer></script>
+<script src="assets/app.js?v=897a8d59168f" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -49,7 +49,9 @@
       <a href="#capitulo-20" class="nav-chapter"><span>20</span> Estructuras repetitivas anidadas</a>
       <a href="#capitulo-21" class="nav-chapter"><span>21</span> Menús repetitivos e integración de estructuras de control</a>
       <a href="#capitulo-22" class="nav-chapter"><span>22</span> Validación de datos, depuración y pruebas de algoritmos</a>
-      <p class="nav-heading">Parte III · Python</p><p class="nav-future">En preparación</p>
+      <div class="nav-divider"></div>
+      <p class="nav-heading">Parte III · Python</p>
+      <a href="#capitulo-23" class="nav-chapter"><span>23</span> Introducción a Python</a>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
   </aside>
@@ -87,6 +89,9 @@
       <a class="chapter-card" href="#capitulo-20"><div class="chapter-number">20</div><div><h3>Estructuras repetitivas anidadas</h3><p>Ciclos dentro de otros ciclos, orden de ejecución, frecuencia de instrucciones y resultados por grupo y globales.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-21"><div class="chapter-number">21</div><div><h3>Menús repetitivos e integración de estructuras de control</h3><p>Programas con múltiples operaciones, selección y repetición, conservación del estado y validación de datos.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-22"><div class="chapter-number">22</div><div><h3>Validación de datos, depuración y pruebas de algoritmos</h3><p>Tipos de errores, restricciones, casos de prueba, valores límite y seguimiento del estado para corregir algoritmos.</p></div><span aria-hidden="true">→</span></a>
+      </section>
+      <section class="chapter-list" aria-labelledby="python-title"><p class="eyebrow">Parte III</p><h2 id="python-title">Programación con Python</h2>
+      <a class="chapter-card" href="#capitulo-23"><div class="chapter-number">23</div><div><h3>Introducción a Python</h3><p>El lenguaje, ejecución de programas, primeras instrucciones y transferencia de la lógica aprendida en PSeInt.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -3485,7 +3490,124 @@ FinPara</code></pre>
 <li>Una prueba de escritorio ayuda a reconocer la primera desviación del estado esperado.</li>
 <li>Después de corregir, es necesario repetir el caso que falló y otras pruebas para detectar posibles regresiones.</li>
 </ul></section>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-21">← Capítulo 21 · Menús repetitivos e integración de estructuras de control</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-21">← Capítulo 21 · Menús repetitivos e integración de estructuras de control</a><a href="#capitulo-23">Capítulo 23 · Introducción a Python →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-23" data-view="capitulo-23" aria-labelledby="titulo-23">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 23</p><h1 id="titulo-23">Introducción a Python</h1><p class="intro">Comprender qué es Python, reconocer lo que cambia al pasar del pseudocódigo a un lenguaje de programación y aplicar la lógica que ya hemos aprendido para interpretar nuestros primeros programas.</p></header>
+
+<h2 id="c23-1">23.1. Una nueva etapa del aprendizaje</h2>
+<p>En la primera parte de este manual aprendimos a comprender problemas, identificar datos, reconocer requerimientos y diseñar soluciones. Durante la segunda parte utilizamos PSeInt para transformar esas soluciones en algoritmos que pudimos ejecutar, revisar y corregir.</p>
+<p>Ahora comenzaremos a trabajar con Python. Este cambio nos permitirá implementar programas utilizando un lenguaje de programación de propósito general, pero no significa que debamos aprender una nueva forma de razonar. Las estrategias que utilizamos para resolver problemas siguen siendo válidas.</p>
+<div class="callout"><strong>No comenzamos desde cero.</strong> Ya sabemos organizar instrucciones, identificar entradas y salidas, tomar decisiones, repetir operaciones y comprobar resultados. Aprenderemos a expresar estas ideas mediante las reglas de un nuevo lenguaje.</div>
+<div class="flow" aria-label="Continuidad del aprendizaje"><div class="flow-node"><p class="label">Parte I</p><strong>Comprender y diseñar</strong><span>Pensamiento lógico</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node"><p class="label">Parte II</p><strong>Representar y comprobar</strong><span>PSeInt</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node accent-bg"><p class="label">Parte III</p><strong>Implementar y ampliar</strong><span>Python</span></div></div>
+<p>El objetivo no será memorizar todas las instrucciones disponibles en Python, sino aprender a elegir las herramientas apropiadas para implementar una solución que podamos comprender y explicar. Esta forma de trabajo también nos servirá cuando, más adelante, necesitemos utilizar otros lenguajes.</p>
+
+<h2 id="c23-2">23.2. ¿Qué es Python?</h2>
+<p>Python es un lenguaje de programación de alto nivel y de propósito general. Permite describir instrucciones mediante código fuente para que un sistema pueda interpretarlas y realizar las acciones correspondientes.</p>
+<p>Decimos que es de alto nivel porque sus instrucciones permiten expresar operaciones de manera relativamente cercana a la forma en que las personas describimos un procedimiento, sin tener que gestionar directamente las instrucciones del procesador. Esto no elimina la necesidad de utilizar una sintaxis precisa.</p>
+<p>Es de propósito general porque no está limitado a una única clase de problemas. Podemos utilizarlo para desarrollar desde pequeños programas que procesan datos hasta aplicaciones que forman parte de sistemas de mayor complejidad.</p>
+<div class="pillar-grid"><div class="pillar"><strong>Legibilidad</strong><p>Su sintaxis favorece que podamos leer las instrucciones y reconocer la organización del programa.</p></div><div class="pillar"><strong>Multiplataforma</strong><p>Existen implementaciones de Python para distintos sistemas operativos. No todo programa es automáticamente compatible con todos los entornos.</p></div><div class="pillar"><strong>Bibliotecas</strong><p>Dispone de herramientas reutilizables que permiten ampliar lo que nuestros programas pueden realizar sin escribir todas las operaciones desde cero.</p></div><div class="pillar"><strong>Software libre y de código abierto</strong><p>El lenguaje y su implementación de referencia, CPython, pueden utilizarse sin adquirir una licencia de pago.</p></div></div>
+<p>Una biblioteca reúne código reutilizable para abordar determinadas necesidades. Más adelante aprenderemos a utilizar módulos y componentes de la biblioteca estándar; por ahora no necesitamos instalar bibliotecas adicionales para aprender los fundamentos.</p>
+<h3>¿Para qué se utiliza?</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Área de aplicación</th><th scope="col">Ejemplo de una necesidad que podemos resolver</th></tr></thead><tbody><tr><td>Automatización de tareas</td><td>Organizar archivos o procesar información repetitiva.</td></tr><tr><td>Análisis de datos</td><td>Calcular indicadores y resumir registros.</td></tr><tr><td>Ciencia e investigación</td><td>Procesar mediciones y realizar simulaciones.</td></tr><tr><td>Desarrollo de software</td><td>Implementar operaciones y reglas que forman parte de un sistema.</td></tr><tr><td>Inteligencia artificial</td><td>Preparar datos y utilizar herramientas para construir o aplicar modelos.</td></tr></tbody></table></div>
+<p>Estas áreas muestran las posibilidades del lenguaje, pero no son requisitos para comenzar. En este manual nos concentraremos en la programación estructurada y modular: primero resolveremos problemas sencillos, luego incorporaremos estructuras de control, colecciones, funciones y archivos.</p>
+
+<h2 id="c23-3">23.3. Del código fuente a la ejecución</h2>
+<p>El código fuente es el conjunto de instrucciones que escribe una persona utilizando las reglas de un lenguaje. Para que esas instrucciones produzcan resultados, necesitamos un entorno capaz de ejecutarlas.</p>
+<p>En Python utilizaremos la versión 3 del lenguaje. Habitualmente ejecutaremos nuestros programas mediante un intérprete de Python. Este recibe el código, comprueba que pueda interpretarse y realiza las operaciones definidas en él. En la implementación de referencia CPython existe un paso interno de traducción a una representación intermedia (bytecode), pero no necesitamos gestionar ese paso manualmente para ejecutar nuestros primeros programas.</p>
+<div class="flow" aria-label="Del código fuente a los resultados"><div class="flow-node"><p class="label">Código fuente</p><strong>saludo.py</strong><span>Instrucciones escritas</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node accent-bg"><p class="label">Intérprete</p><strong>Python 3</strong><span>Interpreta y ejecuta</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node good"><p class="label">Resultado</p><strong>Hola, mundo</strong><span>Salida del programa</span></div></div>
+<p>Es importante diferenciar tres elementos con los que trabajaremos:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Su función</th></tr></thead><tbody><tr><td>Lenguaje Python</td><td>Define las reglas y el significado de las instrucciones.</td></tr><tr><td>Editor de código</td><td>Permite escribir, leer, modificar y guardar el código fuente.</td></tr><tr><td>Intérprete de Python</td><td>Permite ejecutar un programa escrito en ese lenguaje.</td></tr></tbody></table></div>
+<p>Los archivos de código fuente en Python utilizan habitualmente la extensión <code>.py</code>. Podemos escribir un programa y guardarlo sin ejecutarlo, del mismo modo que guardábamos un algoritmo de PSeInt. Tener un archivo de código no significa que el programa esté funcionando; debemos solicitar su ejecución y observar sus resultados.</p>
+<p>En el capítulo siguiente veremos cómo preparar el entorno, instalar Python cuando sea necesario, escribir un archivo y ejecutarlo. No necesitas realizar esas acciones todavía para comprender los ejemplos de este capítulo.</p>
+
+<h2 id="c23-4">23.4. ¿Qué diferencia a Python de PSeInt?</h2>
+<p>PSeInt fue nuestra herramienta para aprender a expresar algoritmos mediante instrucciones en español y observar su comportamiento. Python, en cambio, es un lenguaje utilizado también para construir soluciones de software fuera de un contexto educativo.</p>
+<p>Ambos permiten resolver problemas mediante instrucciones organizadas. Lo que cambia es la manera de expresar esas instrucciones y algunas reglas sobre su comportamiento.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Aspecto</th><th scope="col">PSeInt (convención de este manual)</th><th scope="col">Python</th></tr></thead><tbody>
+<tr><td>Propósito</td><td>Aprender a diseñar y ejecutar algoritmos en pseudocódigo.</td><td>Implementar programas de propósito general.</td></tr>
+<tr><td>Lenguaje de las instrucciones</td><td>Palabras como <code>Escribir</code>, <code>Leer</code> y <code>Si</code>.</td><td>Nombres y palabras como <code>print</code>, <code>input</code> e <code>if</code>.</td></tr>
+<tr><td>Estructura inicial</td><td><code>Proceso</code> y <code>FinProceso</code> delimitan el algoritmo principal.</td><td>Un programa sencillo puede comenzar directamente con una instrucción.</td></tr>
+<tr><td>Final de una instrucción</td><td>Usamos punto y coma en las instrucciones simples que lo requieren.</td><td>Normalmente basta con terminar la línea; no utilizaremos punto y coma.</td></tr>
+<tr><td>Indentación</td><td>Ayuda a reconocer visualmente las estructuras.</td><td>Determina qué instrucciones pertenecen a un bloque cuando utilizamos estructuras que lo requieren.</td></tr>
+<tr><td>Tipos de datos</td><td>Declaramos expresamente las variables y sus tipos.</td><td>Python trabaja con valores que poseen un tipo; no requiere una declaración previa del tipo de cada variable para empezar a utilizarla.</td></tr>
+<tr><td>Entrada del usuario</td><td>Usamos <code>Leer</code> con una variable declarada.</td><td><code>input()</code> devuelve texto; cuando se requiera un número tendremos que convertirlo.</td></tr>
+</tbody></table></div>
+<p>No necesitamos aprender todas estas diferencias de inmediato. Las iremos estudiando en los capítulos correspondientes. Por ahora, lo importante es saber que una traducción palabra por palabra no siempre expresa el mismo comportamiento.</p>
+<div class="callout"><strong>Transferir la lógica no significa copiar la sintaxis.</strong> Debemos reconocer qué realiza una instrucción, qué datos utiliza y qué resultado se espera. Después podemos decidir cómo expresar esa acción en el nuevo lenguaje.</div>
+
+<h2 id="c23-5">23.5. Nuestro primer programa</h2>
+<p>Comencemos con una necesidad que conocemos desde PSeInt: mostrar un mensaje en la pantalla. No necesitamos solicitar información, realizar decisiones ni utilizar variables. Basta con expresar la instrucción que genera la salida.</p>
+<div class="contrast"><div><h4>En PSeInt</h4><pre><code class="language-pseint">Proceso Saludo
+    Escribir "Hola, mundo";
+FinProceso</code></pre></div><div><h4>En Python</h4><pre><code class="language-python">print("Hola, mundo")</code></pre></div></div>
+<div class="example"><h3>Salida esperada en ambos programas</h3><div class="terminal-output" aria-label="Salida esperada">Hola, mundo</div><p>Las herramientas pueden mostrar información adicional del entorno de ejecución. El mensaje generado por nuestras instrucciones es el mismo.</p></div>
+<p>En Python, <code>print()</code> es una función incorporada que permite mostrar información. En este capítulo solo necesitamos conocer su propósito y la manera más sencilla de utilizarla; estudiaremos las funciones con mayor profundidad más adelante.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento de la instrucción</th><th scope="col">Significado</th></tr></thead><tbody><tr><td><code>print</code></td><td>Identifica la función que permite mostrar información.</td></tr><tr><td><code>( )</code></td><td>Delimitan la información que entregamos a la función en este ejemplo.</td></tr><tr><td><code>"Hola, mundo"</code></td><td>Representa el mensaje de texto que deseamos mostrar. Las comillas delimitan el texto y no forman parte de la salida.</td></tr></tbody></table></div>
+<p>Observa que el ejemplo en Python contiene solamente una línea, no necesita las palabras <code>Proceso</code> y <code>FinProceso</code> y no termina en punto y coma. El problema sigue siendo el mismo; lo que cambia es su representación en código.</p>
+
+<h2 id="c23-6">23.6. Una misma solución, dos lenguajes</h2>
+<p>Consideremos la siguiente situación: en un registro de materiales se necesita mostrar un informe de las piezas preparadas en dos cajas. La primera contiene 4 piezas y la segunda 3. El informe debe mostrar su encabezado, una descripción del resultado y la cantidad total de piezas.</p>
+<p>Antes de escribir código, podemos resolver el problema de la misma manera que lo hacíamos en los capítulos anteriores:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Datos y valores establecidos</th><th scope="col">Procesos</th><th scope="col">Salidas</th></tr></thead><tbody><tr><td>4 piezas en una caja y 3 en otra. Los datos ya están establecidos; no hay entrada del usuario.</td><td>Sumar ambas cantidades. Organizar la salida para que el resultado tenga contexto.</td><td>Registro de materiales<br>Total de piezas:<br>7</td></tr></tbody></table></div>
+<p>A partir de este análisis, establecemos la suma como <code>4 + 3</code> y esperamos obtener 7. El programa debe calcular ese resultado, no limitarse a mostrar el texto «7».</p>
+<div class="contrast"><div><h4>Algoritmo en PSeInt</h4><pre><code class="language-pseint">Proceso Registro
+    Escribir "Registro de materiales";
+    Escribir "Total de piezas:";
+    Escribir 4 + 3;
+FinProceso</code></pre></div><div><h4>Programa en Python</h4><pre><code class="language-python">print("Registro de materiales")
+print("Total de piezas:")
+print(4 + 3)</code></pre></div></div>
+<p>Las dos primeras acciones de cada programa muestran textos. La tercera calcula la suma y muestra el valor obtenido. Por ahora utilizaremos valores escritos directamente en el código para concentrarnos en la lectura del programa. Más adelante aprenderemos a recibir, almacenar y transformar datos.</p>
+<p>Como no existen decisiones ni repeticiones, las instrucciones que generan la salida se ejecutan una después de otra, siguiendo su orden. Podemos anticipar el resultado mediante una prueba de escritorio.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Paso lógico</th><th scope="col">Acción</th><th scope="col">Salida añadida</th></tr></thead><tbody><tr><td>1</td><td>Mostrar el encabezado.</td><td>Registro de materiales</td></tr><tr><td>2</td><td>Mostrar qué representa el resultado.</td><td>Total de piezas:</td></tr><tr><td>3</td><td>Evaluar 4 + 3 y mostrar el valor.</td><td>7</td></tr></tbody></table></div>
+<section class="simulator" id="sim-python-bridge" aria-labelledby="python-bridge-title">
+<p class="interactive-label">Recurso interactivo</p><h3 id="python-bridge-title">Comparar una misma secuencia en PSeInt y Python</h3>
+<p>Utiliza «Siguiente paso» para avanzar por las tres acciones del ejemplo. Observa qué instrucciones corresponden a la misma acción y cómo se construye la salida. Puedes retroceder, ver el resultado final o reiniciar el recorrido.</p>
+<div class="trace-grid">
+<div><p class="label">PSeInt</p><div class="trace-code" aria-label="Algoritmo en PSeInt">
+<div class="trace-line"><span class="line-num">1</span><code>Proceso Registro</code></div>
+<div class="trace-line" data-bridge-step="1"><span class="line-num">2</span><code>    Escribir "Registro de materiales";</code></div>
+<div class="trace-line" data-bridge-step="2"><span class="line-num">3</span><code>    Escribir "Total de piezas:";</code></div>
+<div class="trace-line" data-bridge-step="3"><span class="line-num">4</span><code>    Escribir 4 + 3;</code></div>
+<div class="trace-line"><span class="line-num">5</span><code>FinProceso</code></div>
+</div></div>
+<div><p class="label">Python</p><div class="trace-code" aria-label="Programa en Python">
+<div class="trace-line" data-bridge-step="1"><span class="line-num">1</span><code>print("Registro de materiales")</code></div>
+<div class="trace-line" data-bridge-step="2"><span class="line-num">2</span><code>print("Total de piezas:")</code></div>
+<div class="trace-line" data-bridge-step="3"><span class="line-num">3</span><code>print(4 + 3)</code></div>
+</div></div>
+</div>
+<div class="status" id="bridge-status" aria-live="polite"><strong id="bridge-step">Paso 0 de 3 · Preparado</strong><br><span id="bridge-detail">Todavía no se han ejecutado las acciones que generan la salida.</span></div>
+<p class="label">Salida común de ambos programas</p><div class="terminal-output trace-output" id="bridge-output" aria-live="polite"><span class="terminal-placeholder">Todavía no hay mensajes.</span></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="bridge-prev" disabled>← Paso anterior</button><button type="button" class="primary-button trace-button" id="bridge-next">Siguiente paso →</button><button type="button" class="reset-button" id="bridge-finish">Ver resultado final</button><button type="button" class="reset-button" id="bridge-reset">Reiniciar</button></div>
+<p class="hint">El recorrido compara las acciones que producen la salida; <code>Proceso</code> y <code>FinProceso</code> delimitan la estructura de PSeInt y no generan mensajes. Es una visualización predefinida realizada con JavaScript, no un intérprete de PSeInt ni de Python.</p>
+</section>
+<div class="example"><h3>Resultado completo esperado</h3><div class="terminal-output" aria-label="Resultado completo">Registro de materiales<br>Total de piezas:<br>7</div></div>
+<p>Si podemos anticipar esta salida al leer el programa, ya estamos aplicando una habilidad importante: comprender el comportamiento del código sin depender de ejecutarlo inmediatamente.</p>
+
+<h2 id="c23-7">23.7. Diferenciar el código correcto de una solución correcta</h2>
+<p>Tal como vimos al finalizar la parte de PSeInt, un programa puede ejecutarse sin errores y aun así no resolver el problema. El intérprete comprueba las reglas del lenguaje y ejecuta las instrucciones posibles, pero no conoce por sí solo el requerimiento original.</p>
+<p>Comparemos dos instrucciones. En ambas, Python puede interpretar la operación y entregar un resultado; sin embargo, solo una representa la suma de las piezas de las dos cajas.</p>
+<div class="contrast"><div class="good"><h4>Representa el cálculo requerido</h4><pre><code class="language-python">print(4 + 3)</code></pre><p>Salida: 7.</p></div><div class="bad"><h4>No representa el cálculo requerido</h4><pre><code class="language-python">print(4 * 3)</code></pre><p>Salida: 12.</p></div></div>
+<p>La segunda instrucción contiene un error lógico, no un error de sintaxis: multiplica cuando el problema exige sumar. Para reconocerlo fue necesario determinar qué resultado esperábamos antes de escribir el código.</p>
+<p>También debemos conservar la información de contexto y el orden de los mensajes; mostrar solamente un total correcto no satisface por completo el requerimiento de presentar el informe definido en el ejemplo. La solución debe comprobarse en su conjunto.</p>
+<p>En capítulos posteriores estudiaremos cómo validar datos, tratar errores y comprobar casos más variados. En este ejemplo los valores son fijos, por lo que no existe una entrada del usuario que debamos validar.</p>
+
+<h2 id="c23-8">23.8. Cómo continuaremos aprendiendo a programar</h2>
+<p>La <a href="#capitulo-4">metodología para la resolución de problemas</a> seguirá guiando nuestro trabajo. A medida que aprendamos nuevas instrucciones de Python, no abandonaremos el análisis previo ni la comprobación de las soluciones.</p>
+<ol class="steps"><li><strong>Comprender el problema.</strong> Determinar qué se necesita obtener, cuáles son las reglas y qué restricciones existen.</li><li><strong>Identificar entradas, procesos y salidas.</strong> Separar los datos disponibles de las acciones y los resultados.</li><li><strong>Diseñar una solución.</strong> Decidir las operaciones necesarias y su orden, sin depender todavía de una sintaxis particular.</li><li><strong>Implementar en Python.</strong> Elegir las instrucciones y estructuras que representan la solución.</li><li><strong>Leer, ejecutar y comprobar.</strong> Anticipar los resultados, realizar pruebas y comparar lo obtenido con lo esperado.</li><li><strong>Revisar y corregir.</strong> Localizar la causa de las diferencias, ajustar el diseño o el código y volver a comprobar.</li></ol>
+<p>Cuando un problema parezca demasiado complejo, podremos dividirlo en partes, como estudiamos en el capítulo de pensamiento computacional. Conocer más instrucciones nos ofrecerá más posibilidades de implementación, pero no reemplazará el análisis.</p>
+<h3>Ruta de aprendizaje en Python</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Etapa</th><th scope="col">Qué nos permitirá hacer</th></tr></thead><tbody><tr><td>Introducción y fundamentos</td><td>Preparar el entorno, escribir instrucciones y trabajar con datos, entradas, salidas y expresiones.</td></tr><tr><td>Estructuras de decisión</td><td>Seleccionar acciones según las reglas del problema.</td></tr><tr><td>Repeticiones e integración lógica</td><td>Repetir operaciones, conservar resultados, validar datos e integrar menús y controles.</td></tr><tr><td>Estructuras de datos</td><td>Organizar, recorrer y transformar conjuntos de información.</td></tr><tr><td>Funciones y programación modular</td><td>Dividir problemas y construir componentes reutilizables.</td></tr><tr><td>Persistencia, calidad e integración</td><td>Conservar información en archivos, comprobar programas y desarrollar soluciones integradas.</td></tr></tbody></table></div>
+<p>No es necesario memorizar esta ruta ni adelantar contenidos. Cada capítulo incorporará herramientas que podremos combinar con lo que ya sabemos. En el próximo capítulo prepararemos nuestro entorno de trabajo para comenzar a escribir y ejecutar programas.</p>
+<div class="callout"><strong>Python es el medio; resolver problemas es el aprendizaje.</strong> Una solución que podemos explicar, representar y comprobar nos permitirá adaptarnos tanto a Python como a otros lenguajes de programación.</div>
+
+<section class="summary" aria-labelledby="c23-resumen"><h2 id="c23-resumen">Síntesis del capítulo</h2><ul><li>Python es un lenguaje de alto nivel y de propósito general; en este manual utilizaremos Python 3.</li><li>El lenguaje, el editor y el intérprete cumplen funciones diferentes.</li><li>Podemos guardar código fuente en un archivo <code>.py</code> y ejecutarlo mediante un intérprete de Python.</li><li>La sintaxis cambia respecto de PSeInt, pero la lógica de resolución de problemas sigue siendo transferible.</li><li>La función incorporada <code>print()</code> permite mostrar información, y puede utilizarse de manera sencilla para observar la salida.</li><li>Podemos anticipar el resultado de una secuencia antes de ejecutarla mediante una prueba de escritorio.</li><li>Que un programa pueda ejecutarse no significa que cumpla todos los requerimientos.</li><li>La comprensión, el diseño, la implementación, las pruebas y la corrección seguirán guiando nuestro aprendizaje.</li></ul></section>
+<section class="source-links" aria-labelledby="c23-fuentes"><h3 id="c23-fuentes">Recursos oficiales de Python</h3><ul><li><a href="https://www.python.org/about/" target="_blank" rel="noopener noreferrer">Acerca de Python</a></li><li><a href="https://docs.python.org/es/3/tutorial/" target="_blank" rel="noopener noreferrer">Tutorial oficial de Python 3 en español</a></li><li><a href="https://docs.python.org/es/3/library/functions.html#print" target="_blank" rel="noopener noreferrer">Referencia de la función print()</a></li></ul><p>Estos recursos complementan el manual; no es necesario recorrerlos completamente para seguir esta introducción.</p></section>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-22">← Capítulo 22 · Validación, depuración y pruebas</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>
