@@ -1671,5 +1671,84 @@
     $('#pcv-reset').addEventListener('click',()=>{selection.value='integer';mode.value='str';renderPythonConversion();selection.focus();});
     renderPythonConversion();
   }
+
+  // Group nonnegative integer quantities, illustrating three independent Python operations.
+  const pythonDivision=$('#sim-python-division');
+  if(pythonDivision){
+    const units=$('#pdiv-units'),capacity=$('#pdiv-capacity');
+    function makeDivisionGroup(count,label,remainder=false){
+      const group=document.createElement('div'),dots=document.createElement('div'),caption=document.createElement('span');
+      group.className='mod-group'+(remainder?' remainder':'');
+      dots.className='mod-dots';
+      for(let j=0;j<count;j++)dots.append(document.createElement('b'));
+      caption.textContent=label;group.append(dots,caption);return group;
+    }
+    function pythonFloat(value){return Number.isInteger(value)?value.toFixed(1):String(value);}
+    function renderPythonDivision(){
+      const n=Number(units.value),d=Number(capacity.value),zero=d===0;
+      $('#pdiv-units-out').textContent=String(n);$('#pdiv-capacity-out').textContent=String(d);
+      $('#pdiv-normal-label').textContent=n+' / '+d+' · División';
+      $('#pdiv-floor-label').textContent=n+' // '+d+' · Cajas completas';
+      $('#pdiv-mod-label').textContent=n+' % '+d+' · Piezas sobrantes';
+      const groups=$('#pdiv-groups'),status=$('#pdiv-status');
+      groups.replaceChildren();
+      if(zero){
+        for(const name of ['normal','floor','mod']){
+          $('#pdiv-'+name).textContent='Error';
+          $('#pdiv-'+name+'-type').textContent='ZeroDivisionError';
+        }
+        groups.setAttribute('aria-label','No se puede agrupar con capacidad cero.');
+        groups.append(makeDivisionGroup(n,'Sin agrupar',true));
+        $('#pdiv-equation').textContent='No hay cociente ni resto definidos para divisor 0.';
+        $('#pdiv-title').textContent='División por cero';
+        $('#pdiv-detail').textContent='Las tres operaciones producirían un ZeroDivisionError. La capacidad debe ser mayor que cero.';
+      }else{
+        const q=Math.floor(n/d),r=n%d;
+        $('#pdiv-normal').textContent=pythonFloat(n/d);$('#pdiv-normal-type').textContent='float';
+        $('#pdiv-floor').textContent=String(q);$('#pdiv-floor-type').textContent='int';
+        $('#pdiv-mod').textContent=String(r);$('#pdiv-mod-type').textContent='int';
+        groups.setAttribute('aria-label',q+' cajas completas de '+d+' piezas y '+r+' piezas sobrantes.');
+        for(let i=0;i<q;i++)groups.append(makeDivisionGroup(d,'Caja '+(i+1)));
+        if(r>0)groups.append(makeDivisionGroup(r,'Sobrantes',true));
+        if(n===0){const empty=document.createElement('p');empty.className='hint';empty.textContent='No hay piezas que agrupar.';groups.append(empty);}
+        $('#pdiv-equation').textContent=n+' = '+q+' * '+d+' + '+r;
+        $('#pdiv-title').textContent=q+' '+(q===1?'caja completa':'cajas completas')+' y '+r+' '+(r===1?'pieza sobrante':'piezas sobrantes');
+        $('#pdiv-detail').textContent=r===0?'No sobran piezas: el resto es cero.':q===0?'No se puede llenar una caja completa. Todas las piezas quedan sobrantes.':'El cociente cuenta las cajas completas; el resto cuenta las piezas que quedan.';
+      }
+      status.classList.toggle('good',!zero);status.classList.toggle('bad',zero);
+    }
+    units.addEventListener('input',renderPythonDivision);capacity.addEventListener('input',renderPythonDivision);
+    $('#pdiv-reset').addEventListener('click',()=>{units.value='17';capacity.value='5';renderPythonDivision();units.focus();});
+    renderPythonDivision();
+  }
+  // Explanatory expression states, preserving Python's grouping and numeric result types.
+  const pythonPrecedence=$('#sim-python-precedence');
+  if(pythonPrecedence){
+    const select=$('#ppe-case'),next=$('#ppe-next');
+    const examples={
+      basic:[['2 + 3 * 4','Identificar la primera operación','La multiplicación tiene prioridad sobre la suma.'],['2 + 12','Multiplicar','3 * 4 = 12.'],['14','Resultado final','2 + 12 = 14 (int).']],
+      group:[['(2 + 3) * 4','Resolver la agrupación','Los paréntesis indican que se debe sumar antes de multiplicar.'],['5 * 4','Sumar','2 + 3 = 5.'],['20','Resultado final','5 * 4 = 20 (int).']],
+      average:[['(12 + 6 + 9) / 3','Resolver los paréntesis','Las sumas se agrupan de izquierda a derecha.'],['(18 + 9) / 3','Sumar los dos primeros valores','12 + 6 = 18.'],['27 / 3','Completar la suma','18 + 9 = 27.'],['9.0','Resultado final','27 / 3 = 9.0 (float).']],
+      division:[['20 / 5 * 2','Identificar la primera operación','División y multiplicación tienen la misma precedencia; se agrupan de izquierda a derecha.'],['4.0 * 2','Dividir','20 / 5 devuelve 4.0, de tipo float.'],['8.0','Resultado final','4.0 * 2 = 8.0 (float).']],
+      subtraction:[['18 - 6 - 2','Identificar la primera operación','Las restas se agrupan de izquierda a derecha.'],['12 - 2','Restar los primeros operandos','18 - 6 = 12.'],['10','Resultado final','12 - 2 = 10 (int).']],
+      floor_mod:[['17 // 5 * 5 + 17 % 5','Identificar las agrupaciones','Piso, multiplicación y módulo tienen mayor precedencia que la suma. // y * se agrupan de izquierda a derecha.'],['3 * 5 + 17 % 5','Obtener el cociente','17 // 5 = 3.'],['15 + 17 % 5','Multiplicar','3 * 5 = 15. Aún no sumamos porque falta calcular el resto.'],['15 + 2','Obtener el resto','17 % 5 = 2.'],['17','Resultado final','15 + 2 = 17 (int).']],
+      power:[['2 ** 3 ** 2','Identificar la agrupación','Las potencias consecutivas se agrupan de derecha a izquierda.'],['2 ** 9','Resolver el exponente','3 ** 2 = 9.'],['512','Resultado final','2 ** 9 = 512 (int).']],
+      power_group:[['(2 ** 3) ** 2','Resolver la agrupación','Los paréntesis cambian la agrupación natural de las potencias.'],['8 ** 2','Calcular la primera potencia','2 ** 3 = 8.'],['64','Resultado final','8 ** 2 = 64 (int).']],
+      negative:[['-2 ** 2','Identificar la agrupación','El signo negativo a la izquierda no forma parte de la base sin paréntesis.'],['-(4)','Calcular la potencia','2 ** 2 = 4; falta aplicar el signo negativo.'],['-4','Resultado final','El signo negativo se aplica a 4; resultado -4 (int).']],
+      negative_group:[['(-2) ** 2','Identificar la base','Los paréntesis indican que la base es -2.'],['(-2) * (-2)','Interpretar la potencia','Elevar al cuadrado equivale a multiplicar la base por sí misma.'],['4','Resultado final','(-2) * (-2) = 4 (int).']]
+    };
+    let step=0;
+    function renderPythonPrecedence(){
+      const frames=examples[select.value],frame=frames[step],finished=step===frames.length-1;
+      const expr=$('#ppe-expression');
+      expr.textContent=frame[0];$('#ppe-title').textContent=frame[1];$('#ppe-detail').textContent=frame[2];
+      next.disabled=finished;next.textContent=finished?'Cálculo finalizado':'Siguiente paso';
+      $('#ppe-status').classList.toggle('good',finished);expr.parentElement.classList.toggle('complete',finished);
+    }
+    select.addEventListener('change',()=>{step=0;renderPythonPrecedence();});
+    next.addEventListener('click',()=>{if(step<examples[select.value].length-1){step++;renderPythonPrecedence();}});
+    $('#ppe-reset').addEventListener('click',()=>{step=0;renderPythonPrecedence();next.focus();});
+    renderPythonPrecedence();
+  }
   navigate();
 })();

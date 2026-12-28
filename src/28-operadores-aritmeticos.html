@@ -1,0 +1,302 @@
+<article class="view chapter" id="capitulo-28" data-view="capitulo-28" aria-labelledby="titulo-28">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 28</p><h1 id="titulo-28">Operadores aritméticos y expresiones</h1><p class="intro">Transformar los datos numéricos de un problema en resultados útiles, comprender las particularidades de los operadores en Python y construir cálculos en el orden correcto.</p></header>
+
+<h2 id="c28-1">28.1. Expresar las operaciones de una solución</h2>
+<p>Ya sabemos cómo recoger información, asignarla a variables y mostrarla en pantalla. Sin embargo, muchas veces los datos de entrada no son suficientes para responder directamente a lo que se solicita. Debemos utilizarlos para calcular nuevos valores.</p>
+<p>Un <strong>operador</strong> es un símbolo o palabra que indica una operación. Los valores sobre los que actúa se denominan <strong>operandos</strong>. Una <strong>expresión</strong> combina valores, nombres y operaciones para obtener un resultado.</p>
+<div class="example"><div class="syntax-anatomy operand-anatomy" aria-label="Ocho y tres son los operandos, más es el operador"><div><code>8</code><span>Primer operando</span></div><div><code>+</code><span>Operador</span></div><div><code>3</code><span>Segundo operando</span></div></div><div class="math-line">8 + 3 → 11</div><p>Python evalúa la expresión y obtiene el valor 11.</p></div>
+<p>Los operandos no siempre son números escritos directamente. También pueden ser los valores asociados a variables o los resultados de otras expresiones.</p>
+<pre><code class="language-python">cantidad = 4
+unidades_por_paquete = 6
+
+total = cantidad * unidades_por_paquete
+print("Unidades:", total)</code></pre>
+<div class="terminal-output">Unidades: 24</div>
+<p>La expresión de la derecha se evalúa antes de realizar la asignación. La instrucción <code>total = cantidad * unidades_por_paquete</code> conecta el cálculo con un dato que necesitamos conservar para utilizar posteriormente.</p>
+<div class="callout"><strong>Antes de escoger un operador, identifica qué relación existe entre los datos.</strong> Si necesitamos obtener el total de grupos de igual tamaño, podemos multiplicar; si debemos determinar cuántos grupos completos se forman, necesitaremos una operación de división. El enunciado del problema determina el cálculo.</div>
+
+<h2 id="c28-2">28.2. Operadores aritméticos de Python</h2>
+<p>Algunas operaciones ya las utilizamos en PSeInt. Python ofrece símbolos similares, pero incorpora diferencias que debemos reconocer, especialmente en la división y la potenciación.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operador</th><th scope="col">Operación</th><th scope="col">Ejemplo</th><th scope="col">Resultado</th></tr></thead><tbody>
+<tr><td><code>+</code></td><td>Suma</td><td><code>8 + 3</code></td><td>11</td></tr>
+<tr><td><code>-</code></td><td>Resta</td><td><code>8 - 3</code></td><td>5</td></tr>
+<tr><td><code>*</code></td><td>Multiplicación</td><td><code>8 * 3</code></td><td>24</td></tr>
+<tr><td><code>/</code></td><td>División</td><td><code>8 / 3</code></td><td>2.6666666666666665</td></tr>
+<tr><td><code>//</code></td><td>División de piso (cociente descendente)</td><td><code>8 // 3</code></td><td>2</td></tr>
+<tr><td><code>%</code></td><td>Módulo o resto</td><td><code>8 % 3</code></td><td>2</td></tr>
+<tr><td><code>**</code></td><td>Potenciación</td><td><code>2 ** 3</code></td><td>8</td></tr>
+</tbody></table></div>
+<p>En el código utilizamos <code>*</code> y <code>/</code> para multiplicar y dividir, no los símbolos matemáticos × y ÷. También debemos escribir explícitamente la multiplicación: <code>2 * (3 + 4)</code> es válido; escribir <code>2(3 + 4)</code> no representa una multiplicación en Python.</p>
+<h3>Suma, resta y multiplicación</h3>
+<pre><code class="language-python">cantidad_inicial = 20
+recibidas = 8
+entregadas = 5
+disponibles = cantidad_inicial + recibidas - entregadas
+
+peso_unitario = 0.5
+peso_total = disponibles * peso_unitario
+
+print("Unidades disponibles:", disponibles)
+print("Peso total:", peso_total, "kg")</code></pre>
+<div class="terminal-output">Unidades disponibles: 23
+Peso total: 11.5 kg</div>
+<p>Observa que el peso total depende de un cálculo anterior. No basta con conocer las operaciones: debemos reconocer qué datos son necesarios para cada una y en qué orden corresponde obtenerlos.</p>
+<h3>Potenciación</h3>
+<p>Python utiliza dos asteriscos, <code>**</code>, para elevar una base a un exponente. Por ejemplo, para exponentes enteros positivos, <code>3 ** 2</code> equivale a multiplicar 3 por sí mismo dos veces (3 × 3 = 9).</p>
+<pre><code class="language-python">lado = 5
+area = lado ** 2
+volumen = lado ** 3
+
+print("Área:", area)
+print("Volumen:", volumen)</code></pre>
+<div class="terminal-output">Área: 25
+Volumen: 125</div>
+<p>El símbolo <code>^</code>, que utilizamos para las potencias en PSeInt, tiene otro significado en Python: es un operador de bits (XOR). Por ello <code>2 ^ 3</code> no produce 8, sino 1. No necesitamos aprender operaciones de bits para nuestros ejercicios; basta con recordar que debemos escribir <code>**</code> al elevar a una potencia.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operación</th><th scope="col">PSeInt</th><th scope="col">Python</th></tr></thead><tbody><tr><td>Suma, resta, multiplicación y división.</td><td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code></td><td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code></td></tr><tr><td>Potenciación.</td><td><code>^</code></td><td><code>**</code></td></tr><tr><td>Resto de una división entera.</td><td><code>MOD</code> o <code>%</code></td><td><code>%</code></td></tr><tr><td>Cociente de una división, sin fracción, con operandos no negativos.</td><td><code>Trunc(17 / 5)</code></td><td><code>17 // 5</code></td></tr></tbody></table></div>
+<p>La última equivalencia se limita a cantidades no negativas y divisor positivo en este ejemplo. Cuando intervienen valores negativos, truncar y calcular el piso no son lo mismo, como veremos a continuación.</p>
+
+<h2 id="c28-3">28.3. División, división de piso y módulo</h2>
+<p>En Python disponemos de tres operadores relacionados con la división. Cada uno responde a una pregunta diferente. Imaginemos que tenemos 17 piezas y queremos preparar cajas que contengan 5 piezas cada una.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Pregunta</th><th scope="col">Expresión</th><th scope="col">Respuesta</th></tr></thead><tbody>
+<tr><td>¿A cuántas capacidades de una caja equivalen las piezas?</td><td><code>17 / 5</code></td><td>3.4</td></tr>
+<tr><td>¿Cuántas cajas completas se pueden formar?</td><td><code>17 // 5</code></td><td>3</td></tr>
+<tr><td>¿Cuántas piezas quedan después de formar las cajas completas?</td><td><code>17 % 5</code></td><td>2</td></tr>
+</tbody></table></div>
+<p>El operador <code>/</code> realiza una división y, para los datos numéricos <code>int</code> y <code>float</code> que estamos estudiando, devuelve un valor <code>float</code>. Esto sucede incluso si la división es exacta.</p>
+<pre><code class="language-python">resultado = 12 / 3
+print(resultado)
+print(type(resultado))</code></pre>
+<div class="terminal-output">4.0
+&lt;class 'float'&gt;</div>
+<p>El operador <code>//</code> calcula el cociente redondeado hacia abajo (piso). Con dos operandos enteros, devuelve un entero. Para cantidades no negativas repartidas en grupos de tamaño positivo, indica cuántos grupos completos pueden formarse.</p>
+<p>El operador <code>%</code> calcula el resto asociado a la división de piso, no un porcentaje. Con cantidades enteras no negativas y divisor entero positivo, el resto siempre es menor que el divisor. Si el resto es cero, no quedan unidades sin agrupar.</p>
+<div class="example"><h3>Cajas de 5 piezas</h3><div class="mod-visual" role="img" aria-label="Tres cajas de cinco piezas cada una y dos piezas sobrantes"><div class="mod-group"><div class="mod-dots"><b></b><b></b><b></b><b></b><b></b></div><span>Caja 1</span></div><div class="mod-group"><div class="mod-dots"><b></b><b></b><b></b><b></b><b></b></div><span>Caja 2</span></div><div class="mod-group"><div class="mod-dots"><b></b><b></b><b></b><b></b><b></b></div><span>Caja 3</span></div><div class="mod-group remainder"><div class="mod-dots"><b></b><b></b></div><span>Sobrantes</span></div></div><div class="math-line">17 = 3 * 5 + 2</div><p>Podemos reconstruir la cantidad original multiplicando el cociente por la capacidad de cada caja y sumando el resto.</p></div>
+<pre><code class="language-python">piezas = 17
+capacidad = 5
+
+cajas_completas = piezas // capacidad
+sobrantes = piezas % capacidad
+
+print("Cajas completas:", cajas_completas)
+print("Piezas sobrantes:", sobrantes)</code></pre>
+<div class="terminal-output">Cajas completas: 3
+Piezas sobrantes: 2</div>
+<p>Para enteros y un divisor distinto de cero, el dividendo equivale al cociente de piso multiplicado por el divisor más el resto. La igualdad matemática <code>a = (a // b) * b + a % b</code> describe esa relación; aquí no representa una instrucción de asignación. Es una forma de comprobar si las operaciones que seleccionamos representan correctamente el problema.</p>
+<section class="simulator" id="sim-python-division" aria-labelledby="python-division-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-division-title">Explorador de división y agrupación</h3>
+<p>Modifica la cantidad de piezas y la capacidad por caja. Antes de observar el resultado, anticipa cuántas cajas completas se pueden formar y cuántas piezas quedan. Prueba una división exacta, una cantidad inferior a la capacidad y una capacidad igual a cero.</p>
+<div class="for-params division-params"><div><label for="pdiv-units">Piezas disponibles</label><input id="pdiv-units" type="range" min="0" max="24" step="1" value="17"><output id="pdiv-units-out" for="pdiv-units">17</output></div><div><label for="pdiv-capacity">Piezas por caja</label><input id="pdiv-capacity" type="range" min="0" max="8" step="1" value="5"><output id="pdiv-capacity-out" for="pdiv-capacity">5</output></div></div>
+<div class="for-metrics division-metrics" aria-label="Resultados de las tres operaciones" aria-live="polite"><div><span id="pdiv-normal-label">17 / 5 · División</span><strong id="pdiv-normal">3.4</strong><small id="pdiv-normal-type">float</small></div><div><span id="pdiv-floor-label">17 // 5 · Cajas completas</span><strong id="pdiv-floor">3</strong><small id="pdiv-floor-type">int</small></div><div><span id="pdiv-mod-label">17 % 5 · Piezas sobrantes</span><strong id="pdiv-mod">2</strong><small id="pdiv-mod-type">int</small></div></div>
+<div id="pdiv-groups" class="mod-visual division-visual" role="img" aria-label="Tres cajas completas de cinco piezas y dos piezas sobrantes"><div class="mod-group"><div class="mod-dots"><b></b><b></b><b></b><b></b><b></b></div><span>Caja 1</span></div><div class="mod-group"><div class="mod-dots"><b></b><b></b><b></b><b></b><b></b></div><span>Caja 2</span></div><div class="mod-group"><div class="mod-dots"><b></b><b></b><b></b><b></b><b></b></div><span>Caja 3</span></div><div class="mod-group remainder"><div class="mod-dots"><b></b><b></b></div><span>Sobrantes</span></div></div>
+<div class="math-line" id="pdiv-equation">17 = 3 * 5 + 2</div>
+<div class="status good" id="pdiv-status" role="status"><strong id="pdiv-title">3 cajas completas y 2 piezas sobrantes</strong><br><span id="pdiv-detail">La división normal, el cociente y el resto responden a preguntas diferentes.</span></div>
+<button type="button" class="reset-button" id="pdiv-reset">Restablecer ejemplo</button>
+<p class="hint">La agrupación representa cantidades enteras no negativas entre 0 y 24 y capacidades enteras entre 0 y 8. Cada tarjeta muestra una operación independiente. El recurso simula los resultados en JavaScript; no ejecuta código Python. Si el divisor es cero, las tres operaciones producen un error.</p></section>
+<h3>Dividir por cero</h3>
+<p>Cuando el divisor es cero, Python genera un <code>ZeroDivisionError</code> en las operaciones <code>/</code>, <code>//</code> y <code>%</code>. El resultado no es cero, ni se debe reemplazar automáticamente por otro valor arbitrario.</p>
+<p>Por ejemplo, si el programa permite que una persona indique la capacidad de una caja, debe considerar que esa capacidad ha de ser mayor que cero. En capítulos posteriores aprenderemos a impedir operaciones inválidas mediante condiciones y validación. Por ahora trabajaremos con los datos que satisfacen esa restricción, y utilizaremos los casos inválidos para identificar posibles errores.</p>
+<h3>¿Qué sucede con las cantidades negativas?</h3>
+<p>La división de piso desciende al entero inferior o igual al cociente matemático. No equivale siempre a eliminar la parte decimal. En particular, para valores negativos esta diferencia es importante:</p>
+<pre><code class="language-python">print(-17 / 5)
+print(-17 // 5)
+print(-17 % 5)
+print(int(-17 / 5))</code></pre>
+<div class="terminal-output">-3.4
+-4
+3
+-3</div>
+<p>Un resultado de -3.4 está entre -4 y -3. El piso es -4, mientras que la conversión con <code>int()</code> se realiza hacia cero y devuelve -3. El resto es 3, pues <code>-17 = -4 * 5 + 3</code>. Para enteros, si no es cero, el resto de Python tiene el signo del divisor.</p>
+<p>Los escenarios de cajas utilizan cantidades no negativas; esta precisión nos permitirá evitar confusiones cuando encontremos problemas que admitan valores negativos. Tampoco debemos asumir que <code>//</code> produce siempre <code>int</code>: si trabajamos con un operando <code>float</code>, por ejemplo <code>17.0 // 5</code>, el resultado será <code>3.0</code>.</p>
+
+<h2 id="c28-4">28.4. Construir expresiones a partir de un problema</h2>
+<p>Una expresión aritmética puede representar una fórmula o una parte de una solución. Para construirla, debemos reconocer los datos que intervienen, la relación entre ellos y las unidades que representa cada resultado.</p>
+<h3>Ejemplo 1. Convertir minutos a horas y minutos restantes</h3>
+<p>Una aplicación necesita mostrar una duración de 135 minutos mediante horas completas y minutos restantes. La equivalencia es 1 hora = 60 minutos.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Dato que necesitamos</th><th scope="col">Operación</th><th scope="col">Resultado esperado</th></tr></thead><tbody><tr><td>Horas completas.</td><td><code>135 // 60</code></td><td>2</td></tr><tr><td>Minutos restantes.</td><td><code>135 % 60</code></td><td>15</td></tr></tbody></table></div>
+<pre><code class="language-python">MINUTOS_POR_HORA = 60
+duracion = int(input("Ingrese la duración en minutos: "))
+
+horas = duracion // MINUTOS_POR_HORA
+minutos = duracion % MINUTOS_POR_HORA
+
+print(horas, "horas y", minutos, "minutos")</code></pre>
+<div class="terminal-output">Ingrese la duración en minutos: 135
+2 horas y 15 minutos</div>
+<p>En este problema no queremos un cociente decimal como 2.25 horas. Necesitamos dos cantidades enteras separadas. Por eso utilizamos <code>//</code> y <code>%</code>. La duración ingresada debe ser un entero mayor o igual a cero.</p>
+<h3>Ejemplo 2. Calcular el promedio de tres mediciones</h3>
+<p>Necesitamos calcular el promedio de tres longitudes medidas en centímetros. La operación consiste en sumar las tres longitudes y dividir esa suma entre la cantidad de mediciones.</p>
+<div class="math-line">(medicion_1 + medicion_2 + medicion_3) / 3</div>
+<pre><code class="language-python">medicion_1 = float(input("Primera medición (cm): "))
+medicion_2 = float(input("Segunda medición (cm): "))
+medicion_3 = float(input("Tercera medición (cm): "))
+
+promedio = (medicion_1 + medicion_2 + medicion_3) / 3
+
+print("Promedio:", promedio, "cm")</code></pre>
+<div class="terminal-output">Primera medición (cm): 10
+Segunda medición (cm): 12.5
+Tercera medición (cm): 15
+Promedio: 12.5 cm</div>
+<p>Los paréntesis indican que debemos obtener el total antes de dividir. Sin ellos, dividiríamos solamente el último valor entre 3, y después sumaríamos los otros dos. Una fórmula mal expresada puede producir un resultado incorrecto sin que el intérprete informe un error.</p>
+<h3>Ejemplo 3. Calcular un porcentaje</h3>
+<p>Un taller prepara 200 piezas y determina que 5 % deberán pasar por una inspección adicional. En términos matemáticos, un porcentaje representa una proporción de cada cien.</p>
+<pre><code class="language-python">total_piezas = 200
+porcentaje = 5
+
+piezas_inspeccion = total_piezas * porcentaje / 100
+print("Cantidad calculada:", piezas_inspeccion)</code></pre>
+<div class="terminal-output">Cantidad calculada: 10.0</div>
+<p>El valor representa 10 piezas, aunque el resultado de <code>/</code> sea de tipo <code>float</code>. El símbolo <code>%</code> en el código no calcula porcentajes: es módulo. Para obtener el 5 % de una cantidad usamos <code>cantidad * 5 / 100</code> o <code>cantidad * 0.05</code>.</p>
+<p>Si el cálculo produjera, por ejemplo, 10.5 piezas, tendríamos que determinar qué regla debe aplicarse para seleccionar un número entero de artículos: redondear, tomar una cantidad mínima, u otra decisión especificada en el enunciado. No podemos inventar una regla de redondeo solo porque las piezas se cuentan como enteros.</p>
+
+<h2 id="c28-5">28.5. Precedencia y orden de evaluación</h2>
+<p>Cuando una expresión contiene varios operadores, Python utiliza reglas de <strong>precedencia</strong> para determinar cómo se agrupan las operaciones. No calcula todas las expresiones simplemente de izquierda a derecha.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Prioridad (de mayor a menor)</th><th scope="col">Operación</th><th scope="col">Símbolos</th></tr></thead><tbody>
+<tr><td>1</td><td>Agrupación explícita</td><td><code>( )</code></td></tr><tr><td>2</td><td>Potenciación</td><td><code>**</code></td></tr><tr><td>3</td><td>Signos unarios</td><td><code>+</code>, <code>-</code> delante de un valor</td></tr><tr><td>4</td><td>Multiplicación, división, piso y resto</td><td><code>*</code>, <code>/</code>, <code>//</code>, <code>%</code></td></tr><tr><td>5</td><td>Suma y resta</td><td><code>+</code>, <code>-</code> entre dos valores</td></tr>
+</tbody></table></div>
+<p>Esta tabla resume las operaciones aritméticas estudiadas. La potenciación se vincula más fuertemente que el signo unario a su izquierda, pero permite un signo unario en el exponente a su derecha, como veremos con números negativos.</p>
+<div class="contrast"><div><h4>Sin paréntesis</h4><pre><code class="language-python">print(2 + 3 * 4)</code></pre><div class="math-line">2 + 12 → 14</div></div><div><h4>Con paréntesis</h4><pre><code class="language-python">print((2 + 3) * 4)</code></pre><div class="math-line">5 * 4 → 20</div></div></div>
+<p>El primer caso multiplica 3 por 4 antes de sumar 2. El segundo obliga a resolver la suma de 2 y 3 antes de multiplicar por 4. Los paréntesis son una forma de expresar explícitamente la lógica del cálculo, no solo una ayuda visual.</p>
+<h3>Operadores con la misma prioridad</h3>
+<p>En las expresiones de suma y resta, o de multiplicación, división, piso y resto, los operadores de una misma prioridad se agrupan de izquierda a derecha:</p>
+<pre><code class="language-python">print(20 / 5 * 2)
+print(18 - 6 - 2)</code></pre>
+<div class="terminal-output">8.0
+10</div>
+<p>En la primera expresión se realiza <code>20 / 5</code> y después se multiplica por 2. En la segunda, primero se resta 6 a 18 y luego se resta 2 a ese resultado.</p>
+<p>La potenciación es una excepción: las potencias consecutivas se agrupan de derecha a izquierda. Observa las siguientes expresiones, que no son equivalentes:</p>
+<pre><code class="language-python">print(2 ** 3 ** 2)
+print((2 ** 3) ** 2)</code></pre>
+<div class="terminal-output">512
+64</div>
+<p>La primera se interpreta como <code>2 ** (3 ** 2)</code>, es decir, 2 elevado a 9. En la segunda calculamos primero 2 elevado a 3, y después elevamos 8 al cuadrado.</p>
+<h3>Signos negativos y potencias</h3>
+<pre><code class="language-python">print(-2 ** 2)
+print((-2) ** 2)
+print(2 ** -2)</code></pre>
+<div class="terminal-output">-4
+4
+0.25</div>
+<p>En <code>-2 ** 2</code>, la potencia se agrupa antes que el signo negativo situado a la izquierda: se interpreta como <code>-(2 ** 2)</code>. Con <code>(-2) ** 2</code> la base es negativa. En <code>2 ** -2</code>, el signo pertenece al exponente: 2 elevado a -2 es 1 dividido por 4. Cuando la intención del cálculo pueda prestarse a interpretaciones, utiliza paréntesis para aclararla.</p>
+
+<section class="simulator" id="sim-python-precedence" aria-labelledby="python-precedence-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-precedence-title">Visualizador del orden de las operaciones</h3><p>Escoge una expresión, anticipa qué parte debe resolverse primero y avanza por sus etapas hasta obtener el resultado. Fíjate en las diferencias entre los ejemplos con y sin paréntesis y en las potencias consecutivas.</p>
+<div class="test-select"><label for="ppe-case">Expresión aritmética</label><select id="ppe-case"><option value="basic">2 + 3 * 4</option><option value="group">(2 + 3) * 4</option><option value="average">(12 + 6 + 9) / 3</option><option value="division">20 / 5 * 2</option><option value="subtraction">18 - 6 - 2</option><option value="floor_mod">17 // 5 * 5 + 17 % 5</option><option value="power">2 ** 3 ** 2</option><option value="power_group">(2 ** 3) ** 2</option><option value="negative">-2 ** 2</option><option value="negative_group">(-2) ** 2</option></select></div>
+<div class="expression-stage"><p class="label">Expresión actual</p><output id="ppe-expression" class="expression-value" aria-live="polite">2 + 3 * 4</output></div>
+<div class="status" id="ppe-status" role="status"><strong id="ppe-title">Identificar la primera operación</strong><br><span id="ppe-detail">La multiplicación tiene prioridad sobre la suma.</span></div>
+<div class="trace-controls"><button type="button" class="primary-button trace-button" id="ppe-next">Siguiente paso</button><button type="button" class="reset-button" id="ppe-reset">Reiniciar</button></div>
+<p class="hint">Las etapas de cálculo fueron preparadas para las expresiones de este recurso y comprobadas con Python. La visualización simula su evaluación en JavaScript, no ejecuta código arbitrario.</p></section>
+
+<h2 id="c28-6">28.6. Tipos de datos, precisión y redondeo</h2>
+<p>El tipo del resultado depende de los operandos y del operador utilizado. Cuando trabajamos con los tipos numéricos básicos, podemos reconocer algunos comportamientos frecuentes:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Expresión</th><th scope="col">Resultado</th><th scope="col">Tipo</th></tr></thead><tbody>
+<tr><td><code>5 + 2</code></td><td>7</td><td>int</td></tr><tr><td><code>5 + 2.0</code></td><td>7.0</td><td>float</td></tr><tr><td><code>6 / 2</code></td><td>3.0</td><td>float</td></tr><tr><td><code>7 // 2</code></td><td>3</td><td>int</td></tr><tr><td><code>7.0 // 2</code></td><td>3.0</td><td>float</td></tr><tr><td><code>7 % 2</code></td><td>1</td><td>int</td></tr><tr><td><code>2 ** 3</code></td><td>8</td><td>int</td></tr><tr><td><code>2 ** -3</code></td><td>0.125</td><td>float</td></tr>
+</tbody></table></div>
+<p>En Python no necesitamos declarar una variable de resultado como entero o real antes de efectuar una operación. Su valor tendrá el tipo que resulte de la expresión. Conviene considerar si ese tipo es adecuado para el propósito del problema. Si ingresamos números mediante <code>input()</code>, recordemos convertirlos antes de realizar cálculos.</p>
+<h3>Por qué un float puede mostrar más cifras de las esperadas</h3>
+<p>Los valores de punto flotante representan muchos números decimales mediante aproximaciones binarias. Por ese motivo, en una ejecución habitual de Python con <code>float</code>, una operación tan sencilla como <code>0.1 + 0.2</code> puede producir:</p>
+<pre><code class="language-python">total = 0.1 + 0.2
+print(total)</code></pre>
+<div class="terminal-output">0.30000000000000004</div>
+<p>No hemos escrito incorrectamente la suma. Se trata de una diferencia relacionada con la representación de los números de punto flotante. Es importante distinguirla de un error en la fórmula. En problemas donde se exige exactitud decimal, debemos elegir una representación adecuada: por ejemplo, almacenar montos monetarios en unidades enteras pequeñas cuando sea apropiado. No profundizaremos aún en otras representaciones numéricas.</p>
+<h3>Redondear un resultado</h3>
+<p>Python ofrece la función incorporada <code>round()</code> para obtener un valor redondeado. Podemos indicarle un número y la cantidad de cifras decimales que deseamos conservar.</p>
+<pre><code class="language-python">resultado = 10 / 3
+aproximacion = round(resultado, 2)
+
+print("Resultado:", resultado)
+print("Aproximación:", aproximacion)</code></pre>
+<div class="terminal-output">Resultado: 3.3333333333333335
+Aproximación: 3.33</div>
+<p><code>round(resultado, 2)</code> devuelve un valor numérico redondeado, mientras que <code>resultado</code> conserva el valor que tenía antes. No es una herramienta para garantizar que al mostrar un número aparezcan siempre exactamente dos cifras decimales.</p>
+<p>Si omitimos la cantidad de decimales, <code>round()</code> aplicado a estos valores numéricos devuelve el entero más cercano. En caso de un empate exacto, utiliza el entero par más cercano. Por ejemplo, <code>round(2.5)</code> da 2 y <code>round(3.5)</code> da 4. Con <code>float</code>, algunas fracciones decimales no se representan exactamente, por lo que el redondeo puede sorprendernos. No debemos suponer que cualquier mitad decimal escrita en el código constituye un empate exacto.</p>
+<h3>¿Truncar, calcular el piso o redondear?</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operación</th><th scope="col">Con 3.9</th><th scope="col">Con -3.9</th><th scope="col">Interpretación</th></tr></thead><tbody>
+<tr><td><code>int(valor)</code></td><td>3</td><td>-3</td><td>Eliminar parte fraccionaria hacia cero.</td></tr>
+<tr><td><code>valor // 1</code></td><td>3.0</td><td>-4.0</td><td>Calcular el piso.</td></tr>
+<tr><td><code>round(valor)</code></td><td>4</td><td>-4</td><td>Obtener el entero más cercano.</td></tr>
+</tbody></table></div>
+<p>Son operaciones diferentes, no alternativas intercambiables. Debemos elegir la que corresponda a la regla del problema. En general, cuando un cálculo intermedio conserva decimales necesarios, conviene evitar redondearlo prematuramente y aplicar el redondeo en la etapa indicada por el problema.</p>
+
+<h2 id="c28-7">28.7. Separar cálculos y actualizar variables</h2>
+<p>Una expresión extensa puede ser correcta y, aun así, dificultar la lectura. Si el problema contiene etapas que podemos identificar por su significado, es útil conservar sus resultados en variables intermedias.</p>
+<p>Un centro prepara 8 cajas con 5 unidades cada una y conserva 7 unidades adicionales. Luego entrega 12 unidades. Podemos calcular el saldo mediante una sola expresión o dividirla en etapas.</p>
+<div class="contrast"><div><h4>Expresión compacta</h4><pre><code class="language-python">saldo = 8 * 5 + 7 - 12
+print(saldo)</code></pre></div><div class="good"><h4>Resultados intermedios</h4><pre><code class="language-python">unidades_en_cajas = 8 * 5
+total = unidades_en_cajas + 7
+saldo = total - 12
+print(saldo)</code></pre></div></div>
+<p>Ambas versiones muestran 35. La segunda nos permite comprobar 40 unidades en cajas, 47 unidades en total y 35 unidades disponibles después de la entrega. Cuando el resultado no coincide con lo esperado, podemos localizar más fácilmente en qué etapa aparece la dificultad.</p>
+<h3>Asignación con operación</h3>
+<p>En el capítulo de variables utilizamos expresiones del tipo <code>cantidad = cantidad + 3</code> para actualizar el valor de una variable. Python ofrece una forma abreviada para combinar una operación aritmética con una asignación: los operadores de asignación aumentada.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Escritura abreviada</th><th scope="col">Forma equivalente para nuestros valores numéricos sencillos</th></tr></thead><tbody><tr><td><code>cantidad += 3</code></td><td><code>cantidad = cantidad + 3</code></td></tr><tr><td><code>cantidad -= 3</code></td><td><code>cantidad = cantidad - 3</code></td></tr><tr><td><code>cantidad *= 3</code></td><td><code>cantidad = cantidad * 3</code></td></tr><tr><td><code>cantidad /= 3</code></td><td><code>cantidad = cantidad / 3</code></td></tr><tr><td><code>cantidad //= 3</code></td><td><code>cantidad = cantidad // 3</code></td></tr><tr><td><code>cantidad %= 3</code></td><td><code>cantidad = cantidad % 3</code></td></tr><tr><td><code>cantidad **= 3</code></td><td><code>cantidad = cantidad ** 3</code></td></tr></tbody></table></div>
+<pre><code class="language-python">disponibles = 20
+disponibles += 8
+disponibles -= 5
+
+print("Disponibles:", disponibles)</code></pre>
+<div class="terminal-output">Disponibles: 23</div>
+<p>La instrucción <code>disponibles += 8</code> toma el valor anterior, le suma 8 y conserva el resultado. Para poder utilizar esta forma, la variable debe tener previamente un valor sobre el cual operar. Python no utiliza <code>++</code> o <code>--</code> como operadores para incrementar o disminuir una variable; para sumar o restar una unidad podemos escribir <code>cantidad += 1</code> o <code>cantidad -= 1</code>.</p>
+<p>Por ahora podemos elegir la forma que resulte más clara para leer el programa. En los capítulos de contadores y acumuladores retomaremos estas instrucciones.</p>
+
+<h2 id="c28-8">28.8. Ejemplo integrado: preparar pedidos y organizar cajas</h2>
+<p>Un centro de distribución necesita preparar un pedido compuesto por varias bolsas: cada bolsa contiene la misma cantidad de piezas. Además, debe incluir un conjunto de piezas adicionales. Para organizar el traslado, necesita saber cuántas cajas completas se llenarán y cuántas piezas quedarán para una caja parcial. Debe mostrar también el total de piezas del pedido. Supondremos que las cantidades son enteras no negativas y que la capacidad de las cajas es un entero mayor que cero.</p>
+<h3>1. Analizar y diseñar el cálculo</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Dato o resultado</th><th scope="col">Variable</th><th scope="col">Cómo se obtiene</th></tr></thead><tbody>
+<tr><td>Cantidad de bolsas.</td><td><code>bolsas</code></td><td>Entrada de tipo int.</td></tr><tr><td>Piezas por bolsa.</td><td><code>piezas_por_bolsa</code></td><td>Entrada de tipo int.</td></tr><tr><td>Piezas adicionales.</td><td><code>adicionales</code></td><td>Entrada de tipo int.</td></tr><tr><td>Capacidad por caja.</td><td><code>capacidad_caja</code></td><td>Entrada de tipo int, mayor que cero.</td></tr><tr><td>Piezas de las bolsas.</td><td><code>piezas_bolsas</code></td><td>Multiplicar bolsas por piezas_por_bolsa.</td></tr><tr><td>Total de piezas.</td><td><code>total</code></td><td>Sumar piezas_bolsas y adicionales.</td></tr><tr><td>Cajas completas.</td><td><code>cajas_completas</code></td><td>Obtener el cociente de piso del total entre la capacidad.</td></tr><tr><td>Piezas sobrantes.</td><td><code>sobrantes</code></td><td>Obtener el resto del total entre la capacidad.</td></tr>
+</tbody></table></div>
+<h3>2. Implementar la solución</h3>
+<pre><code class="language-python">print("Preparación del pedido")
+
+bolsas = int(input("Cantidad de bolsas: "))
+piezas_por_bolsa = int(input("Piezas por bolsa: "))
+adicionales = int(input("Piezas adicionales: "))
+capacidad_caja = int(input("Capacidad por caja (mayor que 0): "))
+
+piezas_bolsas = bolsas * piezas_por_bolsa
+total = piezas_bolsas + adicionales
+cajas_completas = total // capacidad_caja
+sobrantes = total % capacidad_caja
+
+print()
+print("Total de piezas:", total)
+print("Cajas completas:", cajas_completas)
+print("Piezas sobrantes:", sobrantes)</code></pre>
+<div class="example"><h3>Ejemplo de una ejecución</h3><div class="terminal-output">Preparación del pedido
+Cantidad de bolsas: 4
+Piezas por bolsa: 6
+Piezas adicionales: 3
+Capacidad por caja (mayor que 0): 5
+
+Total de piezas: 27
+Cajas completas: 5
+Piezas sobrantes: 2</div></div>
+<h3>3. Realizar una prueba de escritorio</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Expresión evaluada</th><th scope="col">piezas_bolsas</th><th scope="col">total</th><th scope="col">cajas_completas</th><th scope="col">sobrantes</th></tr></thead><tbody>
+<tr><td><code>4 * 6</code></td><td>24</td><td>—</td><td>—</td><td>—</td></tr><tr><td><code>24 + 3</code></td><td>24</td><td>27</td><td>—</td><td>—</td></tr><tr><td><code>27 // 5</code></td><td>24</td><td>27</td><td>5</td><td>—</td></tr><tr><td><code>27 % 5</code></td><td>24</td><td>27</td><td>5</td><td>2</td></tr>
+</tbody></table></div>
+<p>La cantidad total de piezas también puede comprobarse con <code>5 * 5 + 2</code>, que devuelve 27. La regla del problema pide cajas completas y piezas sobrantes, no la cantidad total de cajas que sería necesaria para transportar el pedido. Si se añadiera ese requisito, tendríamos que considerar una caja adicional cuando sobren piezas.</p>
+<h3>4. Comprobar casos distintos</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Bolsas</th><th scope="col">Piezas por bolsa</th><th scope="col">Adicionales</th><th scope="col">Capacidad</th><th scope="col">Resultado esperado</th></tr></thead><tbody>
+<tr><td>4</td><td>6</td><td>3</td><td>5</td><td>27 piezas; 5 cajas completas y 2 sobrantes.</td></tr>
+<tr><td>5</td><td>4</td><td>0</td><td>5</td><td>20 piezas; 4 cajas completas y 0 sobrantes.</td></tr>
+<tr><td>1</td><td>3</td><td>0</td><td>5</td><td>3 piezas; 0 cajas completas y 3 sobrantes.</td></tr>
+<tr><td>0</td><td>6</td><td>0</td><td>5</td><td>0 piezas; 0 cajas completas y 0 sobrantes.</td></tr>
+<tr><td>4</td><td>6</td><td>3</td><td>0</td><td><code>ZeroDivisionError</code> al calcular el cociente; no se muestran los resultados.</td></tr>
+</tbody></table></div>
+<p>Estas pruebas nos ayudan a descubrir si las operaciones elegidas responden correctamente al problema. La última entrada incumple la restricción de capacidad positiva; la versión presentada todavía no controla ese caso. Más adelante aprenderemos a comprobar las entradas antes de utilizarlas.</p>
+
+<h2 id="c28-9">28.9. Errores frecuentes y revisión de expresiones</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error o situación</th><th scope="col">Qué ocurre</th><th scope="col">Cómo revisar</th></tr></thead><tbody>
+<tr><td>Escribir <code>2 ^ 3</code> para calcular una potencia.</td><td>Se ejecuta una operación de bits, no la potencia.</td><td>Utilizar <code>2 ** 3</code>.</td></tr>
+<tr><td>Utilizar <code>%</code> para calcular un porcentaje.</td><td>Se obtiene el resto de una división.</td><td>Multiplicar por el porcentaje y dividir por 100.</td></tr>
+<tr><td>Utilizar <code>/</code> cuando necesitamos grupos completos.</td><td>Podemos obtener un resultado con parte fraccionaria.</td><td>Elegir <code>//</code> y, si necesitamos sobrantes, <code>%</code>.</td></tr>
+<tr><td>Confundir <code>int()</code> con el redondeo.</td><td>Puede descartarse información sin obtener el entero más cercano.</td><td>Elegir la operación según la regla del problema.</td></tr>
+<tr><td>Calcular <code>a + b + c / 3</code> para obtener un promedio.</td><td>Solo <code>c</code> se divide entre 3.</td><td>Agrupar la suma: <code>(a + b + c) / 3</code>.</td></tr>
+<tr><td>Realizar cálculos con datos de tipo str obtenidos de input().</td><td>La operación puede concatenar texto o producir un <code>TypeError</code>.</td><td>Revisar el tipo y la conversión necesaria.</td></tr>
+<tr><td>Utilizar cero como divisor.</td><td><code>ZeroDivisionError</code>.</td><td>Identificar las restricciones antes del cálculo.</td></tr>
+<tr><td>Redondear cada paso intermedio sin una regla que lo justifique.</td><td>El resultado final puede cambiar.</td><td>Conservar la precisión necesaria durante el proceso.</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>Una expresión correcta representa una decisión lógica.</strong> Antes de ejecutarla, identifica el significado de cada operando, el resultado esperado, el tipo de dato y el orden de los cálculos. Luego contrasta el resultado de Python con tu propia resolución.</div>
+<section class="summary" aria-labelledby="c28-resumen"><h2 id="c28-resumen">Síntesis del capítulo</h2><ul><li>Los operadores aritméticos transforman valores numéricos; una expresión combina operandos y operaciones para obtener un resultado.</li><li>Python utiliza <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code> y <code>**</code>.</li><li>La división normal, el cociente de piso y el módulo responden a preguntas distintas. Con enteros, el cociente y el resto permiten reconstruir el dividendo.</li><li>La potenciación se escribe con <code>**</code>, no con <code>^</code>. El símbolo <code>%</code> representa módulo, no porcentaje.</li><li>La precedencia y los paréntesis determinan la agrupación de las operaciones; las potencias consecutivas se agrupan de derecha a izquierda.</li><li>El tipo del resultado depende de los operandos y del operador. Los valores float pueden contener pequeñas diferencias de representación.</li><li><code>int()</code>, <code>//</code> y <code>round()</code> realizan operaciones distintas; deben utilizarse según las reglas del problema.</li><li>Las variables intermedias y las asignaciones aumentadas ayudan a expresar y seguir los cambios de estado.</li><li>Anticipar resultados y probar casos diferentes permite reconocer errores en las expresiones, el tipo de dato y las restricciones.</li></ul></section>
+<p>En el próximo capítulo aprenderemos a comparar datos y construir expresiones cuyo resultado sea verdadero o falso, paso fundamental para que nuestros programas puedan tomar decisiones.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-27">← Capítulo 27 · Entrada y salida de información y conversión de datos</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

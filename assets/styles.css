@@ -83,3 +83,15 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 #sim-python-conversion .trace-output{min-height:98px;white-space:pre-wrap}
 #sim-python-conversion .test-select{grid-template-columns:1fr;min-width:0}
 #sim-python-conversion .test-select select{min-width:0;width:100%}
+
+/* Compact grouping and readable numeric results for Python division. */
+#sim-python-division .division-params{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sim-python-division .division-params>div:last-child{grid-column:auto}
+#sim-python-division .division-metrics strong{font-size:clamp(.88rem,2vw,1.45rem);overflow-wrap:anywhere}
+#sim-python-division .division-metrics small{color:var(--muted);font-size:.73rem;overflow-wrap:anywhere}
+#sim-python-division .division-visual .mod-group{min-width:64px;padding:8px 7px;gap:6px}
+#sim-python-division .division-visual .mod-dots{max-width:66px}
+#sim-python-division .division-visual .mod-dots b{width:9px;height:9px}
+#sim-python-precedence .expression-value{overflow-wrap:anywhere;max-width:100%}
+@media(max-width:420px){#sim-python-division .division-metrics{grid-template-columns:1fr}}
+@media print{#sim-python-division .division-params input{display:none}#sim-python-division .division-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
