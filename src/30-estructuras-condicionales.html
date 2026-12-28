@@ -1,0 +1,309 @@
+<article class="view chapter" id="capitulo-30" data-view="capitulo-30" aria-labelledby="titulo-30">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 30</p><h1 id="titulo-30">Estructuras condicionales simples y dobles (if, else)</h1><p class="intro">Utilizar las respuestas booleanas para dirigir el flujo de ejecución, seleccionar las acciones que corresponden a cada situación y comprobar que cada recorrido representa las reglas del problema.</p></header>
+
+<h2 id="c30-1">30.1. De comprobar una condición a tomar una decisión</h2>
+<p>En el capítulo anterior aprendimos a construir expresiones que producen un resultado booleano. Podíamos determinar, por ejemplo, si una cantidad solicitada era menor o igual que la disponible. Pero conocer esa respuesta no significa que el programa realice automáticamente alguna acción.</p>
+<p>Una <strong>estructura condicional</strong> es una estructura de control que permite seleccionar las instrucciones que se ejecutarán según el resultado de una condición. Hasta ahora hemos resuelto problemas principalmente mediante instrucciones secuenciales; a partir de este capítulo incorporaremos caminos alternativos a esa secuencia.</p>
+<div class="example"><h3>Una pregunta y dos posibles recorridos</h3><p>Un sistema dispone de 12 cupos y recibe una solicitud de 10. Necesita determinar si tiene disponibilidad y proceder según el resultado.</p><div class="flow"><div class="flow-node"><span>Datos</span><strong>10 solicitados<br>12 disponibles</strong></div><div class="flow-arrow" aria-hidden="true">→</div><div class="flow-node accent-bg"><span>Condición</span><strong>10 &lt;= 12</strong></div><div class="flow-arrow" aria-hidden="true">→</div><div class="flow-node good"><span>Resultado</span><strong>True</strong></div></div><div class="contrast"><div class="good"><h4>Si la condición es verdadera</h4><p>Registrar la reserva y descontar los cupos.</p></div><div><h4>Si la condición es falsa</h4><p>Informar que no hay cupos suficientes y mantener la disponibilidad.</p></div></div><p>La comparación entrega la respuesta lógica. La estructura de decisión utiliza esa respuesta para seleccionar las acciones.</p></div>
+<p>Existen problemas donde solo necesitamos realizar una acción adicional cuando se cumple una condición. En otros, debemos establecer una acción para cada resultado posible. Python permite representar esas situaciones mediante <code>if</code> y <code>else</code>.</p>
+<div class="callout"><strong>Antes de programar, responde tres preguntas:</strong> ¿qué regla debo comprobar?, ¿qué debe suceder si se cumple?, ¿qué debe suceder si no se cumple? Después identifica qué instrucciones son comunes a ambos caminos.</div>
+
+<h2 id="c30-2">30.2. Condicional simple: if</h2>
+<p>Una estructura condicional simple ejecuta un bloque de instrucciones solamente cuando la condición es verdadera. Si es falsa, omite ese bloque y continúa con la primera instrucción situada fuera de la estructura.</p>
+<h3>Sintaxis general</h3>
+<pre><code class="language-python">if condicion:
+    instrucciones</code></pre>
+<p><code>condicion</code> e <code>instrucciones</code> representan aquí los elementos que reemplazaremos por una expresión y las acciones concretas del problema. No son palabras reservadas de Python.</p>
+<div class="syntax-anatomy decision-anatomy" aria-label="La palabra if introduce la condición, dos puntos abren el bloque"><div><code>if</code><span>Inicia la decisión</span></div><div><code>cantidad &lt; 5</code><span>Condición a evaluar</span></div><div><code>:</code><span>Abre el bloque</span></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Propósito</th></tr></thead><tbody>
+<tr><td><code>if</code></td><td>Palabra reservada que introduce la condición. Se escribe en minúsculas.</td></tr>
+<tr><td>Condición</td><td>Expresión cuyo resultado determina si se ejecutará el bloque. En nuestros primeros ejemplos utilizaremos comparaciones y booleanos.</td></tr>
+<tr><td><code>:</code></td><td>Dos puntos que finalizan el encabezado de la estructura y anuncian su bloque.</td></tr>
+<tr><td>Bloque indentado</td><td>Una o más instrucciones que dependen de la condición. Utilizaremos cuatro espacios por nivel, según la convención del capítulo 25.</td></tr>
+</tbody></table></div>
+<p>Los paréntesis alrededor de una comparación no son obligatorios: <code>if cantidad &lt; 5:</code> es suficiente. Se pueden usar para agrupar expresiones cuando sea necesario. No escribimos <code>Entonces</code> ni <code>FinSi</code>, como en PSeInt; la indentación indica dónde comienza y termina el bloque.</p>
+<h3>Ejemplo: emitir un aviso de devolución atrasada</h3>
+<p>Una biblioteca registra los días transcurridos desde un préstamo y muestra un aviso adicional si han pasado más de siete días. Si no hay atraso, solo necesita informar los días transcurridos. Supondremos que se ingresa un entero no negativo.</p>
+<pre><code class="language-python">dias = int(input("Días transcurridos: "))
+
+if dias &gt; 7:
+    print("Devolución atrasada")
+    print("Contactar al usuario")
+
+print("Días registrados:", dias)</code></pre>
+<div class="contrast"><div><h4>Entrada: 8 días</h4><p><code>8 &gt; 7 → True</code></p><div class="terminal-output">Días transcurridos: 8
+Devolución atrasada
+Contactar al usuario
+Días registrados: 8</div></div><div><h4>Entrada: 7 días</h4><p><code>7 &gt; 7 → False</code></p><div class="terminal-output">Días transcurridos: 7
+Días registrados: 7</div></div></div>
+<p>Los dos primeros mensajes de salida pertenecen al bloque de <code>if</code>. Cuando la condición es verdadera se ejecutan ambos, en su orden original. Cuando es falsa, no se ejecuta ninguno. <code>print("Días registrados:", dias)</code> regresa al nivel de indentación de <code>if</code> y se ejecuta en ambos recorridos normales.</p>
+<p>En este ejemplo el programa no necesita una alternativa explícita para el caso falso. Agregar un mensaje «Devolución al día» sería una regla adicional que el enunciado no solicita.</p>
+
+<h2 id="c30-3">30.3. Condicional doble: if y else</h2>
+<p>Cuando un problema requiere realizar una acción si la condición es verdadera y otra si es falsa, utilizamos una estructura condicional doble. La palabra reservada <code>else</code> introduce la alternativa correspondiente al resultado falso.</p>
+<h3>Sintaxis general</h3>
+<pre><code class="language-python">if condicion:
+    instrucciones_si_verdadero
+else:
+    instrucciones_si_falso</code></pre>
+<p>El encabezado <code>else:</code> se escribe en el mismo nivel de indentación de <code>if</code>. No tiene una condición adicional: la alternativa significa que la expresión de <code>if</code> resultó falsa. Las instrucciones de cada bloque se escriben con un nivel de indentación adicional.</p>
+<p>Con una evaluación normal de la condición, se selecciona <strong>exactamente uno de los dos bloques</strong>. Python no evalúa la condición nuevamente al llegar a <code>else</code>; si seleccionó el bloque verdadero, el alternativo se omite. Si durante la evaluación de la condición ocurre una excepción, no se selecciona normalmente ninguna alternativa.</p>
+<h3>Ejemplo: calcular la tarifa de despacho</h3>
+<p>Una papelería ofrece despacho gratuito para pedidos de al menos 10 artículos. Los pedidos menores tienen un costo fijo de $2.500. Cada artículo cuesta $2.000. El problema pide mostrar el costo del despacho y el total del pedido. Se trabajará con cantidades enteras positivas.</p>
+<pre><code class="language-python">cantidad = int(input("Cantidad de artículos: "))
+subtotal = cantidad * 2000
+
+if cantidad &gt;= 10:
+    despacho = 0
+else:
+    despacho = 2500
+
+total = subtotal + despacho
+print("Despacho:", despacho)
+print("Total:", total)</code></pre>
+<div class="example"><h3>Dos caminos que vuelven a una misma secuencia</h3><div class="decision-map" aria-label="Si cantidad es mayor o igual que diez, establecer despacho en cero; si es falsa, establecer despacho en dos mil quinientos; después calcular el total en ambos casos">
+<div class="decision-question"><code>cantidad &gt;= 10</code></div>
+<div class="decision-branches"><div><span>True ↓</span><div class="decision-action"><code>despacho = 0</code></div></div><div><span>False ↓</span><div class="decision-action"><code>despacho = 2500</code></div></div></div>
+<div class="decision-join"><span aria-hidden="true">↓</span><div><code>total = subtotal + despacho</code><br><small>Continúa en ambos casos</small></div></div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Cantidad</th><th scope="col">Subtotal</th><th scope="col">Condición</th><th scope="col">Despacho</th><th scope="col">Total</th></tr></thead><tbody>
+<tr><td>9</td><td>$18.000</td><td>False</td><td>$2.500</td><td>$20.500</td></tr>
+<tr><td>10</td><td>$20.000</td><td>True</td><td>$0</td><td>$20.000</td></tr>
+<tr><td>11</td><td>$22.000</td><td>True</td><td>$0</td><td>$22.000</td></tr>
+</tbody></table></div>
+<p>La cantidad 10 satisface la condición porque la regla indica «al menos». Si se utilizara <code>&gt;</code>, cobraríamos el despacho a un pedido que debería recibirlo gratuitamente. Independientemente de la decisión, al terminar la estructura <code>despacho</code> tendrá un valor y podremos calcular el total. El ejemplo supone una entrada válida; aún no impide cantidades nulas, negativas o no numéricas.</p>
+
+<h2 id="c30-4">30.4. Reconocer qué instrucciones pertenecen a la decisión</h2>
+<p>La indentación no es decoración. Como vimos en el <a href="#c25-3">capítulo 25</a>, en Python determina el bloque al que pertenece cada instrucción. Una decisión puede contener varias instrucciones, pero no todos los pasos de una solución deben formar parte de ella.</p>
+<div class="contrast"><div><h4>En PSeInt</h4><pre><code class="language-pseint">Si cantidad &gt;= 10 Entonces
+    despacho &lt;- 0;
+Sino
+    despacho &lt;- 2500;
+FinSi
+total &lt;- subtotal + despacho;</code></pre></div><div><h4>En Python</h4><pre><code class="language-python">if cantidad &gt;= 10:
+    despacho = 0
+else:
+    despacho = 2500
+total = subtotal + despacho</code></pre></div></div>
+<p>Los fragmentos anteriores suponen que <code>cantidad</code> y <code>subtotal</code> ya tienen valores. En PSeInt utilizamos <code>FinSi</code> para cerrar explícitamente la estructura. En Python, el regreso de <code>total</code> al nivel de <code>if</code> indica que el cálculo está fuera de ella.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Instrucción</th><th scope="col">Nivel de indentación</th><th scope="col">¿Cuándo se ejecuta?</th></tr></thead><tbody>
+<tr><td><code>if cantidad &gt;= 10:</code></td><td>0 espacios.</td><td>Se evalúa la condición cuando se llega a esta estructura.</td></tr>
+<tr><td><code>despacho = 0</code></td><td>4 espacios.</td><td>Si la condición es verdadera.</td></tr>
+<tr><td><code>else:</code></td><td>0 espacios.</td><td>Delimita la alternativa falsa; no es una segunda comparación.</td></tr>
+<tr><td><code>despacho = 2500</code></td><td>4 espacios.</td><td>Si la condición es falsa.</td></tr>
+<tr><td><code>total = subtotal + despacho</code></td><td>0 espacios.</td><td>Después del bloque seleccionado, en ambos recorridos normales.</td></tr>
+</tbody></table></div>
+<h3>¿Dónde debe ubicarse una salida?</h3>
+<p>Supongamos que necesitamos informar siempre el costo del despacho. Compara estas dos versiones:</p>
+<div class="contrast"><div class="bad"><h4>Salida dentro de una alternativa</h4><pre><code class="language-python">cantidad = 10
+if cantidad &gt;= 10:
+    despacho = 0
+else:
+    despacho = 2500
+    print("Despacho:", despacho)</code></pre><p>Para 10 artículos no se genera ningún mensaje, porque la salida se encuentra dentro de <code>else</code>.</p></div><div class="good"><h4>Salida común después de la decisión</h4><pre><code class="language-python">cantidad = 10
+if cantidad &gt;= 10:
+    despacho = 0
+else:
+    despacho = 2500
+print("Despacho:", despacho)</code></pre><div class="terminal-output">Despacho: 0</div></div></div>
+<p>Ambas soluciones son válidas desde el punto de vista sintáctico, pero solo la segunda cumple la regla de mostrar siempre el resultado. No debemos repetir una instrucción en ambos bloques si representa el mismo paso común después de decidir.</p>
+<div class="callout"><strong>Ubicar una instrucción dentro o fuera de una condición es una decisión lógica.</strong> Pregunta si debe ejecutarse solo cuando se cumple una regla, solo cuando no se cumple, o siempre después de decidir. El nivel de indentación debe expresar esa respuesta.</div>
+
+<h2 id="c30-5">30.5. Elegir entre una condicional simple y una doble</h2>
+<p>En algunas situaciones podemos resolver el mismo problema con ambas estructuras. Lo importante es que todos los resultados necesarios estén definidos en cada recorrido posible, no que el código tenga más o menos líneas.</p>
+<p>Retomemos la tarifa de despacho. Podemos inicializar el costo normal y modificarlo únicamente si corresponde la promoción, o asignar el costo en cada rama de la decisión doble.</p>
+<div class="contrast"><div><h4>Condicional simple con valor inicial</h4><pre><code class="language-python">despacho = 2500
+if cantidad &gt;= 10:
+    despacho = 0</code></pre><p>El costo normal ya existe antes de evaluar la condición. Solo se modifica cuando la promoción corresponde.</p></div><div><h4>Condicional doble con dos alternativas</h4><pre><code class="language-python">if cantidad &gt;= 10:
+    despacho = 0
+else:
+    despacho = 2500</code></pre><p>El costo se define dentro de una de las dos alternativas. Ningún valor inicial de despacho es necesario para esta versión.</p></div></div>
+<p>Ambos fragmentos requieren que <code>cantidad</code> tenga un valor. Después podemos realizar el cálculo del total y mostrarlo. El resultado será idéntico en los dos caminos, aunque las instrucciones ejecutadas sean diferentes.</p>
+<section class="simulator" id="sim-python-conditional" aria-labelledby="python-conditional-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-conditional-title">Seguimiento de una decisión: dos formas de resolver la misma regla</h3>
+<p>Elige una estructura y una cantidad de artículos. Avanza línea a línea, observando qué instrucciones se ejecutan, cuáles se omiten y cómo se asignan las variables. Compara los recorridos con 9, 10 y 11 artículos. Si cambias la cantidad o la estructura, el seguimiento se reinicia.</p>
+<div class="test-select"><label for="pcd-mode">Estructura</label><select id="pcd-mode"><option value="simple">if · costo normal inicializado</option><option value="double" selected>if / else · dos alternativas</option></select></div>
+<div class="slider-row"><label for="pcd-quantity">Cantidad de artículos</label><input type="range" min="1" max="15" step="1" value="10" id="pcd-quantity"><output id="pcd-quantity-out" for="pcd-quantity">10</output></div>
+<div class="trace-grid decision-trace"><div><p class="label">Código del programa</p><div class="for-code" id="pcd-code" aria-label="Código del programa"><div class="trace-line"><span class="line-num">1</span><code>cantidad = 10</code></div><div class="trace-line"><span class="line-num">2</span><code>subtotal = cantidad * 2000</code></div><div class="trace-line"><span class="line-num">3</span><code>if cantidad &gt;= 10:</code></div><div class="trace-line"><span class="line-num">4</span><code>    despacho = 0</code></div><div class="trace-line"><span class="line-num">5</span><code>else:</code></div><div class="trace-line"><span class="line-num">6</span><code>    despacho = 2500</code></div><div class="trace-line"><span class="line-num">7</span><code>total = subtotal + despacho</code></div><div class="trace-line"><span class="line-num">8</span><code>print("Total:", total)</code></div></div><div class="trace-controls"><button type="button" class="primary-button trace-button" id="pcd-next">Avanzar un paso</button><button type="button" class="reset-button" id="pcd-reset">Reiniciar recorrido</button></div><p class="hint"><span class="decision-legend used">✓</span> Recorrida <span class="decision-legend skipped">—</span> Omitida <span class="decision-legend current">→</span> Paso actual</p></div>
+<div><p class="label">Estado después del paso</p><div class="memory-grid conditional-memory" aria-live="polite"><div class="memory-cell"><span class="memory-label">cantidad</span><strong class="memory-value" id="pcd-memory-quantity">—</strong></div><div class="memory-cell"><span class="memory-label">subtotal</span><strong class="memory-value" id="pcd-memory-subtotal">—</strong></div><div class="memory-cell"><span class="memory-label">despacho</span><strong class="memory-value" id="pcd-memory-shipping">—</strong></div><div class="memory-cell"><span class="memory-label">total</span><strong class="memory-value" id="pcd-memory-total">—</strong></div></div>
+<div class="decision-map decision-live-map" aria-label="Recorrido de la condición"><div class="decision-question"><code>cantidad &gt;= 10</code><strong id="pcd-boolean">Sin evaluar</strong></div><div class="decision-branches"><div id="pcd-true"><span>True ↓</span><div class="decision-action" id="pcd-true-action">despacho = 0</div><small id="pcd-true-state">Pendiente</small></div><div id="pcd-false"><span>False ↓</span><div class="decision-action" id="pcd-false-action">despacho = 2500</div><small id="pcd-false-state">Pendiente</small></div></div><div class="decision-join" id="pcd-join"><span aria-hidden="true">↓</span><div><code>total = subtotal + despacho</code><br><small id="pcd-join-state">Pendiente</small></div></div></div>
+<p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pcd-output" aria-live="polite"><span class="terminal-placeholder">Todavía no hay salida.</span></div></div></div>
+<div class="status" id="pcd-status" role="status"><strong id="pcd-title">Antes de ejecutar</strong><br><span id="pcd-detail">Las variables todavía no tienen valores asignados.</span></div>
+<p class="hint">Las cantidades son enteros positivos entre 1 y 15; el programa simulado utiliza un valor directo para facilitar el seguimiento. La alternativa <code>else:</code> es un encabezado, no una instrucción que realiza otra comparación. El recurso simula ambos programas en JavaScript; no ejecuta código Python.</p></section>
+<h3>¿Qué sucede si una variable solo se asigna en un camino?</h3>
+<p>Observa el siguiente programa. La intención es que el despacho sea gratuito a partir de 10 artículos, pero no se asignó ningún valor cuando la condición es falsa.</p>
+<pre><code class="language-python">cantidad = 9
+
+if cantidad &gt;= 10:
+    despacho = 0
+
+print("Despacho:", despacho)</code></pre>
+<p>Al ejecutar este archivo de forma independiente con nueve artículos, se omite la asignación y, al intentar mostrar <code>despacho</code>, se produce un <code>NameError</code>. En cambio, si probáramos exclusivamente con diez artículos, el programa mostraría 0 y parecería correcto.</p>
+<p>Python no inicializa automáticamente una variable solamente porque su nombre aparece dentro de una estructura condicional. Si una variable será utilizada después de una decisión, debemos asegurar que tenga un valor válido en cada camino que pueda llegar a esa instrucción. Para solucionar el error podemos inicializar el valor normal antes del <code>if</code> o asignar un valor en <code>else</code>, como vimos anteriormente.</p>
+<p>En Python, las estructuras <code>if</code> y <code>else</code> no crean por sí mismas un ámbito de variables separado. Una variable que recibe un valor dentro de un bloque puede utilizarse después, siempre que esa asignación se haya ejecutado y esté disponible en el ámbito correspondiente. Profundizaremos en el ámbito de las variables al estudiar las funciones.</p>
+
+<h2 id="c30-6">30.6. Utilizar resultados booleanos en una condición</h2>
+<p>Una condición no tiene por qué contener directamente los dos operandos de una comparación. Podemos almacenar previamente el resultado lógico y utilizar una variable booleana en la estructura.</p>
+<pre><code class="language-python">disponibles = 12
+solicitados = 10
+hay_cupo = solicitados &lt;= disponibles
+
+if hay_cupo:
+    print("Hay cupos suficientes")
+else:
+    print("No hay cupos suficientes")</code></pre>
+<div class="terminal-output">Hay cupos suficientes</div>
+<p>La instrucción <code>if hay_cupo:</code> utiliza el valor booleano almacenado. No es necesario escribir <code>if hay_cupo == True:</code> para comprobar un booleano. Nombrar la variable de manera significativa ayuda a leer la decisión como una pregunta del problema.</p>
+<p>Como estudiamos en el capítulo 29, un resultado almacenado no se actualiza si sus operandos cambian. Si se modifican los cupos antes de llegar a esta estructura, debemos evaluar nuevamente la comparación cuando la regla requiera conocer la disponibilidad actual.</p>
+<h3>Una precaución con los datos de entrada</h3>
+<p>Python permite utilizar otros tipos de valores directamente como condiciones, aplicando sus reglas de valor de verdad. Por ejemplo, el entero 0 y el texto vacío se consideran falsos; un texto no vacío se considera verdadero, incluso si contiene la palabra <code>"False"</code>.</p>
+<pre><code class="language-python">respuesta = input("¿Confirma la solicitud? (si/no): ")
+
+if respuesta == "si":
+    print("Solicitud confirmada")
+else:
+    print("No se confirmó la solicitud")</code></pre>
+<div class="terminal-output">¿Confirma la solicitud? (si/no): no
+No se confirmó la solicitud</div>
+<p>El programa compara el texto con la respuesta prevista. Si usáramos simplemente <code>if respuesta:</code>, cualquier texto no vacío, incluso <code>"no"</code>, seleccionaría el primer bloque. En esta etapa utilizaremos principalmente comparaciones explícitas y variables de tipo <code>bool</code>, porque permiten expresar la regla con mayor claridad. El ejemplo solo confirma respuestas exactamente iguales a <code>"si"</code>; la validación de opciones y la normalización de textos se desarrollarán más adelante.</p>
+
+<h2 id="c30-7">30.7. Una doble decisión no equivale a dos decisiones independientes</h2>
+<p>En una estructura <code>if</code> / <code>else</code>, la segunda alternativa depende directamente de que la condición de la primera sea falsa. En cambio, si escribimos dos sentencias <code>if</code> al mismo nivel, cada condición se evalúa en su momento, de forma independiente.</p>
+<h3>Cuando necesitamos comprobar dos reglas distintas</h3>
+<p>Un sistema de inventario debe mostrar un aviso cuando queden menos de cinco unidades y además solicitar reposición inmediata cuando el stock sea cero. Ambos mensajes corresponden a un stock igual a cero.</p>
+<pre><code class="language-python">stock = 0
+
+if stock &lt; 5:
+    print("Stock bajo")
+
+if stock == 0:
+    print("Reposición inmediata")</code></pre>
+<div class="terminal-output">Stock bajo
+Reposición inmediata</div>
+<p>Las dos condiciones pueden cumplirse a la vez, por lo que dos condicionales simples son apropiadas. Si el segundo mensaje estuviera en una alternativa <code>else</code> de la primera condición, no se mostraría cuando el stock fuera cero, y podría mostrarse indebidamente para otras cantidades.</p>
+<h3>Cuando las alternativas son excluyentes</h3>
+<p>En una operación de retiro de unidades, debemos confirmar el retiro si la cantidad solicitada cabe en el stock; si no cabe, debemos rechazarlo. No podemos confirmar y rechazar la misma operación. Supongamos cantidades enteras positivas para el retiro y stock no negativo.</p>
+<div class="contrast"><div class="bad"><h4>Dos if que vuelven a evaluar el stock</h4><pre><code class="language-python">stock = 12
+cantidad = 8
+
+if cantidad &lt;= stock:
+    stock = stock - cantidad
+    print("Retiro realizado")
+
+if cantidad &gt; stock:
+    print("Stock insuficiente")
+
+print("Stock:", stock)</code></pre><div class="terminal-output">Retiro realizado
+Stock insuficiente
+Stock: 4</div></div><div class="good"><h4>Una sola decisión con dos alternativas</h4><pre><code class="language-python">stock = 12
+cantidad = 8
+
+if cantidad &lt;= stock:
+    stock = stock - cantidad
+    print("Retiro realizado")
+else:
+    print("Stock insuficiente")
+
+print("Stock:", stock)</code></pre><div class="terminal-output">Retiro realizado
+Stock: 4</div></div></div>
+<p>La primera versión comprueba inicialmente que 8 es menor o igual que 12, realiza el retiro y deja cuatro unidades. Cuando llega al segundo <code>if</code>, evalúa <code>8 &gt; 4</code>, que también es verdadera. Las condiciones parecen opuestas, pero se están evaluando con valores diferentes a causa de la modificación de <code>stock</code>.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Momento</th><th scope="col">Stock</th><th scope="col">Expresión evaluada</th><th scope="col">Resultado</th></tr></thead><tbody>
+<tr><td>Antes de la primera decisión.</td><td>12</td><td><code>8 &lt;= 12</code></td><td>True.</td></tr><tr><td>Después de descontar ocho.</td><td>4</td><td><code>12 - 8</code></td><td>Nuevo stock: 4.</td></tr><tr><td>Al llegar al segundo if independiente.</td><td>4</td><td><code>8 &gt; 4</code></td><td>True; se muestra el rechazo, aunque ya se efectuó el retiro.</td></tr>
+</tbody></table></div>
+<p>En la estructura doble, la decisión se toma una única vez. El hecho de que el stock cambie dentro del bloque verdadero no provoca que se ejecute <code>else</code>. La alternativa corresponde a la evaluación original.</p>
+<section class="simulator" id="sim-python-independent" aria-labelledby="python-independent-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-independent-title">Un problema, dos recorridos: ¿se volverá a evaluar?</h3>
+<p>Modifica el stock inicial y la cantidad solicitada. Compara las dos versiones: ambos programas comienzan con los mismos datos y se ejecutan por separado. Usa una solicitud superior a la mitad del stock, una igual al stock y una mayor que el stock para observar cuándo aparecen mensajes contradictorios.</p>
+<div class="for-params independent-params"><div><label for="pci-stock">Stock inicial</label><input type="range" id="pci-stock" min="0" max="20" value="12" step="1"><output id="pci-stock-out" for="pci-stock">12</output></div><div><label for="pci-quantity">Cantidad solicitada</label><input type="range" id="pci-quantity" min="1" max="20" value="8" step="1"><output id="pci-quantity-out" for="pci-quantity">8</output></div></div>
+<div class="contrast independent-compare"><div id="pci-separate-card" class="bad"><h4>Dos decisiones independientes</h4><div class="decision-evaluation"><p>Primera evaluación <code id="pci-first">8 &lt;= 12 → True</code></p><p>Stock después del primer if <strong id="pci-after-first">4</strong></p><p>Segunda evaluación <code id="pci-second">8 &gt; 4 → True</code></p></div><p class="label">Salida del programa</p><div class="terminal-output" id="pci-separate-output" aria-live="polite">Retiro realizado
+Stock insuficiente
+Stock: 4</div></div><div class="good"><h4>Una decisión if / else</h4><div class="decision-evaluation"><p>Evaluación única <code id="pci-double-first">8 &lt;= 12 → True</code></p><p>Stock después del bloque <strong id="pci-double-stock">4</strong></p><p>Alternativa seleccionada <code id="pci-double-branch">if · else omitido</code></p></div><p class="label">Salida del programa</p><div class="terminal-output" id="pci-double-output" aria-live="polite">Retiro realizado
+Stock: 4</div></div></div>
+<div class="status bad" id="pci-status" role="status"><strong id="pci-title">Mensajes contradictorios en los dos if</strong><br><span id="pci-detail">El stock cambió antes de evaluar la segunda condición. Ambas comparaciones dan True en momentos diferentes.</span></div>
+<button type="button" class="reset-button" id="pci-reset">Restablecer ejemplo</button>
+<p class="hint">Simulación en JavaScript de las dos versiones de Python; cada programa recibe el mismo stock inicial. El recurso utiliza stock entero no negativo y solicitudes enteras positivas. No realiza retiros reales ni ejecuta un intérprete de Python.</p>
+</section>
+<p>No siempre dos <code>if</code> son incorrectos, ni siempre producen resultados diferentes de un <code>if</code> / <code>else</code>. La diferencia depende del propósito de las reglas y del estado de las variables al evaluar cada expresión. Para una decisión con dos alternativas excluyentes, la estructura doble representa directamente esa relación.</p>
+
+<h2 id="c30-8">30.8. Diseñar una solución completa: registrar una reserva de cupos</h2>
+<p>Retomemos el espacio de trabajo del capítulo 29. Disponemos de 30 cupos en total y necesitamos registrar una única solicitud de reserva. El usuario ingresará la cantidad de cupos ocupados y los cupos que desea reservar. Si hay disponibilidad suficiente, se confirmará la reserva y se actualizará la ocupación. De lo contrario, se informará el rechazo y se conservará la ocupación inicial. En ambos casos se debe mostrar la nueva situación del espacio.</p>
+<p>Para concentrarnos en la toma de decisiones, trabajaremos con una ocupación entera entre 0 y 30 y una solicitud entera mayor que cero. La versión presentada no valida todavía estas restricciones; el manejo completo de entradas se abordará progresivamente.</p>
+<h3>1. Identificar las entradas, los procesos y las salidas</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Representación en el programa</th></tr></thead><tbody>
+<tr><td>Capacidad total.</td><td><code>CAPACIDAD = 30</code></td></tr><tr><td>Cupos ocupados.</td><td>Entrada: <code>ocupados</code>.</td></tr><tr><td>Cupos que se quieren reservar.</td><td>Entrada: <code>solicitados</code>.</td></tr><tr><td>Disponibilidad inicial.</td><td>Proceso: <code>disponibles = CAPACIDAD - ocupados</code>.</td></tr><tr><td>Decisión.</td><td><code>solicitados &lt;= disponibles</code>.</td></tr><tr><td>Si hay cupos.</td><td>Aumentar <code>ocupados</code> en <code>solicitados</code> y confirmar la reserva.</td></tr><tr><td>Si no hay cupos.</td><td>Mostrar rechazo. No modificar <code>ocupados</code>.</td></tr><tr><td>En ambos casos.</td><td>Calcular la disponibilidad actualizada y mostrar ocupación y cupos disponibles.</td></tr>
+</tbody></table></div>
+<h3>2. Formular la condición antes de escribir las instrucciones</h3>
+<p>La pregunta es: ¿la cantidad solicitada es menor o igual que los cupos que quedan libres? No basta con saber que el espacio tiene algún cupo. Por ejemplo, si quedan dos y se solicitan tres, la existencia de dos cupos no autoriza la reserva completa.</p>
+<p>Utilizaremos una condicional doble porque debe ocurrir exactamente una de dos respuestas: confirmar o rechazar. La actualización de <code>ocupados</code> solo ocurre en el bloque verdadero; la salida del estado final es común a ambos recorridos.</p>
+<h3>3. Implementar la solución</h3>
+<pre><code class="language-python">CAPACIDAD = 30
+
+ocupados = int(input("Cupos ocupados: "))
+solicitados = int(input("Cupos solicitados: "))
+
+disponibles = CAPACIDAD - ocupados
+
+if solicitados &lt;= disponibles:
+    ocupados = ocupados + solicitados
+    print("Reserva confirmada")
+else:
+    print("Cupos insuficientes")
+
+disponibles = CAPACIDAD - ocupados
+print("Cupos ocupados:", ocupados)
+print("Cupos disponibles:", disponibles)</code></pre>
+<div class="contrast"><div><h4>Reserva aceptada</h4><div class="terminal-output">Cupos ocupados: 18
+Cupos solicitados: 12
+Reserva confirmada
+Cupos ocupados: 30
+Cupos disponibles: 0</div></div><div><h4>Reserva rechazada</h4><div class="terminal-output">Cupos ocupados: 18
+Cupos solicitados: 13
+Cupos insuficientes
+Cupos ocupados: 18
+Cupos disponibles: 12</div></div></div>
+<p>Después de la decisión volvemos a calcular <code>disponibles</code>. Si la reserva fue aceptada, <code>ocupados</code> cambió; el valor anterior de <code>disponibles</code> no se actualiza por sí solo. Si no se aceptó, el cálculo vuelve a obtener la disponibilidad original. De esta forma la salida muestra el estado actual para ambos casos.</p>
+<h3>4. Realizar una prueba de escritorio</h3>
+<p>Seguiremos el caso de una ocupación inicial de 18 y una solicitud de 12. Un guion indica que todavía no se asignó el valor. La rama alternativa no se ejecuta.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Instrucción o etapa</th><th scope="col">ocupados</th><th scope="col">solicitados</th><th scope="col">disponibles</th><th scope="col">Salida nueva</th></tr></thead><tbody>
+<tr><td>Entradas.</td><td>18</td><td>12</td><td>—</td><td>—</td></tr>
+<tr><td><code>disponibles = 30 - 18</code></td><td>18</td><td>12</td><td>12</td><td>—</td></tr>
+<tr><td><code>12 &lt;= 12</code> → True.</td><td>18</td><td>12</td><td>12</td><td>—</td></tr>
+<tr><td><code>ocupados = 18 + 12</code></td><td>30</td><td>12</td><td>12</td><td>—</td></tr>
+<tr><td>Confirmar reserva; omitir else.</td><td>30</td><td>12</td><td>12</td><td>Reserva confirmada.</td></tr>
+<tr><td><code>disponibles = 30 - 30</code></td><td>30</td><td>12</td><td>0</td><td>—</td></tr>
+<tr><td>Mostrar el estado.</td><td>30</td><td>12</td><td>0</td><td>Cupos ocupados: 30; Cupos disponibles: 0.</td></tr>
+</tbody></table></div>
+<p>En la fila en que cambia <code>ocupados</code> todavía aparece <code>disponibles = 12</code>. No es un error de la tabla: representa lo que ocurre en la memoria antes de ejecutar el nuevo cálculo. Este seguimiento permite identificar la necesidad de recalcular los datos derivados cuando cambia un valor del cual dependen.</p>
+<h3>5. Comprobar recorridos y casos límite</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Ocupados al inicio</th><th scope="col">Solicitados</th><th scope="col">Condición</th><th scope="col">Respuesta</th><th scope="col">Ocupados al final</th><th scope="col">Disponibles al final</th></tr></thead><tbody>
+<tr><td>18</td><td>11</td><td>True</td><td>Confirmada.</td><td>29</td><td>1</td></tr>
+<tr><td>18</td><td>12</td><td>True</td><td>Confirmada.</td><td>30</td><td>0</td></tr>
+<tr><td>18</td><td>13</td><td>False</td><td>Rechazada.</td><td>18</td><td>12</td></tr>
+<tr><td>30</td><td>1</td><td>False</td><td>Rechazada.</td><td>30</td><td>0</td></tr>
+<tr><td>0</td><td>30</td><td>True</td><td>Confirmada.</td><td>30</td><td>0</td></tr>
+</tbody></table></div>
+<p>La versión funciona para las entradas previstas. Si alguien ingresa una solicitud negativa, por ejemplo -1 con una ocupación de 18, Python podría aceptar la comparación y disminuir la ocupación en vez de aumentarla. Si ingresa texto no convertible a entero, se produciría un <code>ValueError</code>. Estos casos muestran que el programa aún no valida todas las entradas: una condición de disponibilidad por sí sola no garantiza que una reserva sea válida.</p>
+<div class="callout"><strong>Una solución correcta debe representar las transiciones de estado.</strong> Comprueba qué variables se modifican solo al aceptar la operación, cuáles se mantienen al rechazarla y qué resultados se deben volver a calcular. Probar únicamente el caso favorable no permite comprobar la lógica de los dos recorridos.</div>
+
+<h2 id="c30-9">30.9. Errores frecuentes al construir decisiones</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error o situación</th><th scope="col">Qué ocurre</th><th scope="col">Cómo revisarlo</th></tr></thead><tbody>
+<tr><td>Omitir los dos puntos al final de <code>if</code> o <code>else</code>.</td><td>Se produce un error de sintaxis.</td><td>Revisar los encabezados de ambos bloques.</td></tr>
+<tr><td>Escribir <code>if cantidad = 10:</code>.</td><td>Una asignación con <code>=</code> no es una condición válida.</td><td>Utilizar <code>==</code> para comparar igualdad.</td></tr>
+<tr><td>Escribir una condición después de <code>else</code>.</td><td>El encabezado no es válido.</td><td>Recordar que <code>else:</code> significa que la primera evaluación fue falsa.</td></tr>
+<tr><td>No indentar el bloque, o ubicar <code>else</code> en un nivel incorrecto.</td><td>Puede producirse un error de sintaxis o indentación.</td><td>Identificar los bloques y alinear <code>if</code> y <code>else</code>.</td></tr>
+<tr><td>Dejar una salida siempre requerida dentro de una sola rama.</td><td>El código puede ejecutarse sin mostrar la información en otro camino.</td><td>Situar las acciones comunes después de la decisión.</td></tr>
+<tr><td>Usar <code>&gt;</code> para representar «al menos».</td><td>Se excluye un caso que debería cumplir la condición.</td><td>Probar el valor límite y revisar el operador.</td></tr>
+<tr><td>Asignar una variable en un único camino sin valor inicial.</td><td>Puede producir un <code>NameError</code> al utilizarla después, si no se asignó antes.</td><td>Asegurar que todos los caminos que llegan a su uso definen un valor.</td></tr>
+<tr><td>Reemplazar una decisión doble por dos <code>if</code> sin analizar sus efectos.</td><td>Se pueden ejecutar acciones contradictorias o realizar comparaciones con datos ya modificados.</td><td>Determinar si las reglas son independientes o alternativas excluyentes.</td></tr>
+<tr><td>Interpretar una entrada de texto como si fuera un booleano.</td><td>Un texto no vacío se considera verdadero, aunque sea <code>"no"</code>.</td><td>Comparar explícitamente con el valor que pide la regla.</td></tr>
+<tr><td>No recalcular un dato derivado después de cambiar su origen.</td><td>Se muestran resultados que representan el estado anterior.</td><td>Seguir las asignaciones en una prueba de escritorio.</td></tr>
+</tbody></table></div>
+<section class="summary" aria-labelledby="c30-resumen"><h2 id="c30-resumen">Síntesis del capítulo</h2><ul>
+<li>Una estructura condicional selecciona instrucciones a partir de una condición; no realiza la comparación y la acción como una sola operación.</li>
+<li><code>if</code> ejecuta su bloque cuando la condición se cumple. Si no se cumple, lo omite.</li>
+<li><code>if</code> / <code>else</code> permite expresar dos alternativas excluyentes. <code>else:</code> no introduce una segunda condición.</li>
+<li>Los dos puntos y la indentación delimitan las estructuras en Python. Las instrucciones comunes se escriben al nivel de la decisión, después de sus bloques.</li>
+<li>Los valores que utilizaremos después deben estar definidos en todos los recorridos que lleguen a ese punto.</li>
+<li>Dos <code>if</code> independientes evalúan dos condiciones en momentos distintos; si las variables cambian, el resultado de la segunda evaluación puede cambiar también.</li>
+<li>Un diseño correcto identifica reglas, acciones, datos que se modifican y salidas comunes. Las pruebas antes, en y después de un límite permiten comprobar ambos recorridos.</li>
+</ul></section>
+<p>En el próximo capítulo estudiaremos <code>elif</code>, que permite representar más de dos alternativas, y nos centraremos especialmente en el orden lógico de las condiciones para evitar que una regla oculte a otra.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-29">← Capítulo 29 · Operadores relacionales y expresiones booleanas</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

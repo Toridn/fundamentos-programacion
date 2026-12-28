@@ -1843,5 +1843,125 @@
     $('#pbt-reset').addEventListener('click',()=>{step=0;available=requested=stored=null;output=[];renderPythonBoolTrace();next.focus();});
     renderPythonBoolTrace();
   }
+  // Chapter 30: step through equivalent simple and double decisions.
+  const pythonConditional=$('#sim-python-conditional');
+  if(pythonConditional){
+    const mode=$('#pcd-mode'),quantity=$('#pcd-quantity'),next=$('#pcd-next');
+    let frames=[],codeLines=[],step=0;
+    function buildPythonConditional(){
+      const n=Number(quantity.value),simple=mode.value==='simple',condition=n>=10;
+      codeLines=simple?[
+        'cantidad = '+n,'subtotal = cantidad * 2000','despacho = 2500','if cantidad >= 10:','    despacho = 0',
+        'total = subtotal + despacho','print("Total:", total)'
+      ]:[
+        'cantidad = '+n,'subtotal = cantidad * 2000','if cantidad >= 10:','    despacho = 0','else:',
+        '    despacho = 2500','total = subtotal + despacho','print("Total:", total)'
+      ];
+      const state={quantity:null,subtotal:null,shipping:null,total:null,boolean:null,output:'',used:[],skipped:[],line:0};
+      frames=[];
+      function save(line,title,detail,changes={},skip=[]){
+        Object.assign(state,changes);
+        state.line=line;
+        if(line)state.used.push(line);
+        state.skipped.push(...skip);
+        frames.push({...state,used:[...state.used],skipped:[...state.skipped],title,detail});
+      }
+      save(0,'Antes de ejecutar','Las variables todavía no tienen valores asignados.');
+      save(1,'Asignar cantidad','La cantidad del pedido es '+n+'.',{quantity:n});
+      save(2,'Calcular subtotal',n+' * 2000 = '+(n*2000)+'.',{subtotal:n*2000});
+      if(simple)save(3,'Inicializar costo normal','El costo de despacho es 2500 antes de la decisión.',{shipping:2500});
+      const decisionLine=simple?4:3;
+      const result=condition?'True':'False';
+      const skip=simple?(condition?[]:[5]):(condition?[5,6]:[4]);
+      save(decisionLine,'Evaluar la condición',n+' >= 10 produce '+result+'. '+(condition?'Se selecciona el bloque if.':simple?'Se omite el bloque if y se conserva el costo inicial.':'Se selecciona la alternativa else.'),{boolean:condition},skip);
+      if(condition)save(simple?5:4,'Aplicar despacho gratuito','Se asigna 0 al costo de despacho.',{shipping:0});
+      else if(!simple){
+        save(5,'Entrar en la alternativa else','No se realiza otra comparación; esta alternativa corresponde al resultado False.');
+        save(6,'Asignar costo normal','Se asigna 2500 al costo de despacho.',{shipping:2500});
+      }
+      const shipping=condition?0:2500,total=n*2000+shipping;
+      save(simple?6:7,'Continuar después de la decisión','subtotal + despacho = '+n*2000+' + '+shipping+' = '+total+'.',{total});
+      save(simple?7:8,'Mostrar total','La salida está fuera de la decisión. El programa termina.',{output:'Total: '+total});
+      step=0;
+      const code=$('#pcd-code');code.replaceChildren();
+      codeLines.forEach((instruction,i)=>{
+        const row=document.createElement('div'),num=document.createElement('span'),source=document.createElement('code'),marker=document.createElement('span');
+        row.className='trace-line';row.dataset.conditionalLine=String(i+1);
+        num.className='line-num';num.textContent=String(i+1);
+        source.textContent=instruction;marker.className='decision-line-marker';marker.setAttribute('aria-hidden','true');
+        row.append(num,source,marker);code.append(row);
+      });
+      renderPythonConditional();
+    }
+    function renderPythonConditional(){
+      const frame=frames[step],simple=mode.value==='simple',finished=step===frames.length-1;
+      $('#pcd-quantity-out').textContent=quantity.value;
+      const show=value=>value===null?'—':String(value);
+      for(const key of ['quantity','subtotal','shipping','total'])$('#pcd-memory-'+key).textContent=show(frame[key]);
+      $('#pcd-boolean').textContent=frame.boolean===null?'Sin evaluar':frame.boolean?'True':'False';
+      $('#pcd-false-action').textContent=simple?'Conservar despacho = 2500':'despacho = 2500';
+      const trueBranch=$('#pcd-true'),falseBranch=$('#pcd-false');
+      trueBranch.classList.toggle('chosen',frame.boolean===true);trueBranch.classList.toggle('not-chosen',frame.boolean===false);
+      falseBranch.classList.toggle('chosen',frame.boolean===false);falseBranch.classList.toggle('not-chosen',frame.boolean===true);
+      $('#pcd-true-state').textContent=frame.boolean===null?'Pendiente':frame.boolean?'Seleccionada':'Omitida';
+      $('#pcd-false-state').textContent=frame.boolean===null?'Pendiente':frame.boolean?'Omitida':simple?'Continuar sin modificar':'Seleccionada';
+      $('#pcd-join').classList.toggle('chosen',frame.total!==null);
+      $('#pcd-join-state').textContent=frame.total===null?'Pendiente':'Ejecutada';
+      $$('[data-conditional-line]',pythonConditional).forEach(row=>{
+        const n=Number(row.dataset.conditionalLine),current=n===frame.line,used=frame.used.includes(n),skipped=frame.skipped.includes(n);
+        row.classList.toggle('current',current);row.classList.toggle('visited',used);row.classList.toggle('decision-skipped',skipped);
+        $('.decision-line-marker',row).textContent=current?'→':used?'✓':skipped?'—':'';
+        if(current)row.setAttribute('aria-current','step');else row.removeAttribute('aria-current');
+        row.setAttribute('aria-label','Línea '+n+': '+codeLines[n-1]+(current?' — Paso actual':used?' — Recorrida':skipped?' — Omitida':' — Pendiente'));
+      });
+      const output=$('#pcd-output');
+      if(frame.output)output.textContent=frame.output;
+      else{const placeholder=document.createElement('span');placeholder.className='terminal-placeholder';placeholder.textContent='Todavía no hay salida.';output.replaceChildren(placeholder);}
+      $('#pcd-title').textContent=frame.title;$('#pcd-detail').textContent=frame.detail;
+      $('#pcd-status').classList.toggle('good',finished);next.disabled=finished;
+      next.textContent=finished?'Programa finalizado':'Avanzar un paso';
+    }
+    mode.addEventListener('change',buildPythonConditional);quantity.addEventListener('input',buildPythonConditional);
+    next.addEventListener('click',()=>{if(step<frames.length-1){step++;renderPythonConditional();}});
+    $('#pcd-reset').addEventListener('click',()=>{buildPythonConditional();next.focus();});
+    buildPythonConditional();
+  }
+
+  // Compare the same withdrawal when a second if observes the changed stock.
+  const pythonIndependent=$('#sim-python-independent');
+  if(pythonIndependent){
+    const stock=$('#pci-stock'),quantity=$('#pci-quantity'),boolText=value=>value?'True':'False';
+    function runIndependentDecisions(initial,requested){
+      const first=requested<=initial;
+      const after=first?initial-requested:initial;
+      const second=requested>after;
+      const independent=[];
+      if(first)independent.push('Retiro realizado');
+      if(second)independent.push('Stock insuficiente');
+      independent.push('Stock: '+after);
+      const double=[first?'Retiro realizado':'Stock insuficiente','Stock: '+after];
+      return {first,after,second,independent,double,contradiction:first&&second};
+    }
+    function renderPythonIndependent(){
+      const initial=Number(stock.value),requested=Number(quantity.value),r=runIndependentDecisions(initial,requested);
+      $('#pci-stock-out').textContent=String(initial);$('#pci-quantity-out').textContent=String(requested);
+      $('#pci-first').textContent=requested+' <= '+initial+' → '+boolText(r.first);
+      $('#pci-after-first').textContent=String(r.after);
+      $('#pci-second').textContent=requested+' > '+r.after+' → '+boolText(r.second);
+      $('#pci-double-first').textContent=requested+' <= '+initial+' → '+boolText(r.first);
+      $('#pci-double-stock').textContent=String(r.after);
+      $('#pci-double-branch').textContent=r.first?'if · else omitido':'else · bloque if omitido';
+      $('#pci-separate-output').textContent=r.independent.join('\n');
+      $('#pci-double-output').textContent=r.double.join('\n');
+      $('#pci-separate-card').classList.toggle('bad',r.contradiction);
+      $('#pci-status').classList.toggle('bad',r.contradiction);
+      $('#pci-status').classList.toggle('good',!r.contradiction);
+      $('#pci-title').textContent=r.contradiction?'Mensajes contradictorios en los dos if':'Los mensajes coinciden en este caso';
+      $('#pci-detail').textContent=r.contradiction?'El stock cambió antes de evaluar la segunda condición. Ambas comparaciones dan True en momentos diferentes.':r.first?'Se realizó el retiro, pero la segunda condición es False con el stock restante. Este caso no permite detectar el error lógico.':'No se modifica el stock porque el retiro no es posible. El segundo if se cumple y ambas versiones muestran el rechazo.';
+    }
+    [stock,quantity].forEach(input=>input.addEventListener('input',renderPythonIndependent));
+    $('#pci-reset').addEventListener('click',()=>{stock.value='12';quantity.value='8';renderPythonIndependent();stock.focus();});
+    renderPythonIndependent();
+  }
   navigate();
 })();

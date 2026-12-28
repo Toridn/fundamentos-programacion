@@ -113,3 +113,43 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 #sim-python-bool-trace .trace-output{min-height:80px}
 @media(max-width:520px){#sim-python-relations .relation-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
 @media print{#sim-python-relations .relation-strip{grid-template-columns:repeat(7,minmax(0,1fr))}#sim-python-relations input{display:none}#sim-python-relations .relation-strip .boundary-item.selected{outline-color:#163c65}#sim-python-bool-trace .stale-bool{border-color:#62300b}}
+
+/* Chapter 30: branching, executed/skipped lines and the state of each alternative. */
+#capitulo-30 .decision-anatomy{grid-template-columns:repeat(3,minmax(0,1fr))}
+.decision-map{display:grid;gap:8px;margin:14px 0;min-width:0;text-align:center}
+.decision-question{width:fit-content;max-width:100%;margin:auto;display:grid;gap:4px;padding:10px 15px;border:1px solid var(--accent);border-radius:8px;background:var(--accent-soft);color:var(--accent)}
+.decision-question strong{font-size:.85rem}
+.decision-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.decision-branches>div{display:grid;align-content:start;gap:6px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);min-width:0}
+.decision-branches>div>span{font-size:.84rem;font-weight:700;color:var(--muted)}
+.decision-action{padding:8px 5px;border-radius:6px;background:var(--soft);font:600 .81rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.decision-branches>div>small,.decision-join small{font-size:.74rem;color:var(--muted)}
+.decision-join{display:grid;gap:5px;justify-items:center}
+.decision-join>span{color:var(--muted);font-size:1.1rem;font-weight:700}
+.decision-join>div{max-width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--soft);overflow-wrap:anywhere}
+.decision-live-map .chosen{border-color:var(--good);background:var(--good-soft)}
+.decision-live-map .chosen>div,.decision-live-map .chosen>span,.decision-live-map .chosen>small{color:var(--good)}
+.decision-live-map .not-chosen{border-style:dashed}
+.decision-live-map .not-chosen>.decision-action{color:var(--muted)}
+.decision-live-map .decision-join.chosen{border:1px solid var(--good);border-radius:8px;padding:5px}
+#sim-python-conditional .conditional-memory{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+#sim-python-conditional .conditional-memory .memory-cell{padding:8px 5px;gap:4px}
+#sim-python-conditional .conditional-memory .memory-value{font-size:1.1rem}
+#sim-python-conditional .decision-trace .for-code{margin-top:0}
+#sim-python-conditional .trace-line{grid-template-columns:24px minmax(0,1fr) 15px;padding-right:5px}
+#sim-python-conditional .decision-skipped{opacity:.7;border-left:3px dashed #b4c1d1}
+#sim-python-conditional .decision-skipped code{text-decoration:line-through}
+.decision-line-marker{font-size:.87rem;text-align:center;font-weight:700;color:inherit}
+.decision-legend{display:inline-block;padding:1px 6px;border-radius:4px;font-weight:700;margin-left:3px}
+.decision-legend.used{background:var(--good-soft);color:var(--good)}
+.decision-legend.skipped{background:var(--soft);color:var(--muted)}
+.decision-legend.current{background:var(--accent-soft);color:var(--accent)}
+#sim-python-independent .independent-params{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sim-python-independent .independent-params>div:last-child{grid-column:auto}
+.independent-compare>div{display:flex;flex-direction:column;min-width:0}
+.independent-compare .decision-evaluation{display:grid;gap:8px;margin:8px 0 12px;flex:1}
+.independent-compare .decision-evaluation p{display:grid;gap:4px;margin:0;font-size:.83rem;color:var(--muted)}
+.independent-compare .decision-evaluation code,.independent-compare .decision-evaluation strong{font-size:.96rem;color:var(--ink);overflow-wrap:anywhere}
+.independent-compare .terminal-output{min-height:105px;margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:520px){.decision-branches{gap:7px}.decision-branches>div{padding:7px 5px}#capitulo-30 .decision-anatomy{grid-template-columns:1fr}#sim-python-conditional .trace-line{font-size:.77rem}}
+@media print{#capitulo-30 .decision-anatomy{grid-template-columns:repeat(3,minmax(0,1fr))}.decision-map,.independent-compare{break-inside:avoid}#sim-python-conditional input,#sim-python-independent input{display:none}#sim-python-conditional .decision-skipped{opacity:1;color:#555}.decision-live-map .chosen{border:1px solid #174c2c}}
