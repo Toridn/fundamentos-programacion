@@ -63,5 +63,7 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 32: Condicionales anidadas (laboratorio de pertenencia del else y seguimiento de los recorridos y del estado de una reserva).
 - Capítulo 33: Operadores lógicos y condiciones compuestas (and, or, not) (laboratorio booleano con cortocircuito y comparador de agrupación).
 - Capítulo 34: Estructura repetitiva for y uso de range() (explorador de progresiones enteras y seguimiento de decisiones y numeración dentro de un ciclo).
+- Capítulo 35: Estructura repetitiva while (explorador de condiciones y cambios de estado, con límite de seguridad, y simulador de validación de opciones).
+- Capítulo 36: Contadores y acumuladores (comparador de inicializaciones y seguimiento de conteo, suma y promedio de registros válidos).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

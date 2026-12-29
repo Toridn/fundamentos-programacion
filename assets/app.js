@@ -2419,5 +2419,197 @@
     complete.addEventListener('click',()=>{index=model.snapshots.length-1;renderStations();});
     $('#pfs-reset').addEventListener('click',resetStations);resetStations();
   }
+  // Chapter 35: while control, changing state, termination and input validation.
+  function pythonWhileNumberModel(start,kind,delta){
+    const condition=kind==='positive'?'numero > 0':'numero != 0',answer=n=>kind==='positive'?n>0:n!==0;
+    const lines=['numero = '+start,'while '+condition+':','    print(numero)',delta===0?'    # Sin actualización':'    numero = numero '+(delta<0?'-':'+')+' '+Math.abs(delta),'print("Fin:", numero)'];
+    let state={number:start,eval:null,iterations:0,checks:0,output:[],line:1,visited:[1],skipped:[],phase:'running',title:'Estado inicial asignado',detail:'La próxima instrucción comprueba la condición.'};
+    const snapshots=[state];
+    function add(line,title,detail,changes={},fresh=false,skip=[],out=null){
+      state={...state,...changes,line,title,detail,visited:fresh?[line]:[...state.visited,line],skipped:fresh?[...skip]:[...state.skipped,...skip],output:out===null?[...state.output]:[...state.output,out]};
+      snapshots.push(state);
+    }
+    while(true){
+      const n=state.number,yes=answer(n);
+      if(!yes){
+        add(2,'Condición falsa','Con numero = '+n+', la condición resulta False. No se ejecuta una nueva iteración.',{eval:false,checks:state.checks+1},true,[3,4]);
+        add(5,'Recorrido finalizado','La condición permitió salir del ciclo y se ejecutó la instrucción exterior.',{phase:'done'},false,[],'Fin: '+n);
+        break;
+      }
+      if(state.iterations===12){
+        add(2,'Límite de seguridad de la simulación','La condición sigue siendo True después de 12 iteraciones. La herramienta detiene la simulación antes de volver a ejecutar el cuerpo.',{eval:true,checks:state.checks+1,phase:'capped'},true);
+        break;
+      }
+      add(2,'Condición verdadera · iteración '+(state.iterations+1),'Con numero = '+n+', la condición resulta True; se inicia una iteración.',{eval:true,checks:state.checks+1,iterations:state.iterations+1},true,delta===0?[4]:[]);
+      add(3,'Mostrar el valor actual','Se imprime '+n+'. La impresión no modifica la variable.',{},false,[],String(n));
+      if(delta!==0)add(4,'Actualizar numero','El valor '+n+' cambia a '+(n+delta)+'. La siguiente evaluación comprobará el nuevo estado.',{number:n+delta});
+    }
+    return {lines,snapshots};
+  }
+  const pythonWhileTrace=$('#sim-python-while-trace');
+  if(pythonWhileTrace){
+    const start=$('#pwt-start'),cond=$('#pwt-condition'),update=$('#pwt-update'),next=$('#pwt-next'),complete=$('#pwt-complete');
+    let model,index;
+    function renderWhileTrace(){
+      const s=model.snapshots[index],done=s.phase!=='running';
+      $('#pwt-start-out').textContent=start.value;
+      renderNestedCode($('#pwt-code'),model.lines,s.visited,s.skipped,index===0?null:s.line);
+      $('#pwt-number').textContent=String(s.number);$('#pwt-eval').textContent=s.eval===null?'—':logicText(s.eval);
+      $('#pwt-iterations').textContent=String(s.iterations);$('#pwt-checks').textContent=String(s.checks);
+      $('#pwt-output').textContent=s.output.length?s.output.join('\n'):'Todavía no hay salida.';
+      $('#pwt-title').textContent=s.title;$('#pwt-detail').textContent=s.detail;
+      $('#pwt-status').classList.toggle('bad',s.phase==='capped');
+      $('#pwt-verdict').classList.toggle('good',s.phase==='done');$('#pwt-verdict').classList.toggle('bad',s.phase==='capped');
+      $('#pwt-verdict-title').textContent=s.phase==='done'?'Terminó normalmente':s.phase==='capped'?'La condición no permite terminar':'Recorrido pendiente';
+      $('#pwt-verdict-detail').textContent=s.phase==='done'?'Se realizaron '+s.iterations+' iteraciones y '+s.checks+' evaluaciones. El último valor de numero es '+s.number+'.'+(s.number<0?' Se cruzó el límite de cero: revisa si el estado final es admisible para el problema.':''):s.phase==='capped'?(Number(update.value)===0?'El valor utilizado por la condición nunca cambia.':Number(update.value)>0?'El valor positivo sigue aumentando.': 'Con esta disminución y un valor inicial impar, no se llegará exactamente a cero.')+' No se ejecutó el mensaje exterior.':'Comprueba qué ocurre con la condición después de cada actualización.';
+      next.disabled=done;complete.disabled=done;
+    }
+    function resetWhileTrace(){model=pythonWhileNumberModel(Number(start.value),cond.value,Number(update.value));index=0;renderWhileTrace();}
+    start.addEventListener('input',resetWhileTrace);cond.addEventListener('change',resetWhileTrace);update.addEventListener('change',resetWhileTrace);
+    next.addEventListener('click',()=>{if(index<model.snapshots.length-1){index++;renderWhileTrace();}});
+    complete.addEventListener('click',()=>{index=model.snapshots.length-1;renderWhileTrace();});
+    $('#pwt-reset').addEventListener('click',resetWhileTrace);resetWhileTrace();
+  }
+  const pythonWhilePrompt='Seleccione una opción de 1 a 3:';
+  function pythonWhileValidationModel(entries){
+    const lines=['opcion = int(input("'+pythonWhilePrompt+' "))','while opcion < 1 or opcion > 3:','    print("Opción no válida")','    opcion = int(input("'+pythonWhilePrompt+' "))','print("Opción seleccionada:", opcion)'];
+    let state={current:null,reads:0,iterations:0,low:null,high:null,condition:null,done:false,line:null,visited:[],skipped:[],output:[],lines};
+    for(const value of entries){
+      if(state.done)break;
+      const low=value<1,high=low?null:value>3,invalid=low||high===true,readLine=state.reads===0?1:4;
+      state={...state,current:value,reads:state.reads+1,iterations:state.iterations+(invalid?1:0),low,high,condition:invalid,done:!invalid,line:invalid?3:5,visited:[readLine,2,invalid?3:5],skipped:invalid?[]:[3,4],output:[...state.output,pythonWhilePrompt+' '+value,invalid?'Opción no válida':'Opción seleccionada: '+value]};
+      // The repeated read of an acceptable option occurred in the previous iteration.
+      if(readLine===4&&!invalid)state.skipped=[3];
+    }
+    return state;
+  }
+  const pythonWhileValidation=$('#sim-python-while-validation');
+  if(pythonWhileValidation){
+    const value=$('#pwv-value'),enter=$('#pwv-enter');let entries=[];
+    function renderWhileValidation(){
+      const s=pythonWhileValidationModel(entries);
+      renderNestedCode($('#pwv-code'),s.lines,s.visited,s.skipped,s.line);
+      $('#pwv-current').textContent=s.current===null?'—':String(s.current);
+      $('#pwv-reads').textContent=String(s.reads);$('#pwv-iterations').textContent=String(s.iterations);
+      $('#pwv-low').textContent=s.low===null?'—':logicText(s.low);$('#pwv-high').textContent=s.low===true?'No evaluada':s.high===null?'—':logicText(s.high);$('#pwv-condition').textContent=s.condition===null?'—':logicText(s.condition);
+      const output=$('#pwv-output');output.textContent=[...s.output,...(s.done?[]:[pythonWhilePrompt])].join('\n');output.scrollTop=output.scrollHeight;
+      $('#pwv-title').textContent=s.done?'Opción aceptada':s.reads?'Opción inválida · esperando otra entrada':'Esperando la primera entrada';
+      $('#pwv-detail').textContent=s.done?'La condición resultó False. El cuerpo no se ejecutará nuevamente y se informó la opción.':s.reads?'La condición resultó True; se mostró el error y el programa está esperando la lectura interior.':'Todavía no se ha evaluado la condición.';
+      $('#pwv-status').classList.toggle('good',s.done);$('#pwv-status').classList.toggle('bad',!s.done&&s.reads>0);
+      enter.disabled=s.done;value.disabled=s.done;
+    }
+    enter.addEventListener('click',()=>{if(!pythonWhileValidationModel(entries).done){entries.push(Number(value.value));renderWhileValidation();}});
+    $('#pwv-reset').addEventListener('click',()=>{entries=[];value.value='0';renderWhileValidation();value.focus();});
+    renderWhileValidation();
+  }
+
+  // Chapter 36: counters, accumulation, initialization and conditional updates.
+  function pythonAccumulatorResetModel(values,mode){
+    const insideCount=mode==='both'||mode==='count',insideTotal=mode==='both'||mode==='total';
+    const lines=[...(!insideCount?['lotes = 0']:[]),...(!insideTotal?['total = 0']:[]),'for registro in range(1, 5):',...(insideCount?['    lotes = 0']:[]),...(insideTotal?['    total = 0']:[]),'    cantidad = int(input("Unidades del lote: "))','    lotes = lotes + 1','    total = total + cantidad','print("Lotes:", lotes)','print("Total:", total)'];
+    let count=insideCount?null:0,total=insideTotal?null:0;
+    const initial={count,total},rows=[];
+    values.forEach((value,i)=>{
+      if(insideCount)count=0;if(insideTotal)total=0;
+      count=count+1;total=total+value;
+      rows.push({record:i+1,value,count,total});
+    });
+    return {lines,initial,rows,insideCount,insideTotal};
+  }
+  const pythonAccumulatorReset=$('#sim-python-accumulator-reset');
+  if(pythonAccumulatorReset){
+    const controls=[1,2,3,4].map(i=>$('#par-q'+i)),mode=$('#par-mode'),next=$('#par-next'),complete=$('#par-complete');let values,a,b,index;
+    function renderAccReset(){
+      const done=index===values.length,sa=index?a.rows[index-1]:a.initial,sb=index?b.rows[index-1]:b.initial;
+      for(const [letter,m,s] of [['a',a,sa],['b',b,sb]]){
+        const executed=m.lines.map((_,i)=>i+1).filter(n=>done||index>0&&n<m.lines.length-1||index===0&&n<=Number(!m.insideCount)+Number(!m.insideTotal));
+        renderNestedCode($('#par-code-'+letter),m.lines,executed,[],index===0?null:done?m.lines.length:m.lines.length-2);
+        $('#par-'+letter+'-count').textContent=s.count===null?'—':String(s.count);
+        $('#par-'+letter+'-total').textContent=s.total===null?'—':String(s.total);
+        $('#par-'+letter+'-output').textContent=done?'Lotes: '+s.count+'\nTotal: '+s.total:'Todavía no hay salida.';
+      }
+      const table=$('#par-table');table.replaceChildren();
+      values.forEach((v,i)=>{
+        const ar=a.rows[i],br=b.rows[i],visible=i<index;
+        appendLogicRow(table,[String(i+1),String(v),visible?String(ar.count):'—',visible?String(ar.total):'—',visible?String(br.count):'—',visible?String(br.total):'—'],i===index-1,visible&&(ar.count!==br.count||ar.total!==br.total));
+      });
+      const same=sa.count===sb.count&&sa.total===sb.total;
+      $('#par-title').textContent=!index?'Antes de procesar los lotes':done?same?'Los resultados coinciden para estos datos':'Las inicializaciones producen resultados diferentes':'Lote '+index+' procesado';
+      $('#par-detail').textContent=!index?'Las variables inicializadas fuera del ciclo ya tienen valor; las interiores todavía no.':done?same?'En esta combinación, los datos ocultan el error de reinicialización. Cambia los valores para observarlo.':'La versión B reinicia al inicio de cada lote '+(b.insideCount&&b.insideTotal?'ambas variables':b.insideCount?'el contador':'el acumulador')+'. El estado anterior de esa variable se pierde.':'Se agregó '+values[index-1]+' al total de cada versión y se incrementó el contador tras los reinicios que correspondan.';
+      $('#par-status').classList.toggle('good',done&&same);$('#par-status').classList.toggle('bad',done&&!same);
+      next.disabled=done;complete.disabled=done;
+    }
+    function resetAccReset(){values=controls.map(el=>Number(el.value));a=pythonAccumulatorResetModel(values,'outside');b=pythonAccumulatorResetModel(values,mode.value);index=0;renderAccReset();}
+    controls.forEach(el=>el.addEventListener('change',resetAccReset));mode.addEventListener('change',resetAccReset);
+    next.addEventListener('click',()=>{if(index<values.length){index++;renderAccReset();}});complete.addEventListener('click',()=>{index=values.length;renderAccReset();});
+    $('#par-reset').addEventListener('click',resetAccReset);resetAccReset();
+  }
+  function pythonDurationModel(values){
+    const lines=['validos = 0','rechazados = 0','total = 0','for registro in range(1, 5):','    minutos = int(input("Minutos registrados: "))','    if minutos >= 1 and minutos <= 60:','        validos = validos + 1','        total = total + minutos','    else:','        rechazados = rechazados + 1','print("Válidos:", validos)','print("Rechazados:", rechazados)','print("Minutos totales:", total)','if validos > 0:','    promedio = total / validos','    print("Promedio:", promedio)','else:','    print("Sin registros válidos")'];
+    let state={record:null,minutes:null,valid:null,rejected:null,total:null,average:null,condition:null,output:[],rows:[],line:null,visited:[],skipped:[],title:'Antes de inicializar',detail:'Todavía no se ha ejecutado ninguna asignación.'};
+    const snapshots=[state];
+    function add(line,title,detail,changes={},fresh=false,skip=[],out=null,row=null){
+      state={...state,...changes,line,title,detail,visited:fresh?[line]:[...state.visited,line],skipped:fresh?[...skip]:[...state.skipped,...skip],output:out===null?[...state.output]:[...state.output,out],rows:row===null?[...state.rows]:[...state.rows,row]};
+      snapshots.push(state);
+    }
+    add(1,'Inicializar válidos','Antes del primer registro no hay duraciones válidas.',{valid:0});
+    add(2,'Inicializar rechazados','Antes del primer registro tampoco hay duraciones rechazadas.',{rejected:0});
+    add(3,'Inicializar total','El acumulador de minutos válidos parte en cero.',{total:0});
+    for(let i=0;i<values.length;i++){
+      const v=values[i],ok=v>=1&&v<=60;
+      add(4,'Iniciar registro '+(i+1),'El for asigna el siguiente número de registro. Las variables de resumen conservan sus valores.',{record:i+1,condition:null},true);
+      add(5,'Leer duración','Se asigna '+v+' a minutos. El dato anterior se reemplaza; los resultados acumulados no cambian.',{minutes:v});
+      add(6,'Evaluar el rango','La duración es '+(ok?'válida. Se selecciona el bloque verdadero.':'inválida. Se selecciona el else.')+(v<1?' La segunda comparación no se evalúa por cortocircuito.':''),{condition:ok},false,ok?[9,10]:[7,8]);
+      if(ok){
+        add(7,'Incrementar válidos','Se cuenta un registro aceptado. El total aún no se ha actualizado.',{valid:state.valid+1});
+        const total=state.total+v;
+        add(8,'Acumular minutos','Se suma el dato actual al total anterior. El registro queda procesado.',{total},false,[],null,{record:i+1,minutes:v,ok,valid:state.valid,rejected:state.rejected,total});
+      }else{
+        add(9,'Seleccionar else','No se ejecutan las actualizaciones destinadas a duraciones válidas.');
+        const rejected=state.rejected+1;
+        add(10,'Incrementar rechazados','Se cuenta el rechazo sin cambiar los válidos ni el total.',{rejected},false,[],null,{record:i+1,minutes:v,ok,valid:state.valid,rejected,total:state.total});
+      }
+    }
+    add(4,'Secuencia agotada','Ya se procesaron los cuatro intentos. El ciclo finaliza sin una nueva asignación a registro.',{condition:null},true,[5,6,7,8,9,10]);
+    add(11,'Mostrar válidos','Se imprime el contador de registros aceptados.',{},false,[],'Válidos: '+state.valid);
+    add(12,'Mostrar rechazados','Se imprime el contador de rechazos.',{},false,[],'Rechazados: '+state.rejected);
+    add(13,'Mostrar total','El total contiene únicamente minutos de registros válidos.',{},false,[],'Minutos totales: '+state.total);
+    const has=state.valid>0;
+    add(14,'Comprobar denominador','La condición validos > 0 es '+logicText(has)+'. '+(has?'Se puede calcular el promedio.':'No se realizará una división entre cero.'),{},false,has?[17,18]:[15,16]);
+    if(has){
+      add(15,'Calcular promedio','Se divide el total por la cantidad de registros válidos, no por todos los intentos.',{average:state.total/state.valid});
+      const text=Number.isInteger(state.average)?state.average.toFixed(1):String(state.average);
+      add(16,'Mostrar promedio','Se completó el resumen de la sesión.',{},false,[],'Promedio: '+text);
+    }else{
+      add(17,'Seleccionar else final','No existen registros válidos; se omite el cálculo.');
+      add(18,'Informar ausencia de registros válidos','Se completó el resumen sin asignar promedio.',{},false,[],'Sin registros válidos');
+    }
+    return {lines,snapshots};
+  }
+  const pythonCounterTrace=$('#sim-python-counter-trace');
+  if(pythonCounterTrace){
+    const controls=[1,2,3,4].map(i=>$('#pct-m'+i)),next=$('#pct-next'),complete=$('#pct-complete');let model,index,values;
+    function renderCounterTrace(){
+      const s=model.snapshots[index],done=index===model.snapshots.length-1;
+      renderNestedCode($('#pct-code'),model.lines,s.visited,s.skipped,s.line);
+      for(const key of ['record','minutes','valid','rejected','total','average']){
+        const val=s[key];$('#pct-'+key).textContent=val===null?'—':key==='average'&&Number.isInteger(val)?val.toFixed(1):String(val);
+      }
+      $('#pct-condition').textContent=s.condition===null?'Pendiente':logicText(s.condition);
+      $('#pct-output').textContent=s.output.length?s.output.join('\n'):'Todavía no hay salida.';
+      $('#pct-title').textContent=s.title;$('#pct-detail').textContent=s.detail;
+      const table=$('#pct-table');table.replaceChildren();
+      values.forEach((v,i)=>{
+        const row=s.rows[i];appendLogicRow(table,[String(i+1),String(v),row?logicText(row.ok):'—',row?String(row.valid):'—',row?String(row.rejected):'—',row?String(row.total):'—'],!!row&&i===s.rows.length-1);
+      });
+      $('#pct-verdict').classList.toggle('good',done);
+      $('#pct-verdict-title').textContent=done?'Resumen completado':'Recorrido pendiente';
+      $('#pct-verdict-detail').textContent=done?s.valid+' + '+s.rejected+' = '+values.length+' registros procesados. '+(s.valid?'El promedio se calcula con '+s.valid+' registros válidos.':'Sin registros válidos, el total es cero y el promedio no se calcula.'):'Al finalizar, válidos más rechazados debe ser igual a cuatro. Solo los minutos válidos deben contribuir al total.';
+      next.disabled=done;complete.disabled=done;
+    }
+    function resetCounterTrace(){values=controls.map(el=>Number(el.value));model=pythonDurationModel(values);index=0;renderCounterTrace();}
+    controls.forEach(el=>el.addEventListener('change',resetCounterTrace));next.addEventListener('click',()=>{if(index<model.snapshots.length-1){index++;renderCounterTrace();}});complete.addEventListener('click',()=>{index=model.snapshots.length-1;renderCounterTrace();});
+    $('#pct-reset').addEventListener('click',resetCounterTrace);resetCounterTrace();
+  }
   navigate();
 })();

@@ -1,0 +1,245 @@
+<article class="view chapter" id="capitulo-35" data-view="capitulo-35" aria-labelledby="titulo-35">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 35</p><h1 id="titulo-35">Estructura repetitiva while</h1><p class="intro">Repetir instrucciones según una condición que puede cambiar durante la ejecución, diseñar recorridos que puedan terminar y reconocer qué datos deben actualizarse para que el programa avance.</p></header>
+
+<h2 id="c35-1">35.1. Repetir mientras se cumple una condición</h2>
+<p>En el capítulo anterior utilizamos el <code>for</code> para recorrer valores de <code>range()</code>. El número de iteraciones se determina a partir de la secuencia que el ciclo recorre. Sin embargo, no siempre podemos conocer de antemano cuántas veces necesitaremos ejecutar una instrucción.</p>
+<p>Imaginemos un sistema que solicita una opción entre 1 y 3. Si el usuario ingresa una opción inválida, el programa debe solicitarla nuevamente. Puede acertar en el primer intento, en el segundo o después de varias solicitudes. El número de repeticiones depende de lo que ocurra durante la ejecución.</p>
+<p>La estructura <code>while</code> permite repetir un bloque de instrucciones <strong>mientras una condición resulte verdadera</strong>. Antes de cada posible iteración evalúa esa condición. Si es verdadera, ejecuta el cuerpo y posteriormente vuelve a comprobarla; si es falsa, omite el cuerpo y continúa después del ciclo.</p>
+<div class="example"><h3>Una decisión que vuelve a evaluarse</h3><div class="loop-compare"><div class="loop-example-panel"><h4>Condición verdadera</h4><div class="loop-task">Evaluar condición</div><div class="loop-branch-label">True ↓</div><div class="loop-task loop-active">Ejecutar las instrucciones</div><div class="loop-return"><span aria-hidden="true">↺</span> Volver a evaluar</div></div><div class="loop-example-panel"><h4>Condición falsa</h4><div class="loop-task">Evaluar condición</div><div class="loop-branch-label">False ↓</div><div class="loop-exit">Continuar fuera del ciclo</div><p>No se ejecuta una nueva iteración.</p></div></div><p>La diferencia esencial con una decisión simple es que el <code>if</code> comprueba su condición una sola vez cuando se alcanza su encabezado; el <code>while</code> vuelve al encabezado después de cada iteración normal.</p></div>
+<p>En PSeInt estudiamos el mecanismo del ciclo <code>Mientras</code> en el <a href="#capitulo-17">capítulo 17</a>. Retomaremos esa lógica en Python, incorporando expresiones booleanas, indentación y seguimiento de cambios de estado.</p>
+<div class="callout"><strong>La pregunta fundamental es cuándo se debe seguir repitiendo.</strong> Escribe primero la regla de continuación y determina qué debe ocurrir para que deje de cumplirse.</div>
+
+<h2 id="c35-2">35.2. Sintaxis y control previo</h2>
+<pre><code class="language-python">numero = 3
+
+while numero &gt; 0:
+    print(numero)
+    numero = numero - 1
+
+print("Fin")</code></pre>
+<div class="syntax-anatomy while-python-anatomy"><div><strong><code>while</code></strong><span>Inicia la estructura repetitiva.</span></div><div><strong><code>numero &gt; 0:</code></strong><span>Condición de continuación, seguida de dos puntos.</span></div><div><strong>Cuerpo indentado</strong><span>Instrucciones que se ejecutan cuando la condición es verdadera.</span></div></div>
+<p>La variable <code>numero</code> comienza en 3. Cuando se evalúa la condición, el programa imprime el número actual y después lo disminuye en una unidad. Al finalizar cada iteración, regresa al encabezado. Cuando <code>numero</code> llega a cero, la condición es falsa y se muestra el mensaje final.</p>
+<div class="terminal-output">3
+2
+1
+Fin</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Evaluación</th><th scope="col">numero antes de comprobar</th><th scope="col">numero &gt; 0</th><th scope="col">Salida del cuerpo</th><th scope="col">numero después del cuerpo</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>True</td><td>3</td><td>2</td></tr><tr><td>2</td><td>2</td><td>True</td><td>2</td><td>1</td></tr><tr><td>3</td><td>1</td><td>True</td><td>1</td><td>0</td></tr><tr><td>4</td><td>0</td><td>False</td><td>No se ejecuta.</td><td>0 (sin cambio)</td></tr></tbody></table></div>
+<p>Hay tres iteraciones, pero cuatro evaluaciones de la condición. La última comprobación no constituye una nueva iteración, porque el cuerpo no se ejecuta. Esta distinción es importante al recorrer mentalmente un ciclo que termina normalmente mediante la condición.</p>
+<h3>El cuerpo puede ejecutarse cero veces</h3>
+<pre><code class="language-python">numero = 0
+
+while numero &gt; 0:
+    print(numero)
+    numero = numero - 1
+
+print("Fin")</code></pre>
+<div class="terminal-output">Fin</div>
+<p>La condición ya es falsa en la primera evaluación, por lo que el cuerpo se omite completamente. Esta es una estructura de <strong>control previo</strong>. No garantiza que sus instrucciones internas se ejecuten al menos una vez. En el ejemplo, el mensaje exterior sí se ejecuta.</p>
+
+<h2 id="c35-3">35.3. Estado inicial, condición y cambio de estado</h2>
+<p>Un <code>while</code> no modifica automáticamente las variables utilizadas en su condición. Para construir una repetición que pueda finalizar, debemos considerar tres elementos relacionados: el estado inicial, la condición de continuación y el cambio de estado que ocurre dentro del cuerpo.</p>
+<div class="example"><h3>Tres elementos del diseño</h3><div class="while-design-grid"><div><strong>Estado inicial</strong><code>pendientes = 5</code><p>Cuántos elementos quedan inicialmente.</p></div><div><strong>Condición de continuación</strong><code>pendientes &gt; 0</code><p>Seguir solo mientras existan elementos pendientes.</p></div><div><strong>Cambio de estado</strong><code>pendientes = pendientes - 1</code><p>Procesar un elemento y actualizar el dato que se volverá a evaluar.</p></div></div></div>
+<p>Por ejemplo, una máquina puede procesar un documento cada vez. Sabemos cuántos documentos están pendientes y queremos continuar hasta que no quede ninguno.</p>
+<pre><code class="language-python">pendientes = 5
+
+while pendientes &gt; 0:
+    print("Procesando documento")
+    pendientes = pendientes - 1
+    print("Pendientes:", pendientes)
+
+print("Procesamiento finalizado")</code></pre>
+<div class="terminal-output">Procesando documento
+Pendientes: 4
+Procesando documento
+Pendientes: 3
+Procesando documento
+Pendientes: 2
+Procesando documento
+Pendientes: 1
+Procesando documento
+Pendientes: 0
+Procesamiento finalizado</div>
+<p>La actualización se realiza antes de informar el nuevo estado de pendientes. Si moviéramos el segundo mensaje antes de la disminución, informaríamos la cantidad anterior al procesamiento. Las dos versiones podrían terminar en cero, pero mostrarían información diferente durante el camino.</p>
+<h3>La actualización puede depender de una regla</h3>
+<p>Consideremos otro caso. Un dispositivo utiliza energía en una simulación. Si quedan al menos dos unidades, consume dos; si queda solo una, consume esa unidad. La energía inicial es un entero no negativo.</p>
+<pre><code class="language-python">energia = 5
+
+while energia &gt; 0:
+    if energia &gt;= 2:
+        energia = energia - 2
+    else:
+        energia = energia - 1
+    print("Energía restante:", energia)
+
+print("Dispositivo detenido")</code></pre>
+<div class="terminal-output">Energía restante: 3
+Energía restante: 1
+Energía restante: 0
+Dispositivo detenido</div>
+<p>El <code>while</code> contiene una decisión. Las dos alternativas disminuyen la energía y no permiten que quede negativa. La reducción no es necesariamente constante: depende del valor actual. Aquí la condición puede dejar de ser verdadera, porque todas las iteraciones reducen un entero positivo al menos en una unidad, sin aumentar el estado.</p>
+<div class="callout"><strong>Analiza cada recorrido del cuerpo.</strong> Si el cambio de estado está dentro de una decisión, comprueba que ninguna de sus alternativas permita repetir indefinidamente por mantener la condición sin cambios. En algunos problemas la continuidad depende de una nueva entrada del usuario y no de un decremento; el principio es el mismo: necesitamos volver a obtener información que pueda cambiar la condición.</div>
+
+<h2 id="c35-4">35.4. Formular la condición para continuar, no para terminar</h2>
+<p>Al diseñar un ciclo, es frecuente pensar primero en el objetivo final: «terminar cuando el número llegue a cero», «terminar cuando el usuario seleccione salir», «terminar cuando la cantidad sea válida». Pero la expresión del <code>while</code> indica cuándo continuar, no cuándo finalizar.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación de término</th><th scope="col">Condición de continuación</th><th scope="col">Interpretación</th></tr></thead><tbody><tr><td>Quedan cero o menos unidades por comprobar.</td><td><code>pendientes &gt; 0</code></td><td>Continuar con pendientes positivos.</td></tr><tr><td>El número alcanza o supera diez.</td><td><code>numero &lt; 10</code></td><td>Repetir con valores inferiores a diez.</td></tr><tr><td>La opción es 3 (salir).</td><td><code>opcion != 3</code></td><td>Repetir mientras la opción no sea salir.</td></tr><tr><td>La cantidad es mayor que cero.</td><td><code>cantidad &lt;= 0</code></td><td>Solicitar nuevamente cantidades no positivas.</td></tr><tr><td>La opción pertenece al rango inclusivo de 1 a 3.</td><td><code>opcion &lt; 1 or opcion &gt; 3</code></td><td>Repetir mientras la opción quede fuera del rango.</td></tr></tbody></table></div>
+<h3>El límite y el cambio de estado deben ser compatibles</h3>
+<p>Si una secuencia baja de dos en dos desde 5, sus valores serán 5, 3, 1, −1, −3 y así sucesivamente. Con la condición <code>numero &gt; 0</code>, el ciclo termina al alcanzar −1. Con <code>numero != 0</code>, el ciclo no termina por esa condición: la secuencia de enteros impares nunca llega a cero.</p>
+<div class="contrast"><div class="good"><h4>Cruzar el límite también permite salir</h4><pre><code class="language-python">numero = 5
+while numero &gt; 0:
+    print(numero)
+    numero = numero - 2
+print("Fin:", numero)</code></pre><div class="terminal-output">5
+3
+1
+Fin: -1</div></div><div class="bad"><h4>Exigir un valor exacto que no se alcanza</h4><pre><code class="language-python">numero = 5
+while numero != 0:
+    print(numero)
+    numero = numero - 2
+print("Fin:", numero)</code></pre><div class="terminal-output">5
+3
+1
+-1
+-3
+…</div><p>La salida mostrada es un fragmento. El ciclo continúa mientras no sea interrumpido, porque el número nunca será cero.</p></div></div>
+<p>Si el problema exige terminar con cero exacto y no acepta un estado negativo, la primera versión tampoco satisface completamente esa regla. Deberíamos ajustar la última disminución, como hicimos con el ejemplo de energía. La terminación y la corrección del estado final son comprobaciones diferentes.</p>
+<p>No debemos elegir una comparación únicamente porque haga que el programa deje de repetir. Debe representar la regla del problema y ser compatible con los cambios que puede experimentar el estado.</p>
+
+<h2 id="c35-5">35.5. Seguimiento, actualización y ciclos que no terminan</h2>
+<p>Un ciclo puede ser sintácticamente correcto, pero no contar con un camino que permita que su condición deje de ser verdadera. Este es un <strong>ciclo infinito</strong> en el modelo del programa. En la práctica, su ejecución podría terminar al interrumpirlo externamente, por una excepción o por otras causas que no corresponden a la solución esperada.</p>
+<div class="contrast"><div class="bad"><h4>No se actualiza el estado</h4><pre><code class="language-python">numero = 3
+while numero &gt; 0:
+    print(numero)</code></pre><p>Se repite el valor 3. El dato de la condición nunca cambia.</p></div><div class="good"><h4>El estado avanza hacia el término</h4><pre><code class="language-python">numero = 3
+while numero &gt; 0:
+    print(numero)
+    numero = numero - 1</code></pre><p>La condición deja de cumplirse después de tres iteraciones.</p></div></div>
+<p>También podemos actualizar una variable en la dirección equivocada: si <code>numero</code> comienza en 3 y aumenta una unidad con <code>while numero &gt; 0</code>, sigue siendo positivo. La existencia de una asignación no garantiza el progreso hacia la condición falsa.</p>
+<h3>Actualizar una variable no actualiza automáticamente una expresión almacenada</h3>
+<p>En el <a href="#capitulo-29">capítulo 29</a> aprendimos que una variable booleana almacena el resultado de una comparación en el momento de la asignación. Observa este ejemplo:</p>
+<div class="contrast"><div class="bad"><h4>Booleano almacenado sin recalcular</h4><pre><code class="language-python">numero = 3
+continuar = numero &gt; 0
+
+while continuar:
+    print(numero)
+    numero = numero - 1</code></pre><p><code>continuar</code> conserva True. Disminuir numero no cambia ese resultado almacenado.</p></div><div class="good"><h4>Recalcular al cambiar el estado</h4><pre><code class="language-python">numero = 3
+continuar = numero &gt; 0
+
+while continuar:
+    print(numero)
+    numero = numero - 1
+    continuar = numero &gt; 0</code></pre><p>La variable booleana se actualiza después de modificar numero. También sería válido evaluar directamente <code>while numero &gt; 0</code>.</p></div></div>
+<section class="simulator" id="sim-python-while-trace" aria-labelledby="python-while-trace-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-while-trace-title">Explorador del control del ciclo while</h3>
+<p>Selecciona el valor inicial, la condición y la actualización. Predice si el ciclo termina, qué valores mostrará y cuál será el valor final. Pulsa «Siguiente instrucción» para comprobar la condición, ejecutar la impresión y actualizar la variable en pasos separados. También puedes ejecutar el recorrido hasta su término o hasta el límite de seguridad.</p>
+<div class="slider-row"><label for="pwt-start">Valor inicial de numero</label><input id="pwt-start" type="range" min="0" max="8" step="1" value="5"><output id="pwt-start-out" for="pwt-start">5</output></div>
+<div class="debug-selects"><div class="test-select"><label for="pwt-condition">Condición de continuación</label><select id="pwt-condition"><option value="positive">numero &gt; 0</option><option value="nonzero">numero != 0</option></select></div><div class="test-select"><label for="pwt-update">Actualización dentro del cuerpo</label><select id="pwt-update"><option value="-1">Restar 1</option><option value="-2">Restar 2</option><option value="0">Sin actualización</option><option value="1">Sumar 1</option></select></div></div>
+<div class="trace-controls"><button type="button" class="primary-button" id="pwt-next">Siguiente instrucción</button><button type="button" class="reset-button" id="pwt-complete">Ejecutar hasta terminar o límite</button><button type="button" class="reset-button" id="pwt-reset">Reiniciar recorrido</button></div>
+<div class="trace-grid while-python-trace"><div><p class="label">Código y recorrido</p><div class="for-code" id="pwt-code" aria-label="Código del ciclo while y estado de sus líneas"></div><div class="status" id="pwt-status" role="status"><strong id="pwt-title">Estado inicial asignado</strong><br><span id="pwt-detail">La próxima instrucción comprueba la condición.</span></div></div><div><p class="label">Estado de la ejecución</p><div class="memory-grid while-python-memory"><div class="memory-cell"><span class="memory-label">numero</span><span class="memory-value" id="pwt-number">5</span></div><div class="memory-cell"><span class="memory-label">Última evaluación</span><span class="memory-value" id="pwt-eval">—</span></div><div class="memory-cell"><span class="memory-label">Iteraciones iniciadas</span><span class="memory-value" id="pwt-iterations">0</span></div><div class="memory-cell"><span class="memory-label">Evaluaciones realizadas</span><span class="memory-value" id="pwt-checks">0</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pwt-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pwt-verdict" role="status"><strong id="pwt-verdict-title">Recorrido pendiente</strong><br><span id="pwt-verdict-detail">Comprueba qué ocurre con la condición después de cada actualización.</span></div>
+<p class="hint">Esta herramienta simula en JavaScript los ciclos numéricos mostrados, no ejecuta Python. Por seguridad se permiten como máximo 12 iteraciones del cuerpo. Si la siguiente evaluación sigue siendo verdadera, se detiene solo la simulación: en esos casos no se ejecuta el mensaje exterior. En las opciones disponibles podemos razonar si el estado nunca alcanzará una condición falsa. Reiniciar o cambiar los parámetros comienza desde el valor inicial elegido.</p></section>
+<p>En el laboratorio, con un inicio positivo, no actualizar o sumar 1 impide llegar a cero o a un número no positivo. Restar 2 con el requisito exacto <code>numero != 0</code> solo termina si se parte de un número par (o cero); un número impar pasa al lado negativo y continúa decreciendo sin llegar a cero. Con la condición <code>numero &gt; 0</code>, ambas disminuciones pueden terminar. El límite de seguridad del recurso es una decisión de la simulación, no una propiedad del lenguaje.</p>
+<p>Al experimentar en el entorno local con ejemplos intencionalmente incorrectos, no los dejes ejecutándose indefinidamente. Puedes detener la ejecución desde el entorno de desarrollo o utilizar Ctrl+C en una terminal que reciba esa interrupción. El capítulo 38 abordará instrucciones específicas de control del flujo de los ciclos.</p>
+
+<h2 id="c35-6">35.6. Validar datos mediante un ciclo</h2>
+<p>Una decisión <code>if</code> permite detectar una entrada no válida, pero no vuelve a pedirla por sí misma. El <code>while</code> permite repetir la solicitud de un dato hasta que cumpla una restricción.</p>
+<p>Un programa de registro solicita una opción entera entre 1 y 3. Si el usuario ingresa un número menor que 1 o mayor que 3, debe informar el error y solicitar otra opción. Una vez válida, informa la selección. En estas primeras versiones suponemos que el texto ingresado es convertible a entero; estudiaremos cómo tratar errores de conversión en el capítulo 39.</p>
+<pre><code class="language-python" id="c35-validation-code">opcion = int(input("Seleccione una opción de 1 a 3: "))
+
+while opcion &lt; 1 or opcion &gt; 3:
+    print("Opción no válida")
+    opcion = int(input("Seleccione una opción de 1 a 3: "))
+
+print("Opción seleccionada:", opcion)</code></pre>
+<p>La lectura inicial permite contar con un valor antes de evaluar. La segunda lectura, dentro del cuerpo, solo se realiza si la opción anterior era inválida. Cada nueva entrada reemplaza el valor de <code>opcion</code>, que es la variable utilizada en la siguiente comprobación.</p>
+<div class="terminal-output">Seleccione una opción de 1 a 3: 0
+Opción no válida
+Seleccione una opción de 1 a 3: 4
+Opción no válida
+Seleccione una opción de 1 a 3: 2
+Opción seleccionada: 2</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada</th><th scope="col">opcion &lt; 1</th><th scope="col">opcion &gt; 3</th><th scope="col">Continuar</th><th scope="col">Acción</th></tr></thead><tbody><tr><td>0</td><td>True</td><td>No evaluada (cortocircuito)</td><td>True</td><td>Informar error y volver a leer.</td></tr><tr><td>4</td><td>False</td><td>True</td><td>True</td><td>Informar error y volver a leer.</td></tr><tr><td>2</td><td>False</td><td>False</td><td>False</td><td>Salir del ciclo e informar selección.</td></tr></tbody></table></div>
+<p>La condición de continuación describe los casos inválidos, por lo que utiliza <code>or</code>. Escribir <code>opcion &gt;= 1 and opcion &lt;= 3</code> en el encabezado tendría el efecto contrario: repetir cuando la opción sea válida. Recordemos la relación entre rangos y operadores del <a href="#capitulo-33">capítulo 33</a>.</p>
+<section class="simulator" id="sim-python-while-validation" aria-labelledby="python-while-validation-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-while-validation-title">Simulador de solicitudes y validación de opciones</h3>
+<p>Selecciona un entero como si lo hubieras ingresado por teclado y pulsa «Ingresar opción». Después de cada entrada, observa si corresponde ejecutar el cuerpo, qué comparación se evaluó y si el programa solicita otra opción. Continúa hasta que se acepte una opción; reinicia para comprobar qué sucede si la primera entrada ya es válida.</p>
+<div class="test-select"><label for="pwv-value">Valor a ingresar</label><select id="pwv-value"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+<div class="trace-controls"><button type="button" class="primary-button" id="pwv-enter">Ingresar opción</button><button type="button" class="reset-button" id="pwv-reset">Nueva consulta</button></div>
+<div class="trace-grid while-validation-python"><div><p class="label">Código</p><div class="for-code" id="pwv-code" aria-label="Código del ciclo de validación"></div><div class="nested-evaluations"><div><code>opcion &lt; 1</code><strong id="pwv-low">—</strong></div><div><code>opcion &gt; 3</code><strong id="pwv-high">—</strong></div><div><code>opcion &lt; 1 or opcion &gt; 3</code><strong id="pwv-condition">—</strong></div></div></div><div><p class="label">Estado de la consulta</p><div class="memory-grid while-validation-memory"><div class="memory-cell"><span class="memory-label">opcion</span><span class="memory-value" id="pwv-current">—</span></div><div class="memory-cell"><span class="memory-label">Lecturas</span><span class="memory-value" id="pwv-reads">0</span></div><div class="memory-cell"><span class="memory-label">Iteraciones iniciadas</span><span class="memory-value" id="pwv-iterations">0</span></div></div><p class="label">Consola simulada</p><div id="pwv-output" class="terminal-output trace-output while-validation-console" aria-live="polite">Seleccione una opción de 1 a 3:</div></div></div>
+<div class="status" id="pwv-status" role="status"><strong id="pwv-title">Esperando la primera entrada</strong><br><span id="pwv-detail">Todavía no se ha evaluado la condición.</span></div>
+<p class="hint">La simulación en JavaScript reproduce el flujo de este programa predefinido. Cada ingreso avanza hasta la siguiente lectura o hasta el mensaje final. No ejecuta Python; el selector entrega solamente los enteros disponibles. Las lecturas e iteraciones se muestran como indicadores de seguimiento, no son variables adicionales de este programa.</p></section>
+<h3>La frecuencia de lecturas no es igual a la frecuencia del cuerpo</h3>
+<p>En el ejemplo, si ingresamos un valor válido en el primer intento, se realiza una lectura y cero iteraciones. Si ingresamos dos valores inválidos antes del válido, se realizan tres lecturas y dos iteraciones. Cada iteración comienza al comprobar que el valor actual no es aceptable, y realiza una nueva lectura.</p>
+<p>Si el usuario nunca introduce un valor aceptable, el programa seguirá solicitando una entrada. En este problema esa repetición es intencional, porque depende de una futura acción externa. No equivale al error de repetir exactamente el mismo dato sin volver a solicitarlo.</p>
+
+<h2 id="c35-7">35.7. Valores centinela y control de una interacción</h2>
+<p>En algunos programas, no sabemos cuántos datos se ingresarán, pero existe un valor especial para indicar que ya no se desea continuar. Se denomina <strong>valor centinela</strong>. Debe distinguirse de los datos normales del problema.</p>
+<p>Supongamos que un sistema muestra el doble de cualquier entero ingresado distinto de cero. El cero indica que la persona quiere finalizar. En este caso el cero se reserva como centinela; por definición del enunciado, no se procesa como dato.</p>
+<pre><code class="language-python">numero = int(input("Ingrese un entero (0 para finalizar): "))
+
+while numero != 0:
+    print("Doble:", numero * 2)
+    numero = int(input("Ingrese un entero (0 para finalizar): "))
+
+print("Consulta finalizada")</code></pre>
+<div class="terminal-output">Ingrese un entero (0 para finalizar): 5
+Doble: 10
+Ingrese un entero (0 para finalizar): -2
+Doble: -4
+Ingrese un entero (0 para finalizar): 0
+Consulta finalizada</div>
+<p>La condición se comprueba antes de procesar cada número. Si el usuario ingresa cero en la primera solicitud, el cuerpo se omite. El centinela no produce el mensaje «Doble: 0», porque al llegar al encabezado provoca la salida del ciclo.</p>
+<p>Si cero fuera un dato que el sistema debe procesar, no podríamos reservarlo con el mismo significado. Podríamos establecer otra señal de término, como un código especial fuera del dominio de datos o una pregunta de continuación separada. Al diseñar un centinela, su significado debe estar claro para la persona que utiliza el programa.</p>
+<h3>Una interacción repetitiva sencilla</h3>
+<p>También podemos utilizar una respuesta de texto para controlar la continuación. Un programa muestra un mensaje cada vez que la persona responde exactamente «s». Cualquier otra respuesta termina la interacción en este ejemplo; no estamos validando todas las posibles respuestas.</p>
+<pre><code class="language-python">respuesta = input("¿Mostrar mensaje? (s para continuar): ")
+
+while respuesta == "s":
+    print("Mensaje de prueba")
+    respuesta = input("¿Mostrar mensaje? (s para continuar): ")
+
+print("Interacción terminada")</code></pre>
+<p>La variable que controla el ciclo puede ser de texto, numérica o booleana. La expresión debe evaluar el requisito de continuación. Más adelante integraremos la repetición con menús que ejecuten diferentes operaciones en una misma sesión.</p>
+
+<h2 id="c35-8">35.8. Elegir entre for y while y comprobar una solución</h2>
+<p>Ambos ciclos pueden resolver algunos problemas de repetición. Para mostrar los números del 1 al 4, por ejemplo, podemos recorrer un rango o controlar manualmente una condición.</p>
+<div class="contrast"><div><h4>Recorrido de una secuencia conocida</h4><pre><code class="language-python">for numero in range(1, 5):
+    print(numero)</code></pre><p>range proporciona los cuatro valores. No se necesita actualizar numero manualmente.</p></div><div><h4>Repetición controlada por condición</h4><pre><code class="language-python">numero = 1
+
+while numero &lt;= 4:
+    print(numero)
+    numero = numero + 1</code></pre><p>El estado inicial, la condición y la actualización determinan el recorrido.</p></div></div>
+<p>Ambas versiones imprimen los números del 1 al 4; la variable <code>numero</code> queda en 4 después del <code>for</code> y en 5 después del <code>while</code>. Si necesitáramos usarla después, no podríamos considerar equivalentes ambos estados finales automáticamente.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Característica</th><th scope="col">for</th><th scope="col">while</th></tr></thead><tbody><tr><td>Control de la repetición</td><td>Recorrido de los elementos de un iterable.</td><td>Evaluación de una condición antes de cada cuerpo.</td></tr><tr><td>Obtención del siguiente estado</td><td>El siguiente elemento se asigna automáticamente a la variable de recorrido.</td><td>El programa debe realizar los cambios necesarios para que la condición pueda cambiar.</td></tr><tr><td>Número de iteraciones</td><td>Con range queda determinado por sus argumentos, si no hay interrupciones.</td><td>Puede depender de datos cambiantes, entradas, estados o límites.</td></tr><tr><td>Cero iteraciones</td><td>Si la secuencia está vacía.</td><td>Si la condición inicial es falsa.</td></tr><tr><td>Uso habitual inicial</td><td>Recorrer una secuencia de valores, repetir un número previsto de veces.</td><td>Validar hasta cumplir una regla, continuar mientras persiste una situación, esperar una señal de término.</td></tr></tbody></table></div>
+<p>La elección no depende únicamente de si se conoce una cantidad: un <code>while</code> también puede repetir una cantidad fija y un <code>for</code> puede recorrer datos cuyo número no se conoce al escribir el programa. En los problemas iniciales, elige la estructura que expresa de forma directa el tipo de repetición.</p>
+<h3>Ejemplo integrado: procesar lotes sin superar las unidades disponibles</h3>
+<p>Un sistema simula el empaquetado de una cantidad entera no negativa de artículos. Cada operación empaca hasta tres artículos; si quedan menos de tres, se empacan todos los restantes. Se muestra la cantidad empacada en cada operación y el estado posterior. Al finalizar, no debe quedar ningún artículo pendiente.</p>
+<pre><code class="language-python">pendientes = int(input("Artículos pendientes: "))
+
+if pendientes &lt; 0:
+    print("Cantidad no válida")
+else:
+    while pendientes &gt; 0:
+        if pendientes &gt;= 3:
+            lote = 3
+        else:
+            lote = pendientes
+        pendientes = pendientes - lote
+        print("Lote empacado:", lote)
+        print("Pendientes:", pendientes)
+    print("Proceso finalizado")</code></pre>
+<div class="terminal-output">Artículos pendientes: 7
+Lote empacado: 3
+Pendientes: 4
+Lote empacado: 3
+Pendientes: 1
+Lote empacado: 1
+Pendientes: 0
+Proceso finalizado</div>
+<p>El <code>if</code> exterior permite distinguir un dato inválido de un proceso que comienza sin artículos pendientes. La decisión interior asigna un lote compatible con el estado actual. Cuando se ejecuta el cuerpo, <code>lote</code> es un entero de 1 a 3 y nunca supera los pendientes. Por eso cada iteración disminuye el estado y conserva el requisito de que nunca sea negativo.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada</th><th scope="col">Lotes empacados</th><th scope="col">Iteraciones</th><th scope="col">Estado o mensaje al finalizar</th></tr></thead><tbody><tr><td>-1</td><td>Ninguno</td><td>0 (no se alcanza el ciclo)</td><td>Cantidad no válida.</td></tr><tr><td>0</td><td>Ninguno</td><td>0 (condición falsa)</td><td>0 pendientes; proceso finalizado.</td></tr><tr><td>1</td><td>1</td><td>1</td><td>0 pendientes; proceso finalizado.</td></tr><tr><td>3</td><td>3</td><td>1</td><td>0 pendientes; proceso finalizado.</td></tr><tr><td>4</td><td>3, 1</td><td>2</td><td>0 pendientes; proceso finalizado.</td></tr><tr><td>7</td><td>3, 3, 1</td><td>3</td><td>0 pendientes; proceso finalizado.</td></tr></tbody></table></div>
+<p>Para comprobar un ciclo como este necesitamos evaluar tanto la salida como el estado. Dos soluciones pueden terminar, pero una podría dejar artículos negativos o procesar más unidades que las disponibles. Prueba una entrada inválida, cero cuando sea admisible, un solo lote y un último lote incompleto.</p>
+
+<h2 id="c35-9">35.9. Estrategia de revisión y errores frecuentes</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Problema</th><th scope="col">Consecuencia</th><th scope="col">Qué comprobar</th></tr></thead><tbody><tr><td>No asignar la variable antes de evaluar.</td><td>El nombre puede no existir todavía.</td><td>Identificar los datos o el estado requeridos antes del ciclo.</td></tr><tr><td>Escribir la condición de término como condición de continuación.</td><td>Se repite cuando debería finalizar, o se omite el cuerpo cuando debería comenzar.</td><td>Leer la expresión como «seguir mientras…».</td></tr><tr><td>Olvidar actualizar el dato utilizado por la condición.</td><td>La misma evaluación puede repetirse indefinidamente.</td><td>Seguir todas las alternativas del cuerpo.</td></tr><tr><td>Actualizar en dirección contraria o exigir un límite exacto que no se alcanza.</td><td>La condición nunca se vuelve falsa.</td><td>Escribir los primeros valores, revisar el cambio y el límite.</td></tr><tr><td>Pedir nuevamente un dato fuera del cuerpo.</td><td>No se vuelve a leer mientras el valor es inválido.</td><td>Ubicar la lectura que cambia la condición dentro del ciclo.</td></tr><tr><td>Guardar una comparación booleana y nunca recalcularla.</td><td>El encabezado utiliza información anterior.</td><td>Evaluar la comparación directamente o actualizar la variable booleana.</td></tr><tr><td>Procesar el valor centinela.</td><td>Se incluye una señal de término como si fuera un dato normal.</td><td>Comprobar la señal antes de ejecutar las operaciones que pertenecen a los datos.</td></tr></tbody></table></div>
+<div class="callout"><strong>Antes de ejecutar, recorre el código con tres preguntas:</strong> ¿con qué estado se realiza la primera evaluación?, ¿qué estado produce el cuerpo cuando la condición es verdadera?, ¿por qué se dejará de ejecutar? Si el término depende de una nueva entrada, comprueba que esa entrada se solicite y que pueda satisfacer la condición de salida.</div>
+<section class="summary" aria-labelledby="c35-resumen"><h2 id="c35-resumen">Síntesis del capítulo</h2><ul><li><code>while</code> ejecuta su cuerpo mientras la condición resulte verdadera. Se evalúa antes de cada posible iteración, por lo que puede realizar cero iteraciones.</li><li>Al terminar normalmente por la condición, suele existir una evaluación falsa adicional a las evaluaciones verdaderas que iniciaron iteraciones.</li><li>El estado inicial, la condición de continuación y la actualización deben ser coherentes con el problema.</li><li>Un ciclo que no actualiza el estado, avanza en dirección contraria o no puede alcanzar su salida puede repetir indefinidamente.</li><li>La validación repetitiva requiere una primera lectura, una condición que identifique entradas inválidas y una nueva lectura dentro del ciclo.</li><li>Un centinela identifica el término sin tratarse como un dato normal; debe ser distinto de los valores que se procesan.</li><li><code>for</code> expresa un recorrido de valores; <code>while</code> representa una repetición que depende de una condición. Ambas estructuras se pueden combinar con decisiones.</li></ul></section>
+<p>En el próximo capítulo estudiaremos <strong>contadores y acumuladores</strong>: cómo conservar información de las diferentes iteraciones para obtener cantidades, sumas, promedios y otros resultados.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-34">← Capítulo 34 · Estructura repetitiva for y uso de range()</a><a href="#capitulo-36">Capítulo 36 · Contadores y acumuladores →</a></nav>
+</article>

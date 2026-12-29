@@ -292,3 +292,41 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 #sim-python-for-stations .debug-result strong{overflow-wrap:anywhere}
 @media(max-width:620px){.logic-params{grid-template-columns:1fr}.for-python-anatomy{grid-template-columns:1fr}.range-numberline{grid-template-columns:repeat(auto-fit,minmax(43px,1fr))}.logic-range-picture{grid-template-columns:1fr}.logic-live-expression{gap:5px}}
 @media print{.logic-range-picture,.logic-live-expression,.range-numberline,.range-chips{break-inside:avoid}.logic-divergent td{background:#fff1df!important;color:#62300b!important}.logic-selected td:first-child{border-left:3px solid #163c65}.for-python-anatomy{grid-template-columns:repeat(3,minmax(0,1fr))}#sim-python-range input,#sim-python-for-stations input{display:none}#sim-python-range .decision-skipped,#sim-python-for-stations .decision-skipped{opacity:1;color:#555}#sim-python-range .trace-line.visited:not(.current),#sim-python-for-stations .trace-line.visited:not(.current){background:#e1eee3;color:#16281b;border-left-color:#3b7550}}
+
+/* Chapters 35 and 36: loop control and counter/accumulator state. */
+.while-python-anatomy,.while-design-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.while-design-grid>div{display:grid;gap:7px;align-content:start;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);min-width:0}
+.while-design-grid>div strong{font-size:.88rem;color:var(--accent)}
+.while-design-grid>div code{font-size:.82rem;overflow-wrap:anywhere}.while-design-grid>div p{font-size:.84rem;color:var(--muted);margin:0}
+.while-python-trace,.while-validation-python,.counter-python-trace{align-items:start}
+#sim-python-while-trace .for-code,#sim-python-while-validation .for-code,#sim-python-accumulator-reset .for-code,#sim-python-counter-trace .for-code{margin-top:0}
+#capitulo-35 .trace-line,#capitulo-36 .trace-line{grid-template-columns:22px minmax(0,1fr);font-size:.78rem}
+#capitulo-35 .trace-line.visited:not(.current),#capitulo-36 .trace-line.visited:not(.current){background:#203b38;border-left-color:#78ad8b;color:#edf7ef}
+#capitulo-35 .trace-line.decision-skipped,#capitulo-36 .trace-line.decision-skipped{opacity:.7;border-left:3px dashed #b4c1d1}
+#capitulo-35 .trace-line.decision-skipped code,#capitulo-36 .trace-line.decision-skipped code{text-decoration:line-through}
+#capitulo-35 .while-python-memory,#capitulo-36 .counter-python-memory,#capitulo-36 .acc-memory{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+#capitulo-35 .while-validation-memory{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+#capitulo-35 .while-validation-memory .memory-cell:first-child{grid-column:1/-1}
+#capitulo-35 .memory-cell,#capitulo-36 .memory-cell{padding:9px 5px;gap:5px}
+#capitulo-35 .memory-value,#capitulo-36 .memory-value{font-size:1.08rem}
+#capitulo-35 .trace-output,#capitulo-36 .trace-output{min-height:98px}
+.while-validation-console,#pwt-output{max-height:260px;overflow-y:auto}
+#sim-python-while-validation .nested-evaluations{margin-top:12px}
+.counter-update,.indicator-relation{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:7px;align-items:center;margin:14px 0}
+.counter-update>div:not(.counter-update-symbol),.indicator-relation>div:not(.counter-update-symbol),.accumulation-steps>div{display:grid;align-content:center;justify-items:center;gap:5px;text-align:center;min-width:0;padding:12px 6px;border:1px solid var(--border);border-radius:7px;background:var(--surface);overflow-wrap:anywhere}
+.counter-update strong,.indicator-relation strong,.accumulation-steps strong{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.counter-update span,.indicator-relation span,.accumulation-steps span{font-size:.76rem;color:var(--muted)}
+.counter-update-symbol{font-size:1.25rem;color:var(--accent);font-weight:700}
+.counter-update>div.counter-update-result,.indicator-relation>div.counter-update-result{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.accumulation-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0}
+.accumulation-steps>div:not(:first-child){background:var(--good-soft);color:var(--good)}
+.acc-input-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.acc-input-grid .test-select{grid-template-columns:1fr;gap:5px;margin:0;min-width:0}
+.acc-input-grid .test-select select{min-width:0}
+.acc-compare>div{min-width:0}
+.counter-python-trace{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+#sim-python-counter-trace .trace-line{font-size:.76rem}
+#sim-python-counter-trace .test-result{margin:5px 0 12px}
+@media(max-width:720px){.while-python-anatomy,.while-design-grid{grid-template-columns:1fr}.counter-python-trace{grid-template-columns:1fr}.acc-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.counter-update,.indicator-relation{gap:3px}.counter-update>div:not(.counter-update-symbol),.indicator-relation>div:not(.counter-update-symbol){padding:8px 3px}.counter-update span,.indicator-relation span{font-size:.68rem}.counter-update-symbol{font-size:1rem}.accumulation-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.while-design-grid,.counter-update,.indicator-relation,.accumulation-steps{break-inside:avoid}.while-python-anatomy,.while-design-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.counter-python-trace{grid-template-columns:1.5fr 1fr}#sim-python-while-trace input{display:none}#capitulo-35 .trace-line.visited:not(.current),#capitulo-36 .trace-line.visited:not(.current){background:#e1eee3;color:#16281b;border-left-color:#3b7550}#capitulo-35 .trace-line.decision-skipped,#capitulo-36 .trace-line.decision-skipped{opacity:1;color:#555}.while-validation-console,#pwt-output{max-height:none}}

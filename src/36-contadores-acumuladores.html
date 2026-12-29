@@ -1,0 +1,281 @@
+<article class="view chapter" id="capitulo-36" data-view="capitulo-36" aria-labelledby="titulo-36">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 36</p><h1 id="titulo-36">Contadores y acumuladores</h1><p class="intro">Conservar información entre iteraciones, distinguir el número de acontecimientos de la magnitud acumulada y construir resultados globales a partir de datos procesados sucesivamente.</p></header>
+
+<h2 id="c36-1">36.1. ¿Qué información debe permanecer después de cada iteración?</h2>
+<p>Un ciclo nos permite repetir instrucciones, pero muchos problemas necesitan algo más que procesar cada dato de manera aislada. Al registrar varias mediciones, por ejemplo, podríamos necesitar conocer cuántas fueron válidas, cuánto tiempo total se registró o cuál fue el promedio. Es necesario conservar información de las iteraciones anteriores para obtener un resultado al final.</p>
+<p>Si solicitamos tres cantidades y las guardamos sucesivamente en una misma variable, cada nueva asignación reemplaza el dato anterior:</p>
+<pre><code class="language-python">for numero in range(1, 4):
+    cantidad = int(input("Cantidad del lote: "))
+
+print("Último dato:", cantidad)</code></pre>
+<div class="terminal-output">Cantidad del lote: 5
+Cantidad del lote: 2
+Cantidad del lote: 8
+Último dato: 8</div>
+<p>El programa ha leído 5, 2 y 8, pero al finalizar <code>cantidad</code> solo contiene 8. Para informar que se procesaron tres lotes que contienen un total de quince unidades, debemos mantener variables que conserven esa información mientras cambia el dato individual.</p>
+<p>En PSeInt estudiamos los contadores y acumuladores en el <a href="#capitulo-19">capítulo 19</a>. En Python utilizaremos los mismos patrones de razonamiento con las estructuras <code>for</code> y <code>while</code> que ya conocemos.</p>
+<div class="callout"><strong>El dato actual y el resultado construido no cumplen la misma función.</strong> El dato actual puede reemplazarse cada vez que se lee otro; el resultado global debe conservar lo que sucedió antes e incorporar lo que corresponda en la nueva iteración.</div>
+
+<h2 id="c36-2">36.2. Contadores: registrar cuántas veces ocurre un acontecimiento</h2>
+<p>Un <strong>contador</strong> es una variable que mantiene el número de veces que se ha producido un acontecimiento. Habitualmente comienza en cero, porque antes de procesar un conjunto de datos todavía no ha ocurrido ninguno de los acontecimientos que deseamos contar.</p>
+<pre><code class="language-python">contador = 0
+
+contador = contador + 1
+contador = contador + 1
+contador = contador + 1
+
+print(contador)</code></pre>
+<div class="terminal-output">3</div>
+<p>La asignación <code>contador = contador + 1</code> no expresa una igualdad matemática. Python toma el valor que la variable tiene actualmente, le suma uno y asigna el resultado a la misma variable.</p>
+<div class="example"><h3>Interpretar la actualización</h3><div class="counter-update"><div><span>Valor anterior</span><strong>2</strong></div><div class="counter-update-symbol" aria-hidden="true">+</div><div><span>Incremento</span><strong>1</strong></div><div class="counter-update-symbol" aria-hidden="true">→</div><div class="counter-update-result"><span>Nuevo valor</span><strong>3</strong></div></div><p>El valor anterior es necesario para construir el nuevo. Si escribiéramos <code>contador = 1</code>, el resultado sería siempre uno, independientemente de cuántas veces se ejecute la asignación.</p></div>
+<h3>Contar todas las iteraciones o solo algunos acontecimientos</h3>
+<p>Un sistema comprueba cinco códigos enteros. Queremos saber cuántos son pares. El contador no debe aumentar simplemente porque se haya ingresado un nuevo código; debe aumentar cuando el código cumple la regla.</p>
+<pre><code class="language-python">pares = 0
+
+for numero in range(1, 6):
+    codigo = int(input("Ingrese un código: "))
+    if codigo % 2 == 0:
+        pares = pares + 1
+
+print("Códigos pares:", pares)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Iteración</th><th scope="col">Código</th><th scope="col">¿Es par?</th><th scope="col">pares antes</th><th scope="col">pares después</th></tr></thead><tbody><tr><td>1</td><td>11</td><td>False</td><td>0</td><td>0</td></tr><tr><td>2</td><td>6</td><td>True</td><td>0</td><td>1</td></tr><tr><td>3</td><td>2</td><td>True</td><td>1</td><td>2</td></tr><tr><td>4</td><td>9</td><td>False</td><td>2</td><td>2</td></tr><tr><td>5</td><td>8</td><td>True</td><td>2</td><td>3</td></tr></tbody></table></div>
+<p>El ciclo realiza cinco iteraciones, pero el contador aumenta tres veces. La variable <code>numero</code> del <code>for</code> es la variable de recorrido y recibe automáticamente el siguiente valor; <code>pares</code> se actualiza manualmente únicamente cuando corresponde. Son responsabilidades diferentes.</p>
+<p>Si cada iteración representa exactamente un acontecimiento que necesitamos contar, podemos poner la actualización al nivel del cuerpo del ciclo. Si solo cuentan algunos acontecimientos, la actualización pertenece a la condición que los identifica.</p>
+
+<h2 id="c36-3">36.3. Acumuladores: construir un resultado a partir de varios valores</h2>
+<p>Un <strong>acumulador</strong> conserva un resultado que se construye con los datos que se procesan sucesivamente. En un acumulador de suma, cada actualización agrega un valor que puede ser distinto en cada iteración.</p>
+<pre><code class="language-python">total = 0
+
+total = total + 5
+total = total + 2
+total = total + 8
+
+print(total)</code></pre>
+<div class="terminal-output">15</div>
+<div class="example"><h3>Conservar y sumar el valor nuevo</h3><div class="accumulation-steps"><div><span>Inicial</span><strong>0</strong></div><div><span>+ 5</span><strong>5</strong></div><div><span>+ 2</span><strong>7</strong></div><div><span>+ 8</span><strong>15</strong></div></div><p>El resultado intermedio de cada operación es el punto de partida de la siguiente. Al finalizar, el total representa los tres valores procesados.</p></div>
+<p>Volvamos al registro de lotes: queremos sumar la cantidad de unidades que contiene cada uno.</p>
+<pre><code class="language-python">total = 0
+
+for numero in range(1, 4):
+    cantidad = int(input("Unidades del lote: "))
+    total = total + cantidad
+
+print("Unidades totales:", total)</code></pre>
+<div class="terminal-output">Unidades del lote: 5
+Unidades del lote: 2
+Unidades del lote: 8
+Unidades totales: 15</div>
+<p>La suma se actualiza dentro del ciclo, inmediatamente después de leer el valor correspondiente. El mensaje final se encuentra fuera del ciclo y muestra el resultado construido después de procesar todos los lotes.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Iteración</th><th scope="col">Cantidad actual</th><th scope="col">Total anterior</th><th scope="col">Operación</th><th scope="col">Total nuevo</th></tr></thead><tbody><tr><td>1</td><td>5</td><td>0</td><td>0 + 5</td><td>5</td></tr><tr><td>2</td><td>2</td><td>5</td><td>5 + 2</td><td>7</td></tr><tr><td>3</td><td>8</td><td>7</td><td>7 + 8</td><td>15</td></tr></tbody></table></div>
+<h3>No todos los estados comienzan en cero</h3>
+<p>El valor inicial depende de lo que representa la variable. Un total que suma los datos de una sesión empieza habitualmente en cero, mientras que un inventario que ya contiene doce unidades comienza con 12. Un programa que incorpora una nueva cantidad al inventario no debe borrar las existencias iniciales.</p>
+<pre><code class="language-python">stock = 12
+
+for registro in range(1, 4):
+    ingreso = int(input("Unidades recibidas: "))
+    if ingreso &gt; 0:
+        stock = stock + ingreso
+
+print("Stock final:", stock)</code></pre>
+<p>Con entradas 3, 0 y 4, se aceptan los ingresos positivos y el stock final es 19. Si quisiéramos informar además cuántas unidades nuevas llegaron, necesitaríamos otro acumulador que comenzara en cero y sumara solamente los ingresos aceptados. Un estado inicial existente no equivale a lo acumulado durante la sesión.</p>
+<p>También podemos conservar otras magnitudes mediante actualizaciones diferentes. Por ejemplo, cuando un problema exige calcular un producto sucesivo, se parte de 1 (elemento neutro de la multiplicación) y se multiplica por el siguiente factor. En este capítulo nos centraremos en contadores y sumas, que permitirán construir muchos resultados de los ejercicios posteriores.</p>
+
+<h2 id="c36-4">36.4. Diferencia entre contar, acumular y controlar el ciclo</h2>
+<p>Un contador agrega generalmente una unidad por acontecimiento. Un acumulador de suma agrega la magnitud asociada a ese acontecimiento. Las dos variables pueden actualizarse juntas, pero representan cantidades distintas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Variable</th><th scope="col">Qué representa</th><th scope="col">Actualización</th></tr></thead><tbody><tr><td><code>registro</code></td><td>Número de la iteración del for; identifica el registro actual.</td><td>Asignación automática de range.</td></tr><tr><td><code>aceptados</code></td><td>Número de registros que cumplen una regla.</td><td><code>aceptados = aceptados + 1</code></td></tr><tr><td><code>total</code></td><td>Suma de cantidades aceptadas.</td><td><code>total = total + cantidad</code></td></tr><tr><td><code>cantidad</code></td><td>Dato individual recién leído.</td><td><code>cantidad = int(input(...))</code></td></tr></tbody></table></div>
+<p>En una jornada de despacho se registran cuatro órdenes. Cada orden válida contiene al menos una unidad. Queremos contar las órdenes aceptadas y sumar las unidades despachadas.</p>
+<pre><code class="language-python">aceptados = 0
+total = 0
+
+for registro in range(1, 5):
+    cantidad = int(input("Unidades de la orden: "))
+    if cantidad &gt; 0:
+        aceptados = aceptados + 1
+        total = total + cantidad
+
+print("Órdenes aceptadas:", aceptados)
+print("Unidades despachadas:", total)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Orden</th><th scope="col">Cantidad</th><th scope="col">¿Se acepta?</th><th scope="col">aceptados</th><th scope="col">total</th></tr></thead><tbody><tr><td>1</td><td>4</td><td>True</td><td>1</td><td>4</td></tr><tr><td>2</td><td>0</td><td>False</td><td>1</td><td>4</td></tr><tr><td>3</td><td>3</td><td>True</td><td>2</td><td>7</td></tr><tr><td>4</td><td>2</td><td>True</td><td>3</td><td>9</td></tr></tbody></table></div>
+<div class="terminal-output">Órdenes aceptadas: 3
+Unidades despachadas: 9</div>
+<p>Un error habitual es sumar 1 al acumulador o sumar la cantidad al contador. Si lo hiciéramos, los resultados podrían coincidir por casualidad cuando cada orden contiene una sola unidad, pero serían incorrectos en otros casos.</p>
+<div class="callout"><strong>Verifica las unidades y el significado.</strong> Un contador de órdenes debe responder cuántas órdenes hubo; un acumulador de unidades debe responder cuántas unidades se reunieron. Elegir nombres que representen esa diferencia ayuda a mantener correctamente las dos variables.</div>
+<h3>Asignaciones abreviadas</h3>
+<p>Python permite escribir actualizaciones numéricas mediante asignaciones aumentadas. Para estas variables numéricas, las siguientes formas tienen el mismo efecto:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Forma explícita</th><th scope="col">Forma abreviada</th><th scope="col">Uso</th></tr></thead><tbody><tr><td><code>contador = contador + 1</code></td><td><code>contador += 1</code></td><td>Contar un acontecimiento.</td></tr><tr><td><code>total = total + cantidad</code></td><td><code>total += cantidad</code></td><td>Sumar el dato actual al acumulador.</td></tr><tr><td><code>pendientes = pendientes - 1</code></td><td><code>pendientes -= 1</code></td><td>Disminuir una cantidad.</td></tr><tr><td><code>stock = stock - vendido</code></td><td><code>stock -= vendido</code></td><td>Descontar una magnitud variable.</td></tr></tbody></table></div>
+<p>No confundas <code>+=</code> con una comparación ni con una asignación directa. La variable debe tener un valor antes de actualizarse. Por ejemplo, <code>contador += 1</code> sin que exista previamente ese nombre produce un error en un programa ejecutado desde cero. Python no posee un operador de incremento <code>++</code> equivalente al de algunos otros lenguajes; para incrementar una variable numérica usa las formas de la tabla.</p>
+<p>Continuaremos utilizando principalmente la asignación explícita para observar claramente el valor anterior y el nuevo. Las formas abreviadas pueden mejorar la legibilidad cuando se comprende esa lógica.</p>
+
+<h2 id="c36-5">36.5. Inicializar, actualizar y mostrar en el lugar correcto</h2>
+<p>Para conservar un resultado de varias iteraciones, una variable debe inicializarse antes de comenzar el conjunto de datos, actualizarse durante las iteraciones pertinentes y consultarse después de procesarlas. La indentación indica a qué bloque pertenece cada una de estas acciones.</p>
+<div class="contrast"><div class="bad"><h4>Reinicializar dentro del ciclo</h4><pre><code class="language-python">for numero in range(1, 4):
+    total = 0
+    cantidad = int(input("Unidades: "))
+    total = total + cantidad
+
+print("Total:", total)</code></pre><p>Con 5, 2 y 8, el resultado final es 8. Cada iteración comienza borrando la suma anterior.</p></div><div class="good"><h4>Inicializar una vez antes del ciclo</h4><pre><code class="language-python">total = 0
+
+for numero in range(1, 4):
+    cantidad = int(input("Unidades: "))
+    total = total + cantidad
+
+print("Total:", total)</code></pre><p>Con los mismos datos, el resultado final es 15. Las iteraciones continúan a partir del resultado anterior.</p></div></div>
+<p>Si el programa necesitara un total diferente para otra jornada, podríamos inicializarlo nuevamente al comenzar esa jornada. El problema no consiste en que un acumulador no pueda reiniciarse nunca, sino en que el reinicio debe coincidir con el alcance temporal del resultado solicitado.</p>
+<p>El contador tiene una regla semejante. Si se ejecuta <code>contador = 0</code> en cada vuelta y después se incrementa, al finalizar las iteraciones queda en 1 sin importar cuántos datos se procesaron.</p>
+
+<section class="simulator" id="sim-python-accumulator-reset" aria-labelledby="python-accumulator-reset-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-accumulator-reset-title">Comparador de inicializaciones dentro y fuera del ciclo</h3>
+<p>Un sistema procesa cuatro lotes con cantidades enteras no negativas (un lote puede estar vacío). Necesita contar todos los lotes y sumar sus unidades. Configura las cantidades y elige qué variable se reinicia incorrectamente en la versión B. Predice qué resultados conservará cada versión; ejecuta una iteración a la vez o completa el recorrido para comparar.</p>
+<div class="acc-input-grid"><div class="test-select"><label for="par-q1">Lote 1</label><select id="par-q1"><option value="0">0</option><option value="1">1</option><option value="4" selected>4</option><option value="7">7</option></select></div><div class="test-select"><label for="par-q2">Lote 2</label><select id="par-q2"><option value="0" selected>0</option><option value="1">1</option><option value="4">4</option><option value="7">7</option></select></div><div class="test-select"><label for="par-q3">Lote 3</label><select id="par-q3"><option value="0">0</option><option value="1">1</option><option value="4">4</option><option value="7" selected>7</option></select></div><div class="test-select"><label for="par-q4">Lote 4</label><select id="par-q4"><option value="0">0</option><option value="1" selected>1</option><option value="4">4</option><option value="7">7</option></select></div></div>
+<div class="test-select"><label for="par-mode">Reinicio incorrecto en versión B</label><select id="par-mode"><option value="both">Contador y acumulador dentro del ciclo</option><option value="total">Solo total dentro del ciclo</option><option value="count">Solo contador dentro del ciclo</option></select></div>
+<div class="trace-controls"><button type="button" class="primary-button" id="par-next">Siguiente lote</button><button type="button" class="reset-button" id="par-complete">Completar recorrido</button><button type="button" class="reset-button" id="par-reset">Reiniciar recorrido</button></div>
+<div class="contrast acc-compare"><div><h4>Versión A · Inicialización exterior</h4><div class="for-code" id="par-code-a" aria-label="Código de la versión A"></div><div class="memory-grid acc-memory"><div class="memory-cell"><span class="memory-label">lotes</span><span class="memory-value" id="par-a-count">—</span></div><div class="memory-cell"><span class="memory-label">total</span><span class="memory-value" id="par-a-total">—</span></div></div><div class="terminal-output trace-output" id="par-a-output" aria-live="polite">Todavía no hay salida.</div></div><div><h4>Versión B · Reinicialización interior</h4><div class="for-code" id="par-code-b" aria-label="Código de la versión B"></div><div class="memory-grid acc-memory"><div class="memory-cell"><span class="memory-label">lotes</span><span class="memory-value" id="par-b-count">—</span></div><div class="memory-cell"><span class="memory-label">total</span><span class="memory-value" id="par-b-total">—</span></div></div><div class="terminal-output trace-output" id="par-b-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Lote</th><th scope="col">Unidades</th><th scope="col">Contador A</th><th scope="col">Total A</th><th scope="col">Contador B</th><th scope="col">Total B</th></tr></thead><tbody id="par-table"></tbody></table></div>
+<div class="status" id="par-status" role="status"><strong id="par-title">Antes de procesar los lotes</strong><br><span id="par-detail">Las variables inicializadas fuera del ciclo ya tienen valor; las interiores todavía no.</span></div>
+<p class="hint">Esta simulación en JavaScript utiliza las cuatro entradas seleccionadas para reproducir cada versión del programa, no ejecuta Python. Cada avance procesa un lote completo. La salida final aparece después de completar el cuarto lote, como ocurre en el código. Cambiar los datos o la variante reinicia el seguimiento.</p></section>
+<h3>Mostrar un resultado parcial o global</h3>
+<p>Un mensaje en el cuerpo muestra el valor después de cada actualización; un mensaje posterior al ciclo presenta el resultado final. Conocer esta diferencia permite utilizar una estrategia de revisión durante el desarrollo.</p>
+<pre><code class="language-python">total = 0
+
+for numero in range(1, 4):
+    cantidad = int(input("Unidades: "))
+    total = total + cantidad
+    print("Subtotal:", total)
+
+print("Total final:", total)</code></pre>
+<p>Con 5, 2 y 8, se muestran subtotales 5, 7 y 15 y luego el total final 15. Puede ser útil observar temporalmente los subtotales para comprobar la evolución del estado; cuando el problema solo solicita el total, el mensaje común debe quedar fuera del cuerpo.</p>
+
+<h2 id="c36-6">36.6. Acumular y contar solo los datos que cumplen una regla</h2>
+<p>Una aplicación registra cuatro duraciones de una actividad, en minutos enteros. Se consideran válidas solo las duraciones entre 1 y 60, incluidos ambos extremos. Se desea conocer:</p>
+<ul><li>El número de registros válidos y rechazados.</li><li>La suma de minutos de los registros válidos.</li><li>El promedio de minutos de los registros válidos, si existe al menos uno.</li></ul>
+<p>La aplicación debe registrar exactamente cuatro intentos. Un valor inválido cuenta como intento rechazado, no se vuelve a solicitar hasta corregirlo. Esta decisión forma parte del enunciado: si la exigencia fuera registrar cuatro datos <em>válidos</em>, necesitaríamos una lógica diferente que repita la solicitud hasta que se complete esa cantidad.</p>
+<h3>Identificar las variables y las unidades</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Variable</th><th scope="col">Valor inicial</th><th scope="col">Cuándo se actualiza</th><th scope="col">Unidad o significado</th></tr></thead><tbody><tr><td><code>validos</code></td><td>0</td><td>Sumar 1 si la duración está dentro del rango.</td><td>Registros válidos.</td></tr><tr><td><code>rechazados</code></td><td>0</td><td>Sumar 1 si la duración queda fuera del rango.</td><td>Registros rechazados.</td></tr><tr><td><code>total</code></td><td>0</td><td>Sumar minutos solo de los datos válidos.</td><td>Minutos acumulados.</td></tr><tr><td><code>registro</code></td><td>Proviene de range.</td><td>Se asigna automáticamente en cada iteración.</td><td>Número de intento.</td></tr><tr><td><code>minutos</code></td><td>Se asigna mediante input.</td><td>En cada iteración.</td><td>Dato individual (minutos).</td></tr><tr><td><code>promedio</code></td><td>Sin asignar.</td><td>Al finalizar, si validos es mayor que cero.</td><td>Minutos por registro válido.</td></tr></tbody></table></div>
+<p>Para cada intento se selecciona una de las dos alternativas. Si los minutos son válidos, incrementamos el contador de válidos y los sumamos al total. De lo contrario, incrementamos el contador de rechazados. El promedio debe calcularse después de conservar todos los datos pertinentes y no debe dividirse por cuatro si algunos registros fueron rechazados.</p>
+<pre><code class="language-python" id="c36-duration-code">validos = 0
+rechazados = 0
+total = 0
+
+for registro in range(1, 5):
+    minutos = int(input("Minutos registrados: "))
+    if minutos &gt;= 1 and minutos &lt;= 60:
+        validos = validos + 1
+        total = total + minutos
+    else:
+        rechazados = rechazados + 1
+
+print("Válidos:", validos)
+print("Rechazados:", rechazados)
+print("Minutos totales:", total)
+
+if validos &gt; 0:
+    promedio = total / validos
+    print("Promedio:", promedio)
+else:
+    print("Sin registros válidos")</code></pre>
+<p>Como en los capítulos anteriores, se supone que el texto ingresado puede convertirse a entero. Esta validación comprueba el dominio numérico, no todas las entradas posibles. A partir de los datos 12, −1, 0 y 8, el estado evoluciona de la siguiente forma:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Registro</th><th scope="col">Minutos</th><th scope="col">Condición</th><th scope="col">Válidos</th><th scope="col">Rechazados</th><th scope="col">Total</th></tr></thead><tbody><tr><td>Antes del ciclo</td><td>—</td><td>—</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>12</td><td>True</td><td>1</td><td>0</td><td>12</td></tr><tr><td>2</td><td>-1</td><td>False</td><td>1</td><td>1</td><td>12</td></tr><tr><td>3</td><td>0</td><td>False</td><td>1</td><td>2</td><td>12</td></tr><tr><td>4</td><td>8</td><td>True</td><td>2</td><td>2</td><td>20</td></tr></tbody></table></div>
+<div class="terminal-output">Válidos: 2
+Rechazados: 2
+Minutos totales: 20
+Promedio: 10.0</div>
+<p>Al final nos interesa el promedio de los registros aceptados: 20 / 2 = 10. El resultado 20 / 4 = 5 sería incorrecto para este enunciado: incluiría los intentos rechazados en el denominador aunque no se incluyeron en el total.</p>
+
+<section class="simulator" id="sim-python-counter-trace" aria-labelledby="python-counter-trace-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-counter-trace-title">Seguimiento de contadores y acumulador, instrucción por instrucción</h3>
+<p>Elige cuatro duraciones y anticipa los resultados. Avanza una instrucción a la vez para distinguir cuándo se asigna el dato, cuándo se evalúa la condición y qué variables cambian. Observa que las asignaciones de contador y total ocurren en pasos separados; ambos conservan su valor cuando se rechaza un registro. La tabla reúne los estados al finalizar cada intento. Las marcas del código muestran el recorrido actual y se renuevan al comenzar otro registro.</p>
+<div class="acc-input-grid"><div class="test-select"><label for="pct-m1">Registro 1</label><select id="pct-m1"><option value="-1">-1</option><option value="0">0</option><option value="1">1</option><option value="8">8</option><option value="12" selected>12</option><option value="30">30</option><option value="60">60</option><option value="61">61</option></select></div><div class="test-select"><label for="pct-m2">Registro 2</label><select id="pct-m2"><option value="-1" selected>-1</option><option value="0">0</option><option value="1">1</option><option value="8">8</option><option value="12">12</option><option value="30">30</option><option value="60">60</option><option value="61">61</option></select></div><div class="test-select"><label for="pct-m3">Registro 3</label><select id="pct-m3"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">1</option><option value="8">8</option><option value="12">12</option><option value="30">30</option><option value="60">60</option><option value="61">61</option></select></div><div class="test-select"><label for="pct-m4">Registro 4</label><select id="pct-m4"><option value="-1">-1</option><option value="0">0</option><option value="1">1</option><option value="8" selected>8</option><option value="12">12</option><option value="30">30</option><option value="60">60</option><option value="61">61</option></select></div></div>
+<div class="trace-controls"><button type="button" class="primary-button" id="pct-next">Siguiente instrucción</button><button type="button" class="reset-button" id="pct-complete">Completar recorrido</button><button type="button" class="reset-button" id="pct-reset">Reiniciar recorrido</button></div>
+<div class="trace-grid counter-python-trace"><div><p class="label">Código y recorrido</p><div class="for-code" id="pct-code" aria-label="Código y línea activa"></div><div class="status" id="pct-status" role="status"><strong id="pct-title">Antes de inicializar</strong><br><span id="pct-detail">Todavía no se ha ejecutado ninguna asignación.</span></div></div><div><p class="label">Memoria</p><div class="memory-grid counter-python-memory"><div class="memory-cell"><span class="memory-label">registro</span><span class="memory-value" id="pct-record">—</span></div><div class="memory-cell"><span class="memory-label">minutos</span><span class="memory-value" id="pct-minutes">—</span></div><div class="memory-cell"><span class="memory-label">validos</span><span class="memory-value" id="pct-valid">—</span></div><div class="memory-cell"><span class="memory-label">rechazados</span><span class="memory-value" id="pct-rejected">—</span></div><div class="memory-cell"><span class="memory-label">total</span><span class="memory-value" id="pct-total">—</span></div><div class="memory-cell"><span class="memory-label">promedio</span><span class="memory-value" id="pct-average">—</span></div></div><p class="label">Resultado de la condición de validez</p><div class="test-result" id="pct-condition">Pendiente</div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pct-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Registro</th><th scope="col">Minutos</th><th scope="col">Válido</th><th scope="col">válidos</th><th scope="col">rechazados</th><th scope="col">total</th></tr></thead><tbody id="pct-table"></tbody></table></div>
+<div class="status" id="pct-verdict" role="status"><strong id="pct-verdict-title">Recorrido pendiente</strong><br><span id="pct-verdict-detail">Al finalizar, válidos más rechazados debe ser igual a cuatro. Solo los minutos válidos deben contribuir al total.</span></div>
+<p class="hint">El recurso simula este programa en JavaScript; no ejecuta Python. Para concentrarnos en el estado, las entradas están preseleccionadas y se asignan al alcanzar la lectura. El guion — indica una variable todavía sin asignar. La consola presenta los mensajes de salida del programa tras las lecturas simuladas. El promedio solo se calcula si existe al menos un registro válido; los cambios de los datos reinician el seguimiento.</p></section>
+
+<h2 id="c36-7">36.7. Contar y acumular con while y un valor centinela</h2>
+<p>Los patrones anteriores pueden aplicarse a otras estructuras repetitivas. Con <code>while</code>, es especialmente frecuente acumular datos hasta que el usuario ingresa un valor de término. Debemos distinguir el centinela de los datos normales, de manera que no se cuente ni se acumule como si fuera un acontecimiento.</p>
+<p>Un dispositivo registra distancias enteras no negativas de recorridos (en metros). El valor −1 permite finalizar; otros números negativos se rechazan. Se quiere informar la cantidad de recorridos válidos y la distancia total. El cero es un dato válido: representa un recorrido sin desplazamiento y debe contarse.</p>
+<pre><code class="language-python">recorridos = 0
+distancia_total = 0
+
+distancia = int(input("Metros (-1 para finalizar): "))
+
+while distancia != -1:
+    if distancia &gt;= 0:
+        recorridos = recorridos + 1
+        distancia_total = distancia_total + distancia
+    else:
+        print("Distancia no válida")
+
+    distancia = int(input("Metros (-1 para finalizar): "))
+
+print("Recorridos válidos:", recorridos)
+print("Distancia total:", distancia_total)</code></pre>
+<div class="terminal-output">Metros (-1 para finalizar): 25
+Metros (-1 para finalizar): 0
+Metros (-1 para finalizar): -3
+Distancia no válida
+Metros (-1 para finalizar): 15
+Metros (-1 para finalizar): -1
+Recorridos válidos: 3
+Distancia total: 40</div>
+<p>Se realizaron cinco lecturas, pero únicamente tres fueron recorridos válidos; el valor −3 se rechazó y −1 produjo el fin de la sesión. El cero sí incrementó el contador de recorridos, aunque no modificó el total. Esta diferencia permite entender por qué no debemos inferir la cantidad de registros a partir del cambio del acumulador.</p>
+<h3>Contar hasta alcanzar una meta</h3>
+<p>También podemos utilizar el contador o acumulador en la condición de continuación. Por ejemplo, un sistema quiere reunir tres muestras válidas de temperatura simulada entre 0 y 100. Solicita datos hasta que el contador de válidas alcance tres. En esta ocasión los datos inválidos no consumen una posición de la meta; los intentos reales pueden ser más de tres.</p>
+<pre><code class="language-python">validas = 0
+intentos = 0
+total = 0
+
+while validas &lt; 3:
+    valor = int(input("Valor de muestra: "))
+    intentos = intentos + 1
+    if valor &gt;= 0 and valor &lt;= 100:
+        validas = validas + 1
+        total = total + valor
+    else:
+        print("Muestra no válida")
+
+print("Intentos:", intentos)
+print("Muestras válidas:", validas)
+print("Suma de muestras:", total)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Dato ingresado</th><th scope="col">Intentos</th><th scope="col">Válidas</th><th scope="col">Total</th><th scope="col">¿Volver a solicitar?</th></tr></thead><tbody><tr><td>-1</td><td>1</td><td>0</td><td>0</td><td>Sí</td></tr><tr><td>10</td><td>2</td><td>1</td><td>10</td><td>Sí</td></tr><tr><td>0</td><td>3</td><td>2</td><td>10</td><td>Sí</td></tr><tr><td>101</td><td>4</td><td>2</td><td>10</td><td>Sí</td></tr><tr><td>20</td><td>5</td><td>3</td><td>30</td><td>No</td></tr></tbody></table></div>
+<p>El contador <code>validas</code> tiene dos funciones: conserva el número de muestras válidas y controla la continuación del <code>while</code>. La variable <code>intentos</code> aumenta con todas las entradas. El acumulador <code>total</code> cambia únicamente con datos aceptados. Ninguna de las tres variables es intercambiable.</p>
+<p>El ciclo terminará si se obtienen tres entradas válidas. Si el usuario sigue ingresando muestras inválidas, continúa solicitando datos según la regla establecida. Para un límite máximo de intentos, habría que agregar ese nuevo requisito al enunciado y a la condición de continuación.</p>
+
+<h2 id="c36-8">36.8. Promedios, porcentajes y comprobación del denominador</h2>
+<p>Los contadores y acumuladores suelen ser datos intermedios necesarios para calcular indicadores al finalizar un proceso. Para un promedio necesitamos una suma y la cantidad de elementos que contribuyeron a ella. Para un porcentaje de aceptación necesitamos relacionar el número de elementos aceptados con el número total de elementos considerados.</p>
+<div class="example"><h3>Construir un promedio con datos del mismo conjunto</h3><div class="indicator-relation"><div><span>Total de minutos válidos</span><strong>20</strong></div><div class="counter-update-symbol" aria-hidden="true">÷</div><div><span>Cantidad de registros válidos</span><strong>2</strong></div><div class="counter-update-symbol" aria-hidden="true">=</div><div class="counter-update-result"><span>Minutos por registro válido</span><strong>10</strong></div></div><p>El numerador y el denominador describen el mismo conjunto de datos. Dividir por la cantidad total de intentos cambiaría el significado del indicador.</p></div>
+<pre><code class="language-python">validos = 2
+rechazados = 2
+total = 20
+intentos = validos + rechazados
+
+if validos &gt; 0:
+    promedio = total / validos
+    print("Promedio de válidos:", promedio)
+else:
+    print("Sin promedio de válidos")
+
+if intentos &gt; 0:
+    porcentaje = validos * 100 / intentos
+    print("Porcentaje de aceptación:", porcentaje)
+else:
+    print("Sin registros")
+</code></pre>
+<div class="terminal-output">Promedio de válidos: 10.0
+Porcentaje de aceptación: 50.0</div>
+<p>En el programa de cuatro intentos siempre existirán cuatro registros si termina normalmente, pero no necesariamente habrá registros válidos. Por ello el promedio puede no estar definido. En otros programas que terminan inmediatamente mediante centinela podrían no existir registros de ningún tipo; también deberíamos proteger la división del porcentaje.</p>
+<p>Mostrar cero de forma automática como promedio cuando no existen datos puede ser engañoso. Cero es un valor numérico que podría ser un promedio correcto de registros admisibles, mientras que «Sin registros válidos» informa que no se pudo calcular el indicador. La regla del problema debe determinar cómo representar esa situación.</p>
+<p>Calculamos el promedio final después del ciclo. Si el enunciado solicitara un promedio parcial tras cada dato válido, podríamos calcularlo en el punto correspondiente y evitar divisiones por cero. No acumules los promedios parciales para obtener el promedio global: conserva la suma y la cantidad de observaciones que lo componen.</p>
+
+<h2 id="c36-9">36.9. Probar que los resultados conservan su significado</h2>
+<p>Retomemos el programa de cuatro duraciones. Además de comprobar ejemplos particulares, podemos formular propiedades que deben cumplirse después de cada registro completo:</p>
+<ul><li><code>validos + rechazados</code> es igual a la cantidad de intentos ya procesados.</li><li><code>validos</code> y <code>rechazados</code> son enteros no negativos y nunca disminuyen durante una única sesión.</li><li><code>total</code> es la suma de los minutos válidos procesados hasta ese momento; un rechazo no modifica ese total.</li><li>Si hay válidos, el promedio final está entre 1 y 60 porque cada dato válido pertenece a ese intervalo. Si no hay válidos, el total es cero y el promedio no se calcula.</li></ul>
+<p>Estas propiedades se comprueban después de que se hayan realizado las actualizaciones correspondientes al dato. Durante una iteración puede haber un estado intermedio (por ejemplo, el contador ya aumentó, pero todavía falta sumar los minutos). El seguimiento instrucción por instrucción permite distinguir esos momentos.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entradas (en orden)</th><th scope="col">Válidos</th><th scope="col">Rechazados</th><th scope="col">Total</th><th scope="col">Promedio de válidos</th></tr></thead><tbody><tr><td>12, -1, 0, 8</td><td>2</td><td>2</td><td>20</td><td>10.0</td></tr><tr><td>-1, 0, 61, 0</td><td>0</td><td>4</td><td>0</td><td>Sin registros válidos</td></tr><tr><td>1, 60, 30, 8</td><td>4</td><td>0</td><td>99</td><td>24.75</td></tr><tr><td>0, 61, 1, 0</td><td>1</td><td>3</td><td>1</td><td>1.0</td></tr><tr><td>60, 0, -1, 61</td><td>1</td><td>3</td><td>60</td><td>60.0</td></tr><tr><td>12, 12, 12, 12</td><td>4</td><td>0</td><td>48</td><td>12.0</td></tr></tbody></table></div>
+<p>Los casos de prueba contemplan todos los registros válidos, todos rechazados, combinaciones, valores límite y una sola observación válida. El caso en que todos tienen el mismo valor no es suficiente para detectar errores de acumulación o denominadores; necesitamos variar magnitudes y probar rechazos.</p>
+
+<h2 id="c36-10">36.10. Errores frecuentes y metodología para diseñar estas variables</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Efecto</th><th scope="col">Estrategia de revisión</th></tr></thead><tbody><tr><td>Inicializar contador o total en cada iteración.</td><td>Se pierde el resultado anterior.</td><td>Inicializar una vez antes del conjunto que se desea procesar.</td></tr><tr><td>Utilizar <code>total = cantidad</code> en vez de <code>total = total + cantidad</code>.</td><td>Solo se conserva el último dato.</td><td>Incorporar el dato actual al estado anterior.</td></tr><tr><td>Sumar cantidad al contador.</td><td>El contador mide una magnitud, no el número de acontecimientos.</td><td>Incrementar en una unidad cuando ocurra el acontecimiento.</td></tr><tr><td>Sumar 1 al acumulador de unidades o minutos.</td><td>El resultado representa cuántas veces se actualizó, no la suma de valores.</td><td>Agregar el valor individual correspondiente.</td></tr><tr><td>Contar rechazados como válidos o acumular datos inválidos.</td><td>Los resultados no respetan las restricciones.</td><td>Ubicar las actualizaciones dentro de la alternativa que corresponda.</td></tr><tr><td>Dividir por todos los intentos cuando el total solo suma datos válidos.</td><td>Promedio de otro conjunto de datos.</td><td>Usar el contador que corresponde a lo acumulado.</td></tr><tr><td>Dividir cuando el contador es cero.</td><td>ZeroDivisionError.</td><td>Comprobar el denominador antes de calcular.</td></tr><tr><td>Procesar el centinela como dato.</td><td>Se contamina el resultado de la sesión.</td><td>Comprobar el centinela en la condición antes de contar o acumular.</td></tr></tbody></table></div>
+<p>Una estrategia para analizar cualquier problema con repetición consiste en escribir primero los resultados solicitados, luego identificar qué información debemos conservar para construirlos, establecer sus valores iniciales y decidir en qué recorridos debe actualizarse cada variable. Después de implementar, construimos una tabla de seguimiento con unos pocos datos variados y comparamos los estados intermedios con los esperados.</p>
+<section class="summary" aria-labelledby="c36-resumen"><h2 id="c36-resumen">Síntesis del capítulo</h2><ul><li>Un contador conserva el número de veces que ocurre un acontecimiento; un acumulador de suma incorpora magnitudes variables.</li><li>La inicialización debe corresponder al estado inicial y al conjunto de datos que se procesará. Reiniciar en cada iteración destruye la información acumulada.</li><li>Las asignaciones utilizan el valor anterior para construir uno nuevo. <code>+=</code> y <code>-=</code> permiten abreviar actualizaciones numéricas.</li><li>La ubicación de las actualizaciones determina qué datos contribuyen a cada variable. No todas las iteraciones necesariamente cuentan ni acumulan.</li><li>Los dos patrones se utilizan tanto en <code>for</code> como en <code>while</code>; pueden participar en la condición cuando la meta depende del estado construido.</li><li>Un promedio necesita una suma y un contador del mismo conjunto, con un denominador distinto de cero.</li><li>Comprueba propiedades del resultado, cambios de estado y casos válidos, rechazados y límite; no basta con que el código se ejecute.</li></ul></section>
+<p>En el próximo capítulo estudiaremos los <strong>ciclos anidados</strong>, utilizando los contadores y acumuladores para distinguir resultados por grupo y resultados generales.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-35">← Capítulo 35 · Estructura repetitiva while</a><a href="#inicio">Volver al índice →</a></nav>
+</article>
