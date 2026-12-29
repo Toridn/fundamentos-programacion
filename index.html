@@ -5,8 +5,8 @@
 <meta name="description" content="Manual abierto de fundamentos de programación: pensamiento lógico, PSeInt y Python.">
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
-<link rel="stylesheet" href="assets/styles.css?v=d76bb8747a08">
-<script src="assets/app.js?v=6bdfe3793db9" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=5c0676c9e60a">
+<script src="assets/app.js?v=11a9f66b5c18" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -69,6 +69,8 @@
       <a href="#capitulo-38" class="nav-chapter"><span>38</span> Control del flujo de los ciclos (break y continue)</a>
       <a href="#capitulo-39" class="nav-chapter"><span>39</span> Manejo de errores y excepciones (try, except, else y finally)</a>
       <a href="#capitulo-40" class="nav-chapter"><span>40</span> Validación de datos</a>
+      <a href="#capitulo-41" class="nav-chapter"><span>41</span> Menús repetitivos e integración de estructuras de control</a>
+      <a href="#capitulo-42" class="nav-chapter"><span>42</span> Cadenas de texto: índices, recorridos, métodos y manipulación</a>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
   </aside>
@@ -126,6 +128,8 @@
       <a class="chapter-card" href="#capitulo-38"><div class="chapter-number">38</div><div><h3>Control del flujo de los ciclos (break y continue)</h3><p>Salidas anticipadas, omisión de iteraciones, alcance y progreso de la condición.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-39"><div class="chapter-number">39</div><div><h3>Manejo de errores y excepciones (try, except, else y finally)</h3><p>Diagnósticos, manejo específico, conservación del estado, recorridos de excepción y cierre de intentos.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-40"><div class="chapter-number">40</div><div><h3>Validación de datos</h3><p>Representación, restricciones, normalización, reintentos, relaciones y cambios de estado seguros.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-41"><div class="chapter-number">41</div><div><h3>Menús repetitivos e integración de estructuras de control</h3><p>Sesiones, selección de operaciones, validación, estado compartido e integración de ciclos.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-42"><div class="chapter-number">42</div><div><h3>Cadenas de texto: índices, recorridos, métodos y manipulación</h3><p>Representación, longitud, índices, cortes, recorridos, búsqueda, transformación y formatos.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -7836,7 +7840,7 @@ if opcion == "A" or opcion == "B":
     print("Opción válida:", opcion)
 else:
     print("Opción no válida")</code></pre>
-<p>El método <code>strip()</code> devuelve el texto sin espacios en blanco de sus extremos; no elimina los espacios intermedios. <code>upper()</code> devuelve su versión en mayúsculas. Los utilizamos aquí para expresar una regla de normalización sin profundizar todavía en sus métodos, que estudiaremos en el bloque de cadenas de texto a partir del capítulo 42. No debemos normalizar por costumbre: si el enunciado exige una coincidencia exacta o distingue mayúsculas, modificar la entrada puede destruir información.</p>
+<p>El método <code>strip()</code> devuelve el texto sin espacios en blanco de sus extremos; no elimina los espacios intermedios. <code>upper()</code> devuelve su versión en mayúsculas. Los utilizamos aquí para expresar una regla de normalización sin profundizar todavía en sus métodos, que estudiaremos en el <a href="#capitulo-42">capítulo 42, dedicado a cadenas de texto</a>. No debemos normalizar por costumbre: si el enunciado exige una coincidencia exacta o distingue mayúsculas, modificar la entrada puede destruir información.</p>
 <p>También podemos comprobar la longitud con <code>len()</code>, que devuelve la cantidad de elementos de una cadena. Por ejemplo, un sistema recibe un identificador que debe contener exactamente cinco caracteres y no puede contener espacios en blanco. Supongamos que la regla incluye espacios, tabulaciones y otros caracteres de espacio en blanco. El siguiente programa utiliza <code>isspace()</code> sobre cada carácter para reconocer esa categoría: devuelve True cuando el carácter es de espacio en blanco.</p>
 <pre><code class="language-python">codigo = input("Código de cinco caracteres: ")
 hay_espacios = False
@@ -7982,7 +7986,480 @@ print("Cupos disponibles:", disponibles)</code></pre>
 <p>Esta metodología no depende de un lenguaje particular. Python nos proporciona input, conversión, condiciones, ciclos y manejo de excepciones para expresarla. En otro lenguaje cambiarán las instrucciones, pero las preguntas sobre validez, coherencia y estado seguirán siendo las mismas.</p>
 <section class="summary" aria-labelledby="c40-resumen"><h2 id="c40-resumen">Síntesis del capítulo</h2><ul><li>Validar significa comprobar un dato contra las reglas de un problema, no simplemente convertirlo.</li><li>Las restricciones pueden referirse a representación, dominio y relación con otras entradas o con el estado.</li><li>try y except permiten responder a conversiones fallidas; las condiciones determinan la admisibilidad del valor convertido.</li><li>Normalizar texto solo cuando el problema lo permita; una representación exacta también puede ser una restricción.</li><li>La regla de repetición determina si se reingresa el mismo campo, se rechaza una solicitud o se termina la sesión.</li><li>Los cambios de estado se realizan después de comprobar las reglas que permiten la operación.</li><li>Los mensajes deben identificar la causa de rechazo; las pruebas deben verificar valores límite, recorridos variados y el estado posterior.</li></ul></section>
 <p>En el próximo capítulo construiremos menús repetitivos que integran entradas, decisiones, ciclos, manejo de excepciones, validaciones y conservación del estado.</p>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-39">← Capítulo 39 · Manejo de errores y excepciones</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-39">← Capítulo 39 · Manejo de errores y excepciones</a><a href="#capitulo-41">Capítulo 41 · Menús repetitivos →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-41" data-view="capitulo-41" aria-labelledby="titulo-41">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 41</p><h1 id="titulo-41">Menús repetitivos e integración de estructuras de control</h1><p class="intro">Diseñar programas que ofrecen varias operaciones dentro de una misma sesión, conservan sus resultados entre opciones y responden a entradas incorrectas sin perder el control del flujo.</p></header>
+
+<h2 id="c41-1">41.1. De una solución aislada a una sesión de trabajo</h2>
+<p>Hasta ahora hemos resuelto problemas mediante programas que reciben datos, los procesan y muestran un resultado. Un programa de uso continuo necesita permitir que el usuario decida qué acción realizar, vuelva a elegir otra operación y termine cuando lo solicite. Una forma habitual de organizar ese comportamiento es un menú repetitivo.</p>
+<p>Un menú no es una instrucción especial de Python. Es una organización de las estructuras que ya conocemos: mensajes para presentar las opciones, lectura de la elección, decisiones para seleccionar una operación y un ciclo para volver a presentar las opciones. En PSeInt estudiamos esta forma de integración en el <a href="#capitulo-21">capítulo 21</a>.</p>
+<div class="example"><h3>Ejemplo de sesión de un punto de préstamo</h3><div class="terminal-output">1. Retirar equipos
+2. Devolver equipos
+3. Consultar disponibilidad
+4. Salir
+Seleccione una opción:</div><p>El usuario puede consultar varias veces, retirar equipos, devolverlos y volver a consultar. Todas esas operaciones deben compartir la disponibilidad de la sesión. Elegir una opción distinta no debe crear un inventario nuevo.</p></div>
+<p>Distinguimos dos niveles de responsabilidad: el ciclo del menú controla la duración de la sesión, mientras que cada opción resuelve su propio problema. Una opción puede contener cálculos simples, condicionales, un ciclo de validación o una operación repetitiva. Resolver el menú no consiste en escribir primero todas las líneas de código; consiste en identificar qué operaciones ofrece el sistema, qué información comparten y qué reglas mantiene cada una.</p>
+
+<h2 id="c41-2">41.2. Estructura básica de un menú repetitivo</h2>
+<p>Supongamos que queremos mostrar dos mensajes distintos y ofrecer una opción para salir. Las elecciones se reciben como texto, por lo que no necesitamos convertirlas a entero. Podemos mantener la estructura activa mediante una condición explícita.</p>
+<pre><code class="language-python">opcion = ""
+
+while opcion != "3":
+    print("1. Mostrar saludo")
+    print("2. Mostrar aviso")
+    print("3. Salir")
+    opcion = input("Seleccione una opción: ")
+
+    if opcion == "1":
+        print("Bienvenido")
+    elif opcion == "2":
+        print("Sistema disponible")
+    elif opcion == "3":
+        print("Hasta pronto")
+    else:
+        print("Opción no válida")
+
+print("Sesión terminada")</code></pre>
+<div class="nested-indent-guide"><div class="nested-indent-line"><span>Antes del ciclo</span><code>opcion = ""</code><b>Estado inicial</b></div><div class="nested-indent-line depth-one"><span>Mientras</span><code>while opcion != "3":</code><b>Control previo</b></div><div class="nested-indent-line depth-one"><span>Dentro del ciclo</span><code>    opcion = input(...)</code><b>Elegir otra vez</b></div><div class="nested-indent-line depth-two"><span>Alternativas</span><code>    if / elif / else</code><b>Ejecutar opción</b></div><div class="nested-indent-line"><span>Después del ciclo</span><code>print("Sesión terminada")</code><b>Cerrar sesión</b></div></div>
+<p>Al inicio, opcion contiene una cadena vacía, diferente de "3". Por ello se entra al while. Después de ejecutar una alternativa, el control vuelve a evaluar la condición. La última elección queda en la variable y determina si se presenta otra vez el menú.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elección</th><th scope="col">Mensaje de la alternativa</th><th scope="col">¿Vuelve al menú?</th></tr></thead><tbody><tr><td>"1"</td><td>Bienvenido</td><td>Sí</td></tr><tr><td>"x"</td><td>Opción no válida</td><td>Sí</td></tr><tr><td>"2"</td><td>Sistema disponible</td><td>Sí</td></tr><tr><td>"3"</td><td>Hasta pronto</td><td>No, se muestra el cierre exterior</td></tr></tbody></table></div>
+<p>El menú se muestra nuevamente porque todas las instrucciones de presentación y lectura pertenecen al ciclo exterior. Si colocásemos la lectura antes del while y no la renováramos dentro de él, el valor de opcion podría no cambiar y la misma alternativa se repetiría indefinidamente.</p>
+
+<h2 id="c41-3">41.3. Controlar la salida con while True y break</h2>
+<p>También podemos organizar la misma sesión mediante un ciclo cuya condición inicial siempre sea verdadera y una instrucción de salida en la opción correspondiente.</p>
+<pre><code class="language-python">while True:
+    print("1. Mostrar saludo")
+    print("2. Mostrar aviso")
+    print("3. Salir")
+    opcion = input("Seleccione una opción: ")
+
+    if opcion == "1":
+        print("Bienvenido")
+    elif opcion == "2":
+        print("Sistema disponible")
+    elif opcion == "3":
+        print("Hasta pronto")
+        break
+    else:
+        print("Opción no válida")
+
+print("Sesión terminada")</code></pre>
+<p>La diferencia principal está en cómo se expresa el término. En el primer programa la condición del while depende de la última elección; en el segundo se abandona el menú al ejecutar break. Ambos recorridos son equivalentes para estas cuatro alternativas y producen las mismas salidas ante las mismas entradas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Estrategia de control</th><th scope="col">Ventaja</th><th scope="col">Precaución</th></tr></thead><tbody><tr><td><code>while opcion != "3"</code></td><td>La condición expresa directamente el valor de salida.</td><td>La opción debe inicializarse y actualizarse correctamente. No modificarla con el dato de otra operación.</td></tr><tr><td><code>while True</code> con break</td><td>No necesita una elección artificial inicial y la salida se expresa donde se decide.</td><td>Debe haber un recorrido alcanzable que ejecute break en el ciclo del menú.</td></tr></tbody></table></div>
+<p>Si hay un ciclo de validación dentro de una opción, un break que se encuentre dentro de ese ciclo termina la validación, no necesariamente el menú exterior. Recordemos el alcance de break y continue del <a href="#capitulo-38">capítulo 38</a>. Elegir una implementación no cambia el requerimiento: el usuario debe poder realizar varias operaciones y finalizar únicamente cuando corresponda según las reglas.</p>
+
+<h2 id="c41-4">41.4. Elegir una opción y validar una operación son procesos distintos</h2>
+<p>Una elección como "1" únicamente indica qué acción desea realizar el usuario. Todavía no sabemos si podrá realizarla. Una solicitud de retiro de equipos requiere además una cantidad numérica positiva que no supere los equipos disponibles. Conocer la opción no valida los datos de esa opción.</p>
+<p>Cuando recibimos la elección como texto podemos comparar directamente con las opciones válidas. En este ejemplo solo se aceptan los textos exactos "1", "2", "3" y "4". Si quisiéramos aceptar espacios exteriores, podríamos aplicar strip; si quisiéramos una numeración entera en vez de textos, deberíamos manejar la conversión y su posible ValueError.</p>
+<p>La cantidad utilizada para un cálculo sí se convierte a entero. El programa debe responder ante una entrada vacía o no convertible, ante una cantidad igual o inferior a cero, o ante una cantidad superior a la disponibilidad. La política de reintento es parte del enunciado: puede regresar al menú con un rechazo o insistir dentro de la opción hasta conseguir un dato aceptable.</p>
+<div class="example"><h3>Dos niveles de validación</h3><div class="validation-stage-list"><div><strong>Menú exterior</strong><p>¿La elección corresponde a una opción existente? Si no, informar el rechazo y volver a presentar el menú.</p></div><div><strong>Operación seleccionada</strong><p>¿Sus entradas tienen los tipos correctos y cumplen las reglas? Si no, aplicar la política de rechazo o reintento establecida.</p></div><div><strong>Actualización del estado</strong><p>Modificar los resultados compartidos solo cuando todas las verificaciones de la operación se hayan satisfecho.</p></div></div></div>
+<p>En ocasiones ambas opciones de una operación toman cantidades enteras. No debemos confundir la variable opcion, que controla qué proceso se ejecuta, con cantidad, que representa el dato del proceso. Darles papeles distintos simplifica el seguimiento y evita modificar involuntariamente la condición de salida.</p>
+
+<h2 id="c41-5">41.5. Diseñar el estado de una sesión antes de programarla</h2>
+<p>Un punto de préstamo tiene inicialmente seis equipos disponibles. Durante la sesión se pueden retirar y devolver equipos. No se registra la identidad de cada equipo o persona: solo se controla la cantidad de equipos, para trabajar con las estructuras vistas hasta ahora. Las reglas son:</p>
+<ul><li>Retirar una cantidad entera mayor a cero que no supere la disponibilidad.</li><li>Devolver una cantidad entera mayor a cero que no supere la cantidad actualmente prestada.</li><li>Consultar los disponibles, los prestados y el número de movimientos aceptados sin modificarlos.</li><li>Ante una entrada no convertible o una restricción incumplida, mostrar el rechazo y regresar al menú.</li><li>Finalizar al seleccionar la opción 4, mostrando los resultados de la sesión. Las demás elecciones no terminan el programa.</li></ul>
+<div class="table-scroll"><table><thead><tr><th scope="col">Variable</th><th scope="col">Significado</th><th scope="col">Inicialización</th><th scope="col">Actualización</th></tr></thead><tbody><tr><td><code>capacidad</code></td><td>Total de equipos del punto de préstamo.</td><td>6, antes del menú</td><td>No cambia.</td></tr><tr><td><code>disponibles</code></td><td>Equipos que pueden retirarse ahora.</td><td>capacidad, antes del menú</td><td>Disminuye al retirar; aumenta al devolver.</td></tr><tr><td><code>movimientos</code></td><td>Número de retiros y devoluciones aceptados.</td><td>0, antes del menú</td><td>Aumenta en 1 por operación exitosa.</td></tr><tr><td><code>opcion</code></td><td>Elección de la vuelta actual.</td><td>Se recibe dentro del menú</td><td>En cada lectura de opción.</td></tr><tr><td><code>cantidad</code></td><td>Unidades solicitadas por una operación.</td><td>Se recibe al retirar o devolver</td><td>Después de una conversión exitosa.</td></tr></tbody></table></div>
+<p>La cantidad prestada puede calcularse mediante <code>capacidad - disponibles</code>; no necesitamos mantener una segunda variable que se actualice independientemente, lo que podría crear inconsistencias. Al comenzar hay seis disponibles y ninguno prestado. Al retirar tres quedan tres disponibles y tres prestados. Si se devuelven dos, quedan cinco disponibles y uno prestado.</p>
+<div class="nested-count-visual"><div><strong>6</strong><span>Capacidad total</span></div><b aria-hidden="true">−</b><div><strong>3</strong><span>Disponibles tras retiro</span></div><b aria-hidden="true">=</b><div class="result"><strong>3</strong><span>Prestados</span></div></div>
+<p>El valor de movimientos aumenta una vez por cada retiro o devolución aceptados, no por cada equipo. Una consulta no es un movimiento de equipos, y un rechazo tampoco. Esta diferencia se deriva de la regla de negocio y determina dónde ubicaremos las actualizaciones.</p>
+
+<h2 id="c41-6">41.6. Construcción del programa completo</h2>
+<p>Primero escribimos las inicializaciones de estado global fuera del menú. Luego definimos el ciclo exterior, las opciones mutuamente excluyentes y la condición de término. Retirar y devolver son operaciones diferentes; en ambas protegemos únicamente la conversión y evaluamos las restricciones antes de modificar el estado.</p>
+<pre><code class="language-python">capacidad = 6
+disponibles = capacidad
+movimientos = 0
+
+while True:
+    print("1. Retirar equipos")
+    print("2. Devolver equipos")
+    print("3. Consultar disponibilidad")
+    print("4. Salir")
+    opcion = input("Seleccione una opción: ")
+
+    if opcion == "1":
+        try:
+            cantidad = int(input("Equipos a retirar: "))
+        except ValueError:
+            print("Ingresa un número entero")
+            continue
+
+        if cantidad &lt;= 0:
+            print("La cantidad debe ser positiva")
+        elif cantidad &gt; disponibles:
+            print("No hay suficientes equipos disponibles")
+        else:
+            disponibles = disponibles - cantidad
+            movimientos = movimientos + 1
+            print("Retiro aceptado:", cantidad)
+
+    elif opcion == "2":
+        try:
+            cantidad = int(input("Equipos a devolver: "))
+        except ValueError:
+            print("Ingresa un número entero")
+            continue
+
+        if cantidad &lt;= 0:
+            print("La cantidad debe ser positiva")
+        elif cantidad &gt; capacidad - disponibles:
+            print("No hay tantos equipos prestados")
+        else:
+            disponibles = disponibles + cantidad
+            movimientos = movimientos + 1
+            print("Devolución aceptada:", cantidad)
+
+    elif opcion == "3":
+        print("Disponibles:", disponibles)
+        print("Prestados:", capacidad - disponibles)
+        print("Movimientos aceptados:", movimientos)
+
+    elif opcion == "4":
+        break
+
+    else:
+        print("Opción no válida")
+
+print("Fin de sesión")
+print("Disponibles:", disponibles)
+print("Prestados:", capacidad - disponibles)
+print("Movimientos aceptados:", movimientos)</code></pre>
+<p>En los except se ejecuta continue. Como se encuentran directamente en el ciclo del menú y no en un ciclo interior, abandonan el resto de la iteración y vuelven a presentar las opciones. Cuando la cantidad se convierte, una cadena if/elif/else selecciona el motivo de rechazo o realiza la operación. Tras terminar esa alternativa, se vuelve al control del while. No necesitamos agregar continue a cada rama.</p>
+<p>Las cuatro ramas externas son excluyentes. Una elección de retiro no debe provocar también una devolución. En la opción de salida, break finaliza el ciclo y permite ejecutar el resumen exterior una única vez. El estado que se muestra es el que se ha construido a lo largo de todas las operaciones anteriores.</p>
+
+<h2 id="c41-7">41.7. Seguir una sesión completa</h2>
+<p>En una prueba, el usuario consulta, retira tres, intenta retirar cuatro, devuelve dos, intenta devolver dos, ingresa un texto no convertible en un retiro y finalmente sale. Realizamos el seguimiento después de cada opción ejecutada.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Opción y dato</th><th scope="col">Resultado</th><th scope="col">Disponibles</th><th scope="col">Prestados</th><th scope="col">Movimientos</th></tr></thead><tbody><tr><td>Inicio</td><td>Inicialización</td><td>6</td><td>0</td><td>0</td></tr><tr><td>3</td><td>Consulta</td><td>6</td><td>0</td><td>0</td></tr><tr><td>1, 3</td><td>Retiro aceptado</td><td>3</td><td>3</td><td>1</td></tr><tr><td>1, 4</td><td>Rechazo: disponibilidad</td><td>3</td><td>3</td><td>1</td></tr><tr><td>2, 2</td><td>Devolución aceptada</td><td>5</td><td>1</td><td>2</td></tr><tr><td>2, 2</td><td>Rechazo: cantidad prestada</td><td>5</td><td>1</td><td>2</td></tr><tr><td>1, "tres"</td><td>Rechazo: conversión</td><td>5</td><td>1</td><td>2</td></tr><tr><td>4</td><td>Salida y resumen</td><td>5</td><td>1</td><td>2</td></tr></tbody></table></div>
+<p>Observa que los dos retiros y la devolución no forman un programa nuevo cada vez. Las decisiones utilizan los datos que quedaron de las opciones anteriores. Los rechazos no modifican ninguno de los dos resultados globales. La consulta informa, pero no consume ni repone equipos.</p>
+<section class="simulator" id="sim-python-menu-session" aria-labelledby="pms-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pms-main-title">Experimenta una sesión de préstamo</h3><p>Selecciona una opción y envíala al menú. Si eliges retirar o devolver, selecciona después la cantidad y confirma esa lectura. El programa volverá al menú cuando se complete la opción, incluso si la cantidad es inválida. Para ver el resumen final, elige salir.</p>
+<div class="menu-session-grid"><div><p class="label">Entrada de la sesión</p><div class="status" id="pms-status" role="status"><strong id="pms-title">Esperando opción</strong><br><span id="pms-detail">El menú está preparado para recibir una elección.</span></div><div class="test-select"><label for="pms-option">Opción seleccionada</label><select id="pms-option"><option value="1">1 · Retirar</option><option value="2">2 · Devolver</option><option value="3">3 · Consultar</option><option value="4">4 · Salir</option><option value="9">9 (no válida)</option><option value="hola">hola (no válida)</option><option value="">(vacío)</option></select></div><button class="primary-button trace-button" id="pms-choose" type="button">Enviar opción</button><div class="test-select"><label for="pms-quantity">Texto de la cantidad</label><select id="pms-quantity"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="0">0</option><option value="-1">-1</option><option value="2.5">2.5</option><option value="tres">tres</option><option value="">(vacío)</option></select></div><button class="primary-button trace-button" id="pms-read" type="button">Enviar cantidad</button><button class="reset-button" id="pms-reset" type="button">Iniciar sesión nueva</button></div><div><p class="label">Estado actual</p><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">capacidad</span><span class="memory-value">6</span></div><div class="memory-cell"><span class="memory-label">disponibles</span><span class="memory-value" id="pms-available">6</span></div><div class="memory-cell"><span class="memory-label">Prestados</span><span class="memory-value" id="pms-loaned">0</span></div><div class="memory-cell"><span class="memory-label">movimientos</span><span class="memory-value" id="pms-count">0</span></div><div class="memory-cell"><span class="memory-label">opcion</span><span class="memory-value" id="pms-current">—</span></div><div class="memory-cell"><span class="memory-label">cantidad</span><span class="memory-value" id="pms-value">—</span></div></div><div class="menu-inventory" id="pms-inventory" aria-label="Distribución de los seis equipos"></div><p class="label">Consola de la sesión</p><pre class="terminal-output menu-session-console" id="pms-output" aria-live="polite"></pre></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Opción</th><th scope="col">Cantidad leída</th><th scope="col">Resultado</th><th scope="col">Disponibles</th><th scope="col">Movimientos</th></tr></thead><tbody id="pms-history"></tbody></table></div><div class="status" role="status" id="pms-verdict">Sesión en curso.</div><p class="hint">Simulación en JavaScript del programa anterior, no ejecución directa de Python. Las entradas aparecen junto al texto de las solicitudes, la memoria muestra los últimos valores asignados y la tabla conserva el resultado de cada opción completada, incluida la salida. Las opciones de consulta y salida no leen cantidad; una conversión que falla no reemplaza el valor anterior. El botón de sesión nueva es un control del recurso, no una opción del programa. Se conserva el historial de las últimas 20 opciones de la simulación para mantener el recurso ligero.</p></section>
+
+<h2 id="c41-8">41.8. Inicializar dentro o fuera del ciclo del menú</h2>
+<p>Una de las dificultades más frecuentes al integrar estructuras es colocar las inicializaciones en un nivel de repetición que no corresponde. Las variables globales que representan el estado de toda la sesión deben inicializarse una sola vez, antes de presentar el menú. Las variables que describen una operación independiente pueden requerir una reinicialización por opción.</p>
+<p>Imaginemos que movemos las dos asignaciones <code>disponibles = capacidad</code> y <code>movimientos = 0</code> al inicio del while del programa anterior. Cada operación podrá parecer correcta cuando se ejecuta de forma aislada, pero antes de presentar la siguiente opción volveremos a tener seis disponibles y cero movimientos. Una nueva consulta mostraría una disponibilidad que contradice un retiro recién realizado; una devolución válida podría incluso ser rechazada porque el programa olvidó los equipos prestados.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Momento</th><th scope="col">Inicialización antes del menú</th><th scope="col">Inicialización en cada vuelta</th></tr></thead><tbody><tr><td>Retirar 3</td><td>Disponibles: 3 · Movimientos: 1</td><td>Disponibles: 3 · Movimientos: 1</td></tr><tr><td>Consultar</td><td>Disponibles: 3 · Movimientos: 1</td><td>Disponibles: 6 · Movimientos: 0</td></tr><tr><td>Devolver 2</td><td>Disponibles: 5 · Movimientos: 2</td><td>Rechazo: no hay prestados · Disponibles: 6</td></tr><tr><td>Salir</td><td>Disponibles: 5 · Movimientos: 2</td><td>Disponibles: 6 · Movimientos: 0</td></tr></tbody></table></div>
+<section class="simulator" id="sim-python-menu-state" aria-labelledby="pmi-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pmi-main-title">Comparar inicializaciones de la sesión</h3><p>Las dos versiones reciben la misma secuencia de elecciones: retirar, consultar, devolver y salir. Puedes cambiar las cantidades de retiro y devolución. Avanza una opción a la vez y compara el estado al terminarla. La segunda versión reinicia los disponibles y el contador antes de presentar cada menú.</p>
+<div class="loop-options"><div class="test-select"><label for="pmi-withdraw">Equipos a retirar</label><select id="pmi-withdraw"><option>0</option><option>1</option><option selected>3</option><option>6</option><option>7</option></select></div><div class="test-select"><label for="pmi-return">Equipos a devolver</label><select id="pmi-return"><option>0</option><option>1</option><option selected>2</option><option>6</option><option>7</option></select></div></div>
+<div class="trace-controls"><button class="reset-button" id="pmi-prev" type="button">← Opción anterior</button><button class="primary-button trace-button" id="pmi-next" type="button">Siguiente opción →</button><button class="reset-button" id="pmi-complete" type="button">Ver sesión completa</button><button class="reset-button" id="pmi-reset" type="button">Reiniciar comparación</button></div>
+<div class="control-flow-compare menu-compare"><div><strong>Versión A · Antes del menú</strong><pre><code>disponibles = capacidad
+movimientos = 0
+while True:
+    # Menú y operaciones</code></pre><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">Disponibles</span><span class="memory-value" id="pmi-a-available">6</span></div><div class="memory-cell"><span class="memory-label">Movimientos</span><span class="memory-value" id="pmi-a-count">0</span></div></div><p id="pmi-a-result">Preparado</p></div><div><strong>Versión B · Dentro del menú</strong><pre><code>while True:
+    disponibles = capacidad
+    movimientos = 0
+    # Menú y operaciones</code></pre><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">Disponibles</span><span class="memory-value" id="pmi-b-available">—</span></div><div class="memory-cell"><span class="memory-label">Movimientos</span><span class="memory-value" id="pmi-b-count">—</span></div></div><p id="pmi-b-result">Preparado</p></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elección</th><th scope="col">A · Disponibles</th><th scope="col">A · Movimientos</th><th scope="col">B · Disponibles</th><th scope="col">B · Movimientos</th></tr></thead><tbody id="pmi-table"></tbody></table></div><div class="status" role="status" id="pmi-verdict">Comparación pendiente.</div><p class="hint">Simulación en JavaScript de las dos ubicaciones de las asignaciones, no ejecución de Python. Los fragmentos resaltan únicamente la diferencia de inicialización; capacidad y las demás operaciones son las del programa completo. Cada fila representa el estado al terminar esa opción, antes de la nueva vuelta. El guion — indica que las variables aún no se han asignado en B. Que las dos versiones coincidan con ciertas entradas (por ejemplo, si no hay movimientos aceptados) no demuestra que ambas sean correctas.</p></section>
+
+<h2 id="c41-9">41.9. Ciclos de validación dentro de una opción</h2>
+<p>En el programa completo anterior, una cantidad incorrecta devuelve el control al menú. Si el enunciado exigiera permanecer en la opción hasta registrar una cantidad válida o cancelar, podría utilizarse un while interior. Debemos distinguir cuál ciclo se termina y dónde se realizan las actualizaciones.</p>
+<p>El siguiente programa demuestra una versión acotada con una sola operación: retirar equipos. El usuario puede cancelar el retiro ingresando 0 y volver al menú sin modificar el estado. La opción 2 finaliza la sesión. Si no hay equipos disponibles, se informa inmediatamente y se regresa al menú sin solicitar una cantidad imposible.</p>
+<pre><code class="language-python">disponibles = 6
+
+while True:
+    print("1. Retirar equipos")
+    print("2. Salir")
+    opcion = input("Opción: ")
+
+    if opcion == "1":
+        if disponibles == 0:
+            print("No hay equipos disponibles")
+            continue
+
+        while True:
+            try:
+                cantidad = int(input("Cantidad (0 para cancelar): "))
+            except ValueError:
+                print("Ingresa un número entero")
+                continue
+
+            if cantidad == 0:
+                print("Retiro cancelado")
+                break
+
+            if cantidad &lt; 0 or cantidad &gt; disponibles:
+                print("Cantidad no válida")
+                continue
+
+            disponibles = disponibles - cantidad
+            print("Retiro aceptado:", cantidad)
+            break
+
+    elif opcion == "2":
+        break
+    else:
+        print("Opción no válida")
+
+print("Disponibles al finalizar:", disponibles)</code></pre>
+<p>En la primera excepción del ciclo interior, continue vuelve a solicitar la cantidad. Si se cancela o se registra un retiro, los break de ese nivel finalizan solo la opción. El break de la opción 2 pertenece al while exterior, por lo que termina la sesión. El primer continue, relacionado con disponibilidad cero, está antes del while interior y por ello actúa sobre el menú exterior.</p>
+<p>El programa no necesita una cadena de saltos complicada. La indentación y el papel de cada ciclo permiten leer paso a paso qué proceso se repite y hasta dónde llega una interrupción. Si una opción requiere procesar varios datos, también puede contener un for: el ciclo exterior permanece esperando a que se complete la opción.</p>
+
+<h2 id="c41-10">41.10. Comprobar el programa como un sistema de operaciones</h2>
+<p>Al probar un menú, no basta con ejecutar cada opción una vez y reiniciar el programa entre pruebas. Eso no permite comprobar la conservación del estado. Debemos realizar sesiones con operaciones consecutivas, alternar opciones de modificación y consulta, incluir errores y comprobar la salida anticipada o inmediata.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Secuencia (capacidad 6)</th><th scope="col">Resultado esperado</th></tr></thead><tbody><tr><td>Salir inmediatamente</td><td>6 disponibles, 0 prestados, 0 movimientos. Resumen una vez.</td></tr><tr><td>Consultar, consultar, salir</td><td>No cambia el estado. Las dos consultas coinciden.</td></tr><tr><td>Devolver 1 al inicio, salir</td><td>Rechazo por no haber prestados; estado intacto.</td></tr><tr><td>Retirar 6, retirar 1, salir</td><td>Primera aceptada, segunda rechazada. 0 disponibles; 1 movimiento.</td></tr><tr><td>Retirar 6, devolver 6, salir</td><td>Ambas aceptadas. Se recuperan 6 disponibles; 2 movimientos.</td></tr><tr><td>Retirar "tres", opción 9, salir</td><td>Dos rechazos distintos, sin modificaciones.</td></tr><tr><td>Retirar 3, consultar, devolver 2, consultar, salir</td><td>Disponibles: 3 y luego 5; 2 movimientos finales.</td></tr></tbody></table></div>
+<p>Podemos formular propiedades para cualquier sesión válida: <code>0 &lt;= disponibles &lt;= capacidad</code> (es decir, ambas comparaciones deben cumplirse), disponibles más prestados es igual a capacidad, y movimientos equivale al número de operaciones de retiro y devolución exitosas. Python permite escribir comparaciones encadenadas como la anterior; también podríamos expresar la condición mediante and. Si una prueba vulnera estas propiedades, debemos revisar dónde se comprueban las restricciones o se modifican las variables.</p>
+<p>El procedimiento de diseño puede resumirse en identificar operaciones, definir el estado compartido, resolver cada alternativa por separado, determinar qué recorrido vuelve al menú y cuál termina el programa, e integrar finalmente las validaciones y pruebas de secuencias. Cuando los menús crezcan y el código de cada operación sea más extenso, veremos cómo separar esas responsabilidades mediante funciones.</p>
+<section class="summary" aria-labelledby="c41-resumen"><h2 id="c41-resumen">Síntesis del capítulo</h2><ul><li>Un menú repetitivo integra lecturas, decisiones y un ciclo exterior que representa la sesión.</li><li>La salida puede establecerse mediante la condición del while o un break que afecta al ciclo correcto.</li><li>Validar una opción y validar los datos de esa opción son decisiones distintas.</li><li>Las variables compartidas se inicializan antes del menú y conservan su valor entre operaciones.</li><li>Una consulta o un rechazo no debe realizar las modificaciones que corresponden a una operación exitosa.</li><li>Los ciclos interiores pueden resolver validaciones u otros recorridos propios de una opción.</li><li>Prueba sesiones completas: las operaciones individuales correctas no garantizan que la integración lo sea.</li></ul></section>
+<p>En el siguiente capítulo profundizaremos en las cadenas de texto: cómo acceder a caracteres, recorrerlos, extraer fragmentos y utilizar métodos para analizar o transformar información.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-40">← Capítulo 40 · Validación de datos</a><a href="#capitulo-42">Capítulo 42 · Cadenas de texto →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-42" data-view="capitulo-42" aria-labelledby="titulo-42">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 42</p><h1 id="titulo-42">Cadenas de texto: índices, recorridos, métodos y manipulación</h1><p class="intro">Comprender el texto como una secuencia ordenada, acceder a sus elementos y fragmentos, recorrerlo y transformarlo respetando el significado y las restricciones de los datos.</p></header>
+
+<h2 id="c42-1">42.1. El texto como secuencia de caracteres</h2>
+<p>Hasta ahora hemos utilizado cadenas para almacenar nombres, mostrar mensajes, recibir entradas y comparar opciones de menú. Una cadena de texto, de tipo <code>str</code>, contiene una secuencia ordenada de caracteres. A diferencia de un número, su representación textual es parte de su información: "0012" y "12" son cadenas distintas, aunque al convertirlas a enteros obtengamos el mismo valor.</p>
+<pre><code class="language-python">nombre = "Ana"
+codigo = "0012"
+mensaje = 'Bienvenido'
+
+print(nombre)
+print(codigo)
+print(mensaje)
+print(type(codigo))</code></pre>
+<div class="terminal-output">Ana
+0012
+Bienvenido
+&lt;class 'str'&gt;</div>
+<p>Podemos delimitar una cadena con comillas simples o dobles, siempre que utilicemos correctamente los delimitadores. Las comillas no forman parte del valor de la cadena. Con las comillas dobles podemos incluir una comilla simple sin escape, y viceversa. También podemos representar ciertos caracteres con secuencias de escape: por ejemplo, <code>\n</code> representa un salto de línea, <code>\t</code> una tabulación y <code>\\</code> una barra invertida.</p>
+<pre><code class="language-python">print("El usuario dijo: 'Hola'")
+print("Primera línea\nSegunda línea")
+print("Código:\tA01")</code></pre>
+<p>La función input devuelve una cadena, incluso cuando el usuario escribe dígitos. El texto de un código o nombre no necesita convertirse a número si no cumple una función numérica. Esta decisión conserva información como los ceros iniciales, los espacios significativos y los caracteres que forman parte de un identificador.</p>
+
+<h2 id="c42-2">42.2. Longitud, cadena vacía y espacios</h2>
+<p>La función incorporada <code>len()</code> devuelve la longitud de una cadena. Contabiliza los elementos de la secuencia, incluidos los espacios. Una cadena vacía tiene longitud cero y no contiene ningún carácter.</p>
+<pre><code class="language-python">print(len("Python"))
+print(len("Ana María"))
+print(len(" "))
+print(len(""))</code></pre>
+<div class="terminal-output">6
+9
+1
+0</div>
+<p>La cadena vacía <code>""</code> y la cadena <code>" "</code> no son iguales: esta última contiene un espacio. La distinción es relevante al validar nombres, códigos o campos obligatorios. El capítulo anterior utilizó esta idea para comprobar la longitud de una entrada.</p>
+<p>Python representa el texto mediante Unicode y len cuenta puntos de código, no necesariamente los símbolos visuales que una persona percibe. Por ejemplo, una vocal con tilde puede representarse como un carácter precompuesto o como una letra seguida de una marca combinante. En la mayoría de los ejemplos iniciales ambas nociones coinciden, pero debemos tener presente esa diferencia si procesamos textos con distintas representaciones, símbolos o emojis.</p>
+<pre><code class="language-python">print(len("á"))
+print(len("a\u0301"))
+print(len("A😀B"))</code></pre>
+<div class="terminal-output">1
+2
+3</div>
+<p>La secuencia <code>\u0301</code> representa la marca combinante de acento agudo. El segundo texto puede verse igual que el primero, pero contiene dos puntos de código. Este ejemplo permite comprender qué mide realmente len; los problemas especializados de normalización Unicode quedan fuera del alcance de esta introducción.</p>
+
+<h2 id="c42-3">42.3. Índices: acceder a una posición específica</h2>
+<p>Cada elemento de una cadena ocupa una posición. Python utiliza índices que comienzan en cero. Si una cadena tiene seis caracteres, los índices no negativos válidos van de 0 a 5. El índice de la última posición es <code>len(texto) - 1</code>.</p>
+<div class="example"><h3>Índices de la cadena "Python"</h3><div class="text-index-static" aria-label="Python, índices positivos de 0 a 5 y negativos de menos 6 a menos 1"><div><span>0</span><strong>P</strong><span>-6</span></div><div><span>1</span><strong>y</strong><span>-5</span></div><div><span>2</span><strong>t</strong><span>-4</span></div><div><span>3</span><strong>h</strong><span>-3</span></div><div><span>4</span><strong>o</strong><span>-2</span></div><div><span>5</span><strong>n</strong><span>-1</span></div></div><div class="text-index-legend"><span>Arriba: índice desde el inicio.</span><span>Abajo: índice desde el final.</span></div></div>
+<pre><code class="language-python">texto = "Python"
+
+print(texto[0])
+print(texto[2])
+print(texto[5])
+print(texto[-1])
+print(texto[-2])</code></pre>
+<div class="terminal-output">P
+t
+n
+n
+o</div>
+<p>La sintaxis <code>texto[indice]</code> permite acceder al elemento de esa posición. El resultado también es una cadena, de longitud 1, no un tipo de dato distinto llamado carácter. Python permite utilizar índices negativos: −1 corresponde al último elemento, −2 al penúltimo y −len(texto) al primero.</p>
+<p>Si el índice no existe, Python produce <code>IndexError</code>. Por ejemplo, <code>texto[6]</code> no accede a un séptimo carácter de "Python". Un índice negativo inferior a −6 tampoco existe. Cualquier acceso por índice a una cadena vacía produce IndexError. Para leer el primer carácter sin provocar esa excepción, podemos comprobar antes que la cadena tenga longitud mayor que cero.</p>
+<pre><code class="language-python">nombre = input("Nombre: ")
+
+if len(nombre) &gt; 0:
+    print("Primera letra:", nombre[0])
+else:
+    print("No se ingresó un nombre")</code></pre>
+<p>Esta condición evita el acceso fuera de rango, pero no verifica todas las restricciones de un nombre. Si solo contiene espacios, la longitud puede ser positiva. La validación completa depende del significado del dato, no solo de la posibilidad de acceder a una posición.</p>
+
+<h2 id="c42-4">42.4. Extraer fragmentos: slicing</h2>
+<p>El acceso por índice devuelve una posición. Cuando necesitamos extraer una parte de la cadena utilizamos un <strong>corte</strong> o slicing con la sintaxis <code>texto[inicio:fin:paso]</code>. El inicio es inclusivo, el fin es excluido y el paso indica cuánto avanzar entre posiciones. Esta forma de interpretar los límites es similar a range.</p>
+<pre><code class="language-python">texto = "Python"
+
+print(texto[0:3])
+print(texto[2:5])
+print(texto[:2])
+print(texto[3:])
+print(texto[:])
+print(texto[::2])
+print(texto[::-1])</code></pre>
+<div class="terminal-output">Pyt
+tho
+Py
+hon
+Python
+Pto
+nohtyP</div>
+<div class="example"><h3>El límite final no se incluye: texto[1:4]</h3><div class="text-index-static"><div><span>0</span><strong>P</strong><span>No</span></div><div class="text-selected"><span>1</span><strong>y</strong><span>1.º</span></div><div class="text-selected"><span>2</span><strong>t</strong><span>2.º</span></div><div class="text-selected"><span>3</span><strong>h</strong><span>3.º</span></div><div><span>4</span><strong>o</strong><span>Fin excluido</span></div><div><span>5</span><strong>n</strong><span>No</span></div></div><p>Se toman los índices 1, 2 y 3; el resultado es "yth". El índice 4 indica el límite del corte, no un carácter seleccionado.</p></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Expresión (texto = "Python")</th><th scope="col">Índices recorridos</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td><code>texto[-3:]</code></td><td>3, 4, 5</td><td>"hon"</td></tr><tr><td><code>texto[1:20]</code></td><td>1, 2, 3, 4, 5</td><td>"ython"</td></tr><tr><td><code>texto[4:1]</code></td><td>Ninguno (paso positivo)</td><td>""</td></tr><tr><td><code>texto[4:1:-1]</code></td><td>4, 3, 2</td><td>"oht"</td></tr><tr><td><code>texto[::-2]</code></td><td>5, 3, 1</td><td>"nhy"</td></tr></tbody></table></div>
+<p>Al omitir el paso, Python utiliza 1. Con un paso positivo, omitir inicio o fin significa partir desde el inicio o avanzar hasta el final, respectivamente. Con un paso negativo se invierte el sentido del recorrido: los valores omitidos permiten comenzar en el último índice y recorrer hacia atrás hasta incluir el primero. Por eso <code>texto[::-1]</code> invierte la secuencia y <code>texto[:-1:-1]</code> no hace lo mismo: el fin explícito −1 representa el último índice y queda excluido.</p>
+<p>A diferencia del acceso por índice, un corte ajusta los límites fuera de rango a los extremos pertinentes de la secuencia. Un intervalo que no contiene elementos devuelve una cadena vacía en lugar de IndexError. Sin embargo, el paso no puede ser cero: <code>texto[::0]</code> produce ValueError. No debes asumir que todos los cortes generan texto no vacío.</p>
+<section class="simulator" id="sim-python-string-selection" aria-labelledby="pss-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pss-main-title">Explorar índices y cortes</h3><p>Selecciona una cadena y el tipo de acceso. Modifica el índice o los límites del corte; la cuadrícula muestra los caracteres y el orden en que se seleccionan. Compara un acceso fuera de rango con un corte cuyo límite excede la longitud. El símbolo ␣ identifica un espacio.</p>
+<div class="loop-options"><div class="test-select"><label for="pss-text">Cadena</label><select id="pss-text"><option value="Python" selected>Python</option><option value="Ana María">Ana María</option><option value="A😀B">A😀B</option><option value="á">a + acento combinante</option><option value="">(vacía)</option></select></div><div class="test-select"><label for="pss-mode">Tipo de acceso</label><select id="pss-mode"><option value="index">Índice individual</option><option value="slice">Corte (slicing)</option></select></div><div class="test-select"><label for="pss-index">Índice</label><select id="pss-index">
+<option>-10</option><option>-9</option><option>-8</option><option>-7</option><option>-6</option><option>-5</option><option>-4</option><option>-3</option><option>-2</option><option>-1</option><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+</div><div class="loop-options"><div class="test-select"><label for="pss-start">Inicio</label><select id="pss-start"><option value="omit">(omitido)</option><option>-10</option><option>-9</option><option>-8</option><option>-7</option><option>-6</option><option>-5</option><option>-4</option><option>-3</option><option>-2</option><option>-1</option><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div><div class="test-select"><label for="pss-stop">Fin (excluido)</label><select id="pss-stop"><option value="omit">(omitido)</option><option>-10</option><option>-9</option><option>-8</option><option>-7</option><option>-6</option><option>-5</option><option>-4</option><option>-3</option><option>-2</option><option>-1</option><option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div><div class="test-select"><label for="pss-step">Paso</label><select id="pss-step"><option value="omit">(omitido: 1)</option><option>-2</option><option>-1</option><option>0</option><option selected>1</option><option>2</option></select></div></div>
+<div class="status"><strong id="pss-expression">texto[0]</strong><br><span id="pss-length">Longitud: 6</span></div><div class="text-selection-grid" id="pss-grid" aria-label="Caracteres, índices y orden de selección"></div><p class="label">Resultado (representación del texto)</p><div class="terminal-output" id="pss-result" aria-live="polite">"P"</div><div class="status" role="status" id="pss-verdict">Índice válido.</div><button type="button" class="reset-button" id="pss-reset">Restablecer ejemplo</button><p class="hint">El recurso simula los índices y cortes de Python en JavaScript para las cadenas y los límites disponibles. No ejecuta Python. La visualización separa puntos de código, incluso cuando una marca combinante suele verse unida a otra letra. Las comillas del resultado permiten identificar la cadena vacía y los espacios; no son caracteres del contenido. Los controles que no corresponden al acceso seleccionado se desactivan.</p></section>
+
+<h2 id="c42-5">42.5. Recorrer una cadena con for y while</h2>
+<p>Una cadena es una secuencia que puede recorrerse directamente con for. Si solamente necesitamos examinar cada carácter, no hace falta controlar un índice. Por ejemplo, queremos contar cuántas veces aparece la letra a (minúscula) en un texto.</p>
+<pre><code class="language-python">texto = "banana"
+contador = 0
+
+for caracter in texto:
+    if caracter == "a":
+        contador = contador + 1
+
+print("Cantidad de letras a:", contador)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Iteración</th><th scope="col">caracter</th><th scope="col">¿Igual a "a"?</th><th scope="col">contador</th></tr></thead><tbody><tr><td>1</td><td>b</td><td>False</td><td>0</td></tr><tr><td>2</td><td>a</td><td>True</td><td>1</td></tr><tr><td>3</td><td>n</td><td>False</td><td>1</td></tr><tr><td>4</td><td>a</td><td>True</td><td>2</td></tr><tr><td>5</td><td>n</td><td>False</td><td>2</td></tr><tr><td>6</td><td>a</td><td>True</td><td>3</td></tr></tbody></table></div>
+<p>Si necesitamos la posición de cada carácter, podemos utilizar <code>range(len(texto))</code>. Este recorrido genera exactamente los índices desde cero hasta len(texto) − 1. La longitud no se incluye porque range utiliza un límite superior excluido.</p>
+<pre><code class="language-python">texto = "Sol"
+
+for indice in range(len(texto)):
+    print(indice, texto[indice])</code></pre>
+<div class="terminal-output">0 S
+1 o
+2 l</div>
+<p>Un while permite recorrer una cadena de forma similar, siempre que inicialicemos y actualicemos el índice y comprobemos que sigue siendo válido. Por ejemplo, buscar la primera aparición de una letra "a" y detener la búsqueda al encontrarla:</p>
+<pre><code class="language-python">texto = "canal"
+indice = 0
+encontrado = False
+
+while indice &lt; len(texto):
+    if texto[indice] == "a":
+        encontrado = True
+        break
+    indice = indice + 1
+
+if encontrado:
+    print("Primera a en el índice:", indice)
+else:
+    print("No se encontró la letra")</code></pre>
+<div class="terminal-output">Primera a en el índice: 1</div>
+<p>En una cadena vacía, el for directo no ejecuta su cuerpo, range(len(texto)) no genera índices y la condición del while es falsa desde el inicio. El programa de búsqueda informa que no encontró la letra. Esta propiedad evita accesos fuera de rango cuando se utilizan límites correctos.</p>
+
+<h2 id="c42-6">42.6. Concatenación, repetición y cadenas inmutables</h2>
+<p>La concatenación mediante <code>+</code> reúne dos cadenas en una. El operador <code>*</code>, aplicado entre una cadena y un entero, permite repetir su contenido. Recuerda que concatenar texto y realizar una suma numérica son operaciones diferentes.</p>
+<pre><code class="language-python">nombre = "Ana"
+apellido = "Rojas"
+nombre_completo = nombre + " " + apellido
+
+print(nombre_completo)
+print("-" * 8)
+print("ID-" + str(12))</code></pre>
+<div class="terminal-output">Ana Rojas
+--------
+ID-12</div>
+<p>El último ejemplo necesita convertir el número a texto para concatenarlo. Si solo queremos mostrar los datos, <code>print("ID-", 12)</code> también es posible, aunque inserta por defecto un espacio entre sus argumentos. La concatenación es útil cuando necesitamos construir un valor para guardarlo o utilizarlo después.</p>
+<p>En Python las cadenas son <strong>inmutables</strong>: no se puede reemplazar directamente el elemento de un índice mediante una asignación como <code>texto[0] = "P"</code>. Esa operación produciría TypeError. Para cambiar un carácter construimos una cadena nueva y, si queremos conservarla, asignamos el resultado a una variable.</p>
+<pre><code class="language-python">texto = "python"
+nuevo = "P" + texto[1:]
+
+print(texto)
+print(nuevo)
+
+texto = nuevo
+print(texto)</code></pre>
+<div class="terminal-output">python
+Python
+Python</div>
+<p>La primera concatenación produce una cadena nueva. La variable texto original no cambia hasta que se le asigna nuevo. Del mismo modo, podemos acumular caracteres en una cadena de resultado mientras recorremos la original. Este patrón es equivalente a construir un acumulador, aunque aquí incorporamos texto en vez de sumar cantidades.</p>
+<pre><code class="language-python">texto = "A B C"
+resultado = ""
+
+for caracter in texto:
+    if caracter != " ":
+        resultado = resultado + caracter
+
+print(resultado)</code></pre>
+<div class="terminal-output">ABC</div>
+<p>En este ejemplo se eliminan únicamente los espacios ordinarios, no todas las clases de espacio en blanco. Para textos grandes existen técnicas de construcción más eficientes que concatenar carácter por carácter; en esta etapa nos interesa comprender cómo conservar el resultado parcial.</p>
+
+<h2 id="c42-7">42.7. Comparar, buscar y contar fragmentos</h2>
+<p>Podemos utilizar los operadores relacionales para comparar cadenas. La igualdad comprueba que contienen la misma secuencia de caracteres, distinguiendo mayúsculas, minúsculas y espacios. El operador <code>in</code> permite determinar si una subcadena aparece dentro de otra; <code>not in</code> expresa la ausencia.</p>
+<pre><code class="language-python">texto = "programar"
+
+print(texto == "Programar")
+print("gram" in texto)
+print("z" not in texto)
+print("pro" in texto)</code></pre>
+<div class="terminal-output">False
+True
+True
+True</div>
+<p>La comparación de orden entre cadenas sigue un orden lexicográfico basado en los puntos de código Unicode; no compara su significado numérico ni garantiza el orden alfabético esperado en todos los idiomas. Por ejemplo, <code>"10" &lt; "2"</code> es True como comparación de texto. Si el dato expresa una cantidad, debemos convertirlo al tipo numérico adecuado antes de compararlo.</p>
+<p>Un <strong>método</strong> es una operación asociada a un valor, que se invoca mediante un punto seguido de su nombre y paréntesis. Por ejemplo, <code>texto.find("a")</code>. Los parámetros y funciones se estudiarán formalmente más adelante; por ahora explicaremos la finalidad y el resultado de los métodos frecuentes de las cadenas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Método</th><th scope="col">Qué devuelve</th><th scope="col">Ejemplo con texto = "banana"</th></tr></thead><tbody><tr><td><code>find(fragmento)</code></td><td>Índice de la primera coincidencia o −1 si no existe.</td><td><code>texto.find("na")</code> → 2</td></tr><tr><td><code>index(fragmento)</code></td><td>Índice de la primera coincidencia; ValueError si no existe.</td><td><code>texto.index("a")</code> → 1</td></tr><tr><td><code>count(fragmento)</code></td><td>Número de apariciones no superpuestas.</td><td><code>texto.count("ana")</code> → 1</td></tr><tr><td><code>startswith(fragmento)</code></td><td>True o False según el comienzo del texto.</td><td><code>texto.startswith("ba")</code> → True</td></tr><tr><td><code>endswith(fragmento)</code></td><td>True o False según el final del texto.</td><td><code>texto.endswith("na")</code> → True</td></tr></tbody></table></div>
+<p>El conteo de coincidencias no siempre equivale al número de posiciones iniciales donde podría verse un fragmento. En "banana", "ana" aparece comenzando en los índices 1 y 3, pero ambas apariciones se superponen; count devuelve 1. Cuando necesitemos contar coincidencias solapadas, tendremos que especificar y construir ese recorrido.</p>
+<pre><code class="language-python">texto = "banana"
+posicion = texto.find("ba")
+
+if posicion != -1:
+    print("Encontrado en el índice:", posicion)
+else:
+    print("No encontrado")</code></pre>
+<div class="terminal-output">Encontrado en el índice: 0</div>
+<p>Es importante comparar el resultado de find con −1. No conviene escribir <code>if texto.find("ba"):</code>: en una condición, el entero 0 se interpreta como falso y −1 como verdadero, exactamente lo contrario de la distinción que necesitamos en esos dos casos. Si solo queremos saber si un fragmento aparece, el operador in resulta más directo. Si necesitamos su posición, usamos find y comprobamos su resultado.</p>
+
+<h2 id="c42-8">42.8. Métodos de transformación y normalización</h2>
+<p>Las cadenas son inmutables; los métodos que las transforman devuelven una nueva cadena. Si ejecutamos <code>nombre.upper()</code> sin guardar el resultado, nombre conserva el texto anterior.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Método</th><th scope="col">Finalidad</th><th scope="col">Ejemplo y resultado</th></tr></thead><tbody><tr><td><code>upper()</code></td><td>Convertir el texto a mayúsculas.</td><td><code>"Ana".upper()</code> → "ANA"</td></tr><tr><td><code>lower()</code></td><td>Convertir el texto a minúsculas.</td><td><code>"ANA".lower()</code> → "ana"</td></tr><tr><td><code>capitalize()</code></td><td>Mayúscula inicial y minúsculas en el resto (según Unicode).</td><td><code>"aNA ROJAS".capitalize()</code> → "Ana rojas"</td></tr><tr><td><code>strip()</code></td><td>Quitar espacios en blanco de ambos extremos.</td><td><code>"  Ana  ".strip()</code> → "Ana"</td></tr><tr><td><code>lstrip()</code> / <code>rstrip()</code></td><td>Quitar espacios en blanco del inicio / del final.</td><td><code>"  Ana  ".lstrip()</code> → "Ana  "</td></tr><tr><td><code>replace(origen, nuevo)</code></td><td>Reemplazar las coincidencias no superpuestas de un fragmento.</td><td><code>"A-B-C".replace("-", " ")</code> → "A B C"</td></tr></tbody></table></div>
+<p>Si se especifica un tercer argumento entero no negativo en replace, indica la cantidad máxima de reemplazos. Si no se especifica, se reemplazan todas las coincidencias. En un problema de transcripción de códigos, eliminar separadores o reemplazar caracteres puede cambiar su significado: estas transformaciones deben corresponder a reglas explícitas.</p>
+<pre><code class="language-python">nombre = "  Ana Rojas  "
+nombre.strip()
+print("Original:", nombre)
+
+normalizado = nombre.strip().upper()
+print("Normalizado:", normalizado)</code></pre>
+<div class="terminal-output">Original:   Ana Rojas  
+Normalizado: ANA ROJAS</div>
+<p>En la segunda transformación se encadenan dos métodos: primero strip devuelve la cadena sin espacios exteriores; luego upper actúa sobre ese resultado. Los espacios internos se conservan. El orden de las transformaciones puede ser importante, especialmente si a continuación se evalúa la longitud o el formato.</p>
+<p>Una forma frecuente de utilizar estos métodos es comparar opciones o etiquetas que admitan indistintamente mayúsculas y minúsculas. No se debe asumir que una conversión de mayúsculas preserva siempre la longitud del texto: Unicode puede convertir un carácter en varios. Si el formato requerido se aplica al texto original, hay que validarlo antes de transformar; si se aplica al texto normalizado, se valida después de transformar.</p>
+
+<h2 id="c42-9">42.9. Métodos de comprobación del contenido</h2>
+<p>Otros métodos no devuelven una cadena transformada, sino un valor booleano que describe si se cumple una propiedad del contenido. Son útiles para seleccionar reglas de validación, pero hay que conocer su alcance.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Método</th><th scope="col">Devuelve True cuando…</th><th scope="col">Ejemplo</th></tr></thead><tbody><tr><td><code>isalpha()</code></td><td>Hay al menos un carácter y todos son alfabéticos según las categorías Unicode correspondientes.</td><td><code>"Ana".isalpha()</code> → True</td></tr><tr><td><code>isdecimal()</code></td><td>Hay al menos un carácter y todos son dígitos decimales Unicode.</td><td><code>"123".isdecimal()</code> → True</td></tr><tr><td><code>isdigit()</code></td><td>Hay al menos un carácter y todos se clasifican como dígitos Unicode, incluyendo algunos no decimales.</td><td><code>"²".isdigit()</code> → True</td></tr><tr><td><code>isalnum()</code></td><td>Hay al menos un carácter y todos son alfabéticos o numéricos según Unicode.</td><td><code>"AB12".isalnum()</code> → True</td></tr><tr><td><code>isspace()</code></td><td>Hay al menos un carácter y todos son espacios en blanco según Python.</td><td><code>" \t".isspace()</code> → True</td></tr><tr><td><code>isascii()</code></td><td>Todos los caracteres pertenecen a ASCII; también es True para la cadena vacía.</td><td><code>"AB12".isascii()</code> → True</td></tr></tbody></table></div>
+<p>Estos métodos no aceptan todos los mismos valores que las conversiones. Por ejemplo, <code>"-3".isdigit()</code> devuelve False porque hay un signo, pero <code>int("-3")</code> funciona. <code>"²".isdigit()</code> devuelve True, mientras que <code>int("²")</code> produce ValueError. Un nombre compuesto con espacio, como "Ana María", no cumple isalpha aunque pueda ser un nombre válido.</p>
+<div class="callout"><strong>El método no define la regla del problema.</strong> Si queremos comprobar que se puede convertir a entero, utilizamos la conversión y manejamos ValueError. Si queremos comprobar un formato exacto de dígitos o letras, usamos las condiciones y métodos que representen ese formato. Para exigir los dígitos ASCII 0–9, podemos combinar isdecimal e isascii, además de la longitud requerida.</div>
+
+<h2 id="c42-10">42.10. Integración: validar un código con segmentos</h2>
+<p>Un punto de préstamo utiliza códigos de equipo formados por dos letras ASCII de A a Z, un guion y tres dígitos ASCII de 0 a 9. Por ejemplo, AB-007. Se permite que el usuario ingrese minúsculas o espacios exteriores, por lo que la regla se aplica a la cadena normalizada mediante strip y upper. No se eliminan espacios interiores ni se aceptan otros separadores. Los ceros iniciales deben conservarse.</p>
+<p>Primero leemos y normalizamos el texto. Después comprobamos la longitud (seis caracteres), el guion de la posición 2 y los dos segmentos. Comprobamos el tamaño antes de acceder por índice para evitar IndexError. Los segmentos se separan con cortes: <code>codigo[:2]</code> toma las posiciones 0 y 1; <code>codigo[3:]</code> toma las posiciones 3, 4 y 5 si el tamaño es correcto.</p>
+<pre><code class="language-python">entrada = input("Código de equipo: ")
+codigo = entrada.strip().upper()
+
+if len(codigo) != 6:
+    print("El código debe tener seis caracteres")
+elif codigo[2] != "-":
+    print("Falta el guion en la tercera posición")
+else:
+    letras = codigo[:2]
+    digitos = codigo[3:]
+
+    if not (letras.isalpha() and letras.isascii()):
+        print("El prefijo debe contener dos letras ASCII")
+    elif not (digitos.isdecimal() and digitos.isascii()):
+        print("El sufijo debe contener tres dígitos ASCII")
+    else:
+        print("Código válido:", codigo)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada</th><th scope="col">Texto normalizado</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td>"AB-007"</td><td>"AB-007"</td><td>Válido</td></tr><tr><td>" ab-007 "</td><td>"AB-007"</td><td>Válido</td></tr><tr><td>"AB007"</td><td>"AB007"</td><td>Rechazo: longitud</td></tr><tr><td>"AB_007"</td><td>"AB_007"</td><td>Rechazo: guion</td></tr><tr><td>"A1-007"</td><td>"A1-007"</td><td>Rechazo: prefijo</td></tr><tr><td>"AB-12X"</td><td>"AB-12X"</td><td>Rechazo: sufijo</td></tr><tr><td>"ÑB-123"</td><td>"ÑB-123"</td><td>Rechazo: prefijo no ASCII</td></tr><tr><td>"AB-１２３"</td><td>"AB-１２３"</td><td>Rechazo: sufijo no ASCII</td></tr><tr><td>""</td><td>""</td><td>Rechazo: longitud</td></tr></tbody></table></div>
+<p>Los segmentos no se convierten a números: "007" debe seguir teniendo tres caracteres. Además, como la regla se aplica al resultado de normalizar, un carácter como "ß" se transforma en "SS": la entrada "ß-123" genera "SS-123" y es aceptada por esta especificación. Si la organización exigiera que incluso antes de normalizar solo se utilizaran letras ASCII, debería agregarse esa restricción a la entrada original. La validez depende de qué representación se establece como objeto de la comprobación.</p>
+<section class="simulator" id="sim-python-string-code" aria-labelledby="psc-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="psc-main-title">Del texto original al código válido</h3><p>Selecciona una entrada y elige si se aplica normalización o se exige coincidencia con el formato exacto. Avanza paso a paso; las comprobaciones que dependen de una longitud válida no se ejecutan hasta que esta se confirme. Observa qué cadena se conserva en cada variable.</p>
+<div class="loop-options"><div class="test-select"><label for="psc-input">Texto ingresado</label><select id="psc-input"><option value=" ab-007 " selected>" ab-007 "</option><option value="AB-007">AB-007</option><option value="ab-007">ab-007</option><option value="AB007">AB007</option><option value="AB_007">AB_007</option><option value="A1-007">A1-007</option><option value="AB-12X">AB-12X</option><option value="ÑB-123">ÑB-123</option><option value="AB-１２３">AB-１２３</option><option value="ß-123">ß-123</option><option value="AB- 12">"AB- 12"</option><option value="">(vacío)</option></select></div><div class="test-select"><label for="psc-mode">Regla de representación</label><select id="psc-mode"><option value="normalized">Normalizar con strip y upper</option><option value="exact">Exigir formato exacto</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="psc-prev">← Paso anterior</button><button type="button" class="primary-button trace-button" id="psc-next">Siguiente paso →</button><button type="button" class="reset-button" id="psc-complete">Ver recorrido completo</button><button type="button" class="reset-button" id="psc-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="psc-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="psc-title">Preparado</strong><br><span id="psc-detail">Todavía no se ha leído el texto.</span></div></div><div><p class="label">Memoria</p><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">entrada</span><span class="memory-value code-text-value" id="psc-raw">—</span></div><div class="memory-cell"><span class="memory-label">codigo</span><span class="memory-value code-text-value" id="psc-value">—</span></div><div class="memory-cell"><span class="memory-label">letras</span><span class="memory-value code-text-value" id="psc-prefix">—</span></div><div class="memory-cell"><span class="memory-label">digitos</span><span class="memory-value code-text-value" id="psc-suffix">—</span></div></div><p class="label">Comprobaciones</p><div class="validation-checks"><div><span>Longitud</span><strong id="psc-length">Pendiente</strong></div><div><span>Guion</span><strong id="psc-hyphen">Pendiente</strong></div><div><span>Prefijo</span><strong id="psc-letters">Pendiente</strong></div><div><span>Sufijo</span><strong id="psc-digits">Pendiente</strong></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="psc-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" role="status" id="psc-verdict">Recorrido pendiente.</div><p class="hint">Simulación en JavaScript de las reglas de los fragmentos mostrados sobre entradas preseleccionadas; no ejecuta Python. En el modo exacto se exige A–Z en el prefijo sin transformar el original. En el modo normalizado se comprueban los segmentos del resultado. Las comillas en la memoria distinguen una cadena vacía de una variable aún no asignada (—).</p></section>
+
+<h2 id="c42-11">42.11. Estrategia para diseñar soluciones que procesan texto</h2>
+<p>Antes de utilizar un método, determina qué representa el texto y qué parte de la representación debe conservarse. Un código, una descripción, una cantidad escrita y un nombre pueden seguir reglas distintas. Después identifica si necesitas una posición, un fragmento, un recorrido completo, una búsqueda, una transformación o una comprobación booleana. Elegir el método correcto es más sencillo cuando sabemos qué resultado necesitamos.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Herramienta</th><th scope="col">Comprobación importante</th></tr></thead><tbody><tr><td>Acceder a una letra concreta</td><td>Índice</td><td>¿Existe esa posición?</td></tr><tr><td>Extraer una sección</td><td>Corte</td><td>¿Se incluye el inicio y se excluye el fin esperado?</td></tr><tr><td>Examinar cada carácter</td><td>for directo o con range(len(...))</td><td>¿Se necesita el carácter o también su índice?</td></tr><tr><td>Buscar texto</td><td>in o find</td><td>¿Solo interesa la existencia o también la posición?</td></tr><tr><td>Normalizar</td><td>strip, upper, lower, replace</td><td>¿Está permitido modificar la representación?</td></tr><tr><td>Comprobar un formato</td><td>len, cortes, métodos booleanos y condiciones</td><td>¿Todas las restricciones se cumplen, incluidos los límites?</td></tr></tbody></table></div>
+<p>Prueba cadenas vacías, un carácter, espacios exteriores e interiores, coincidencias en la primera y última posición, fragmentos ausentes, mayúsculas y minúsculas. Cuando las reglas dependen de caracteres ASCII o Unicode, incluye casos que distingan esas categorías. El valor obtenido debe conservar la información requerida, incluso cuando sea una cadena formada solo por dígitos.</p>
+<p>Hay otros métodos como <code>split()</code>, que separa un texto en varios fragmentos y devuelve una lista, y <code>join()</code>, que reúne varios textos mediante un separador. Los estudiaremos al trabajar con listas y recorridos: su comprensión será más sencilla cuando conozcamos cómo almacenar varios elementos en una colección.</p>
+<section class="summary" aria-labelledby="c42-resumen"><h2 id="c42-resumen">Síntesis del capítulo</h2><ul><li>str representa una secuencia ordenada e inmutable de texto; len cuenta sus puntos de código.</li><li>Los índices comienzan en cero y permiten contar también desde el final con índices negativos. Un acceso inexistente provoca IndexError.</li><li>Los cortes incluyen el inicio, excluyen el fin y pueden utilizar un paso distinto de cero, incluso negativo.</li><li>Los ciclos permiten recorrer caracteres directamente o utilizar índices cuando se necesita la posición.</li><li>La concatenación, la repetición y los métodos de transformación producen nuevas cadenas.</li><li>Los métodos de búsqueda y clasificación tienen resultados y alcances específicos; deben elegirse según la regla.</li><li>Validar formatos implica preservar el significado, ordenar las comprobaciones y verificar casos límite.</li></ul></section>
+<p>En el próximo capítulo aprenderemos a crear listas, acceder a sus elementos y modificarlas. Varios conceptos de secuencias que utilizamos en las cadenas, como índices y recorridos, se transferirán de forma natural a esa nueva estructura de datos.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-41">← Capítulo 41 · Menús repetitivos</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>

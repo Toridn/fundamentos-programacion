@@ -3072,7 +3072,236 @@
         const r=s.results[i];
         appendLogicRow(table,[String(i+1),r?r.reason:'Pendiente',r?String(r.before):'—',r?String(r.after):'—',r?String(r.count):'—'],!!r&&i===s.results.length-1);
       }
-      loopVerdict('pvr',s.done?'Sesión finalizada: '+s.count+' reservas aceptadas, '+(Number(stock.value)-s.stockvalue)+' personas reservadas y '+s.stockvalue+' cupos disponibles.':'Los cambios de estado se realizan solo al superar todas las verificaciones.',s.done);
+      loopVerdict('pvr',s.done?'Sesión finalizada. Reservas aceptadas: '+s.count+'. Personas reservadas: '+(Number(stock.value)-s.stockvalue)+'. Cupos disponibles: '+s.stockvalue+'.':'Los cambios de estado se realizan solo al superar todas las verificaciones.',s.done);
+    });
+  }
+  // Chapters 41–42: pure menu transitions and Python string selection models.
+  const loanMenuLabels=['1. Retirar equipos','2. Devolver equipos','3. Consultar disponibilidad','4. Salir'];
+  function openLoanMenu(s){
+    if(s.resetEach){s.available=s.capacity;s.count=0;}
+    s.phase='option';
+    s.title='Esperando opción';
+    s.detail='Selecciona una opción del menú. El código volverá a leer una elección.';
+    s.log.push(...loanMenuLabels,'Seleccione una opción: ');
+  }
+  function initialLoanMenu(resetEach=false){
+    const s={capacity:6,available:6,count:0,option:null,value:null,phase:'option',title:'',detail:'',log:[],history:[],completed:0,resetEach};
+    openLoanMenu(s);
+    return s;
+  }
+  function loanMenuInput(previous,raw){
+    if(previous.phase==='done')return previous;
+    const s={...previous,log:[...previous.log],history:[...previous.history]};
+    s.log[s.log.length-1]+=raw;
+    function summary(){
+      s.log.push('Disponibles: '+s.available,'Prestados: '+(s.capacity-s.available),'Movimientos aceptados: '+s.count);
+    }
+    function complete(reason,quantity=null,done=false){
+      const record={option:s.option,quantity,reason,available:s.available,count:s.count};
+      s.completed++;
+      s.history.push(record);
+      s.history=s.history.slice(-20);
+      if(done){s.phase='done';s.title='Sesión terminada';s.detail='Se ejecutó break en el menú exterior y se mostró el resumen.';}
+      else{openLoanMenu(s);s.detail=reason+'. Se volvió a presentar el menú.';}
+    }
+    if(s.phase==='option'){
+      s.option=raw;
+      if(raw==='1'||raw==='2'){
+        s.phase='quantity';s.title=raw==='1'?'Esperando cantidad de retiro':'Esperando cantidad de devolución';
+        s.detail='Se ejecuta solo esta alternativa. Todavía no se modifica el estado.';
+        s.log.push(raw==='1'?'Equipos a retirar: ':'Equipos a devolver: ');
+      }else if(raw==='3'){
+        summary();complete('Consulta realizada');
+      }else if(raw==='4'){
+        s.log.push('Fin de sesión');summary();complete('Salida',null,true);
+      }else{
+        s.log.push('Opción no válida');complete('Opción no válida');
+      }
+    }else{
+      const n=teachingInteger(raw),withdraw=s.option==='1';
+      let reason;
+      if(n===null){reason='Conversión rechazada';s.log.push('Ingresa un número entero');}
+      else{
+        s.value=n;
+        if(n<=0){reason='Cantidad no positiva';s.log.push('La cantidad debe ser positiva');}
+        else if(withdraw&&n>s.available){reason='Disponibilidad insuficiente';s.log.push('No hay suficientes equipos disponibles');}
+        else if(!withdraw&&n>s.capacity-s.available){reason='Cantidad prestada insuficiente';s.log.push('No hay tantos equipos prestados');}
+        else{
+          s.available+=withdraw?-n:n;
+          s.count++;
+          reason=withdraw?'Retiro aceptado':'Devolución aceptada';
+          s.log.push(reason+': '+n);
+        }
+      }
+      complete(reason,raw);
+    }
+    s.log=s.log.slice(-180);
+    return s;
+  }
+  function loanMenuComparison(withdraw,returned){
+    const actions=[['1',String(withdraw)],['3',null],['2',String(returned)],['4',null]];
+    function run(reset){
+      let s=initialLoanMenu(reset),frames=[{available:reset?null:6,count:reset?null:0,reason:'Preparado'}];
+      for(const [option,quantity] of actions){
+        s=loanMenuInput(s,option);
+        if(quantity!==null)s=loanMenuInput(s,quantity);
+        frames.push(s.history.at(-1));
+      }
+      return frames;
+    }
+    return {a:run(false),b:run(true),labels:['Retirar '+withdraw,'Consultar','Devolver '+returned,'Salir']};
+  }
+  function pythonStringSelection(text,mode,index,start,stop,step){
+    const chars=Array.from(text),n=chars.length;
+    let indices=[],error=null;
+    if(mode==='index'){
+      const normalized=index<0?index+n:index;
+      if(normalized<0||normalized>=n)error='IndexError';
+      else indices=[normalized];
+    }else if(step===0)error='ValueError';
+    else{
+      // Omitted negative stop is a sentinel (-1), not an explicit index -1.
+      const increment=step===null?1:step;
+      function clamp(v,omitted){
+        if(v===null)return omitted;
+        let x=v<0?v+n:v;
+        return increment>0?Math.max(0,Math.min(n,x)):Math.max(-1,Math.min(n-1,x));
+      }
+      const from=clamp(start,increment>0?0:n-1);
+      const to=clamp(stop,increment>0?n:-1);
+      for(let i=from;increment>0?i<to:i>to;i+=increment)indices.push(i);
+    }
+    return {chars,indices,error,result:error?null:indices.map(i=>chars[i]).join('')};
+  }
+  function stringCodeModel(raw,mode){
+    const normalized=mode==='normalized';
+    const lines=['entrada = input("Código de equipo: ")',normalized?'codigo = entrada.strip().upper()':'codigo = entrada',
+      'if len(codigo) != 6:','    print("El código debe tener seis caracteres")','elif codigo[2] != "-":','    print("Falta el guion en la tercera posición")',
+      'else:','    letras = codigo[:2]','    digitos = codigo[3:]',
+      normalized?'    if not (letras.isalpha() and letras.isascii()):':'    if not (letras.isalpha() and letras.isascii() and letras.isupper()):',
+      normalized?'        print("El prefijo debe contener dos letras ASCII")':'        print("El prefijo debe contener dos letras ASCII mayúsculas")',
+      '    elif not (digitos.isdecimal() and digitos.isascii()):','        print("El sufijo debe contener tres dígitos ASCII")',
+      '    else:','        print("Código válido:", codigo)'];
+    const m=loopFrames({raw:null,value:null,prefix:null,suffix:null,length:'Pendiente',hyphen:'Pendiente',letters:'Pendiente',digits:'Pendiente',accepted:null,reason:null});
+    m.add(1,'Leer texto','La entrada original se conserva, incluidos sus espacios.',{raw});
+    const value=normalized?raw.trim().toUpperCase():raw,chars=Array.from(value);
+    m.add(2,normalized?'Normalizar texto':'Conservar representación exacta',normalized?'Se eliminan espacios exteriores y se aplican mayúsculas.':'No se transforma el texto ingresado.',{value});
+    const lengthOK=chars.length===6;
+    m.add(3,'Comprobar longitud','len(codigo) es '+chars.length+'. La condición de rechazo es '+logicText(!lengthOK)+'.',
+      {length:lengthOK?'Válido':'Inválido',hyphen:lengthOK?'Pendiente':'No evaluado',letters:lengthOK?'Pendiente':'No evaluado',digits:lengthOK?'Pendiente':'No evaluado'},null,lengthOK?[4]:[5,6,7,8,9,10,11,12,13,14,15]);
+    if(!lengthOK){
+      m.add(4,'Rechazar longitud','No se accede al índice 2 ni se extraen segmentos.',{done:true,accepted:false,reason:'Longitud'},'El código debe tener seis caracteres');
+      return {lines,frames:m.frames};
+    }
+    const hyphenOK=chars[2]==='-';
+    m.add(5,'Comprobar separador','Se accede al índice 2 porque la longitud ya está comprobada.',
+      {hyphen:hyphenOK?'Válido':'Inválido',letters:hyphenOK?'Pendiente':'No evaluado',digits:hyphenOK?'Pendiente':'No evaluado'},null,hyphenOK?[6]:[7,8,9,10,11,12,13,14,15]);
+    if(!hyphenOK){
+      m.add(6,'Rechazar separador','El tercer carácter no es el guion requerido.',{done:true,accepted:false,reason:'Guion'},'Falta el guion en la tercera posición');
+      return {lines,frames:m.frames};
+    }
+    m.add(7,'Seleccionar else','La longitud y el separador son correctos.');
+    const prefix=chars.slice(0,2).join(''),suffix=chars.slice(3).join('');
+    m.add(8,'Extraer prefijo','El corte toma dos puntos de código desde el inicio.',{prefix});
+    m.add(9,'Extraer sufijo','Los tres caracteres restantes conservan su representación textual.',{suffix});
+    // ASCII letter/digit membership equals the combined Python method checks
+    // for the selected normalized or exact inputs.
+    const prefixOK=/^[A-Z]{2}$/.test(prefix);
+    m.add(10,'Comprobar prefijo','El prefijo '+(prefixOK?'cumple':'no cumple')+' la regla de dos letras ASCII mayúsculas.',
+      {letters:prefixOK?'Válido':'Inválido',digits:prefixOK?'Pendiente':'No evaluado'},null,prefixOK?[11]:[12,13,14,15]);
+    if(!prefixOK){
+      m.add(11,'Rechazar prefijo','La comprobación del sufijo no se alcanza.',{done:true,accepted:false,reason:'Prefijo'},
+        normalized?'El prefijo debe contener dos letras ASCII':'El prefijo debe contener dos letras ASCII mayúsculas');
+      return {lines,frames:m.frames};
+    }
+    const suffixOK=/^[0-9]{3}$/.test(suffix);
+    m.add(12,'Comprobar sufijo',suffixOK?'Los tres caracteres son dígitos ASCII.':'Al menos un carácter no es un dígito ASCII.',{digits:suffixOK?'Válido':'Inválido'},null,suffixOK?[13]:[14,15]);
+    if(!suffixOK){
+      m.add(13,'Rechazar sufijo','El formato requerido no se cumple.',{done:true,accepted:false,reason:'Sufijo'},'El sufijo debe contener tres dígitos ASCII');
+      return {lines,frames:m.frames};
+    }
+    m.add(14,'Seleccionar else final','Todas las reglas se han comprobado.');
+    m.add(15,'Aceptar código','El resultado conserva el separador y los ceros iniciales.',{done:true,accepted:true,reason:'Aceptada'},'Código válido: '+value);
+    return {lines,frames:m.frames};
+  }
+  if($('#sim-python-menu-session')){
+    const option=$('#pms-option'),quantity=$('#pms-quantity'),choose=$('#pms-choose'),read=$('#pms-read');let state=initialLoanMenu();
+    function drawMenu(){
+      $('#pms-title').textContent=state.title;$('#pms-detail').textContent=state.detail;
+      $('#pms-available').textContent=state.available;$('#pms-loaned').textContent=state.capacity-state.available;
+      $('#pms-count').textContent=state.count;$('#pms-current').textContent=state.option===null?'—':JSON.stringify(state.option);
+      $('#pms-value').textContent=state.value===null?'—':state.value;
+      option.disabled=choose.disabled=state.phase!=='option';
+      quantity.disabled=read.disabled=state.phase!=='quantity';
+      const consoleEl=$('#pms-output');consoleEl.textContent=state.log.join('\n');consoleEl.scrollTop=consoleEl.scrollHeight;
+      const inventory=$('#pms-inventory');inventory.replaceChildren();
+      for(let i=0;i<state.capacity;i++){
+        const cell=document.createElement('div'),available=i<state.available;
+        cell.className=available?'equipment-free':'equipment-loaned';
+        cell.textContent=available?'Disponible':'Prestado';
+        inventory.append(cell);
+      }
+      const table=$('#pms-history');table.replaceChildren();
+      state.history.forEach((r,i)=>appendLogicRow(table,[JSON.stringify(r.option),r.quantity===null?'—':JSON.stringify(r.quantity),r.reason,String(r.available),String(r.count)],i===state.history.length-1));
+      loopVerdict('pms',state.phase==='done'?'Sesión terminada. Disponibles: '+state.available+'. Prestados: '+(state.capacity-state.available)+'. Movimientos: '+state.count+'.':'Sesión en curso. Opciones completadas: '+state.completed+'.',state.phase==='done');
+    }
+    choose.addEventListener('click',()=>{if(state.phase==='option'){state=loanMenuInput(state,option.value);drawMenu();if(state.phase==='quantity')quantity.focus();else if(state.phase==='option')option.focus();}});
+    read.addEventListener('click',()=>{if(state.phase==='quantity'){state=loanMenuInput(state,quantity.value);drawMenu();option.focus();}});
+    $('#pms-reset').addEventListener('click',()=>{state=initialLoanMenu();option.value='1';quantity.value='3';drawMenu();});
+    drawMenu();
+  }
+  if($('#sim-python-menu-state')){
+    const withdraw=$('#pmi-withdraw'),returned=$('#pmi-return'),prev=$('#pmi-prev'),next=$('#pmi-next'),complete=$('#pmi-complete');let model,index;
+    function draw(){
+      for(const key of ['a','b']){
+        const f=model[key][index];$('#pmi-'+key+'-available').textContent=f.available===null?'—':f.available;
+        $('#pmi-'+key+'-count').textContent=f.count===null?'—':f.count;$('#pmi-'+key+'-result').textContent=f.reason;
+      }
+      const table=$('#pmi-table');table.replaceChildren();
+      model.labels.forEach((label,i)=>{
+        const a=model.a[i+1],b=model.b[i+1],show=i<index;
+        appendLogicRow(table,[label,show?String(a.available):'—',show?String(a.count):'—',show?String(b.available):'—',show?String(b.count):'—'],index===i+1);
+      });
+      const differs=model.a[index].available!==model.b[index].available||model.a[index].count!==model.b[index].count;
+      prev.disabled=index===0;next.disabled=complete.disabled=index===4;
+      loopVerdict('pmi',index===0?'Comparación pendiente.':index===4?(differs?'Las sesiones terminan con estados distintos. La versión B perdió información.':'El estado final coincide en este caso; revisa igualmente los recorridos, porque B reinicia la memoria.'):(differs?'Después de esta opción los estados difieren.':'Después de esta opción los estados coinciden.'),index===4&&!differs,index>0&&differs);
+    }
+    function reset(){model=loanMenuComparison(Number(withdraw.value),Number(returned.value));index=0;draw();}
+    [withdraw,returned].forEach(el=>el.addEventListener('change',reset));
+    prev.addEventListener('click',()=>{if(index>0){index--;draw();}});
+    next.addEventListener('click',()=>{if(index<4){index++;draw();}});
+    complete.addEventListener('click',()=>{index=4;draw();});$('#pmi-reset').addEventListener('click',reset);reset();
+  }
+  if($('#sim-python-string-selection')){
+    const text=$('#pss-text'),mode=$('#pss-mode'),index=$('#pss-index'),start=$('#pss-start'),stop=$('#pss-stop'),step=$('#pss-step');
+    const val=el=>el.value==='omit'?null:Number(el.value);
+    function draw(){
+      const isIndex=mode.value==='index';index.disabled=!isIndex;[start,stop,step].forEach(el=>el.disabled=isIndex);
+      const m=pythonStringSelection(text.value,mode.value,Number(index.value),val(start),val(stop),val(step));
+      const expression=isIndex?'texto['+index.value+']':'texto['+(val(start)??'')+':'+(val(stop)??'')+(val(step)===null?'':':'+val(step))+']';
+      $('#pss-expression').textContent=expression;$('#pss-length').textContent='Longitud: '+m.chars.length;
+      $('#pss-result').textContent=m.error||JSON.stringify(m.result);
+      const grid=$('#pss-grid');grid.replaceChildren();
+      if(!m.chars.length){const empty=document.createElement('p');empty.textContent='Cadena vacía: no existen índices.';grid.append(empty);}
+      else m.chars.forEach((ch,i)=>{
+        const cell=document.createElement('div'),top=document.createElement('span'),value=document.createElement('strong'),negative=document.createElement('span'),order=document.createElement('span');
+        const position=m.indices.indexOf(i);
+        top.textContent=i;value.textContent=ch===' '?'␣':/^\p{Mark}$/u.test(ch)?'◌'+ch:ch;
+        negative.textContent=i-m.chars.length;order.textContent=position<0?'No elegido':'Orden '+(position+1);
+        cell.className=position<0?'':'text-selected';cell.setAttribute('aria-label','Índice '+i+', índice negativo '+(i-m.chars.length)+', carácter '+(ch===' '?'espacio':ch)+', '+order.textContent);
+        cell.append(top,value,negative,order);grid.append(cell);
+      });
+      loopVerdict('pss',m.error==='IndexError'?'IndexError: el índice no existe para esta longitud.':m.error==='ValueError'?'ValueError: el paso de un corte no puede ser cero.':isIndex?'Índice válido: posición '+m.indices[0]+'.':m.indices.length?'Índices recorridos en orden: '+m.indices.join(', ')+'.':'Corte válido: no selecciona caracteres; devuelve la cadena vacía.',!m.error,!!m.error);
+    }
+    [text,mode,index,start,stop,step].forEach(el=>el.addEventListener('change',draw));
+    $('#pss-reset').addEventListener('click',()=>{text.value='Python';mode.value='index';index.value='0';start.value='1';stop.value='4';step.value='1';draw();});draw();
+  }
+  if($('#sim-python-string-code')){
+    const input=$('#psc-input'),mode=$('#psc-mode');
+    installLoopFrames('psc',()=>stringCodeModel(input.value,mode.value),[input,mode],s=>{
+      for(const key of ['raw','value','prefix','suffix'])$('#psc-'+key).textContent=s[key]===null?'—':JSON.stringify(s[key]);
+      for(const key of ['length','hyphen','letters','digits'])validationStatus('psc-'+key,s[key]);
+      loopVerdict('psc',s.done?(s.accepted?'Código admitido: '+JSON.stringify(s.value)+'.':'Código rechazado: '+s.reason+'.'):'Observa qué comprobaciones se alcanzan antes de aceptar el formato.',s.done&&s.accepted,s.done&&!s.accepted);
     });
   }
   navigate();

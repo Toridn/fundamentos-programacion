@@ -1,0 +1,215 @@
+<article class="view chapter" id="capitulo-41" data-view="capitulo-41" aria-labelledby="titulo-41">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 41</p><h1 id="titulo-41">Menús repetitivos e integración de estructuras de control</h1><p class="intro">Diseñar programas que ofrecen varias operaciones dentro de una misma sesión, conservan sus resultados entre opciones y responden a entradas incorrectas sin perder el control del flujo.</p></header>
+
+<h2 id="c41-1">41.1. De una solución aislada a una sesión de trabajo</h2>
+<p>Hasta ahora hemos resuelto problemas mediante programas que reciben datos, los procesan y muestran un resultado. Un programa de uso continuo necesita permitir que el usuario decida qué acción realizar, vuelva a elegir otra operación y termine cuando lo solicite. Una forma habitual de organizar ese comportamiento es un menú repetitivo.</p>
+<p>Un menú no es una instrucción especial de Python. Es una organización de las estructuras que ya conocemos: mensajes para presentar las opciones, lectura de la elección, decisiones para seleccionar una operación y un ciclo para volver a presentar las opciones. En PSeInt estudiamos esta forma de integración en el <a href="#capitulo-21">capítulo 21</a>.</p>
+<div class="example"><h3>Ejemplo de sesión de un punto de préstamo</h3><div class="terminal-output">1. Retirar equipos
+2. Devolver equipos
+3. Consultar disponibilidad
+4. Salir
+Seleccione una opción:</div><p>El usuario puede consultar varias veces, retirar equipos, devolverlos y volver a consultar. Todas esas operaciones deben compartir la disponibilidad de la sesión. Elegir una opción distinta no debe crear un inventario nuevo.</p></div>
+<p>Distinguimos dos niveles de responsabilidad: el ciclo del menú controla la duración de la sesión, mientras que cada opción resuelve su propio problema. Una opción puede contener cálculos simples, condicionales, un ciclo de validación o una operación repetitiva. Resolver el menú no consiste en escribir primero todas las líneas de código; consiste en identificar qué operaciones ofrece el sistema, qué información comparten y qué reglas mantiene cada una.</p>
+
+<h2 id="c41-2">41.2. Estructura básica de un menú repetitivo</h2>
+<p>Supongamos que queremos mostrar dos mensajes distintos y ofrecer una opción para salir. Las elecciones se reciben como texto, por lo que no necesitamos convertirlas a entero. Podemos mantener la estructura activa mediante una condición explícita.</p>
+<pre><code class="language-python">opcion = ""
+
+while opcion != "3":
+    print("1. Mostrar saludo")
+    print("2. Mostrar aviso")
+    print("3. Salir")
+    opcion = input("Seleccione una opción: ")
+
+    if opcion == "1":
+        print("Bienvenido")
+    elif opcion == "2":
+        print("Sistema disponible")
+    elif opcion == "3":
+        print("Hasta pronto")
+    else:
+        print("Opción no válida")
+
+print("Sesión terminada")</code></pre>
+<div class="nested-indent-guide"><div class="nested-indent-line"><span>Antes del ciclo</span><code>opcion = ""</code><b>Estado inicial</b></div><div class="nested-indent-line depth-one"><span>Mientras</span><code>while opcion != "3":</code><b>Control previo</b></div><div class="nested-indent-line depth-one"><span>Dentro del ciclo</span><code>    opcion = input(...)</code><b>Elegir otra vez</b></div><div class="nested-indent-line depth-two"><span>Alternativas</span><code>    if / elif / else</code><b>Ejecutar opción</b></div><div class="nested-indent-line"><span>Después del ciclo</span><code>print("Sesión terminada")</code><b>Cerrar sesión</b></div></div>
+<p>Al inicio, opcion contiene una cadena vacía, diferente de "3". Por ello se entra al while. Después de ejecutar una alternativa, el control vuelve a evaluar la condición. La última elección queda en la variable y determina si se presenta otra vez el menú.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elección</th><th scope="col">Mensaje de la alternativa</th><th scope="col">¿Vuelve al menú?</th></tr></thead><tbody><tr><td>"1"</td><td>Bienvenido</td><td>Sí</td></tr><tr><td>"x"</td><td>Opción no válida</td><td>Sí</td></tr><tr><td>"2"</td><td>Sistema disponible</td><td>Sí</td></tr><tr><td>"3"</td><td>Hasta pronto</td><td>No, se muestra el cierre exterior</td></tr></tbody></table></div>
+<p>El menú se muestra nuevamente porque todas las instrucciones de presentación y lectura pertenecen al ciclo exterior. Si colocásemos la lectura antes del while y no la renováramos dentro de él, el valor de opcion podría no cambiar y la misma alternativa se repetiría indefinidamente.</p>
+
+<h2 id="c41-3">41.3. Controlar la salida con while True y break</h2>
+<p>También podemos organizar la misma sesión mediante un ciclo cuya condición inicial siempre sea verdadera y una instrucción de salida en la opción correspondiente.</p>
+<pre><code class="language-python">while True:
+    print("1. Mostrar saludo")
+    print("2. Mostrar aviso")
+    print("3. Salir")
+    opcion = input("Seleccione una opción: ")
+
+    if opcion == "1":
+        print("Bienvenido")
+    elif opcion == "2":
+        print("Sistema disponible")
+    elif opcion == "3":
+        print("Hasta pronto")
+        break
+    else:
+        print("Opción no válida")
+
+print("Sesión terminada")</code></pre>
+<p>La diferencia principal está en cómo se expresa el término. En el primer programa la condición del while depende de la última elección; en el segundo se abandona el menú al ejecutar break. Ambos recorridos son equivalentes para estas cuatro alternativas y producen las mismas salidas ante las mismas entradas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Estrategia de control</th><th scope="col">Ventaja</th><th scope="col">Precaución</th></tr></thead><tbody><tr><td><code>while opcion != "3"</code></td><td>La condición expresa directamente el valor de salida.</td><td>La opción debe inicializarse y actualizarse correctamente. No modificarla con el dato de otra operación.</td></tr><tr><td><code>while True</code> con break</td><td>No necesita una elección artificial inicial y la salida se expresa donde se decide.</td><td>Debe haber un recorrido alcanzable que ejecute break en el ciclo del menú.</td></tr></tbody></table></div>
+<p>Si hay un ciclo de validación dentro de una opción, un break que se encuentre dentro de ese ciclo termina la validación, no necesariamente el menú exterior. Recordemos el alcance de break y continue del <a href="#capitulo-38">capítulo 38</a>. Elegir una implementación no cambia el requerimiento: el usuario debe poder realizar varias operaciones y finalizar únicamente cuando corresponda según las reglas.</p>
+
+<h2 id="c41-4">41.4. Elegir una opción y validar una operación son procesos distintos</h2>
+<p>Una elección como "1" únicamente indica qué acción desea realizar el usuario. Todavía no sabemos si podrá realizarla. Una solicitud de retiro de equipos requiere además una cantidad numérica positiva que no supere los equipos disponibles. Conocer la opción no valida los datos de esa opción.</p>
+<p>Cuando recibimos la elección como texto podemos comparar directamente con las opciones válidas. En este ejemplo solo se aceptan los textos exactos "1", "2", "3" y "4". Si quisiéramos aceptar espacios exteriores, podríamos aplicar strip; si quisiéramos una numeración entera en vez de textos, deberíamos manejar la conversión y su posible ValueError.</p>
+<p>La cantidad utilizada para un cálculo sí se convierte a entero. El programa debe responder ante una entrada vacía o no convertible, ante una cantidad igual o inferior a cero, o ante una cantidad superior a la disponibilidad. La política de reintento es parte del enunciado: puede regresar al menú con un rechazo o insistir dentro de la opción hasta conseguir un dato aceptable.</p>
+<div class="example"><h3>Dos niveles de validación</h3><div class="validation-stage-list"><div><strong>Menú exterior</strong><p>¿La elección corresponde a una opción existente? Si no, informar el rechazo y volver a presentar el menú.</p></div><div><strong>Operación seleccionada</strong><p>¿Sus entradas tienen los tipos correctos y cumplen las reglas? Si no, aplicar la política de rechazo o reintento establecida.</p></div><div><strong>Actualización del estado</strong><p>Modificar los resultados compartidos solo cuando todas las verificaciones de la operación se hayan satisfecho.</p></div></div></div>
+<p>En ocasiones ambas opciones de una operación toman cantidades enteras. No debemos confundir la variable opcion, que controla qué proceso se ejecuta, con cantidad, que representa el dato del proceso. Darles papeles distintos simplifica el seguimiento y evita modificar involuntariamente la condición de salida.</p>
+
+<h2 id="c41-5">41.5. Diseñar el estado de una sesión antes de programarla</h2>
+<p>Un punto de préstamo tiene inicialmente seis equipos disponibles. Durante la sesión se pueden retirar y devolver equipos. No se registra la identidad de cada equipo o persona: solo se controla la cantidad de equipos, para trabajar con las estructuras vistas hasta ahora. Las reglas son:</p>
+<ul><li>Retirar una cantidad entera mayor a cero que no supere la disponibilidad.</li><li>Devolver una cantidad entera mayor a cero que no supere la cantidad actualmente prestada.</li><li>Consultar los disponibles, los prestados y el número de movimientos aceptados sin modificarlos.</li><li>Ante una entrada no convertible o una restricción incumplida, mostrar el rechazo y regresar al menú.</li><li>Finalizar al seleccionar la opción 4, mostrando los resultados de la sesión. Las demás elecciones no terminan el programa.</li></ul>
+<div class="table-scroll"><table><thead><tr><th scope="col">Variable</th><th scope="col">Significado</th><th scope="col">Inicialización</th><th scope="col">Actualización</th></tr></thead><tbody><tr><td><code>capacidad</code></td><td>Total de equipos del punto de préstamo.</td><td>6, antes del menú</td><td>No cambia.</td></tr><tr><td><code>disponibles</code></td><td>Equipos que pueden retirarse ahora.</td><td>capacidad, antes del menú</td><td>Disminuye al retirar; aumenta al devolver.</td></tr><tr><td><code>movimientos</code></td><td>Número de retiros y devoluciones aceptados.</td><td>0, antes del menú</td><td>Aumenta en 1 por operación exitosa.</td></tr><tr><td><code>opcion</code></td><td>Elección de la vuelta actual.</td><td>Se recibe dentro del menú</td><td>En cada lectura de opción.</td></tr><tr><td><code>cantidad</code></td><td>Unidades solicitadas por una operación.</td><td>Se recibe al retirar o devolver</td><td>Después de una conversión exitosa.</td></tr></tbody></table></div>
+<p>La cantidad prestada puede calcularse mediante <code>capacidad - disponibles</code>; no necesitamos mantener una segunda variable que se actualice independientemente, lo que podría crear inconsistencias. Al comenzar hay seis disponibles y ninguno prestado. Al retirar tres quedan tres disponibles y tres prestados. Si se devuelven dos, quedan cinco disponibles y uno prestado.</p>
+<div class="nested-count-visual"><div><strong>6</strong><span>Capacidad total</span></div><b aria-hidden="true">−</b><div><strong>3</strong><span>Disponibles tras retiro</span></div><b aria-hidden="true">=</b><div class="result"><strong>3</strong><span>Prestados</span></div></div>
+<p>El valor de movimientos aumenta una vez por cada retiro o devolución aceptados, no por cada equipo. Una consulta no es un movimiento de equipos, y un rechazo tampoco. Esta diferencia se deriva de la regla de negocio y determina dónde ubicaremos las actualizaciones.</p>
+
+<h2 id="c41-6">41.6. Construcción del programa completo</h2>
+<p>Primero escribimos las inicializaciones de estado global fuera del menú. Luego definimos el ciclo exterior, las opciones mutuamente excluyentes y la condición de término. Retirar y devolver son operaciones diferentes; en ambas protegemos únicamente la conversión y evaluamos las restricciones antes de modificar el estado.</p>
+<pre><code class="language-python">capacidad = 6
+disponibles = capacidad
+movimientos = 0
+
+while True:
+    print("1. Retirar equipos")
+    print("2. Devolver equipos")
+    print("3. Consultar disponibilidad")
+    print("4. Salir")
+    opcion = input("Seleccione una opción: ")
+
+    if opcion == "1":
+        try:
+            cantidad = int(input("Equipos a retirar: "))
+        except ValueError:
+            print("Ingresa un número entero")
+            continue
+
+        if cantidad &lt;= 0:
+            print("La cantidad debe ser positiva")
+        elif cantidad &gt; disponibles:
+            print("No hay suficientes equipos disponibles")
+        else:
+            disponibles = disponibles - cantidad
+            movimientos = movimientos + 1
+            print("Retiro aceptado:", cantidad)
+
+    elif opcion == "2":
+        try:
+            cantidad = int(input("Equipos a devolver: "))
+        except ValueError:
+            print("Ingresa un número entero")
+            continue
+
+        if cantidad &lt;= 0:
+            print("La cantidad debe ser positiva")
+        elif cantidad &gt; capacidad - disponibles:
+            print("No hay tantos equipos prestados")
+        else:
+            disponibles = disponibles + cantidad
+            movimientos = movimientos + 1
+            print("Devolución aceptada:", cantidad)
+
+    elif opcion == "3":
+        print("Disponibles:", disponibles)
+        print("Prestados:", capacidad - disponibles)
+        print("Movimientos aceptados:", movimientos)
+
+    elif opcion == "4":
+        break
+
+    else:
+        print("Opción no válida")
+
+print("Fin de sesión")
+print("Disponibles:", disponibles)
+print("Prestados:", capacidad - disponibles)
+print("Movimientos aceptados:", movimientos)</code></pre>
+<p>En los except se ejecuta continue. Como se encuentran directamente en el ciclo del menú y no en un ciclo interior, abandonan el resto de la iteración y vuelven a presentar las opciones. Cuando la cantidad se convierte, una cadena if/elif/else selecciona el motivo de rechazo o realiza la operación. Tras terminar esa alternativa, se vuelve al control del while. No necesitamos agregar continue a cada rama.</p>
+<p>Las cuatro ramas externas son excluyentes. Una elección de retiro no debe provocar también una devolución. En la opción de salida, break finaliza el ciclo y permite ejecutar el resumen exterior una única vez. El estado que se muestra es el que se ha construido a lo largo de todas las operaciones anteriores.</p>
+
+<h2 id="c41-7">41.7. Seguir una sesión completa</h2>
+<p>En una prueba, el usuario consulta, retira tres, intenta retirar cuatro, devuelve dos, intenta devolver dos, ingresa un texto no convertible en un retiro y finalmente sale. Realizamos el seguimiento después de cada opción ejecutada.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Opción y dato</th><th scope="col">Resultado</th><th scope="col">Disponibles</th><th scope="col">Prestados</th><th scope="col">Movimientos</th></tr></thead><tbody><tr><td>Inicio</td><td>Inicialización</td><td>6</td><td>0</td><td>0</td></tr><tr><td>3</td><td>Consulta</td><td>6</td><td>0</td><td>0</td></tr><tr><td>1, 3</td><td>Retiro aceptado</td><td>3</td><td>3</td><td>1</td></tr><tr><td>1, 4</td><td>Rechazo: disponibilidad</td><td>3</td><td>3</td><td>1</td></tr><tr><td>2, 2</td><td>Devolución aceptada</td><td>5</td><td>1</td><td>2</td></tr><tr><td>2, 2</td><td>Rechazo: cantidad prestada</td><td>5</td><td>1</td><td>2</td></tr><tr><td>1, "tres"</td><td>Rechazo: conversión</td><td>5</td><td>1</td><td>2</td></tr><tr><td>4</td><td>Salida y resumen</td><td>5</td><td>1</td><td>2</td></tr></tbody></table></div>
+<p>Observa que los dos retiros y la devolución no forman un programa nuevo cada vez. Las decisiones utilizan los datos que quedaron de las opciones anteriores. Los rechazos no modifican ninguno de los dos resultados globales. La consulta informa, pero no consume ni repone equipos.</p>
+<section class="simulator" id="sim-python-menu-session" aria-labelledby="pms-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pms-main-title">Experimenta una sesión de préstamo</h3><p>Selecciona una opción y envíala al menú. Si eliges retirar o devolver, selecciona después la cantidad y confirma esa lectura. El programa volverá al menú cuando se complete la opción, incluso si la cantidad es inválida. Para ver el resumen final, elige salir.</p>
+<div class="menu-session-grid"><div><p class="label">Entrada de la sesión</p><div class="status" id="pms-status" role="status"><strong id="pms-title">Esperando opción</strong><br><span id="pms-detail">El menú está preparado para recibir una elección.</span></div><div class="test-select"><label for="pms-option">Opción seleccionada</label><select id="pms-option"><option value="1">1 · Retirar</option><option value="2">2 · Devolver</option><option value="3">3 · Consultar</option><option value="4">4 · Salir</option><option value="9">9 (no válida)</option><option value="hola">hola (no válida)</option><option value="">(vacío)</option></select></div><button class="primary-button trace-button" id="pms-choose" type="button">Enviar opción</button><div class="test-select"><label for="pms-quantity">Texto de la cantidad</label><select id="pms-quantity"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="0">0</option><option value="-1">-1</option><option value="2.5">2.5</option><option value="tres">tres</option><option value="">(vacío)</option></select></div><button class="primary-button trace-button" id="pms-read" type="button">Enviar cantidad</button><button class="reset-button" id="pms-reset" type="button">Iniciar sesión nueva</button></div><div><p class="label">Estado actual</p><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">capacidad</span><span class="memory-value">6</span></div><div class="memory-cell"><span class="memory-label">disponibles</span><span class="memory-value" id="pms-available">6</span></div><div class="memory-cell"><span class="memory-label">Prestados</span><span class="memory-value" id="pms-loaned">0</span></div><div class="memory-cell"><span class="memory-label">movimientos</span><span class="memory-value" id="pms-count">0</span></div><div class="memory-cell"><span class="memory-label">opcion</span><span class="memory-value" id="pms-current">—</span></div><div class="memory-cell"><span class="memory-label">cantidad</span><span class="memory-value" id="pms-value">—</span></div></div><div class="menu-inventory" id="pms-inventory" aria-label="Distribución de los seis equipos"></div><p class="label">Consola de la sesión</p><pre class="terminal-output menu-session-console" id="pms-output" aria-live="polite"></pre></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Opción</th><th scope="col">Cantidad leída</th><th scope="col">Resultado</th><th scope="col">Disponibles</th><th scope="col">Movimientos</th></tr></thead><tbody id="pms-history"></tbody></table></div><div class="status" role="status" id="pms-verdict">Sesión en curso.</div><p class="hint">Simulación en JavaScript del programa anterior, no ejecución directa de Python. Las entradas aparecen junto al texto de las solicitudes, la memoria muestra los últimos valores asignados y la tabla conserva el resultado de cada opción completada, incluida la salida. Las opciones de consulta y salida no leen cantidad; una conversión que falla no reemplaza el valor anterior. El botón de sesión nueva es un control del recurso, no una opción del programa. Se conserva el historial de las últimas 20 opciones de la simulación para mantener el recurso ligero.</p></section>
+
+<h2 id="c41-8">41.8. Inicializar dentro o fuera del ciclo del menú</h2>
+<p>Una de las dificultades más frecuentes al integrar estructuras es colocar las inicializaciones en un nivel de repetición que no corresponde. Las variables globales que representan el estado de toda la sesión deben inicializarse una sola vez, antes de presentar el menú. Las variables que describen una operación independiente pueden requerir una reinicialización por opción.</p>
+<p>Imaginemos que movemos las dos asignaciones <code>disponibles = capacidad</code> y <code>movimientos = 0</code> al inicio del while del programa anterior. Cada operación podrá parecer correcta cuando se ejecuta de forma aislada, pero antes de presentar la siguiente opción volveremos a tener seis disponibles y cero movimientos. Una nueva consulta mostraría una disponibilidad que contradice un retiro recién realizado; una devolución válida podría incluso ser rechazada porque el programa olvidó los equipos prestados.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Momento</th><th scope="col">Inicialización antes del menú</th><th scope="col">Inicialización en cada vuelta</th></tr></thead><tbody><tr><td>Retirar 3</td><td>Disponibles: 3 · Movimientos: 1</td><td>Disponibles: 3 · Movimientos: 1</td></tr><tr><td>Consultar</td><td>Disponibles: 3 · Movimientos: 1</td><td>Disponibles: 6 · Movimientos: 0</td></tr><tr><td>Devolver 2</td><td>Disponibles: 5 · Movimientos: 2</td><td>Rechazo: no hay prestados · Disponibles: 6</td></tr><tr><td>Salir</td><td>Disponibles: 5 · Movimientos: 2</td><td>Disponibles: 6 · Movimientos: 0</td></tr></tbody></table></div>
+<section class="simulator" id="sim-python-menu-state" aria-labelledby="pmi-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pmi-main-title">Comparar inicializaciones de la sesión</h3><p>Las dos versiones reciben la misma secuencia de elecciones: retirar, consultar, devolver y salir. Puedes cambiar las cantidades de retiro y devolución. Avanza una opción a la vez y compara el estado al terminarla. La segunda versión reinicia los disponibles y el contador antes de presentar cada menú.</p>
+<div class="loop-options"><div class="test-select"><label for="pmi-withdraw">Equipos a retirar</label><select id="pmi-withdraw"><option>0</option><option>1</option><option selected>3</option><option>6</option><option>7</option></select></div><div class="test-select"><label for="pmi-return">Equipos a devolver</label><select id="pmi-return"><option>0</option><option>1</option><option selected>2</option><option>6</option><option>7</option></select></div></div>
+<div class="trace-controls"><button class="reset-button" id="pmi-prev" type="button">← Opción anterior</button><button class="primary-button trace-button" id="pmi-next" type="button">Siguiente opción →</button><button class="reset-button" id="pmi-complete" type="button">Ver sesión completa</button><button class="reset-button" id="pmi-reset" type="button">Reiniciar comparación</button></div>
+<div class="control-flow-compare menu-compare"><div><strong>Versión A · Antes del menú</strong><pre><code>disponibles = capacidad
+movimientos = 0
+while True:
+    # Menú y operaciones</code></pre><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">Disponibles</span><span class="memory-value" id="pmi-a-available">6</span></div><div class="memory-cell"><span class="memory-label">Movimientos</span><span class="memory-value" id="pmi-a-count">0</span></div></div><p id="pmi-a-result">Preparado</p></div><div><strong>Versión B · Dentro del menú</strong><pre><code>while True:
+    disponibles = capacidad
+    movimientos = 0
+    # Menú y operaciones</code></pre><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">Disponibles</span><span class="memory-value" id="pmi-b-available">—</span></div><div class="memory-cell"><span class="memory-label">Movimientos</span><span class="memory-value" id="pmi-b-count">—</span></div></div><p id="pmi-b-result">Preparado</p></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elección</th><th scope="col">A · Disponibles</th><th scope="col">A · Movimientos</th><th scope="col">B · Disponibles</th><th scope="col">B · Movimientos</th></tr></thead><tbody id="pmi-table"></tbody></table></div><div class="status" role="status" id="pmi-verdict">Comparación pendiente.</div><p class="hint">Simulación en JavaScript de las dos ubicaciones de las asignaciones, no ejecución de Python. Los fragmentos resaltan únicamente la diferencia de inicialización; capacidad y las demás operaciones son las del programa completo. Cada fila representa el estado al terminar esa opción, antes de la nueva vuelta. El guion — indica que las variables aún no se han asignado en B. Que las dos versiones coincidan con ciertas entradas (por ejemplo, si no hay movimientos aceptados) no demuestra que ambas sean correctas.</p></section>
+
+<h2 id="c41-9">41.9. Ciclos de validación dentro de una opción</h2>
+<p>En el programa completo anterior, una cantidad incorrecta devuelve el control al menú. Si el enunciado exigiera permanecer en la opción hasta registrar una cantidad válida o cancelar, podría utilizarse un while interior. Debemos distinguir cuál ciclo se termina y dónde se realizan las actualizaciones.</p>
+<p>El siguiente programa demuestra una versión acotada con una sola operación: retirar equipos. El usuario puede cancelar el retiro ingresando 0 y volver al menú sin modificar el estado. La opción 2 finaliza la sesión. Si no hay equipos disponibles, se informa inmediatamente y se regresa al menú sin solicitar una cantidad imposible.</p>
+<pre><code class="language-python">disponibles = 6
+
+while True:
+    print("1. Retirar equipos")
+    print("2. Salir")
+    opcion = input("Opción: ")
+
+    if opcion == "1":
+        if disponibles == 0:
+            print("No hay equipos disponibles")
+            continue
+
+        while True:
+            try:
+                cantidad = int(input("Cantidad (0 para cancelar): "))
+            except ValueError:
+                print("Ingresa un número entero")
+                continue
+
+            if cantidad == 0:
+                print("Retiro cancelado")
+                break
+
+            if cantidad &lt; 0 or cantidad &gt; disponibles:
+                print("Cantidad no válida")
+                continue
+
+            disponibles = disponibles - cantidad
+            print("Retiro aceptado:", cantidad)
+            break
+
+    elif opcion == "2":
+        break
+    else:
+        print("Opción no válida")
+
+print("Disponibles al finalizar:", disponibles)</code></pre>
+<p>En la primera excepción del ciclo interior, continue vuelve a solicitar la cantidad. Si se cancela o se registra un retiro, los break de ese nivel finalizan solo la opción. El break de la opción 2 pertenece al while exterior, por lo que termina la sesión. El primer continue, relacionado con disponibilidad cero, está antes del while interior y por ello actúa sobre el menú exterior.</p>
+<p>El programa no necesita una cadena de saltos complicada. La indentación y el papel de cada ciclo permiten leer paso a paso qué proceso se repite y hasta dónde llega una interrupción. Si una opción requiere procesar varios datos, también puede contener un for: el ciclo exterior permanece esperando a que se complete la opción.</p>
+
+<h2 id="c41-10">41.10. Comprobar el programa como un sistema de operaciones</h2>
+<p>Al probar un menú, no basta con ejecutar cada opción una vez y reiniciar el programa entre pruebas. Eso no permite comprobar la conservación del estado. Debemos realizar sesiones con operaciones consecutivas, alternar opciones de modificación y consulta, incluir errores y comprobar la salida anticipada o inmediata.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Secuencia (capacidad 6)</th><th scope="col">Resultado esperado</th></tr></thead><tbody><tr><td>Salir inmediatamente</td><td>6 disponibles, 0 prestados, 0 movimientos. Resumen una vez.</td></tr><tr><td>Consultar, consultar, salir</td><td>No cambia el estado. Las dos consultas coinciden.</td></tr><tr><td>Devolver 1 al inicio, salir</td><td>Rechazo por no haber prestados; estado intacto.</td></tr><tr><td>Retirar 6, retirar 1, salir</td><td>Primera aceptada, segunda rechazada. 0 disponibles; 1 movimiento.</td></tr><tr><td>Retirar 6, devolver 6, salir</td><td>Ambas aceptadas. Se recuperan 6 disponibles; 2 movimientos.</td></tr><tr><td>Retirar "tres", opción 9, salir</td><td>Dos rechazos distintos, sin modificaciones.</td></tr><tr><td>Retirar 3, consultar, devolver 2, consultar, salir</td><td>Disponibles: 3 y luego 5; 2 movimientos finales.</td></tr></tbody></table></div>
+<p>Podemos formular propiedades para cualquier sesión válida: <code>0 &lt;= disponibles &lt;= capacidad</code> (es decir, ambas comparaciones deben cumplirse), disponibles más prestados es igual a capacidad, y movimientos equivale al número de operaciones de retiro y devolución exitosas. Python permite escribir comparaciones encadenadas como la anterior; también podríamos expresar la condición mediante and. Si una prueba vulnera estas propiedades, debemos revisar dónde se comprueban las restricciones o se modifican las variables.</p>
+<p>El procedimiento de diseño puede resumirse en identificar operaciones, definir el estado compartido, resolver cada alternativa por separado, determinar qué recorrido vuelve al menú y cuál termina el programa, e integrar finalmente las validaciones y pruebas de secuencias. Cuando los menús crezcan y el código de cada operación sea más extenso, veremos cómo separar esas responsabilidades mediante funciones.</p>
+<section class="summary" aria-labelledby="c41-resumen"><h2 id="c41-resumen">Síntesis del capítulo</h2><ul><li>Un menú repetitivo integra lecturas, decisiones y un ciclo exterior que representa la sesión.</li><li>La salida puede establecerse mediante la condición del while o un break que afecta al ciclo correcto.</li><li>Validar una opción y validar los datos de esa opción son decisiones distintas.</li><li>Las variables compartidas se inicializan antes del menú y conservan su valor entre operaciones.</li><li>Una consulta o un rechazo no debe realizar las modificaciones que corresponden a una operación exitosa.</li><li>Los ciclos interiores pueden resolver validaciones u otros recorridos propios de una opción.</li><li>Prueba sesiones completas: las operaciones individuales correctas no garantizan que la integración lo sea.</li></ul></section>
+<p>En el siguiente capítulo profundizaremos en las cadenas de texto: cómo acceder a caracteres, recorrerlos, extraer fragmentos y utilizar métodos para analizar o transformar información.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-40">← Capítulo 40 · Validación de datos</a><a href="#capitulo-42">Capítulo 42 · Cadenas de texto →</a></nav>
+</article>

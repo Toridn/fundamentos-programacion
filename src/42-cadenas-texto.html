@@ -1,0 +1,254 @@
+<article class="view chapter" id="capitulo-42" data-view="capitulo-42" aria-labelledby="titulo-42">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 42</p><h1 id="titulo-42">Cadenas de texto: índices, recorridos, métodos y manipulación</h1><p class="intro">Comprender el texto como una secuencia ordenada, acceder a sus elementos y fragmentos, recorrerlo y transformarlo respetando el significado y las restricciones de los datos.</p></header>
+
+<h2 id="c42-1">42.1. El texto como secuencia de caracteres</h2>
+<p>Hasta ahora hemos utilizado cadenas para almacenar nombres, mostrar mensajes, recibir entradas y comparar opciones de menú. Una cadena de texto, de tipo <code>str</code>, contiene una secuencia ordenada de caracteres. A diferencia de un número, su representación textual es parte de su información: "0012" y "12" son cadenas distintas, aunque al convertirlas a enteros obtengamos el mismo valor.</p>
+<pre><code class="language-python">nombre = "Ana"
+codigo = "0012"
+mensaje = 'Bienvenido'
+
+print(nombre)
+print(codigo)
+print(mensaje)
+print(type(codigo))</code></pre>
+<div class="terminal-output">Ana
+0012
+Bienvenido
+&lt;class 'str'&gt;</div>
+<p>Podemos delimitar una cadena con comillas simples o dobles, siempre que utilicemos correctamente los delimitadores. Las comillas no forman parte del valor de la cadena. Con las comillas dobles podemos incluir una comilla simple sin escape, y viceversa. También podemos representar ciertos caracteres con secuencias de escape: por ejemplo, <code>\n</code> representa un salto de línea, <code>\t</code> una tabulación y <code>\\</code> una barra invertida.</p>
+<pre><code class="language-python">print("El usuario dijo: 'Hola'")
+print("Primera línea\nSegunda línea")
+print("Código:\tA01")</code></pre>
+<p>La función input devuelve una cadena, incluso cuando el usuario escribe dígitos. El texto de un código o nombre no necesita convertirse a número si no cumple una función numérica. Esta decisión conserva información como los ceros iniciales, los espacios significativos y los caracteres que forman parte de un identificador.</p>
+
+<h2 id="c42-2">42.2. Longitud, cadena vacía y espacios</h2>
+<p>La función incorporada <code>len()</code> devuelve la longitud de una cadena. Contabiliza los elementos de la secuencia, incluidos los espacios. Una cadena vacía tiene longitud cero y no contiene ningún carácter.</p>
+<pre><code class="language-python">print(len("Python"))
+print(len("Ana María"))
+print(len(" "))
+print(len(""))</code></pre>
+<div class="terminal-output">6
+9
+1
+0</div>
+<p>La cadena vacía <code>""</code> y la cadena <code>" "</code> no son iguales: esta última contiene un espacio. La distinción es relevante al validar nombres, códigos o campos obligatorios. El capítulo anterior utilizó esta idea para comprobar la longitud de una entrada.</p>
+<p>Python representa el texto mediante Unicode y len cuenta puntos de código, no necesariamente los símbolos visuales que una persona percibe. Por ejemplo, una vocal con tilde puede representarse como un carácter precompuesto o como una letra seguida de una marca combinante. En la mayoría de los ejemplos iniciales ambas nociones coinciden, pero debemos tener presente esa diferencia si procesamos textos con distintas representaciones, símbolos o emojis.</p>
+<pre><code class="language-python">print(len("á"))
+print(len("a\u0301"))
+print(len("A😀B"))</code></pre>
+<div class="terminal-output">1
+2
+3</div>
+<p>La secuencia <code>\u0301</code> representa la marca combinante de acento agudo. El segundo texto puede verse igual que el primero, pero contiene dos puntos de código. Este ejemplo permite comprender qué mide realmente len; los problemas especializados de normalización Unicode quedan fuera del alcance de esta introducción.</p>
+
+<h2 id="c42-3">42.3. Índices: acceder a una posición específica</h2>
+<p>Cada elemento de una cadena ocupa una posición. Python utiliza índices que comienzan en cero. Si una cadena tiene seis caracteres, los índices no negativos válidos van de 0 a 5. El índice de la última posición es <code>len(texto) - 1</code>.</p>
+<div class="example"><h3>Índices de la cadena "Python"</h3><div class="text-index-static" aria-label="Python, índices positivos de 0 a 5 y negativos de menos 6 a menos 1"><div><span>0</span><strong>P</strong><span>-6</span></div><div><span>1</span><strong>y</strong><span>-5</span></div><div><span>2</span><strong>t</strong><span>-4</span></div><div><span>3</span><strong>h</strong><span>-3</span></div><div><span>4</span><strong>o</strong><span>-2</span></div><div><span>5</span><strong>n</strong><span>-1</span></div></div><div class="text-index-legend"><span>Arriba: índice desde el inicio.</span><span>Abajo: índice desde el final.</span></div></div>
+<pre><code class="language-python">texto = "Python"
+
+print(texto[0])
+print(texto[2])
+print(texto[5])
+print(texto[-1])
+print(texto[-2])</code></pre>
+<div class="terminal-output">P
+t
+n
+n
+o</div>
+<p>La sintaxis <code>texto[indice]</code> permite acceder al elemento de esa posición. El resultado también es una cadena, de longitud 1, no un tipo de dato distinto llamado carácter. Python permite utilizar índices negativos: −1 corresponde al último elemento, −2 al penúltimo y −len(texto) al primero.</p>
+<p>Si el índice no existe, Python produce <code>IndexError</code>. Por ejemplo, <code>texto[6]</code> no accede a un séptimo carácter de "Python". Un índice negativo inferior a −6 tampoco existe. Cualquier acceso por índice a una cadena vacía produce IndexError. Para leer el primer carácter sin provocar esa excepción, podemos comprobar antes que la cadena tenga longitud mayor que cero.</p>
+<pre><code class="language-python">nombre = input("Nombre: ")
+
+if len(nombre) &gt; 0:
+    print("Primera letra:", nombre[0])
+else:
+    print("No se ingresó un nombre")</code></pre>
+<p>Esta condición evita el acceso fuera de rango, pero no verifica todas las restricciones de un nombre. Si solo contiene espacios, la longitud puede ser positiva. La validación completa depende del significado del dato, no solo de la posibilidad de acceder a una posición.</p>
+
+<h2 id="c42-4">42.4. Extraer fragmentos: slicing</h2>
+<p>El acceso por índice devuelve una posición. Cuando necesitamos extraer una parte de la cadena utilizamos un <strong>corte</strong> o slicing con la sintaxis <code>texto[inicio:fin:paso]</code>. El inicio es inclusivo, el fin es excluido y el paso indica cuánto avanzar entre posiciones. Esta forma de interpretar los límites es similar a range.</p>
+<pre><code class="language-python">texto = "Python"
+
+print(texto[0:3])
+print(texto[2:5])
+print(texto[:2])
+print(texto[3:])
+print(texto[:])
+print(texto[::2])
+print(texto[::-1])</code></pre>
+<div class="terminal-output">Pyt
+tho
+Py
+hon
+Python
+Pto
+nohtyP</div>
+<div class="example"><h3>El límite final no se incluye: texto[1:4]</h3><div class="text-index-static"><div><span>0</span><strong>P</strong><span>No</span></div><div class="text-selected"><span>1</span><strong>y</strong><span>1.º</span></div><div class="text-selected"><span>2</span><strong>t</strong><span>2.º</span></div><div class="text-selected"><span>3</span><strong>h</strong><span>3.º</span></div><div><span>4</span><strong>o</strong><span>Fin excluido</span></div><div><span>5</span><strong>n</strong><span>No</span></div></div><p>Se toman los índices 1, 2 y 3; el resultado es "yth". El índice 4 indica el límite del corte, no un carácter seleccionado.</p></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Expresión (texto = "Python")</th><th scope="col">Índices recorridos</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td><code>texto[-3:]</code></td><td>3, 4, 5</td><td>"hon"</td></tr><tr><td><code>texto[1:20]</code></td><td>1, 2, 3, 4, 5</td><td>"ython"</td></tr><tr><td><code>texto[4:1]</code></td><td>Ninguno (paso positivo)</td><td>""</td></tr><tr><td><code>texto[4:1:-1]</code></td><td>4, 3, 2</td><td>"oht"</td></tr><tr><td><code>texto[::-2]</code></td><td>5, 3, 1</td><td>"nhy"</td></tr></tbody></table></div>
+<p>Al omitir el paso, Python utiliza 1. Con un paso positivo, omitir inicio o fin significa partir desde el inicio o avanzar hasta el final, respectivamente. Con un paso negativo se invierte el sentido del recorrido: los valores omitidos permiten comenzar en el último índice y recorrer hacia atrás hasta incluir el primero. Por eso <code>texto[::-1]</code> invierte la secuencia y <code>texto[:-1:-1]</code> no hace lo mismo: el fin explícito −1 representa el último índice y queda excluido.</p>
+<p>A diferencia del acceso por índice, un corte ajusta los límites fuera de rango a los extremos pertinentes de la secuencia. Un intervalo que no contiene elementos devuelve una cadena vacía en lugar de IndexError. Sin embargo, el paso no puede ser cero: <code>texto[::0]</code> produce ValueError. No debes asumir que todos los cortes generan texto no vacío.</p>
+<section class="simulator" id="sim-python-string-selection" aria-labelledby="pss-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pss-main-title">Explorar índices y cortes</h3><p>Selecciona una cadena y el tipo de acceso. Modifica el índice o los límites del corte; la cuadrícula muestra los caracteres y el orden en que se seleccionan. Compara un acceso fuera de rango con un corte cuyo límite excede la longitud. El símbolo ␣ identifica un espacio.</p>
+<div class="loop-options"><div class="test-select"><label for="pss-text">Cadena</label><select id="pss-text"><option value="Python" selected>Python</option><option value="Ana María">Ana María</option><option value="A😀B">A😀B</option><option value="á">a + acento combinante</option><option value="">(vacía)</option></select></div><div class="test-select"><label for="pss-mode">Tipo de acceso</label><select id="pss-mode"><option value="index">Índice individual</option><option value="slice">Corte (slicing)</option></select></div><div class="test-select"><label for="pss-index">Índice</label><select id="pss-index">
+<option>-10</option><option>-9</option><option>-8</option><option>-7</option><option>-6</option><option>-5</option><option>-4</option><option>-3</option><option>-2</option><option>-1</option><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+</div><div class="loop-options"><div class="test-select"><label for="pss-start">Inicio</label><select id="pss-start"><option value="omit">(omitido)</option><option>-10</option><option>-9</option><option>-8</option><option>-7</option><option>-6</option><option>-5</option><option>-4</option><option>-3</option><option>-2</option><option>-1</option><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div><div class="test-select"><label for="pss-stop">Fin (excluido)</label><select id="pss-stop"><option value="omit">(omitido)</option><option>-10</option><option>-9</option><option>-8</option><option>-7</option><option>-6</option><option>-5</option><option>-4</option><option>-3</option><option>-2</option><option>-1</option><option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div><div class="test-select"><label for="pss-step">Paso</label><select id="pss-step"><option value="omit">(omitido: 1)</option><option>-2</option><option>-1</option><option>0</option><option selected>1</option><option>2</option></select></div></div>
+<div class="status"><strong id="pss-expression">texto[0]</strong><br><span id="pss-length">Longitud: 6</span></div><div class="text-selection-grid" id="pss-grid" aria-label="Caracteres, índices y orden de selección"></div><p class="label">Resultado (representación del texto)</p><div class="terminal-output" id="pss-result" aria-live="polite">"P"</div><div class="status" role="status" id="pss-verdict">Índice válido.</div><button type="button" class="reset-button" id="pss-reset">Restablecer ejemplo</button><p class="hint">El recurso simula los índices y cortes de Python en JavaScript para las cadenas y los límites disponibles. No ejecuta Python. La visualización separa puntos de código, incluso cuando una marca combinante suele verse unida a otra letra. Las comillas del resultado permiten identificar la cadena vacía y los espacios; no son caracteres del contenido. Los controles que no corresponden al acceso seleccionado se desactivan.</p></section>
+
+<h2 id="c42-5">42.5. Recorrer una cadena con for y while</h2>
+<p>Una cadena es una secuencia que puede recorrerse directamente con for. Si solamente necesitamos examinar cada carácter, no hace falta controlar un índice. Por ejemplo, queremos contar cuántas veces aparece la letra a (minúscula) en un texto.</p>
+<pre><code class="language-python">texto = "banana"
+contador = 0
+
+for caracter in texto:
+    if caracter == "a":
+        contador = contador + 1
+
+print("Cantidad de letras a:", contador)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Iteración</th><th scope="col">caracter</th><th scope="col">¿Igual a "a"?</th><th scope="col">contador</th></tr></thead><tbody><tr><td>1</td><td>b</td><td>False</td><td>0</td></tr><tr><td>2</td><td>a</td><td>True</td><td>1</td></tr><tr><td>3</td><td>n</td><td>False</td><td>1</td></tr><tr><td>4</td><td>a</td><td>True</td><td>2</td></tr><tr><td>5</td><td>n</td><td>False</td><td>2</td></tr><tr><td>6</td><td>a</td><td>True</td><td>3</td></tr></tbody></table></div>
+<p>Si necesitamos la posición de cada carácter, podemos utilizar <code>range(len(texto))</code>. Este recorrido genera exactamente los índices desde cero hasta len(texto) − 1. La longitud no se incluye porque range utiliza un límite superior excluido.</p>
+<pre><code class="language-python">texto = "Sol"
+
+for indice in range(len(texto)):
+    print(indice, texto[indice])</code></pre>
+<div class="terminal-output">0 S
+1 o
+2 l</div>
+<p>Un while permite recorrer una cadena de forma similar, siempre que inicialicemos y actualicemos el índice y comprobemos que sigue siendo válido. Por ejemplo, buscar la primera aparición de una letra "a" y detener la búsqueda al encontrarla:</p>
+<pre><code class="language-python">texto = "canal"
+indice = 0
+encontrado = False
+
+while indice &lt; len(texto):
+    if texto[indice] == "a":
+        encontrado = True
+        break
+    indice = indice + 1
+
+if encontrado:
+    print("Primera a en el índice:", indice)
+else:
+    print("No se encontró la letra")</code></pre>
+<div class="terminal-output">Primera a en el índice: 1</div>
+<p>En una cadena vacía, el for directo no ejecuta su cuerpo, range(len(texto)) no genera índices y la condición del while es falsa desde el inicio. El programa de búsqueda informa que no encontró la letra. Esta propiedad evita accesos fuera de rango cuando se utilizan límites correctos.</p>
+
+<h2 id="c42-6">42.6. Concatenación, repetición y cadenas inmutables</h2>
+<p>La concatenación mediante <code>+</code> reúne dos cadenas en una. El operador <code>*</code>, aplicado entre una cadena y un entero, permite repetir su contenido. Recuerda que concatenar texto y realizar una suma numérica son operaciones diferentes.</p>
+<pre><code class="language-python">nombre = "Ana"
+apellido = "Rojas"
+nombre_completo = nombre + " " + apellido
+
+print(nombre_completo)
+print("-" * 8)
+print("ID-" + str(12))</code></pre>
+<div class="terminal-output">Ana Rojas
+--------
+ID-12</div>
+<p>El último ejemplo necesita convertir el número a texto para concatenarlo. Si solo queremos mostrar los datos, <code>print("ID-", 12)</code> también es posible, aunque inserta por defecto un espacio entre sus argumentos. La concatenación es útil cuando necesitamos construir un valor para guardarlo o utilizarlo después.</p>
+<p>En Python las cadenas son <strong>inmutables</strong>: no se puede reemplazar directamente el elemento de un índice mediante una asignación como <code>texto[0] = "P"</code>. Esa operación produciría TypeError. Para cambiar un carácter construimos una cadena nueva y, si queremos conservarla, asignamos el resultado a una variable.</p>
+<pre><code class="language-python">texto = "python"
+nuevo = "P" + texto[1:]
+
+print(texto)
+print(nuevo)
+
+texto = nuevo
+print(texto)</code></pre>
+<div class="terminal-output">python
+Python
+Python</div>
+<p>La primera concatenación produce una cadena nueva. La variable texto original no cambia hasta que se le asigna nuevo. Del mismo modo, podemos acumular caracteres en una cadena de resultado mientras recorremos la original. Este patrón es equivalente a construir un acumulador, aunque aquí incorporamos texto en vez de sumar cantidades.</p>
+<pre><code class="language-python">texto = "A B C"
+resultado = ""
+
+for caracter in texto:
+    if caracter != " ":
+        resultado = resultado + caracter
+
+print(resultado)</code></pre>
+<div class="terminal-output">ABC</div>
+<p>En este ejemplo se eliminan únicamente los espacios ordinarios, no todas las clases de espacio en blanco. Para textos grandes existen técnicas de construcción más eficientes que concatenar carácter por carácter; en esta etapa nos interesa comprender cómo conservar el resultado parcial.</p>
+
+<h2 id="c42-7">42.7. Comparar, buscar y contar fragmentos</h2>
+<p>Podemos utilizar los operadores relacionales para comparar cadenas. La igualdad comprueba que contienen la misma secuencia de caracteres, distinguiendo mayúsculas, minúsculas y espacios. El operador <code>in</code> permite determinar si una subcadena aparece dentro de otra; <code>not in</code> expresa la ausencia.</p>
+<pre><code class="language-python">texto = "programar"
+
+print(texto == "Programar")
+print("gram" in texto)
+print("z" not in texto)
+print("pro" in texto)</code></pre>
+<div class="terminal-output">False
+True
+True
+True</div>
+<p>La comparación de orden entre cadenas sigue un orden lexicográfico basado en los puntos de código Unicode; no compara su significado numérico ni garantiza el orden alfabético esperado en todos los idiomas. Por ejemplo, <code>"10" &lt; "2"</code> es True como comparación de texto. Si el dato expresa una cantidad, debemos convertirlo al tipo numérico adecuado antes de compararlo.</p>
+<p>Un <strong>método</strong> es una operación asociada a un valor, que se invoca mediante un punto seguido de su nombre y paréntesis. Por ejemplo, <code>texto.find("a")</code>. Los parámetros y funciones se estudiarán formalmente más adelante; por ahora explicaremos la finalidad y el resultado de los métodos frecuentes de las cadenas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Método</th><th scope="col">Qué devuelve</th><th scope="col">Ejemplo con texto = "banana"</th></tr></thead><tbody><tr><td><code>find(fragmento)</code></td><td>Índice de la primera coincidencia o −1 si no existe.</td><td><code>texto.find("na")</code> → 2</td></tr><tr><td><code>index(fragmento)</code></td><td>Índice de la primera coincidencia; ValueError si no existe.</td><td><code>texto.index("a")</code> → 1</td></tr><tr><td><code>count(fragmento)</code></td><td>Número de apariciones no superpuestas.</td><td><code>texto.count("ana")</code> → 1</td></tr><tr><td><code>startswith(fragmento)</code></td><td>True o False según el comienzo del texto.</td><td><code>texto.startswith("ba")</code> → True</td></tr><tr><td><code>endswith(fragmento)</code></td><td>True o False según el final del texto.</td><td><code>texto.endswith("na")</code> → True</td></tr></tbody></table></div>
+<p>El conteo de coincidencias no siempre equivale al número de posiciones iniciales donde podría verse un fragmento. En "banana", "ana" aparece comenzando en los índices 1 y 3, pero ambas apariciones se superponen; count devuelve 1. Cuando necesitemos contar coincidencias solapadas, tendremos que especificar y construir ese recorrido.</p>
+<pre><code class="language-python">texto = "banana"
+posicion = texto.find("ba")
+
+if posicion != -1:
+    print("Encontrado en el índice:", posicion)
+else:
+    print("No encontrado")</code></pre>
+<div class="terminal-output">Encontrado en el índice: 0</div>
+<p>Es importante comparar el resultado de find con −1. No conviene escribir <code>if texto.find("ba"):</code>: en una condición, el entero 0 se interpreta como falso y −1 como verdadero, exactamente lo contrario de la distinción que necesitamos en esos dos casos. Si solo queremos saber si un fragmento aparece, el operador in resulta más directo. Si necesitamos su posición, usamos find y comprobamos su resultado.</p>
+
+<h2 id="c42-8">42.8. Métodos de transformación y normalización</h2>
+<p>Las cadenas son inmutables; los métodos que las transforman devuelven una nueva cadena. Si ejecutamos <code>nombre.upper()</code> sin guardar el resultado, nombre conserva el texto anterior.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Método</th><th scope="col">Finalidad</th><th scope="col">Ejemplo y resultado</th></tr></thead><tbody><tr><td><code>upper()</code></td><td>Convertir el texto a mayúsculas.</td><td><code>"Ana".upper()</code> → "ANA"</td></tr><tr><td><code>lower()</code></td><td>Convertir el texto a minúsculas.</td><td><code>"ANA".lower()</code> → "ana"</td></tr><tr><td><code>capitalize()</code></td><td>Mayúscula inicial y minúsculas en el resto (según Unicode).</td><td><code>"aNA ROJAS".capitalize()</code> → "Ana rojas"</td></tr><tr><td><code>strip()</code></td><td>Quitar espacios en blanco de ambos extremos.</td><td><code>"  Ana  ".strip()</code> → "Ana"</td></tr><tr><td><code>lstrip()</code> / <code>rstrip()</code></td><td>Quitar espacios en blanco del inicio / del final.</td><td><code>"  Ana  ".lstrip()</code> → "Ana  "</td></tr><tr><td><code>replace(origen, nuevo)</code></td><td>Reemplazar las coincidencias no superpuestas de un fragmento.</td><td><code>"A-B-C".replace("-", " ")</code> → "A B C"</td></tr></tbody></table></div>
+<p>Si se especifica un tercer argumento entero no negativo en replace, indica la cantidad máxima de reemplazos. Si no se especifica, se reemplazan todas las coincidencias. En un problema de transcripción de códigos, eliminar separadores o reemplazar caracteres puede cambiar su significado: estas transformaciones deben corresponder a reglas explícitas.</p>
+<pre><code class="language-python">nombre = "  Ana Rojas  "
+nombre.strip()
+print("Original:", nombre)
+
+normalizado = nombre.strip().upper()
+print("Normalizado:", normalizado)</code></pre>
+<div class="terminal-output">Original:   Ana Rojas  
+Normalizado: ANA ROJAS</div>
+<p>En la segunda transformación se encadenan dos métodos: primero strip devuelve la cadena sin espacios exteriores; luego upper actúa sobre ese resultado. Los espacios internos se conservan. El orden de las transformaciones puede ser importante, especialmente si a continuación se evalúa la longitud o el formato.</p>
+<p>Una forma frecuente de utilizar estos métodos es comparar opciones o etiquetas que admitan indistintamente mayúsculas y minúsculas. No se debe asumir que una conversión de mayúsculas preserva siempre la longitud del texto: Unicode puede convertir un carácter en varios. Si el formato requerido se aplica al texto original, hay que validarlo antes de transformar; si se aplica al texto normalizado, se valida después de transformar.</p>
+
+<h2 id="c42-9">42.9. Métodos de comprobación del contenido</h2>
+<p>Otros métodos no devuelven una cadena transformada, sino un valor booleano que describe si se cumple una propiedad del contenido. Son útiles para seleccionar reglas de validación, pero hay que conocer su alcance.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Método</th><th scope="col">Devuelve True cuando…</th><th scope="col">Ejemplo</th></tr></thead><tbody><tr><td><code>isalpha()</code></td><td>Hay al menos un carácter y todos son alfabéticos según las categorías Unicode correspondientes.</td><td><code>"Ana".isalpha()</code> → True</td></tr><tr><td><code>isdecimal()</code></td><td>Hay al menos un carácter y todos son dígitos decimales Unicode.</td><td><code>"123".isdecimal()</code> → True</td></tr><tr><td><code>isdigit()</code></td><td>Hay al menos un carácter y todos se clasifican como dígitos Unicode, incluyendo algunos no decimales.</td><td><code>"²".isdigit()</code> → True</td></tr><tr><td><code>isalnum()</code></td><td>Hay al menos un carácter y todos son alfabéticos o numéricos según Unicode.</td><td><code>"AB12".isalnum()</code> → True</td></tr><tr><td><code>isspace()</code></td><td>Hay al menos un carácter y todos son espacios en blanco según Python.</td><td><code>" \t".isspace()</code> → True</td></tr><tr><td><code>isascii()</code></td><td>Todos los caracteres pertenecen a ASCII; también es True para la cadena vacía.</td><td><code>"AB12".isascii()</code> → True</td></tr></tbody></table></div>
+<p>Estos métodos no aceptan todos los mismos valores que las conversiones. Por ejemplo, <code>"-3".isdigit()</code> devuelve False porque hay un signo, pero <code>int("-3")</code> funciona. <code>"²".isdigit()</code> devuelve True, mientras que <code>int("²")</code> produce ValueError. Un nombre compuesto con espacio, como "Ana María", no cumple isalpha aunque pueda ser un nombre válido.</p>
+<div class="callout"><strong>El método no define la regla del problema.</strong> Si queremos comprobar que se puede convertir a entero, utilizamos la conversión y manejamos ValueError. Si queremos comprobar un formato exacto de dígitos o letras, usamos las condiciones y métodos que representen ese formato. Para exigir los dígitos ASCII 0–9, podemos combinar isdecimal e isascii, además de la longitud requerida.</div>
+
+<h2 id="c42-10">42.10. Integración: validar un código con segmentos</h2>
+<p>Un punto de préstamo utiliza códigos de equipo formados por dos letras ASCII de A a Z, un guion y tres dígitos ASCII de 0 a 9. Por ejemplo, AB-007. Se permite que el usuario ingrese minúsculas o espacios exteriores, por lo que la regla se aplica a la cadena normalizada mediante strip y upper. No se eliminan espacios interiores ni se aceptan otros separadores. Los ceros iniciales deben conservarse.</p>
+<p>Primero leemos y normalizamos el texto. Después comprobamos la longitud (seis caracteres), el guion de la posición 2 y los dos segmentos. Comprobamos el tamaño antes de acceder por índice para evitar IndexError. Los segmentos se separan con cortes: <code>codigo[:2]</code> toma las posiciones 0 y 1; <code>codigo[3:]</code> toma las posiciones 3, 4 y 5 si el tamaño es correcto.</p>
+<pre><code class="language-python">entrada = input("Código de equipo: ")
+codigo = entrada.strip().upper()
+
+if len(codigo) != 6:
+    print("El código debe tener seis caracteres")
+elif codigo[2] != "-":
+    print("Falta el guion en la tercera posición")
+else:
+    letras = codigo[:2]
+    digitos = codigo[3:]
+
+    if not (letras.isalpha() and letras.isascii()):
+        print("El prefijo debe contener dos letras ASCII")
+    elif not (digitos.isdecimal() and digitos.isascii()):
+        print("El sufijo debe contener tres dígitos ASCII")
+    else:
+        print("Código válido:", codigo)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada</th><th scope="col">Texto normalizado</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td>"AB-007"</td><td>"AB-007"</td><td>Válido</td></tr><tr><td>" ab-007 "</td><td>"AB-007"</td><td>Válido</td></tr><tr><td>"AB007"</td><td>"AB007"</td><td>Rechazo: longitud</td></tr><tr><td>"AB_007"</td><td>"AB_007"</td><td>Rechazo: guion</td></tr><tr><td>"A1-007"</td><td>"A1-007"</td><td>Rechazo: prefijo</td></tr><tr><td>"AB-12X"</td><td>"AB-12X"</td><td>Rechazo: sufijo</td></tr><tr><td>"ÑB-123"</td><td>"ÑB-123"</td><td>Rechazo: prefijo no ASCII</td></tr><tr><td>"AB-１２３"</td><td>"AB-１２３"</td><td>Rechazo: sufijo no ASCII</td></tr><tr><td>""</td><td>""</td><td>Rechazo: longitud</td></tr></tbody></table></div>
+<p>Los segmentos no se convierten a números: "007" debe seguir teniendo tres caracteres. Además, como la regla se aplica al resultado de normalizar, un carácter como "ß" se transforma en "SS": la entrada "ß-123" genera "SS-123" y es aceptada por esta especificación. Si la organización exigiera que incluso antes de normalizar solo se utilizaran letras ASCII, debería agregarse esa restricción a la entrada original. La validez depende de qué representación se establece como objeto de la comprobación.</p>
+<section class="simulator" id="sim-python-string-code" aria-labelledby="psc-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="psc-main-title">Del texto original al código válido</h3><p>Selecciona una entrada y elige si se aplica normalización o se exige coincidencia con el formato exacto. Avanza paso a paso; las comprobaciones que dependen de una longitud válida no se ejecutan hasta que esta se confirme. Observa qué cadena se conserva en cada variable.</p>
+<div class="loop-options"><div class="test-select"><label for="psc-input">Texto ingresado</label><select id="psc-input"><option value=" ab-007 " selected>" ab-007 "</option><option value="AB-007">AB-007</option><option value="ab-007">ab-007</option><option value="AB007">AB007</option><option value="AB_007">AB_007</option><option value="A1-007">A1-007</option><option value="AB-12X">AB-12X</option><option value="ÑB-123">ÑB-123</option><option value="AB-１２３">AB-１２３</option><option value="ß-123">ß-123</option><option value="AB- 12">"AB- 12"</option><option value="">(vacío)</option></select></div><div class="test-select"><label for="psc-mode">Regla de representación</label><select id="psc-mode"><option value="normalized">Normalizar con strip y upper</option><option value="exact">Exigir formato exacto</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="psc-prev">← Paso anterior</button><button type="button" class="primary-button trace-button" id="psc-next">Siguiente paso →</button><button type="button" class="reset-button" id="psc-complete">Ver recorrido completo</button><button type="button" class="reset-button" id="psc-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="psc-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="psc-title">Preparado</strong><br><span id="psc-detail">Todavía no se ha leído el texto.</span></div></div><div><p class="label">Memoria</p><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">entrada</span><span class="memory-value code-text-value" id="psc-raw">—</span></div><div class="memory-cell"><span class="memory-label">codigo</span><span class="memory-value code-text-value" id="psc-value">—</span></div><div class="memory-cell"><span class="memory-label">letras</span><span class="memory-value code-text-value" id="psc-prefix">—</span></div><div class="memory-cell"><span class="memory-label">digitos</span><span class="memory-value code-text-value" id="psc-suffix">—</span></div></div><p class="label">Comprobaciones</p><div class="validation-checks"><div><span>Longitud</span><strong id="psc-length">Pendiente</strong></div><div><span>Guion</span><strong id="psc-hyphen">Pendiente</strong></div><div><span>Prefijo</span><strong id="psc-letters">Pendiente</strong></div><div><span>Sufijo</span><strong id="psc-digits">Pendiente</strong></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="psc-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" role="status" id="psc-verdict">Recorrido pendiente.</div><p class="hint">Simulación en JavaScript de las reglas de los fragmentos mostrados sobre entradas preseleccionadas; no ejecuta Python. En el modo exacto se exige A–Z en el prefijo sin transformar el original. En el modo normalizado se comprueban los segmentos del resultado. Las comillas en la memoria distinguen una cadena vacía de una variable aún no asignada (—).</p></section>
+
+<h2 id="c42-11">42.11. Estrategia para diseñar soluciones que procesan texto</h2>
+<p>Antes de utilizar un método, determina qué representa el texto y qué parte de la representación debe conservarse. Un código, una descripción, una cantidad escrita y un nombre pueden seguir reglas distintas. Después identifica si necesitas una posición, un fragmento, un recorrido completo, una búsqueda, una transformación o una comprobación booleana. Elegir el método correcto es más sencillo cuando sabemos qué resultado necesitamos.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Herramienta</th><th scope="col">Comprobación importante</th></tr></thead><tbody><tr><td>Acceder a una letra concreta</td><td>Índice</td><td>¿Existe esa posición?</td></tr><tr><td>Extraer una sección</td><td>Corte</td><td>¿Se incluye el inicio y se excluye el fin esperado?</td></tr><tr><td>Examinar cada carácter</td><td>for directo o con range(len(...))</td><td>¿Se necesita el carácter o también su índice?</td></tr><tr><td>Buscar texto</td><td>in o find</td><td>¿Solo interesa la existencia o también la posición?</td></tr><tr><td>Normalizar</td><td>strip, upper, lower, replace</td><td>¿Está permitido modificar la representación?</td></tr><tr><td>Comprobar un formato</td><td>len, cortes, métodos booleanos y condiciones</td><td>¿Todas las restricciones se cumplen, incluidos los límites?</td></tr></tbody></table></div>
+<p>Prueba cadenas vacías, un carácter, espacios exteriores e interiores, coincidencias en la primera y última posición, fragmentos ausentes, mayúsculas y minúsculas. Cuando las reglas dependen de caracteres ASCII o Unicode, incluye casos que distingan esas categorías. El valor obtenido debe conservar la información requerida, incluso cuando sea una cadena formada solo por dígitos.</p>
+<p>Hay otros métodos como <code>split()</code>, que separa un texto en varios fragmentos y devuelve una lista, y <code>join()</code>, que reúne varios textos mediante un separador. Los estudiaremos al trabajar con listas y recorridos: su comprensión será más sencilla cuando conozcamos cómo almacenar varios elementos en una colección.</p>
+<section class="summary" aria-labelledby="c42-resumen"><h2 id="c42-resumen">Síntesis del capítulo</h2><ul><li>str representa una secuencia ordenada e inmutable de texto; len cuenta sus puntos de código.</li><li>Los índices comienzan en cero y permiten contar también desde el final con índices negativos. Un acceso inexistente provoca IndexError.</li><li>Los cortes incluyen el inicio, excluyen el fin y pueden utilizar un paso distinto de cero, incluso negativo.</li><li>Los ciclos permiten recorrer caracteres directamente o utilizar índices cuando se necesita la posición.</li><li>La concatenación, la repetición y los métodos de transformación producen nuevas cadenas.</li><li>Los métodos de búsqueda y clasificación tienen resultados y alcances específicos; deben elegirse según la regla.</li><li>Validar formatos implica preservar el significado, ordenar las comprobaciones y verificar casos límite.</li></ul></section>
+<p>En el próximo capítulo aprenderemos a crear listas, acceder a sus elementos y modificarlas. Varios conceptos de secuencias que utilizamos en las cadenas, como índices y recorridos, se transferirán de forma natural a esa nueva estructura de datos.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-41">← Capítulo 41 · Menús repetitivos</a><a href="#inicio">Volver al índice →</a></nav>
+</article>
