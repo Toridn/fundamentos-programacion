@@ -3699,5 +3699,237 @@
       loopVerdict('pdf',s.done?'Análisis completo: '+valid+' válidos, '+s.rejected+' rechazados y '+s.entries.length+' códigos distintos.':s.active!==null&&s.records.some(r=>r.i===s.active)?'Registro procesado. Válidos + rechazados: '+(valid+s.rejected)+'.':'Observa cuándo se crea o se incrementa una asociación.',s.done);
     });
   }
+  // Chapters 47–48: navigating nested collections and following function calls.
+  function nestedRepr(value){
+    if(value===null)return 'None';
+    if(typeof value==='string')return pySimpleQuote(value);
+    if(typeof value==='boolean')return logicText(value);
+    if(Array.isArray(value))return '['+value.map(nestedRepr).join(', ')+']';
+    if(typeof value==='object')return '{'+Object.entries(value).map(([k,v])=>pySimpleQuote(k)+': '+nestedRepr(v)).join(', ')+'}';
+    return String(value);
+  }
+  function nestedType(value){
+    return value===null?'NoneType':typeof value==='string'?'str':typeof value==='boolean'?'bool':typeof value==='number'?'int':Array.isArray(value)?'list':'dict';
+  }
+  function nestedAccessData(mode){
+    const records=[{codigo:'E01',nombre:'Proyector',stock:6,historial:[2,1]},{codigo:'E02',nombre:'Cámara',stock:0,historial:[3]},{codigo:'E03',nombre:'Micrófono',stock:3,historial:[]}];
+    return mode==='list'?records:Object.fromEntries(records.map(({codigo,...rest})=>[codigo,rest]));
+  }
+  function nestedAccessModel(mode,outer,field,inner){
+    const source=nestedAccessData(mode),name=mode==='list'?'equipos':'catalogo',accesses=[outer,field];
+    if(inner!==null)accesses.push(inner);
+    const expr=name+accesses.map(key=>'['+nestedRepr(key)+']').join('');
+    let actual=source,error=null,result=null,type=null,selected=null,path=name,rows=[];
+    for(let j=0;j<accesses.length;j++){
+      const key=accesses[j];path+='['+nestedRepr(key)+']';
+      if(error){rows.push({level:j+1,path,type:'—',value:'No evaluado',error:null,skipped:true});continue;}
+      if(Array.isArray(actual)||typeof actual==='string'){
+        const seq=typeof actual==='string'?Array.from(actual):actual;
+        if(!Number.isInteger(key))error='TypeError';
+        else{
+          const i=key<0?key+seq.length:key;
+          if(i<0||i>=seq.length)error='IndexError';
+          else{actual=seq[i];if(j===0)selected=i;}
+        }
+      }else if(actual!==null&&typeof actual==='object'){
+        if(!Object.prototype.hasOwnProperty.call(actual,String(key)))error='KeyError';
+        else{actual=actual[String(key)];if(j===0)selected=key;}
+      }else error='TypeError';
+      rows.push({level:j+1,path,type:error?'—':nestedType(actual),value:error||nestedRepr(actual),error,skipped:false});
+    }
+    if(!error){result=nestedRepr(actual);type=nestedType(actual);}
+    return {source,expr,rows,selected,error,result,type};
+  }
+  function drawNestedCards(container,source,selected=null){
+    container.replaceChildren();
+    const entries=Array.isArray(source)?source.map((v,i)=>[i,v]):Object.entries(source);
+    if(!entries.length){const p=document.createElement('p');p.textContent='Colección vacía';container.append(p);return;}
+    entries.forEach(([key,record])=>{
+      const card=document.createElement('div'),heading=document.createElement('strong'),fields=document.createElement('dl');
+      card.className='nested-card'+(key===selected?' nested-card-current':'');heading.className='nested-card-title';
+      heading.textContent=(Array.isArray(source)?'Índice '+key:'Clave '+nestedRepr(key))+(key===selected?' · seleccionado':'');
+      for(const [field,value] of Object.entries(record)){
+        const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=field;dd.textContent=nestedRepr(value);
+        fields.append(dt,dd);
+      }
+      card.append(heading,fields);container.append(card);
+    });
+  }
+  const initialNestedInventory=()=>[
+    {codigo:'E01',nombre:'Proyector',stock:6,estado:true},
+    {codigo:'E02',nombre:'Cámara',stock:0,estado:false},
+    {codigo:'E03',nombre:'Micrófono',stock:3,estado:true}
+  ];
+  function nestedInventoryModel(operation,rawCode,rawQuantity){
+    const lines=['# equipos: catálogo inicial mostrado','operacion = '+nestedRepr(operation),
+      'codigo = input("Código: ").strip().upper()','posicion = -1','for indice in range(len(equipos)):',
+      '    if equipos[indice]["codigo"] == codigo:','        posicion = indice','        break',
+      'if posicion == -1:','    print("Equipo no registrado")','else:','    equipo = equipos[posicion]',
+      '    try:','        cantidad = int(input("Cantidad: "))','    except ValueError:','        print("Ingresa un número entero")',
+      '    else:','        if cantidad <= 0:','            print("La cantidad debe ser positiva")',
+      '        elif operacion == "1" and not equipo["estado"]:','            print("Equipo agotado")',
+      '        elif operacion == "1" and cantidad > equipo["stock"]:','            print("Stock insuficiente")',
+      '        else:','            if operacion == "1":','                equipo["stock"] = equipo["stock"] - cantidad',
+      '            else:','                equipo["stock"] = equipo["stock"] + cantidad',
+      '            equipo["estado"] = equipo["stock"] > 0','            print("Operación aceptada")',
+      '            print("Stock:", equipo["stock"])','            print("Estado:", equipo["estado"])'];
+    const m=loopFrames({records:initialNestedInventory(),key:null,position:null,quantity:null,active:null,accepted:null,reason:null});
+    m.add(2,'Seleccionar operación','Se eligió '+(operation==='1'?'retirar':'reponer')+'. El catálogo inicial se conserva.');
+    const key=rawCode.trim().toUpperCase();
+    m.add(3,'Leer y normalizar código','La entrada '+JSON.stringify(rawCode)+' se normaliza antes de buscar.',{key});
+    m.add(4,'Inicializar posición','−1 significa que no se ha encontrado la clave buscada.',{position:-1});
+    let position=-1;
+    for(let i=0;i<m.s.records.length;i++){
+      const match=m.s.records[i].codigo===key;
+      m.add(5,'Examinar registro '+i,'El for asigna el índice de la siguiente posición.',{active:i},null,[],true);
+      m.add(6,'Comparar el campo codigo',JSON.stringify(m.s.records[i].codigo)+' == '+JSON.stringify(key)+' es '+logicText(match)+'.',{},null,match?[]:[7,8]);
+      if(match){position=i;m.add(7,'Guardar posición','El código coincide con el buscado.',{position});m.add(8,'Detener búsqueda','Se encontró el registro único y se ejecuta break.');break;}
+    }
+    if(position===-1)m.add(5,'Agotar recorrido','Ningún registro tiene el código buscado.',{active:null});
+    function reject(line,reason,message,detail){m.add(line,'Rechazar operación',detail,{done:true,accepted:false,reason},message);return {lines,frames:m.frames};}
+    m.add(9,'Comprobar resultado de la búsqueda','La condición posicion == -1 es '+logicText(position===-1)+'.',{},null,position===-1?Array.from({length:22},(_,i)=>i+11):[10]);
+    if(position===-1)return reject(10,'Código ausente','Equipo no registrado','No se consulta ninguna cantidad ni se modifica el catálogo.');
+    m.add(11,'Entrar en else','Hay una posición válida.');
+    m.add(12,'Referir al registro','equipo se refiere al diccionario que ya pertenece a la lista.',{active:position});
+    const number=teachingInteger(rawQuantity);
+    m.add(13,'Iniciar try','Se intenta convertir la cantidad ingresada.');
+    m.add(14,'Convertir cantidad',number===null?'La entrada '+JSON.stringify(rawQuantity)+' produce ValueError.':'La entrada se convierte a un entero.',{quantity:number},null,number===null?Array.from({length:16},(_,i)=>i+17):[15,16]);
+    if(number===null){m.add(15,'Manejar ValueError','Se omite el else de try.');return reject(16,'Conversión inválida','Ingresa un número entero','El diccionario seleccionado no cambia.');}
+    m.add(17,'Entrar en else de try','La conversión se realizó correctamente.');
+    m.add(18,'Comprobar positividad','cantidad <= 0 es '+logicText(number<=0)+'.',{},null,number<=0?Array.from({length:13},(_,i)=>i+20):[19]);
+    if(number<=0)return reject(19,'Cantidad no positiva','La cantidad debe ser positiva','No se ejecutan las comprobaciones posteriores ni la modificación.');
+    const current=m.s.records[position],withdraw=operation==='1',depleted=withdraw&&!current.estado;
+    m.add(20,'Comprobar retiro de un equipo agotado',withdraw?'El estado del equipo es '+logicText(current.estado)+'.':'Es reposición; no se exige estado True.',{},null,depleted?Array.from({length:11},(_,i)=>i+22):[21]);
+    if(depleted)return reject(21,'Equipo agotado','Equipo agotado','No hay unidades disponibles. El catálogo queda intacto.');
+    const insufficient=withdraw&&number>current.stock;
+    m.add(22,'Comprobar cantidad disponible',withdraw?'cantidad > stock es '+logicText(insufficient)+'.':'La restricción de stock disponible solo se aplica al retiro.',{},null,insufficient?Array.from({length:9},(_,i)=>i+24):[23]);
+    if(insufficient)return reject(23,'Stock insuficiente','Stock insuficiente','No se puede retirar más unidades de las disponibles.');
+    m.add(24,'Aceptar condiciones','Se han superado las validaciones.');
+    m.add(25,'Elegir cálculo',withdraw?'Se descontarán unidades.':'Se sumarán unidades.',{},null,withdraw?[27,28]:[26]);
+    let records=m.s.records.map(r=>({...r}));records[position].stock+=withdraw?-number:number;
+    if(!withdraw)m.add(27,'Seleccionar reposición','Se ejecutará el bloque else.');
+    m.add(withdraw?26:28,'Modificar stock','Se modifica el diccionario seleccionado; el estado aún conserva su valor anterior.',{records});
+    records=records.map(r=>({...r}));records[position].estado=records[position].stock>0;
+    m.add(29,'Sincronizar estado','El estado se calcula a partir de la cantidad nueva, de modo que ambos campos quedan coherentes.',{records});
+    m.add(30,'Confirmar operación','Las modificaciones ya fueron realizadas.',{accepted:true,reason:'Aceptada'},'Operación aceptada');
+    m.add(31,'Mostrar cantidad','Se consulta el campo stock del registro modificado.',{},'Stock: '+records[position].stock);
+    m.add(32,'Mostrar estado','Se termina la operación con la regla de coherencia satisfecha.',{done:true},'Estado: '+logicText(records[position].estado));
+    return {lines,frames:m.frames};
+  }
+  function functionFlowModel(count){
+    const lines=['def mostrar_separador():','    print("----------------")','def mostrar_encabezado():','    mostrar_separador()','    print("Registro de equipos")','    mostrar_separador()','print("Inicio")','for llamada in range('+count+'):','    mostrar_encabezado()','print("Fin")'];
+    const main={name:'Programa principal',caller:null},m=loopFrames({defined:[],stack:[main],headCount:0,lineCount:0,iteration:null});
+    m.add(1,'Definir mostrar_separador','Se asocia su nombre con la función. La línea 2 todavía no se ejecuta.',{defined:['mostrar_separador']});
+    m.add(3,'Definir mostrar_encabezado','La definición no ejecuta las llamadas ni el print de su cuerpo.',{defined:['mostrar_separador','mostrar_encabezado']});
+    m.add(7,'Mostrar inicio','El programa principal comienza su flujo de ejecución.',{},'Inicio');
+    for(let i=0;i<count;i++){
+      m.add(8,'Iniciar iteración '+(i+1),'El for controla cuántas veces llamará al encabezado.',{iteration:i},null,[],true);
+      m.add(9,'Llamar mostrar_encabezado','El programa principal espera la finalización de esta llamada.',{stack:[main,{name:'mostrar_encabezado',caller:9}],headCount:m.s.headCount+1});
+      const headStack=m.s.stack;
+      function separate(line){
+        m.add(line,'Llamar mostrar_separador','mostrar_encabezado queda suspendida en la llamada.',{stack:[...headStack,{name:'mostrar_separador',caller:line}],lineCount:m.s.lineCount+1});
+        m.add(2,'Ejecutar cuerpo del separador','Esta instrucción se alcanza al llamar la función, no durante def.',{},'----------------');
+        m.add(line,'Regresar a mostrar_encabezado','El separador terminó; se continúa en el bloque que lo llamó.',{stack:headStack});
+      }
+      separate(4);
+      m.add(5,'Mostrar nombre del registro','Se ejecuta la siguiente instrucción del encabezado.',{},'Registro de equipos');
+      separate(6);
+      m.add(9,'Regresar al programa principal','El encabezado finalizó. El ciclo podrá pasar a otra iteración.',{stack:[main]});
+    }
+    m.add(8,'Recorrido agotado',count?'No quedan llamadas por realizar.':'range(0) está vacío: ninguna función se llamó.',{},null,count?[]:[9]);
+    m.add(10,'Mostrar fin','El programa principal ejecuta su última instrucción.',{done:true,stack:[]},'Fin');
+    return {lines,frames:m.frames};
+  }
+  function functionValidationModel(inputs){
+    const lines=['def informar_duracion():','    try:','        minutos = int(input("Minutos (0 a 60): "))','    except ValueError:','        print("Ingresa un número entero")',
+      '    else:','        if 0 <= minutos <= 60:','            print("Duración válida:", minutos)','        else:','            print("Duración fuera de rango")',
+      'print("Inicio de los registros")','for registro in range(1, 4):','    print("Registro:", registro)','    informar_duracion()','print("Fin de los registros")'];
+    const main={name:'Programa principal',caller:null},m=loopFrames({stack:[main],defined:false,record:null,raw:null,minutes:null,conversion:null,rows:[]});
+    m.add(1,'Definir informar_duracion','Solo se establece la función; todavía no se solicita una entrada.',{defined:true});
+    m.add(11,'Mostrar inicio','Se ejecuta el bloque principal.',{},'Inicio de los registros');
+    inputs.forEach((raw,i)=>{
+      const record=i+1;
+      m.add(12,'Iniciar iteración '+record,'El for asigna registro.',{record},null,[],true);
+      m.add(13,'Mostrar registro','Se ejecuta antes de realizar la llamada.',{},'Registro: '+record);
+      m.add(14,'Llamar informar_duracion','Cada llamada comienza con sus propios datos de ejecución; minutos todavía no está asignada.',{stack:[main,{name:'informar_duracion',caller:14}],raw:null,minutes:null,conversion:null});
+      m.add(2,'Iniciar try','El cuerpo intenta realizar la lectura y conversión.');
+      const minutes=teachingInteger(raw);
+      m.add(3,'Leer y convertir','Se seleccionó '+JSON.stringify(raw)+'. '+(minutes===null?'La conversión produce ValueError.':'La conversión se realizó correctamente.'),{raw,minutes,conversion:minutes===null?'ValueError':'Correcta'},null,minutes===null?[6,7,8,9,10]:[4,5]);
+      let result;
+      if(minutes===null){
+        m.add(4,'Manejar ValueError','La variable minutos no recibió un valor en esta llamada.');
+        result='Ingresa un número entero';m.add(5,'Informar error de conversión','Se muestra el mensaje del except.',{},result);
+      }else{
+        m.add(6,'Entrar en else de try','La conversión fue válida; ahora se comprueba el intervalo.');
+        const valid=minutes>=0&&minutes<=60;
+        m.add(7,'Verificar intervalo','0 <= minutos <= 60 es '+logicText(valid)+'.',{},null,valid?[9,10]:[8]);
+        if(valid){result='Duración válida: '+minutes;m.add(8,'Mostrar duración válida','Los dos límites se incluyen.',{},result);}
+        else{m.add(9,'Seleccionar else','La duración no cumple los límites.');result='Duración fuera de rango';m.add(10,'Informar rechazo','La conversión fue correcta, pero el dato no cumple la regla.',{},result);}
+      }
+      m.add(14,'Regresar al ciclo principal','Finaliza el cuerpo. La información de esta llamada se conserva solo en la tabla didáctica.',{stack:[main],raw:null,minutes:null,conversion:null,rows:[...m.s.rows,{record,raw,minutes,result}]});
+    });
+    m.add(12,'Recorrido agotado','Las tres llamadas terminaron; no se solicita otra entrada.');
+    m.add(15,'Mostrar fin','El programa principal alcanza su última instrucción.',{done:true,stack:[]},'Fin de los registros');
+    return {lines,frames:m.frames};
+  }
+  function drawFunctionStack(container,stack){
+    container.replaceChildren();
+    if(!stack.length){const p=document.createElement('p');p.textContent='Programa finalizado. No hay bloques activos.';container.append(p);return;}
+    stack.forEach((frame,i)=>{
+      const box=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('span'),active=i===stack.length-1;
+      box.className='function-frame'+(active?' function-active':'');name.textContent=frame.name;
+      detail.textContent=(active?'En ejecución':'En espera')+(frame.caller!==null?' · llamada desde línea '+frame.caller:'');
+      if(i<stack.length-1)detail.textContent+=' · continúa tras línea '+stack[i+1].caller;
+      box.append(name,detail);container.append(box);
+    });
+  }
+  if($('#sim-python-nested-access')){
+    const mode=$('#pna-model'),index=$('#pna-index'),key=$('#pna-key'),field=$('#pna-field'),inner=$('#pna-inner');let applied=false;
+    function draw(){
+      index.disabled=mode.value!=='list';key.disabled=mode.value!=='dict';
+      const m=nestedAccessModel(mode.value,mode.value==='list'?Number(index.value):key.value,field.value,inner.value==='none'?null:Number(inner.value));
+      $('#pna-expression').textContent=m.expr;
+      drawNestedCards($('#pna-source'),m.source,applied?m.selected:null);
+      const tbody=$('#pna-table');tbody.replaceChildren();
+      m.rows.forEach(r=>appendLogicRow(tbody,[r.level,r.path,applied?r.type:'—',applied?r.value:'Pendiente'],applied&&!r.skipped,applied&&!!r.error));
+      $('#pna-result').textContent=applied?(m.error||m.result):'—';$('#pna-type').textContent=applied&&!m.error?m.type:'—';
+      const fail=m.rows.find(r=>r.error);
+      loopVerdict('pna',!applied?'Expresión pendiente.':m.error?m.error+' en el nivel '+fail.level+': '+(m.error==='IndexError'?'la posición no existe.':m.error==='KeyError'?'la clave no existe.':'el valor anterior no admite este acceso.')+' Los accesos posteriores no se ejecutan.':'Todos los accesos son válidos. Se obtuvo un dato de tipo '+m.type+'.',applied&&!m.error,applied&&!!m.error);
+    }
+    [mode,index,key,field,inner].forEach(el=>el.addEventListener('change',()=>{applied=false;draw();}));
+    $('#pna-run').addEventListener('click',()=>{applied=true;draw();});
+    $('#pna-reset').addEventListener('click',()=>{mode.value='list';index.value='0';key.value='E01';field.value='stock';inner.value='none';applied=false;draw();});draw();
+  }
+  if($('#sim-python-nested-inventory')){
+    const op=$('#pni-operation'),code=$('#pni-code-input'),quantity=$('#pni-quantity-input');
+    installLoopFrames('pni',()=>nestedInventoryModel(op.value,code.value,quantity.value),[op,code,quantity],s=>{
+      drawNestedCards($('#pni-grid'),s.records,s.active);
+      $('#pni-key').textContent=s.key===null?'—':nestedRepr(s.key);$('#pni-position').textContent=s.position===null?'—':s.position;$('#pni-quantity').textContent=s.quantity===null?'—':s.quantity;
+      const coherent=s.records.every(r=>r.estado===(r.stock>0));
+      $('#pni-invariant').textContent=coherent?'Coherente':'Actualización pendiente';
+      loopVerdict('pni',s.done?(s.accepted?'Operación aceptada. Stock y estado actualizados.':'Operación rechazada: '+s.reason+'. Sin cambios en el catálogo.'):coherent?'El catálogo mantiene la regla stock / estado.':'Stock cambió; aún falta sincronizar el campo estado.',s.done&&s.accepted,s.done&&!s.accepted||!coherent);
+    });
+  }
+  if($('#sim-python-function-flow')){
+    const count=$('#pff-count-input');
+    installLoopFrames('pff',()=>functionFlowModel(Number(count.value)),[count],s=>{
+      const defined=$('#pff-defined');defined.replaceChildren();
+      ['mostrar_separador','mostrar_encabezado'].forEach(name=>{
+        const div=document.createElement('div'),strong=document.createElement('strong'),span=document.createElement('span');
+        strong.textContent=name;span.textContent=s.defined.includes(name)?'Definida':'Sin definir';div.className=s.defined.includes(name)?'defined-ready':'';div.append(strong,span);defined.append(div);
+      });
+      drawFunctionStack($('#pff-stack'),s.stack);$('#pff-head-count').textContent=s.headCount;$('#pff-line-count').textContent=s.lineCount;
+      loopVerdict('pff',s.done?'Programa completo. Encabezado: '+s.headCount+' llamada(s). Separador: '+s.lineCount+' llamada(s).':s.stack.length>1?'Bloque activo: '+s.stack.at(-1).name+'.':'Bloque activo: programa principal.',s.done);
+    });
+  }
+  if($('#sim-python-function-validation')){
+    const controls=[1,2,3].map(i=>$('#pfv-input'+i));
+    installLoopFrames('pfv',()=>functionValidationModel(controls.map(el=>el.value)),controls,s=>{
+      drawFunctionStack($('#pfv-stack'),s.stack);
+      $('#pfv-record').textContent=s.record===null?'—':s.record;$('#pfv-raw').textContent=s.raw===null?'—':JSON.stringify(s.raw);$('#pfv-minutes').textContent=s.minutes===null?'—':s.minutes;$('#pfv-conversion').textContent=s.conversion===null?'—':s.conversion;
+      const tbody=$('#pfv-table');tbody.replaceChildren();s.rows.forEach((r,i)=>appendLogicRow(tbody,[r.record,JSON.stringify(r.raw),r.minutes===null?'—':r.minutes,r.result],i===s.rows.length-1&&s.stack.length===1));
+      loopVerdict('pfv',s.done?'Programa completo: '+s.rows.length+' llamadas finalizadas.':s.stack.length>1?'La función está activa. Observa sus datos de ejecución.':'Programa principal. Llamadas finalizadas: '+s.rows.length+'.',s.done);
+    });
+  }
   navigate();
 })();

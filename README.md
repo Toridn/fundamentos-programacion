@@ -75,5 +75,7 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 44: Recorrido, búsqueda y procesamiento de listas (seguimiento de búsquedas y análisis de registros válidos).
 - Capítulo 45: Tuplas y conjuntos (laboratorio de tuplas y visualizador de operaciones y relaciones de conjuntos).
 - Capítulo 46: Diccionarios (laboratorio de asociaciones y seguimiento de frecuencias por clave).
+- Capítulo 47: Estructuras de datos anidadas y combinadas (explorador de rutas y seguimiento de actualizaciones de registros).
+- Capítulo 48: Introducción a las funciones (seguimiento de la pila de llamadas y de llamadas independientes dentro de un ciclo).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

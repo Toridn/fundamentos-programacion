@@ -4,7 +4,7 @@
 
 Este manual educativo público en español es un material de estudio autónomo y progresivo, no un programa de una asignatura, institución, evaluación o nivel particular. La lógica de resolución de problemas es el objetivo de aprendizaje; PSeInt y Python son medios para desarrollarla. Python será el lenguaje de implementación central, preparando al estudiante para transferir sus aprendizajes a otros lenguajes.
 
-La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y los capítulos 23–46 de la Parte III están incorporados a main. La siguiente entrega corresponde a los **capítulos 47: Estructuras de datos anidadas y combinadas y 48: Introducción a las funciones**. Confirmar siempre el último capítulo disponible en el repositorio antes de continuar.
+La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y los capítulos 23–48 de la Parte III están incorporados a main. La siguiente entrega corresponde a los **capítulos 49: Parámetros, argumentos y valores de retorno y 50: Ámbito de las variables**. Confirmar siempre el último capítulo disponible en el repositorio antes de continuar.
 
 ## Ruta acordada para Python
 

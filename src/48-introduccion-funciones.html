@@ -1,0 +1,251 @@
+<article class="view chapter" id="capitulo-48" data-view="capitulo-48" aria-labelledby="titulo-48">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 48</p><h1 id="titulo-48">Introducción a las funciones</h1><p class="intro">Comprender cómo dividir un problema en operaciones con un propósito definido, organizar instrucciones reutilizables y seguir el flujo de un programa cuando una función es definida, llamada y finalizada.</p></header>
+
+<h2 id="c48-1">48.1. De una secuencia de instrucciones a operaciones con propósito</h2>
+<p>Hasta ahora hemos construido soluciones que reciben datos, evalúan condiciones, procesan colecciones y ejecutan menús repetitivos. En esos programas, las instrucciones suelen aparecer dentro de una secuencia principal. Aunque todos los cálculos sean correctos, mantener la solución puede resultar difícil cuando el programa crece, repite instrucciones o mezcla varias tareas en un mismo bloque.</p>
+<p>Consideremos un programa que muestra un encabezado al iniciar una consulta y lo vuelve a mostrar al comenzar otra operación. Podríamos escribir las mismas instrucciones en ambos lugares. Si más adelante queremos modificar su presentación, deberíamos localizar y editar cada copia.</p>
+<div class="contrast"><div><h3>Repetir instrucciones</h3><pre><code class="language-python">print("----------------")
+print("Catálogo de equipos")
+print("----------------")
+
+print("Consultar equipo")
+
+print("----------------")
+print("Catálogo de equipos")
+print("----------------")
+
+print("Actualizar equipo")</code></pre><p>Hay dos copias de la misma tarea. Una modificación de un encabezado podría olvidarse en la otra.</p></div><div><h3>Definir la tarea una vez</h3><pre><code class="language-python">def mostrar_encabezado():
+    print("----------------")
+    print("Catálogo de equipos")
+    print("----------------")
+
+mostrar_encabezado()
+print("Consultar equipo")
+
+mostrar_encabezado()
+print("Actualizar equipo")</code></pre><p>Las instrucciones del encabezado existen en un solo lugar. El programa las invoca cuando necesita realizar esa tarea.</p></div></div>
+<p>Una <strong>función</strong> es una unidad de código que agrupa instrucciones bajo un nombre para poder ejecutarlas mediante una llamada. Puede realizar una acción, procesar información o producir un resultado. Este concepto nos permite aplicar una de las ideas de pensamiento computacional que estudiamos al comienzo del manual: la descomposición de un problema complejo en partes más pequeñas y comprensibles.</p>
+<p>La función no se limita a evitar repetir código. También permite nombrar una operación y reducir la cantidad de detalles que necesitamos considerar al leer una parte del programa. Por ejemplo, <code>mostrar_menu()</code> comunica una intención más clara que un bloque de varias instrucciones print intercaladas con la lógica de una decisión.</p>
+<div class="callout"><strong>Idea central:</strong> no comenzamos preguntando cuántas funciones deberá tener un programa. Comenzamos identificando qué operaciones necesita realizar, qué responsabilidad tiene cada una y cómo se relacionan. La sintaxis de Python nos permite dar forma a esas operaciones.</div>
+
+<h2 id="c48-2">48.2. Funciones que ya hemos utilizado</h2>
+<p>Durante los capítulos anteriores hemos utilizado funciones incorporadas de Python, es decir, funciones que el lenguaje proporciona y que podemos llamar sin escribir su definición. Por ejemplo, print muestra información, input obtiene una cadena, len calcula la cantidad de elementos de una colección y int convierte un valor compatible a un entero.</p>
+<pre><code class="language-python">cantidades = [6, 0, 3]
+
+print(len(cantidades))
+print(sum(cantidades))</code></pre>
+<div class="terminal-output">3
+9</div>
+<p>No necesitamos conocer cómo está implementada internamente len para utilizarla. Necesitamos comprender qué información recibe y qué resultado entrega. Esta separación entre cómo se realiza una operación y cómo se utiliza es una ventaja de las funciones.</p>
+<p>También conocimos métodos, como <code>texto.strip()</code>, <code>lista.append(valor)</code> y <code>diccionario.get(clave)</code>. Los métodos representan operaciones asociadas a objetos y se llaman mediante el nombre del objeto, un punto y el nombre del método. En ambos casos se ejecuta una operación al realizar una llamada, aunque su forma de acceso y su comportamiento sean distintos. En este bloque nos centraremos en definir nuestras propias funciones mediante def.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operación</th><th scope="col">Ejemplo</th><th scope="col">Qué realiza</th></tr></thead><tbody><tr><td>Función incorporada.</td><td><code>len(equipos)</code></td><td>Devuelve la cantidad de elementos.</td></tr><tr><td>Método de un objeto.</td><td><code>equipos.append(equipo)</code></td><td>Agrega un elemento a la lista.</td></tr><tr><td>Función definida por nosotros.</td><td><code>mostrar_encabezado()</code></td><td>Ejecuta las instrucciones que hemos definido para esa operación.</td></tr></tbody></table></div>
+<p>Un mismo programa puede utilizar todas estas herramientas. La diferencia es que ahora también podremos definir el comportamiento de una operación propia y darle un nombre significativo.</p>
+
+<h2 id="c48-3">48.3. Definir una función con def</h2>
+<p>La palabra reservada <code>def</code> permite definir una función. Su encabezado contiene el nombre de la función, paréntesis y dos puntos. Debajo se escribe el cuerpo: las instrucciones indentadas que se ejecutarán cuando esa función sea llamada.</p>
+<div class="example"><h3>Componentes de una función</h3><div class="function-anatomy" aria-label="def mostrar_saludo(): encabezado de la función; dos llamadas a print indentadas forman el cuerpo"><div class="function-anatomy-head"><code><span>def</span> mostrar_saludo():</code><small>Definición · nombre, paréntesis y dos puntos</small></div><div class="function-anatomy-body"><code>    print("Bienvenido")</code><code>    print("Iniciemos el registro")</code><small>Cuerpo indentado de la función</small></div><div class="function-anatomy-call"><code>mostrar_saludo()</code><small>Llamada fuera del cuerpo</small></div></div></div>
+<pre><code class="language-python">def mostrar_saludo():
+    print("Bienvenido")
+    print("Iniciemos el registro")
+
+mostrar_saludo()</code></pre>
+<div class="terminal-output">Bienvenido
+Iniciemos el registro</div>
+<p>En la definición anterior los paréntesis están vacíos porque la función no declara parámetros. Esto permite concentrarnos en su estructura y en la forma como se ejecuta. En el próximo capítulo veremos cómo entregar información desde una llamada a la función y cómo recuperar resultados.</p>
+<p>El cuerpo debe contener al menos una instrucción y debe respetar la indentación, igual que los bloques de if y for. Una instrucción que no pertenece al cuerpo se escribe en el nivel exterior. Aunque es posible escribir funciones de una sola línea, utilizaremos la estructura indentada por legibilidad.</p>
+<p>Los nombres siguen las reglas que aprendimos con los identificadores. Utilizaremos nombres descriptivos con palabras separadas por guion bajo, como <code>mostrar_catalogo</code> o <code>informar_duracion</code>. Conviene que indiquen la tarea que realizan. Evita nombres ambiguos como hacer o funcion1, y evita utilizar nombres de funciones incorporadas como print, len o input, porque podríamos ocultar su comportamiento habitual.</p>
+<p>En Python, las definiciones de funciones de un programa sencillo suelen colocarse antes de las instrucciones que las llaman, para facilitar la lectura y asegurar que sus nombres estén disponibles cuando se necesiten. Separar las funciones con líneas en blanco ayuda a identificar dónde comienza y termina cada responsabilidad.</p>
+
+<h2 id="c48-4">48.4. Definición y llamada: dos acciones diferentes</h2>
+<p>Cuando el intérprete alcanza una instrucción def, crea un objeto función y asocia su nombre a dicho objeto; en nuestras funciones sin parámetros no ejecuta en ese momento las instrucciones del cuerpo. Para ejecutar el cuerpo debemos realizar una llamada utilizando el nombre seguido de paréntesis.</p>
+<pre><code class="language-python">print("Inicio del programa")
+
+def mostrar_aviso():
+    print("Sistema disponible")
+
+print("Definición completada")
+mostrar_aviso()
+print("Fin del programa")</code></pre>
+<div class="terminal-output">Inicio del programa
+Definición completada
+Sistema disponible
+Fin del programa</div>
+<p>Fíjate en el orden de la salida. Aunque la instrucción print("Sistema disponible") aparece antes de print("Definición completada") en el archivo, no se ejecuta durante la definición. Se ejecuta recién cuando el programa llega a mostrar_aviso(). Después regresa al punto desde el cual fue llamada y continúa con la siguiente instrucción.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Concepto</th><th scope="col">Código</th><th scope="col">Efecto</th></tr></thead><tbody><tr><td>Definir.</td><td><code>def mostrar_aviso():</code></td><td>Establece el nombre y comportamiento de una función.</td></tr><tr><td>Referirse a la función.</td><td><code>mostrar_aviso</code></td><td>Hace referencia al objeto función; no ejecuta su cuerpo.</td></tr><tr><td>Llamar.</td><td><code>mostrar_aviso()</code></td><td>Transfiere la ejecución al cuerpo y luego continúa desde la llamada.</td></tr></tbody></table></div>
+<pre><code class="language-python">def mostrar_aviso():
+    print("Sistema disponible")
+
+mostrar_aviso
+print("Aún no se ha llamado")
+mostrar_aviso()</code></pre>
+<div class="terminal-output">Aún no se ha llamado
+Sistema disponible</div>
+<p>La expresión mostrar_aviso sin paréntesis no provoca un error en este contexto, pero tampoco muestra el aviso. Si el propósito es ejecutar la operación, la llamada debe estar escrita con paréntesis. Si nadie llama una función, su cuerpo no se ejecuta por el solo hecho de que aparezca en el archivo.</p>
+<p>El nombre debe estar disponible antes de ejecutar una llamada. Si el programa intenta llamar una función antes de haber alcanzado su definición y no existe previamente un nombre válido, se producirá NameError. No significa que todas las funciones deban definirse en el mismo orden en que se invocan unas a otras: lo importante es que exista la definición correspondiente en el momento de la llamada efectiva.</p>
+<div class="contrast"><div><h3>Llamada antes de definir (error)</h3><pre><code class="language-python">mostrar_aviso()
+
+def mostrar_aviso():
+    print("Sistema disponible")</code></pre><p>NameError: el nombre todavía no está definido.</p></div><div><h3>Definir y después llamar</h3><pre><code class="language-python">def mostrar_aviso():
+    print("Sistema disponible")
+
+mostrar_aviso()</code></pre><div class="terminal-output">Sistema disponible</div></div></div>
+
+<h2 id="c48-5">48.5. El flujo de ejecución y el regreso a quien llama</h2>
+<p>Una función puede llamar a otra función. Cuando el programa realiza una llamada, suspende momentáneamente la ejecución de quien llama y comienza a ejecutar el cuerpo llamado. Cuando ese cuerpo termina normalmente, regresa al lugar de la llamada, y el bloque que estaba suspendido continúa. Si se produce una excepción no manejada, ese regreso normal no está garantizado.</p>
+<pre><code class="language-python">def mostrar_separador():
+    print("----------------")
+
+def mostrar_encabezado():
+    mostrar_separador()
+    print("Registro de equipos")
+    mostrar_separador()
+
+print("Inicio")
+mostrar_encabezado()
+print("Fin")</code></pre>
+<div class="terminal-output">Inicio
+----------------
+Registro de equipos
+----------------
+Fin</div>
+<p>El encabezado delega en mostrar_separador la responsabilidad de imprimir una línea. No necesita contener dos copias de esa instrucción. Al analizar el orden del programa, debemos distinguir el bloque principal, el cuerpo de mostrar_encabezado y el cuerpo de mostrar_separador.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Momento</th><th scope="col">Bloque en ejecución</th><th scope="col">Acción / punto de regreso</th></tr></thead><tbody><tr><td>1</td><td>Programa principal</td><td>Define ambas funciones; imprime Inicio.</td></tr><tr><td>2</td><td>mostrar_encabezado</td><td>El programa principal espera que termine la llamada.</td></tr><tr><td>3</td><td>mostrar_separador</td><td>Imprime la línea; regresa a mostrar_encabezado.</td></tr><tr><td>4</td><td>mostrar_encabezado</td><td>Imprime Registro de equipos y llama otra vez a mostrar_separador.</td></tr><tr><td>5</td><td>mostrar_separador</td><td>Imprime la línea; regresa a mostrar_encabezado.</td></tr><tr><td>6</td><td>mostrar_encabezado</td><td>Al terminar su cuerpo, regresa al programa principal.</td></tr><tr><td>7</td><td>Programa principal</td><td>Imprime Fin.</td></tr></tbody></table></div>
+<p>Una manera de representar este comportamiento es mediante la <strong>pila de llamadas</strong>: cada nueva llamada coloca un bloque de ejecución sobre el anterior, y al finalizar se retira ese bloque. El bloque superior es el que se está ejecutando; los anteriores esperan su continuación. Esta representación ayuda a comprender por qué la ejecución no avanza simplemente de arriba hacia abajo por todas las líneas del archivo.</p>
+<section class="simulator" id="sim-python-function-flow" aria-labelledby="pff-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pff-main-title">Seguir definiciones, llamadas y regresos</h3><p>Selecciona cuántas veces el programa llamará a mostrar_encabezado dentro de un for. Avanza paso a paso. Observa cuándo los nombres de las funciones quedan definidos, cómo cambia la pila de llamadas y qué instrucciones aparecen en la salida. Prueba cero llamadas: aun cuando las funciones están definidas, sus cuerpos nunca se ejecutan.</p>
+<div class="loop-options"><div class="test-select"><label for="pff-count-input">Llamadas a mostrar_encabezado</label><select id="pff-count-input"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pff-prev">Anterior</button><button type="button" class="primary-button" id="pff-next">Siguiente paso</button><button type="button" class="reset-button" id="pff-complete">Completar programa</button><button type="button" class="reset-button" id="pff-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pff-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pff-title">Preparado</strong><br><span id="pff-detail">No se ha ejecutado ninguna definición ni llamada.</span></div></div><div><p class="label">Funciones disponibles</p><div class="function-defined" id="pff-defined"></div><p class="label">Pila de llamadas (bloque activo abajo)</p><div id="pff-stack" class="function-stack" aria-label="Pila de llamadas"></div><div class="memory-grid acc-memory"><div class="memory-cell"><span class="memory-label">Llamadas al encabezado</span><span id="pff-head-count" class="memory-value">0</span></div><div class="memory-cell"><span class="memory-label">Llamadas al separador</span><span id="pff-line-count" class="memory-value">0</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pff-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pff-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del flujo de las funciones mostradas; no ejecuta Python. Los pasos de regreso son eventos didácticos que representan el fin normal de un cuerpo y su continuación en la llamada correspondiente. Los contadores son indicadores del simulador, no variables del programa. Cambiar el número de llamadas reinicia el seguimiento.</p></section>
+
+<h2 id="c48-6">48.6. Reutilizar una función en ciclos y decisiones</h2>
+<p>Definir una operación una sola vez permite llamarla desde varios puntos del programa. Podemos llamar una función dentro de un if, de un elif, de un for o de un while, siguiendo las mismas reglas de flujo que cualquier otra instrucción dentro de esos bloques. La llamada no convierte el ciclo en una parte de la función: cada vez que se alcanza, se ejecuta el cuerpo y luego se continúa con el ciclo.</p>
+<pre><code class="language-python">def mostrar_linea():
+    print("----------------")
+
+for numero in range(1, 4):
+    print("Registro:", numero)
+    mostrar_linea()
+
+print("Fin de los registros")</code></pre>
+<div class="terminal-output">Registro: 1
+----------------
+Registro: 2
+----------------
+Registro: 3
+----------------
+Fin de los registros</div>
+<p>Se define mostrar_linea una vez y se llama tres veces. Si cambiamos range(1, 4) por range(1, 1), el cuerpo del ciclo no se ejecutará y la función no se llamará. Definir no es repetir ni ejecutar automáticamente. También es importante distinguir repetir una llamada de colocar un ciclo dentro de la propia función: en el primer caso, el programa exterior decide cuándo realizar la operación; en el segundo, la operación contiene un recorrido que forma parte de su responsabilidad.</p>
+<pre><code class="language-python">def mostrar_pasos():
+    for numero in range(1, 4):
+        print("Paso:", numero)
+
+mostrar_pasos()
+print("Instrucciones terminadas")</code></pre>
+<div class="terminal-output">Paso: 1
+Paso: 2
+Paso: 3
+Instrucciones terminadas</div>
+<p>En este caso se realiza una llamada y se producen tres iteraciones dentro de la función. Si se llama dos veces, el cuerpo completo se ejecuta dos veces. Al leer código con funciones y ciclos, cuenta las llamadas y distingue cuántas instrucciones hay dentro de cada ejecución.</p>
+
+<h2 id="c48-7">48.7. Una función puede contener decisiones, validaciones y datos propios</h2>
+<p>Las funciones no se limitan a imprimir mensajes. Su cuerpo puede contener las mismas instrucciones que hemos utilizado fuera de ellas: asignaciones, solicitudes de información, conversiones, condiciones, ciclos, excepciones y operaciones con estructuras de datos. Una función debe realizar una tarea completa y comprensible.</p>
+<p>Supongamos que necesitamos informar la duración de distintas actividades. Cada llamada debe solicitar una duración entera entre 0 y 60 minutos, informar si es válida y terminar. No queremos almacenar ni acumular las duraciones todavía; solo realizar una comprobación independiente por llamada.</p>
+<pre><code class="language-python">def informar_duracion():
+    try:
+        minutos = int(input("Minutos (0 a 60): "))
+    except ValueError:
+        print("Ingresa un número entero")
+    else:
+        if 0 &lt;= minutos &lt;= 60:
+            print("Duración válida:", minutos)
+        else:
+            print("Duración fuera de rango")
+
+print("Inicio de los registros")
+
+for registro in range(1, 4):
+    print("Registro:", registro)
+    informar_duracion()
+
+print("Fin de los registros")</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Llamada</th><th scope="col">Entrada escrita</th><th scope="col">Resultado mostrado</th><th scope="col">Qué ocurre al terminar</th></tr></thead><tbody><tr><td>Primera</td><td>12</td><td>Duración válida: 12</td><td>Regresa al ciclo exterior.</td></tr><tr><td>Segunda</td><td>hola</td><td>Ingresa un número entero</td><td>Regresa al ciclo exterior; no entra en else del try.</td></tr><tr><td>Tercera</td><td>61</td><td>Duración fuera de rango</td><td>Regresa al ciclo exterior y este termina.</td></tr></tbody></table></div>
+<p>En cada llamada se realiza la lectura de nuevo. La variable minutos se asigna dentro de la función cuando la conversión tiene éxito. Si una llamada no logra convertir el dato, no debe confundirse con la cantidad válida asignada en una llamada anterior. La variable registro pertenece al ciclo principal, mientras que minutos se utiliza dentro de la operación. Esta diferencia será fundamental cuando estudiemos el ámbito de las variables en el capítulo 50.</p>
+<p>El ejemplo procesa exactamente tres intentos porque el ciclo exterior controla la cantidad de llamadas. Si se quisiera procesar tres duraciones válidas y repetir internamente hasta que cada entrada fuera correcta, el diseño tendría que establecer esa otra regla. Una función no modifica por sí sola la lógica del problema: ejecuta las instrucciones que hemos colocado en ella.</p>
+<section class="simulator" id="sim-python-function-validation" aria-labelledby="pfv-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pfv-main-title">Observar llamadas independientes durante un ciclo</h3><p>Selecciona la entrada de cada llamada. Avanza por las instrucciones del programa y de informar_duracion(). Observa en qué bloque está la ejecución, cuándo se intenta convertir minutos y cómo el resultado de una llamada afecta —o no— a la siguiente. La tabla conserva los resultados de las llamadas completadas.</p>
+<div class="acc-input-grid"><div class="test-select"><label for="pfv-input1">Entrada 1</label><select id="pfv-input1"><option value="12" selected>12</option><option value="0">0</option><option value="60">60</option><option value="61">61</option><option value="-1">-1</option><option value="hola">hola</option><option value="2.5">2.5</option></select></div><div class="test-select"><label for="pfv-input2">Entrada 2</label><select id="pfv-input2"><option value="12">12</option><option value="0">0</option><option value="60">60</option><option value="61">61</option><option value="-1">-1</option><option value="hola" selected>hola</option><option value="2.5">2.5</option></select></div><div class="test-select"><label for="pfv-input3">Entrada 3</label><select id="pfv-input3"><option value="12">12</option><option value="0">0</option><option value="60">60</option><option value="61" selected>61</option><option value="-1">-1</option><option value="hola">hola</option><option value="2.5">2.5</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pfv-prev">Anterior</button><button type="button" class="primary-button" id="pfv-next">Siguiente paso</button><button type="button" class="reset-button" id="pfv-complete">Completar programa</button><button type="button" class="reset-button" id="pfv-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pfv-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pfv-title">Preparado</strong><br><span id="pfv-detail">Todavía no se ha definido la función.</span></div></div><div><p class="label">Pila de llamadas</p><div id="pfv-stack" class="function-stack" aria-label="Programa principal y función activa"></div><div class="memory-grid acc-memory"><div class="memory-cell"><span class="memory-label">registro (programa)</span><span id="pfv-record" class="memory-value">—</span></div><div class="memory-cell"><span class="memory-label">Entrada seleccionada</span><span id="pfv-raw" class="memory-value code-text-value">—</span></div><div class="memory-cell"><span class="memory-label">minutos (llamada actual)</span><span id="pfv-minutes" class="memory-value">—</span></div><div class="memory-cell"><span class="memory-label">Conversión</span><span id="pfv-conversion" class="memory-value code-text-value">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pfv-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Llamada</th><th scope="col">Entrada</th><th scope="col">minutos al finalizar la función</th><th scope="col">Resultado</th></tr></thead><tbody id="pfv-table"></tbody></table></div>
+<div class="status" id="pfv-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript de la función anterior con entradas preseleccionadas; no ejecuta Python. Las variables y resultados de una llamada se muestran mientras su cuerpo está activo. Al regresar al programa principal, el recurso conserva la información en la tabla de seguimiento, no en una colección creada por el código. El guion — indica una variable todavía no asignada o una llamada ya finalizada.</p></section>
+
+<h2 id="c48-8">48.8. Mostrar un resultado no equivale a devolverlo</h2>
+<p>Algunas funciones realizan una acción, como mostrar información. Otras, como len, devuelven un dato que podemos guardar en una variable y utilizar en cálculos posteriores. La distinción es importante cuando deseamos que varias operaciones colaboren en la solución de un problema.</p>
+<pre><code class="language-python">equipos = ["E01", "E02", "E03"]
+cantidad = len(equipos)
+print("Cantidad:", cantidad)</code></pre>
+<div class="terminal-output">Cantidad: 3</div>
+<p>Len devuelve 3 y el programa lo almacena en cantidad. Print muestra su argumento, pero su valor de retorno es None. En Python, cuando una función propia llega al final de su cuerpo sin una instrucción de retorno explícita, también devuelve None, aunque haya mostrado un número en la consola.</p>
+<pre><code class="language-python">def mostrar_total():
+    total = 6 + 3
+    print("Total:", total)
+
+resultado = mostrar_total()
+print("Valor recibido:", resultado)</code></pre>
+<div class="terminal-output">Total: 9
+Valor recibido: None</div>
+<p>La primera línea de salida proviene de print dentro de la función. La segunda muestra el valor recibido por la variable resultado. Si el propósito es conservar el cálculo para que otra operación lo utilice, imprimirlo no es suficiente; será necesario devolver el valor de forma explícita. Estudiaremos return junto con los parámetros y argumentos en el siguiente capítulo.</p>
+<p>Por ahora trabajaremos con funciones sin parámetros que realizan una tarea observable, como mostrar un menú, informar un resultado o procesar entradas de manera independiente. No intentaremos forzar la comunicación de datos entre funciones mediante variables globales; aprenderemos cómo establecer esa comunicación de forma clara en los capítulos siguientes.</p>
+
+<h2 id="c48-9">48.9. Integración: organizar un menú en operaciones independientes</h2>
+<p>Un menú puede delegar tareas en funciones. Para practicar la separación de responsabilidades, diseñaremos un programa de consulta que permite ver las instrucciones de uso, convertir una duración ingresada por el usuario de minutos a segundos o salir. Las operaciones no necesitan compartir un catálogo ni conservar estado entre llamadas; cada una es independiente. El ciclo y la selección de una opción permanecen en el programa principal.</p>
+<div class="example"><h3>Dividir antes de implementar</h3><div class="table-scroll"><table><thead><tr><th scope="col">Responsabilidad</th><th scope="col">Nombre</th><th scope="col">Comportamiento</th></tr></thead><tbody><tr><td>Presentar alternativas.</td><td>mostrar_menu</td><td>Imprimir las tres opciones; no leer todavía la elección.</td></tr><tr><td>Informar el funcionamiento.</td><td>mostrar_ayuda</td><td>Explicar qué hace la conversión y sus restricciones.</td></tr><tr><td>Convertir e informar.</td><td>convertir_minutos</td><td>Solicitar un entero no negativo; mostrar segundos o mensaje de rechazo.</td></tr><tr><td>Coordinar la sesión.</td><td>Programa principal</td><td>Mostrar el menú, leer opción, seleccionar función, repetir o terminar.</td></tr></tbody></table></div></div>
+<pre><code class="language-python">def mostrar_menu():
+    print("1. Convertir minutos a segundos")
+    print("2. Ver instrucciones")
+    print("3. Salir")
+
+
+def mostrar_ayuda():
+    print("Ingresa una cantidad entera de minutos no negativa")
+    print("El sistema la multiplicará por 60")
+
+
+def convertir_minutos():
+    try:
+        minutos = int(input("Minutos: "))
+    except ValueError:
+        print("Ingresa un número entero")
+    else:
+        if minutos &lt; 0:
+            print("No se admiten duraciones negativas")
+        else:
+            segundos = minutos * 60
+            print("Segundos:", segundos)
+
+
+while True:
+    mostrar_menu()
+    opcion = input("Opción: ")
+
+    if opcion == "1":
+        convertir_minutos()
+    elif opcion == "2":
+        mostrar_ayuda()
+    elif opcion == "3":
+        print("Fin del programa")
+        break
+    else:
+        print("Opción no válida")</code></pre>
+<p>Al ejecutar este código ocurren primero las tres definiciones. Después comienza el ciclo while. El programa principal presenta el menú, lee una opción y llama a la función correspondiente. La función convertir_minutos contiene toda su propia validación; al terminar vuelve al ciclo principal. Si la entrada es inválida, muestra el mensaje correspondiente y regresa al menú sin intentar reutilizar un resultado que no existe.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Opción / dato</th><th scope="col">Función llamada después del menú</th><th scope="col">Salida relevante</th><th scope="col">Siguiente acción</th></tr></thead><tbody><tr><td>2</td><td>mostrar_ayuda</td><td>Instrucciones de conversión.</td><td>Vuelve al menú.</td></tr><tr><td>1 / "10"</td><td>convertir_minutos</td><td>Segundos: 600</td><td>Vuelve al menú.</td></tr><tr><td>1 / "0"</td><td>convertir_minutos</td><td>Segundos: 0</td><td>Vuelve al menú.</td></tr><tr><td>1 / "-2"</td><td>convertir_minutos</td><td>No se admiten duraciones negativas</td><td>Vuelve al menú.</td></tr><tr><td>1 / "hola"</td><td>convertir_minutos</td><td>Ingresa un número entero</td><td>Vuelve al menú.</td></tr><tr><td>9</td><td>Ninguna de las operaciones.</td><td>Opción no válida</td><td>Vuelve al menú.</td></tr><tr><td>3</td><td>Ninguna de las operaciones.</td><td>Fin del programa</td><td>Termina el ciclo.</td></tr></tbody></table></div>
+<p>El ciclo exterior sigue siendo responsable de la sesión. Si colocáramos un ciclo infinito dentro de mostrar_menu, la función no terminaría normalmente y el programa principal no alcanzaría la lectura de opción. Si duplicáramos la lectura en varias funciones, podríamos provocar solicitudes imprevistas. La responsabilidad de cada bloque debe estar explícita.</p>
+<p>En problemas con estado compartido, como el catálogo del capítulo anterior, no conviene inicializar otra vez los registros cada vez que se llama una operación ni esconder todos los datos en variables globales. Para organizar esas soluciones correctamente necesitaremos entregar colecciones a las funciones y recibir resultados; eso será parte de los capítulos 49 a 51.</p>
+
+<h2 id="c48-10">48.10. Errores frecuentes y cómo razonar una función</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Qué ocurre</th><th scope="col">Estrategia</th></tr></thead><tbody><tr><td>Definir una función pero nunca llamarla.</td><td>Su cuerpo no se ejecuta.</td><td>Identificar en qué parte del programa se necesita la operación.</td></tr><tr><td>Escribir el nombre sin paréntesis cuando queremos ejecutarla.</td><td>Se refiere al objeto función, pero no lo llama.</td><td>Utilizar nombre() para llamar sin argumentos.</td></tr><tr><td>Llamar antes de que el nombre esté definido.</td><td>Puede producir NameError.</td><td>Situar las definiciones antes del flujo que realiza las llamadas.</td></tr><tr><td>Indentar una instrucción principal como parte del cuerpo.</td><td>Cambia el momento en que se ejecuta.</td><td>Identificar la pertenencia de cada bloque por su indentación.</td></tr><tr><td>Confundir mostrar con devolver.</td><td>La variable que recibe el resultado puede contener None.</td><td>Distinguir salida por consola de un valor entregado a quien llama.</td></tr><tr><td>Utilizar dos definiciones con el mismo nombre.</td><td>La definición posterior puede sustituir la referencia anterior.</td><td>Elegir nombres distintos según la responsabilidad.</td></tr><tr><td>Crear una función que realiza muchas tareas no relacionadas.</td><td>Su nombre no comunica bien su propósito y es difícil verificarla.</td><td>Separar responsabilidades cuando ello aclare el programa.</td></tr></tbody></table></div>
+<p>Antes de definir una función, describe su propósito con una frase breve y concreta. Determina qué debe suceder cuando se llama y cuándo se considera completa la operación. Identifica quién decide llamarla, cuántas veces puede ejecutarse y qué debe suceder si recibe una entrada inválida. Aunque todavía no estemos utilizando parámetros o retornos explícitos, estos criterios preparan el diseño de las funciones que se comunicarán entre sí.</p>
+<p>Para comprobar una solución inicial, ejecuta el programa con cero llamadas cuando sea posible, con una llamada y con varias. Verifica el orden de las salidas, los puntos de regreso, las alternativas de una decisión y que las operaciones repetidas no reutilicen datos accidentales. Cuando una función se llama desde un ciclo, comprueba que tanto el ciclo como la función puedan terminar de acuerdo con las reglas del problema.</p>
+<section class="summary" aria-labelledby="c48-resumen"><h2 id="c48-resumen">Síntesis del capítulo</h2><ul><li>Una función agrupa instrucciones con un propósito, bajo un nombre que permite invocarlas cuando se necesita esa operación.</li><li>Def define la función; los paréntesis de una llamada ejecutan su cuerpo. Definir y llamar son momentos diferentes del flujo.</li><li>Las funciones pueden llamarse entre sí y regresan normalmente al lugar de la llamada al terminar su cuerpo.</li><li>Las decisiones y ciclos pueden controlar llamadas; el cuerpo también puede contener decisiones, ciclos y manejo de excepciones.</li><li>Una lectura o asignación dentro del cuerpo se realiza cuando se ejecuta esa llamada, no al definir la función.</li><li>Mostrar un dato con print no equivale a devolverlo; una función sin retorno explícito devuelve None al terminar normalmente.</li><li>Separar tareas según su responsabilidad facilita la comprensión y la revisión de un programa.</li></ul></section>
+<p>En el próximo capítulo profundizaremos en los parámetros, los argumentos y los valores de retorno para que las funciones puedan recibir información, procesarla y comunicar resultados a otras partes del programa.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-47">← Capítulo 47 · Estructuras de datos anidadas y combinadas</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

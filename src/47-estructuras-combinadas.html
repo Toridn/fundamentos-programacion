@@ -1,0 +1,413 @@
+<article class="view chapter" id="capitulo-47" data-view="capitulo-47" aria-labelledby="titulo-47">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 47</p><h1 id="titulo-47">Estructuras de datos anidadas y combinadas</h1><p class="intro">Organizar información relacionada en varios niveles, reconocer el tipo de dato en cada posición o clave y diseñar operaciones que mantengan la coherencia de los registros durante todo el procesamiento.</p></header>
+
+<h2 id="c47-1">47.1. Modelar información, no solo almacenar valores</h2>
+<p>En los capítulos anteriores utilizamos listas para conservar secuencias, tuplas para agrupar componentes de posiciones inmutables, conjuntos para representar pertenencia y diccionarios para asociar claves con valores. Los problemas reales suelen requerir conservar varias relaciones simultáneamente. Un catálogo de equipos, por ejemplo, necesita identificar cada equipo y guardar su nombre, cantidad disponible y estado. Una única cantidad asociada al código puede resultar insuficiente.</p>
+<div class="contrast"><div><h3>Una colección de cantidades</h3><pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3}</code></pre><p>Es suficiente si solo necesitamos la cantidad por código.</p></div><div><h3>Una colección de registros</h3><pre><code class="language-python">equipos = [
+    {"codigo": "E01", "nombre": "Proyector", "stock": 6},
+    {"codigo": "E02", "nombre": "Cámara", "stock": 0},
+    {"codigo": "E03", "nombre": "Micrófono", "stock": 3}
+]</code></pre><p>Cada elemento de la lista es un diccionario que representa un equipo y agrupa sus campos.</p></div></div>
+<p>Una estructura está <strong>anidada</strong> cuando una colección contiene otra colección. Podemos combinar distintos tipos de colecciones o utilizar varias del mismo tipo. La combinación debe responder al significado de los datos y a las operaciones necesarias. No es una obligación que todos los programas utilicen listas de diccionarios ni que todos los datos se almacenen en una única colección.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Necesidad</th><th scope="col">Representación posible</th><th scope="col">Forma de localizar la información</th></tr></thead><tbody><tr><td>Grupos de mediciones en orden, cada uno con varias mediciones.</td><td>Lista de listas.</td><td>Índice del grupo y del dato.</td></tr><tr><td>Registros de equipos con campos nombrados, conservando su secuencia.</td><td>Lista de diccionarios.</td><td>Posición del registro y clave del campo; búsqueda si solo se conoce el código.</td></tr><tr><td>Equipos identificados por código único con varios atributos.</td><td>Diccionario de diccionarios.</td><td>Clave del equipo y clave de su atributo.</td></tr><tr><td>Mediciones agrupadas por estación.</td><td>Diccionario de listas.</td><td>Clave de estación y posición de la medición.</td></tr><tr><td>Relación de permisos únicos por sala.</td><td>Diccionario de conjuntos.</td><td>Clave de la sala y pertenencia del permiso.</td></tr></tbody></table></div>
+<p>Antes de construir una estructura, identifica qué representa la colección exterior, qué representa cada colección interior y cómo se distingue un registro de otro. Decide qué datos son obligatorios, cuáles pueden repetirse, qué campos deben modificarse juntos y cómo se localizará un registro. La sintaxis resulta más fácil de leer cuando el modelo es claro.</p>
+
+<h2 id="c47-2">47.2. Listas de listas: posiciones en varios niveles</h2>
+<p>Imaginemos mediciones realizadas en tres jornadas. La primera tiene tres valores, la segunda dos y la tercera ninguno. Una lista de listas permite mantener esa agrupación sin imponer la misma longitud a cada jornada.</p>
+<pre><code class="language-python">jornadas = [
+    [18, 20, 19],
+    [21, 22],
+    []
+]
+
+print(len(jornadas))
+print(jornadas[0])
+print(jornadas[0][1])
+print(jornadas[1][-1])
+print(len(jornadas[2]))</code></pre>
+<div class="terminal-output">3
+[18, 20, 19]
+20
+22
+0</div>
+<div class="example"><h3>Una lista que contiene tres listas</h3><div class="nested-static"><div><strong>jornadas[0]</strong><div><span>[0] · 18</span><span>[1] · 20</span><span>[2] · 19</span></div></div><div><strong>jornadas[1]</strong><div><span>[0] · 21</span><span>[1] · 22</span></div></div><div><strong>jornadas[2]</strong><div><span>Lista vacía</span></div></div></div><p>La expresión jornadas[0][1] primero obtiene la lista de la jornada 0 y luego obtiene el índice 1 de esa lista. No existe una única posición global 0,1; son dos accesos consecutivos.</p></div>
+<p>Para consultar o modificar una posición interna, primero debe existir el índice exterior y luego debe existir el índice interior dentro de la lista seleccionada. <code>jornadas[2][0]</code> produce IndexError porque la tercera lista está vacía, aunque el índice exterior 2 sí sea válido. La longitud exterior no indica cuántas posiciones hay en cada lista interior.</p>
+<pre><code class="language-python">jornadas = [[18, 20, 19], [21, 22], []]
+
+jornadas[0][1] = 23
+jornadas[2].append(17)
+jornadas.append([20, 21])
+
+print(jornadas)
+print(len(jornadas))</code></pre>
+<div class="terminal-output">[[18, 23, 19], [21, 22], [17], [20, 21]]
+4</div>
+<p>La primera operación reemplaza una medición del primer grupo; la segunda agrega una medición al tercer grupo; la tercera agrega una jornada nueva al nivel exterior. Aplicar append al nivel equivocado produciría una estructura diferente de la que esperamos. Por ejemplo, <code>jornadas.append(17)</code> introduciría un entero donde esperábamos una lista.</p>
+<p>Una representación rectangular, con todas las filas de igual longitud, puede utilizarse para simular una tabla o matriz. Python no exige que las listas internas tengan esa forma: si el problema requiere cuatro filas de tres columnas, la regularidad debe garantizarla nuestro diseño y sus validaciones. Una lista de listas con longitudes diferentes es válida y requiere recorrer la longitud particular de cada fila.</p>
+
+<h2 id="c47-3">47.3. Recorrer colecciones anidadas y conservar resultados por grupo</h2>
+<p>Los ciclos anidados, abordados en el capítulo 37, permiten recorrer varios niveles. Un ciclo exterior selecciona una lista de mediciones y uno interior recorre las mediciones de esa lista. El acumulador de cada jornada debe reiniciarse al comenzar esa jornada; el total general se inicializa antes de comenzar el recorrido exterior.</p>
+<pre><code class="language-python">jornadas = [[18, 20, 19], [21, 22], []]
+total = 0
+cantidad_total = 0
+
+for numero, mediciones in enumerate(jornadas, start=1):
+    subtotal = 0
+
+    for valor in mediciones:
+        subtotal = subtotal + valor
+
+    cantidad = len(mediciones)
+    total = total + subtotal
+    cantidad_total = cantidad_total + cantidad
+
+    print("Jornada:", numero)
+    if cantidad &gt; 0:
+        print("Promedio:", subtotal / cantidad)
+    else:
+        print("Sin mediciones")
+
+if cantidad_total &gt; 0:
+    print("Promedio general:", total / cantidad_total)
+else:
+    print("No hay mediciones")</code></pre>
+<div class="terminal-output">Jornada: 1
+Promedio: 19.0
+Jornada: 2
+Promedio: 21.5
+Jornada: 3
+Sin mediciones
+Promedio general: 20.0</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Jornada</th><th scope="col">Valores</th><th scope="col">Subtotal</th><th scope="col">Cantidad del grupo</th><th scope="col">Total general</th><th scope="col">Cantidad total</th></tr></thead><tbody><tr><td>1</td><td>18, 20, 19</td><td>57</td><td>3</td><td>57</td><td>3</td></tr><tr><td>2</td><td>21, 22</td><td>43</td><td>2</td><td>100</td><td>5</td></tr><tr><td>3</td><td>Sin valores</td><td>0</td><td>0</td><td>100</td><td>5</td></tr></tbody></table></div>
+<p>El promedio general corresponde a 100 dividido por 5, no al promedio simple de los promedios de las jornadas. La cantidad de valores por grupo es distinta. Un grupo vacío no aporta suma ni mediciones y no debe provocar una división por cero. Si el problema necesita otro indicador, como el promedio de los promedios de las jornadas no vacías, ese es un cálculo distinto.</p>
+<p>En algunos casos se necesita una lista plana con todas las mediciones, manteniendo el orden en que aparecen. La operación extend incorpora los elementos de cada lista interior al final de la lista de salida. Utilizar append incorporaría la lista interior completa como un solo elemento.</p>
+<pre><code class="language-python">jornadas = [[18, 20, 19], [21, 22], []]
+todas = []
+
+for mediciones in jornadas:
+    todas.extend(mediciones)
+
+print(todas)
+print(jornadas)</code></pre>
+<div class="terminal-output">[18, 20, 19, 21, 22]
+[[18, 20, 19], [21, 22], []]</div>
+<p>La nueva colección conserva los valores pero pierde el límite entre grupos. Mantén la estructura original si posteriormente necesitas consultar a qué jornada pertenecía una medición.</p>
+
+<h2 id="c47-4">47.4. Listas de diccionarios: registros con campos nombrados</h2>
+<p>Una lista de diccionarios es útil para representar una colección de registros de estructura similar, como equipos, tareas, pedidos o libros. La lista conserva una secuencia y cada diccionario describe un registro. Las claves del diccionario representan campos, no posiciones.</p>
+<pre><code class="language-python">equipos = [
+    {"codigo": "E01", "nombre": "Proyector", "stock": 6},
+    {"codigo": "E02", "nombre": "Cámara", "stock": 0},
+    {"codigo": "E03", "nombre": "Micrófono", "stock": 3}
+]
+
+print(equipos[1])
+print(equipos[1]["nombre"])
+print(equipos[1]["stock"])
+
+for equipo in equipos:
+    print(equipo["codigo"], equipo["nombre"], equipo["stock"])</code></pre>
+<div class="terminal-output">{'codigo': 'E02', 'nombre': 'Cámara', 'stock': 0}
+Cámara
+0
+E01 Proyector 6
+E02 Cámara 0
+E03 Micrófono 3</div>
+<p>La notación <code>equipos[1]["stock"]</code> representa dos operaciones: acceder a la posición 1 de la lista y consultar la clave "stock" del diccionario obtenido. No podemos escribir equipos["stock"], porque equipos es una lista: no tiene esa clave. Si se omite el campo stock en un registro, acceder a él produce KeyError.</p>
+<p>Para evitar esos errores debemos establecer un conjunto de campos obligatorios y sus tipos esperados. Python permite agregar un diccionario que no tenga los mismos campos que los demás; la coherencia de la estructura depende de nuestra solución. Si stock es obligatorio, conviene comprobar el registro al ingresarlo o cuando proviene de una fuente externa, no sustituir silenciosamente un dato ausente por cero.</p>
+<pre><code class="language-python">equipo = {"codigo": "E04", "nombre": "Monitor"}
+
+if "stock" not in equipo:
+    print("Registro incompleto: falta stock")
+else:
+    print(equipo["stock"])</code></pre>
+<div class="terminal-output">Registro incompleto: falta stock</div>
+<p>Las claves "codigo", "nombre" y "stock" tienen significado en cada diccionario. Aunque la lista cambie de orden, las claves del registro mantienen su significado. Sin embargo, el código de negocio "E02" no es la clave "codigo": es el valor asociado a esa clave. Una lista de diccionarios no garantiza que ese valor sea único; si la regla exige identificadores únicos, debemos comprobarlo.</p>
+
+<h2 id="c47-5">47.5. Buscar un registro por un campo</h2>
+<p>Si el usuario conoce el código E03 pero no su posición, necesitamos buscar en la lista un diccionario cuyo campo codigo tenga ese valor. El operador in aplicado directamente a equipos compara elementos completos de la lista; no comprueba automáticamente los valores de sus diccionarios.</p>
+<pre><code class="language-python">equipos = [
+    {"codigo": "E01", "nombre": "Proyector", "stock": 6},
+    {"codigo": "E02", "nombre": "Cámara", "stock": 0},
+    {"codigo": "E03", "nombre": "Micrófono", "stock": 3}
+]
+
+buscado = "E03"
+posicion = -1
+
+for indice in range(len(equipos)):
+    if equipos[indice]["codigo"] == buscado:
+        posicion = indice
+        break
+
+if posicion != -1:
+    print("Encontrado:", equipos[posicion]["nombre"])
+    print("Stock:", equipos[posicion]["stock"])
+else:
+    print("Equipo no registrado")</code></pre>
+<div class="terminal-output">Encontrado: Micrófono
+Stock: 3</div>
+<p>La búsqueda examina cada registro hasta obtener una coincidencia. Si la colección garantiza códigos únicos, existe como máximo una posición que satisface la condición. Si permite duplicados, break obtiene la primera aparición, lo que podría no satisfacer el enunciado. Como en el capítulo 44, el centinela −1 debe comprobarse antes de utilizarlo como índice.</p>
+<p>Cuando solo necesitamos consultar o actualizar campos internos, también podemos recorrer directamente los diccionarios. La variable de recorrido contiene una referencia al objeto almacenado en la lista. Guardarla en otra variable no crea una copia independiente.</p>
+<pre><code class="language-python">equipos = [
+    {"codigo": "E01", "stock": 6},
+    {"codigo": "E02", "stock": 0}
+]
+encontrado = None
+
+for equipo in equipos:
+    if equipo["codigo"] == "E02":
+        encontrado = equipo
+        break
+
+if encontrado is not None:
+    encontrado["stock"] = 4
+
+print(equipos)</code></pre>
+<div class="terminal-output">[{'codigo': 'E01', 'stock': 6}, {'codigo': 'E02', 'stock': 4}]</div>
+<p>El nombre encontrado refiere al diccionario que ya está dentro de la lista. Modificar uno de sus valores cambia ese registro. Si ejecutáramos <code>encontrado = {"codigo": "E02", "stock": 4}</code>, reasignaríamos el nombre a otro diccionario; eso no reemplazaría automáticamente el elemento de equipos. Para reemplazar o eliminar un elemento de la lista, conocer su índice resulta útil.</p>
+
+<h2 id="c47-6">47.6. Agregar, eliminar y filtrar registros manteniendo el modelo</h2>
+<p>Para agregar un registro, primero debemos reunir sus datos, validar los campos y comprobar que el identificador no se repita si el modelo lo exige. Después agregamos un diccionario completo mediante append. No se agrega cada campo como elemento separado de la lista.</p>
+<pre><code class="language-python">equipos = [{"codigo": "E01", "nombre": "Proyector", "stock": 6}]
+codigo = "E02"
+nombre = "Cámara"
+stock = 0
+repetido = False
+
+for equipo in equipos:
+    if equipo["codigo"] == codigo:
+        repetido = True
+        break
+
+if repetido:
+    print("Código ya registrado")
+elif codigo == "" or nombre == "" or stock &lt; 0:
+    print("Datos no válidos")
+else:
+    nuevo = {"codigo": codigo, "nombre": nombre, "stock": stock}
+    equipos.append(nuevo)
+
+print(equipos)</code></pre>
+<div class="terminal-output">[{'codigo': 'E01', 'nombre': 'Proyector', 'stock': 6}, {'codigo': 'E02', 'nombre': 'Cámara', 'stock': 0}]</div>
+<p>En este ejemplo las variables ya contienen datos normalizados y una cantidad entera. Si provienen de input, primero debemos convertir y validar sus tipos, como vimos en los capítulos 39 y 40. Identificar la repetición antes de agregar evita romper la unicidad del código.</p>
+<p>Eliminar por código no es lo mismo que eliminar por igualdad de un diccionario completo. Podemos encontrar el índice del registro, comprobar si existe y utilizar pop para retirar el registro completo. Si se necesitan todos los registros cuyos campos cumplen una condición, se puede construir una nueva lista durante el recorrido.</p>
+<pre><code class="language-python">equipos = [
+    {"codigo": "E01", "stock": 6},
+    {"codigo": "E02", "stock": 0},
+    {"codigo": "E03", "stock": 3}
+]
+buscado = "E02"
+posicion = -1
+
+for indice in range(len(equipos)):
+    if equipos[indice]["codigo"] == buscado:
+        posicion = indice
+        break
+
+if posicion != -1:
+    retirado = equipos.pop(posicion)
+    print("Eliminado:", retirado["codigo"])
+else:
+    print("No existe ese código")
+
+print(equipos)</code></pre>
+<div class="terminal-output">Eliminado: E02
+[{'codigo': 'E01', 'stock': 6}, {'codigo': 'E03', 'stock': 3}]</div>
+<p>En el ejemplo pop se ejecuta después de terminar el recorrido. Si elimináramos registros mientras el for todavía utiliza esa lista, podrían desplazarse los índices y omitirse otros registros. Además, eliminar un equipo del catálogo es una operación distinta de cambiar su cantidad a cero.</p>
+<pre><code class="language-python">equipos = [
+    {"codigo": "E01", "stock": 6},
+    {"codigo": "E02", "stock": 0},
+    {"codigo": "E03", "stock": 3}
+]
+disponibles = []
+
+for equipo in equipos:
+    if equipo["stock"] &gt; 0:
+        disponibles.append(equipo)
+
+print(disponibles)
+print(equipos)</code></pre>
+<div class="terminal-output">[{'codigo': 'E01', 'stock': 6}, {'codigo': 'E03', 'stock': 3}]
+[{'codigo': 'E01', 'stock': 6}, {'codigo': 'E02', 'stock': 0}, {'codigo': 'E03', 'stock': 3}]</div>
+<p>La lista disponibles es una colección nueva, pero los diccionarios que contiene pueden seguir compartidos con equipos. Si solo necesitamos consultar o mostrar los resultados, esto puede ser adecuado; si necesitamos modificarlos con independencia, debemos construir copias de los registros, tema que revisaremos más adelante en este capítulo.</p>
+
+<h2 id="c47-7">47.7. Diccionarios de diccionarios: localizar un registro por su clave</h2>
+<p>Si los códigos son únicos y la mayoría de las operaciones comienza con un código, otra representación natural es un diccionario exterior con un diccionario como valor de cada clave. La clave exterior representa la identidad del registro; dentro se almacenan sus campos.</p>
+<pre><code class="language-python">catalogo = {
+    "E01": {"nombre": "Proyector", "stock": 6},
+    "E02": {"nombre": "Cámara", "stock": 0},
+    "E03": {"nombre": "Micrófono", "stock": 3}
+}
+
+print(catalogo["E02"])
+print(catalogo["E02"]["nombre"])
+
+if "E02" in catalogo:
+    catalogo["E02"]["stock"] = 4
+
+for codigo, equipo in catalogo.items():
+    print(codigo, equipo["stock"])</code></pre>
+<div class="terminal-output">{'nombre': 'Cámara', 'stock': 0}
+Cámara
+E01 6
+E02 4
+E03 3</div>
+<p>En esta representación no hace falta realizar una búsqueda lineal por cada campo codigo: el identificador es la propia clave exterior. La consulta directa exige la existencia de la clave; su ausencia produce KeyError. La segunda consulta exige que el registro obtenido tenga el campo solicitado. Una clave exterior única no impide escribir dos veces una asignación a la misma clave; la última reemplazaría el registro si no comprobamos previamente su existencia.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operación</th><th scope="col">Lista de diccionarios</th><th scope="col">Diccionario de diccionarios</th></tr></thead><tbody><tr><td>Identidad</td><td>Un campo dentro del registro; se valida la unicidad.</td><td>La clave exterior identifica un registro.</td></tr><tr><td>Consulta por código</td><td>Recorrer y comparar el campo codigo.</td><td>Comprobar clave in catalogo y acceder por clave.</td></tr><tr><td>Ordenar o cambiar posiciones</td><td>Los índices existen y pueden cambiar.</td><td>Conserva orden de inserción; se accede por clave, no por posición.</td></tr><tr><td>Agregar</td><td>append(registro).</td><td>catalogo[codigo] = registro.</td></tr><tr><td>Actualizar stock</td><td>equipos[indice]["stock"] = valor.</td><td>catalogo[codigo]["stock"] = valor.</td></tr><tr><td>Eliminar</td><td>Encontrar índice y retirar.</td><td>Comprobar clave y eliminar la asociación.</td></tr></tbody></table></div>
+<p>No hay una representación universalmente superior. Si interesa el orden posicional y se admiten varios registros con la misma categoría, una lista puede ser adecuada. Si cada registro tiene un identificador único y se consultará frecuentemente por él, un diccionario favorece ese acceso. La elección debe realizarse antes de implementar las operaciones repetidas.</p>
+<section class="simulator" id="sim-python-nested-access" aria-labelledby="pna-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pna-main-title">Explorar rutas de acceso entre colecciones</h3><p>Elige una representación, un registro, un campo y, opcionalmente, un índice adicional. Cada paso de la expresión se aplica al valor que entregó el acceso anterior. Prueba una clave ausente, una posición fuera de rango y un intento de utilizar un índice sobre una cantidad. Observa en qué nivel se detiene la ruta y por qué.</p>
+<div class="loop-options"><div class="test-select"><label for="pna-model">Representación exterior</label><select id="pna-model"><option value="list">Lista de diccionarios</option><option value="dict">Diccionario de diccionarios</option></select></div><div class="test-select"><label for="pna-index">Índice exterior</label><select id="pna-index"><option>-1</option><option selected>0</option><option>1</option><option>2</option><option>3</option></select></div><div class="test-select"><label for="pna-key">Clave exterior</label><select id="pna-key"><option>E01</option><option>E02</option><option>E03</option><option>E04</option></select></div><div class="test-select"><label for="pna-field">Campo del registro</label><select id="pna-field"><option value="stock">stock</option><option value="nombre">nombre</option><option value="historial">historial</option><option value="codigo">codigo</option><option value="estado">estado (no definido)</option></select></div><div class="test-select"><label for="pna-inner">Índice adicional</label><select id="pna-inner"><option value="none">(sin otro acceso)</option><option>-1</option><option>0</option><option>1</option><option>2</option></select></div></div>
+<div class="trace-controls"><button type="button" class="primary-button" id="pna-run">Evaluar expresión</button><button type="button" class="reset-button" id="pna-reset">Restaurar opciones</button></div>
+<p class="label">Expresión a evaluar</p><div class="for-code dict-expression" id="pna-expression"></div><p class="label">Colección de origen</p><div id="pna-source" class="nested-cards"></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Nivel</th><th scope="col">Acceso</th><th scope="col">Tipo obtenido</th><th scope="col">Valor o excepción</th></tr></thead><tbody id="pna-table"></tbody></table></div>
+<div class="memory-grid acc-memory"><div class="memory-cell"><span class="memory-label">Resultado</span><span class="memory-value code-text-value" id="pna-result">—</span></div><div class="memory-cell"><span class="memory-label">Tipo de resultado</span><span class="memory-value" id="pna-type">—</span></div></div><div class="status" id="pna-verdict" role="status">Expresión pendiente.</div>
+<p class="hint">Simulación en JavaScript de las rutas disponibles; no ejecuta Python. La colección se conserva. El campo historial es una lista de cantidades de retiros anteriores; no equivale al stock actual. La clave codigo se conserva solo dentro de los registros de la lista, pues en el diccionario exterior el código ya identifica cada asociación. Si el acceso anterior falla, los siguientes no se ejecutan.</p></section>
+
+<h2 id="c47-8">47.8. Diccionarios de listas y otras combinaciones</h2>
+<p>Otra combinación frecuente es agrupar registros por categoría. Cada clave exterior identifica un grupo, y cada valor es una lista con los datos pertenecientes a ese grupo. Podemos construirla durante un recorrido utilizando los patrones de pertenencia y acumulación estudiados anteriormente.</p>
+<pre><code class="language-python">registros = [
+    ("Norte", 18),
+    ("Sur", 21),
+    ("Norte", 20),
+    ("Sur", 22),
+    ("Centro", 19)
+]
+mediciones = {}
+
+for estacion, valor in registros:
+    if estacion not in mediciones:
+        mediciones[estacion] = []
+    mediciones[estacion].append(valor)
+
+print(mediciones)
+
+for estacion, valores in mediciones.items():
+    if len(valores) &gt; 0:
+        print(estacion, sum(valores) / len(valores))</code></pre>
+<div class="terminal-output">{'Norte': [18, 20], 'Sur': [21, 22], 'Centro': [19]}
+Norte 19.0
+Sur 21.5
+Centro 19.0</div>
+<p>El valor de cada clave ya no es un contador: es una colección que crece. Creamos una lista nueva solo cuando la estación aparece por primera vez; luego agregamos el valor a la lista de esa estación. Si inicializáramos la lista en cada aparición, perderíamos las mediciones anteriores. Las tuplas de registros permiten desempaquetar estación y valor; podrían representarse de otra forma si el modelo lo necesitara.</p>
+<p>Un diccionario de conjuntos sirve cuando necesitamos agrupar elementos únicos. Por ejemplo, comparar los tipos de equipos autorizados para cada sala, sin importar cuántas veces se registre una autorización.</p>
+<pre><code class="language-python">permisos = {
+    "Sala A": {"E01", "E02"},
+    "Sala B": {"E02", "E03"}
+}
+
+permisos["Sala A"].add("E03")
+comunes = permisos["Sala A"] &amp; permisos["Sala B"]
+
+print(sorted(comunes))
+print("E01" in permisos["Sala B"])</code></pre>
+<div class="terminal-output">['E02', 'E03']
+False</div>
+<p>Combinar estructuras no cambia las reglas de cada tipo. El acceso exterior se realiza por una clave del diccionario y el interior mediante operaciones del conjunto. No debemos tratar un conjunto interno como lista ni suponer que todas las colecciones se acceden de la misma manera. Las tuplas también pueden actuar como claves cuando sus componentes son hashables, por ejemplo un par de coordenadas que identifica una zona.</p>
+
+<h2 id="c47-9">47.9. Referencias compartidas, copias superficiales y estructuras internas</h2>
+<p>En el capítulo de listas distinguimos la asignación de una variable de la creación de una copia superficial. Al combinar estructuras es esencial recordar que una copia superficial crea una colección exterior distinta, pero sus elementos pueden seguir siendo referencias a los mismos objetos internos. Esto puede producir cambios inesperados.</p>
+<pre><code class="language-python">equipos = [{"codigo": "E01", "stock": 6}]
+copia = equipos.copy()
+copia[0]["stock"] = 2
+
+print(equipos)
+print(copia)</code></pre>
+<div class="terminal-output">[{'codigo': 'E01', 'stock': 2}]
+[{'codigo': 'E01', 'stock': 2}]</div>
+<div class="example"><h3>Dos listas que comparten un diccionario</h3><div class="shared-reference" aria-label="equipos y copia son listas distintas; sus posiciones cero apuntan al mismo diccionario E01 con stock 2"><div><strong>equipos</strong><span>Lista A · índice 0</span></div><div><strong>copia</strong><span>Lista B · índice 0</span></div><div class="shared-ref-arrows" aria-hidden="true"><span>↘</span><span>↙</span></div><div class="shared-ref-object"><strong>Diccionario compartido</strong><code>{"codigo": "E01", "stock": 2}</code></div></div><p>El reemplazo de una asociación del diccionario se observa a través de ambas listas. En cambio, reemplazar la posición 0 de copia por otro diccionario no sustituiría la posición 0 de equipos.</p></div>
+<p>Si los valores de cada diccionario son simples e inmutables, podemos construir una lista nueva con copias de cada diccionario. Así copiamos explícitamente los dos niveles de la representación.</p>
+<pre><code class="language-python">equipos = [{"codigo": "E01", "stock": 6}]
+copia = []
+
+for equipo in equipos:
+    copia.append(equipo.copy())
+
+copia[0]["stock"] = 2
+print(equipos)
+print(copia)</code></pre>
+<div class="terminal-output">[{'codigo': 'E01', 'stock': 6}]
+[{'codigo': 'E01', 'stock': 2}]</div>
+<p>Si el diccionario interno contiene otra lista, copiar el diccionario con copy todavía dejaría compartida esa tercera colección. Para obtener independencia hay que copiar los niveles mutables que se modificarán. Más adelante podremos conocer herramientas de la biblioteca estándar para copiar estructuras más profundas; aquí nos interesa comprender qué objetos son distintos y cuáles están compartidos.</p>
+<p>Un error común al crear listas de listas es utilizar repetición sobre una lista interna mutable. La expresión <code>[[0, 0]] * 3</code> repite la referencia a una misma lista interior. Modificar una fila puede cambiar las demás.</p>
+<div class="contrast"><div><h3>Una lista interior compartida</h3><pre><code class="language-python">tabla = [[0, 0]] * 3
+tabla[0][1] = 8
+print(tabla)</code></pre><div class="terminal-output">[[0, 8], [0, 8], [0, 8]]</div></div><div><h3>Una lista nueva por fila</h3><pre><code class="language-python">tabla = []
+
+for fila in range(3):
+    tabla.append([0, 0])
+
+tabla[0][1] = 8
+print(tabla)</code></pre><div class="terminal-output">[[0, 8], [0, 0], [0, 0]]</div></div></div>
+<p>En el segundo caso, el literal [0, 0] se evalúa en cada vuelta y crea una lista nueva. La misma precaución vale si se utiliza un diccionario temporal para registrar varios equipos: hay que crear uno nuevo para cada registro, no agregar repetidamente el mismo objeto mutable y cambiar luego sus campos.</p>
+<p>Por la misma razón, una tupla puede contener una lista y permitir cambios en esa lista interna sin reemplazar ninguna posición de la tupla. La inmutabilidad de una colección no convierte automáticamente en inmutables a sus componentes.</p>
+<pre><code class="language-python">grupo = ("Norte", [18, 20])
+grupo[1].append(21)
+print(grupo)</code></pre>
+<div class="terminal-output">('Norte', [18, 20, 21])</div>
+
+<h2 id="c47-10">47.10. Integración: gestionar stock y estado de equipos</h2>
+<p>Un catálogo conserva una lista de diccionarios, cada uno con un código único, nombre, cantidad de unidades y estado booleano. El estado True indica que hay unidades disponibles; False indica que el stock es cero. Para practicar la coherencia entre datos relacionados, el problema exige almacenar el estado como campo independiente y mantenerlo actualizado. En otros diseños puede ser preferible calcular la disponibilidad directamente a partir de stock y evitar almacenar información redundante.</p>
+<div class="example"><h3>Reglas del modelo</h3><ul><li>El código se normaliza en mayúsculas, sin espacios exteriores, y debe existir para realizar una operación.</li><li>El stock es un entero no negativo. La cantidad de retiro o reposición debe ser un entero estrictamente positivo.</li><li>Retirar requiere estado True y cantidad suficiente. Reponer aumenta el stock aunque el equipo esté agotado.</li><li>Después de una operación aceptada, se actualiza el estado según stock &gt; 0. Los intentos rechazados no modifican ningún campo.</li><li>El código y el nombre permanecen sin cambios; un equipo agotado continúa registrado.</li></ul></div>
+<p>Primero debemos localizar el registro; después comprobar las restricciones y solo al final modificar los campos correspondientes. Si el stock cambia a cero y estado permanece True, el programa conserva información contradictoria aunque ninguna instrucción haya producido un error. La regla <code>equipo["estado"] == (equipo["stock"] &gt; 0)</code> debe mantenerse al completar cada operación.</p>
+<pre><code class="language-python">equipos = [
+    {"codigo": "E01", "nombre": "Proyector", "stock": 6, "estado": True},
+    {"codigo": "E02", "nombre": "Cámara", "stock": 0, "estado": False},
+    {"codigo": "E03", "nombre": "Micrófono", "stock": 3, "estado": True}
+]
+
+operacion = input("1. Retirar / 2. Reponer: ")
+
+if operacion == "1" or operacion == "2":
+    codigo = input("Código: ").strip().upper()
+    posicion = -1
+
+    for indice in range(len(equipos)):
+        if equipos[indice]["codigo"] == codigo:
+            posicion = indice
+            break
+
+    if posicion == -1:
+        print("Equipo no registrado")
+    else:
+        equipo = equipos[posicion]
+
+        try:
+            cantidad = int(input("Cantidad: "))
+        except ValueError:
+            print("Ingresa un número entero")
+        else:
+            if cantidad &lt;= 0:
+                print("La cantidad debe ser positiva")
+            elif operacion == "1" and not equipo["estado"]:
+                print("Equipo agotado")
+            elif operacion == "1" and cantidad &gt; equipo["stock"]:
+                print("Stock insuficiente")
+            else:
+                if operacion == "1":
+                    equipo["stock"] = equipo["stock"] - cantidad
+                else:
+                    equipo["stock"] = equipo["stock"] + cantidad
+
+                equipo["estado"] = equipo["stock"] &gt; 0
+                print("Operación aceptada")
+                print("Stock:", equipo["stock"])
+                print("Estado:", equipo["estado"])
+else:
+    print("Opción no válida")</code></pre>
+<p>La variable equipo refiere al diccionario encontrado. No se necesita buscarlo otra vez para actualizar sus campos. La decisión encadenada comprueba primero la positividad, luego las restricciones específicas del retiro. Al modificar stock y estado en la rama aceptada, el programa evita modificar el registro si se rechaza la solicitud. El ejemplo realiza una operación; en un menú repetitivo la inicialización de equipos debe permanecer antes del ciclo exterior para conservar la información entre operaciones.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Caso (estado inicial)</th><th scope="col">Resultado</th><th scope="col">Stock final del registro</th><th scope="col">Estado final</th></tr></thead><tbody><tr><td>Retirar E01 (6) · 6</td><td>Aceptada</td><td>0</td><td>False</td></tr><tr><td>Retirar E01 (6) · 7</td><td>Stock insuficiente</td><td>6</td><td>True</td></tr><tr><td>Retirar E02 (0) · 1</td><td>Equipo agotado</td><td>0</td><td>False</td></tr><tr><td>Reponer E02 (0) · 2</td><td>Aceptada</td><td>2</td><td>True</td></tr><tr><td>Retirar E03 (3) · 0</td><td>Cantidad inválida</td><td>3</td><td>True</td></tr><tr><td>Reponer E03 (3) · "hola"</td><td>Conversión inválida</td><td>3</td><td>True</td></tr><tr><td>Reponer E04 · cualquier cantidad</td><td>No registrado, no solicita cantidad</td><td>Sin cambios</td><td>Sin cambios</td></tr></tbody></table></div>
+<section class="simulator" id="sim-python-nested-inventory" aria-labelledby="pni-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pni-main-title">Seguir la búsqueda y actualización de un registro</h3><p>Escoge el código, el tipo de operación y la cantidad. Avanza instrucción por instrucción para observar qué registros se examinan, cómo se comprueban las restricciones y en qué momento se actualizan los campos. Cada recorrido parte del mismo catálogo inicial y permite comparar un retiro aceptado, un rechazo, un equipo agotado y una reposición. El panel del catálogo resalta el registro examinado o seleccionado.</p>
+<div class="loop-options"><div class="test-select"><label for="pni-operation">Operación</label><select id="pni-operation"><option value="1">Retirar</option><option value="2">Reponer</option></select></div><div class="test-select"><label for="pni-code-input">Código ingresado</label><select id="pni-code-input"><option value="E01">E01</option><option value="E02">E02</option><option value=" e03 "> e03 (con espacios)</option><option value="E04">E04 (ausente)</option></select></div><div class="test-select"><label for="pni-quantity-input">Cantidad ingresada</label><select id="pni-quantity-input"><option value="-1">-1</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="6" selected>6</option><option value="7">7</option><option value="hola">hola</option><option value="2.5">2.5</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pni-prev">Anterior</button><button type="button" class="primary-button" id="pni-next">Siguiente instrucción</button><button type="button" class="reset-button" id="pni-complete">Completar operación</button><button type="button" class="reset-button" id="pni-reset">Reiniciar recorrido</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pni-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pni-title">Preparado</strong><br><span id="pni-detail">Todavía no se ha iniciado la búsqueda.</span></div></div><div><p class="label">Catálogo en memoria</p><div id="pni-grid" class="nested-cards" aria-label="Lista de registros y estado actual"></div><div class="memory-grid acc-memory"><div class="memory-cell"><span class="memory-label">codigo</span><span id="pni-key" class="memory-value code-text-value">—</span></div><div class="memory-cell"><span class="memory-label">posicion</span><span id="pni-position" class="memory-value">—</span></div><div class="memory-cell"><span class="memory-label">cantidad</span><span id="pni-quantity" class="memory-value">—</span></div><div class="memory-cell"><span class="memory-label">Coherencia stock / estado</span><span id="pni-invariant" class="memory-value code-text-value">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pni-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pni-verdict" role="status">Operación pendiente.</div><p class="hint">Simulación en JavaScript de la lógica del ejemplo; no ejecuta Python. Ya se ha elegido una opción válida del menú (1 o 2). Las lecturas se resuelven con las opciones seleccionadas. Durante una operación aceptada primero se modifica stock y después estado; la coherencia debe restablecerse al terminar. Al cambiar cualquier entrada se reinicia la simulación con el catálogo original.</p></section>
+
+<h2 id="c47-11">47.11. Estrategia para diseñar y revisar estructuras combinadas</h2>
+<p>Cuando un problema parece exigir muchas variables, evita comenzar directamente escribiendo corchetes y llaves. Primero define cómo se relaciona la información. La estructura debe permitir responder las preguntas del problema y respetar sus restricciones.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Decisión de diseño</th><th scope="col">Pregunta</th><th scope="col">Comprobación</th></tr></thead><tbody><tr><td>Identidad de cada registro.</td><td>¿Se identifica por código, posición, categoría u otra clave?</td><td>Verificar ausencia, duplicidad y orden cuando importe.</td></tr><tr><td>Contenido de cada nivel.</td><td>¿Qué tipo devuelve el primer acceso? ¿Qué operaciones permite ese tipo?</td><td>Recorrer rutas hasta el dato requerido.</td></tr><tr><td>Campos obligatorios.</td><td>¿Qué relación debe mantenerse entre los datos?</td><td>Probar registros incompletos y estados contradictorios.</td></tr><tr><td>Procesamiento.</td><td>¿Necesitamos recorrer grupos, buscar un registro o consultar por clave?</td><td>Probar colecciones exteriores e interiores vacías, repetidos y extremos.</td></tr><tr><td>Mutación.</td><td>¿Qué campos deben cambiar y cuáles deben conservarse?</td><td>Comparar estado anterior y posterior a cada intento aceptado o rechazado.</td></tr><tr><td>Independencia.</td><td>¿Las colecciones comparten objetos internos?</td><td>Modificar una copia y comprobar si también cambia la original.</td></tr></tbody></table></div>
+<p>A medida que los programas incorporan más operaciones —registrar, buscar, consultar, actualizar, eliminar y analizar—, resulta difícil mantener toda la lógica en un único bloque. Los patrones de datos que desarrollamos pueden mantenerse mientras reorganizamos el código. El siguiente bloque permitirá separar esas responsabilidades mediante funciones.</p>
+<section class="summary" aria-labelledby="c47-resumen"><h2 id="c47-resumen">Síntesis del capítulo</h2><ul><li>Las estructuras anidadas permiten representar relaciones entre datos en distintos niveles; cada acceso debe corresponder al tipo obtenido.</li><li>Las listas de listas requieren considerar la longitud de cada colección interna y planificar recorridos por grupo.</li><li>Las listas de diccionarios representan registros ordenados con campos nombrados; para buscar por un valor se recorre y compara el campo correspondiente.</li><li>Los diccionarios de diccionarios identifican un registro por una clave exterior. Las combinaciones con listas y conjuntos permiten agrupar datos según su significado.</li><li>Las copias superficiales no independizan automáticamente las colecciones internas; crear un objeto nuevo para cada registro o fila evita referencias compartidas involuntarias.</li><li>Validar antes de modificar y comprobar la coherencia entre campos ayuda a mantener el modelo del problema.</li><li>La elección de la estructura depende de las operaciones y de qué información debe conservarse.</li></ul></section>
+<p>En el capítulo 48 aprenderemos a definir y llamar funciones para organizar las instrucciones de una solución en operaciones reutilizables.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-46">← Capítulo 46 · Diccionarios</a><a href="#capitulo-48">Capítulo 48 · Introducción a las funciones →</a></nav>
+</article>
