@@ -477,3 +477,17 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 .function-stack>p{padding:8px;border:1px solid var(--border);border-radius:7px;font-size:.85rem;color:var(--muted);margin:0}
 @media(max-width:480px){.nested-static>div{grid-template-columns:1fr}.nested-card dl{grid-template-columns:minmax(60px,.8fr) minmax(0,1.3fr)}}
 @media print{.nested-card,.nested-static>div,.function-anatomy,.shared-reference,.function-stack{break-inside:avoid}}
+
+/* Parameter binding and local/global object diagrams (chapters 49–50). */
+.scope-frames{display:grid;gap:7px;margin:10px 0 15px;min-width:0}
+.scope-frame{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:9px 10px;min-width:0}
+.scope-frame.scope-active{border-color:var(--accent);background:var(--accent-soft)}
+.scope-frame>strong{display:block;font-size:.84rem;color:var(--accent);overflow-wrap:anywhere}
+.scope-frame dl{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,1.3fr);gap:5px 9px;margin:7px 0 0;font:.82rem/1.45 ui-monospace,Consolas,monospace}
+.scope-frame dt{color:var(--muted);overflow-wrap:anywhere}
+.scope-frame dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.scope-frame p{font-size:.79rem;color:var(--muted);margin:5px 0 0}
+.scope-memory{gap:7px;margin:8px 0 12px}
+.scope-memory .memory-cell{padding:10px 7px}
+.scope-memory .memory-value{font-size:.92rem}
+@media print{.scope-frame,.scope-memory .memory-cell{break-inside:avoid}}

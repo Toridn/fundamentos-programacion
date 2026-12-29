@@ -3931,5 +3931,180 @@
       loopVerdict('pfv',s.done?'Programa completo: '+s.rows.length+' llamadas finalizadas.':s.stack.length>1?'La función está activa. Observa sus datos de ejecución.':'Programa principal. Llamadas finalizadas: '+s.rows.length+'.',s.done);
     });
   }
+  // Chapters 49–50: bounded models of argument binding, returns, name lookup and shared objects.
+  // "—" means not assigned; the string "None" is an assigned Python value.
+  function scopeBoxes(container,boxes){
+    container.replaceChildren();
+    boxes.forEach(b=>{
+      const div=document.createElement('div'),title=document.createElement('strong'),dl=document.createElement('dl');
+      div.className='scope-frame'+(b.active?' scope-active':'');title.textContent=b.title;
+      if(b.note){const note=document.createElement('p');note.textContent=b.note;div.append(title,note);}
+      else div.append(title);
+      Object.entries(b.names).forEach(([k,v])=>{
+        const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);
+      });
+      if(Object.keys(b.names).length)div.append(dl);
+      container.append(div);
+    });
+  }
+  function argumentBindingModel(a,b,mode){
+    const calls={pos:a+', '+b,swap:b+', '+a,keyword:'ocupado='+b+', capacidad='+a,mixed:a+', ocupado='+b,default:String(a),missing:'ocupado='+b,duplicate:a+', capacidad='+b,extra:a+', '+b+', 1',unknown:'capacidad='+a+', uso='+b};
+    const lines=['def calcular_restante(capacidad, ocupado=0):','    return capacidad - ocupado','resultado = calcular_restante('+calls[mode]+')','print("Resultado:", resultado)'];
+    const m=loopFrames({local:false,capacity:null,occupied:null,returned:null,assigned:null,error:null});
+    m.add(1,'Definir la función','Se establece la función y el valor predeterminado ocupado=0.');
+    const errors={missing:'Falta el argumento obligatorio capacidad.',duplicate:'Se entregaron dos valores para capacidad.',extra:'Se entregaron tres argumentos posicionales; la función admite hasta dos.',unknown:'uso no es un nombre de parámetro.'};
+    if(errors[mode]){
+      m.add(3,'Error al asociar argumentos',errors[mode]+' El cuerpo no se ejecuta y resultado no recibe un valor.',{error:'TypeError',done:true},null,[2,4]);
+      return {lines,frames:m.frames};
+    }
+    const cap=mode==='swap'?b:a,occ=mode==='swap'?a:mode==='default'?0:b;
+    m.add(3,'Evaluar argumentos','Se evalúan los valores de la llamada antes de entrar al cuerpo.');
+    m.add(3,'Vincular parámetros','capacidad recibe '+cap+'; ocupado recibe '+occ+(mode==='default'?' (valor predeterminado).':'.'),{local:true,capacity:cap,occupied:occ});
+    const value=cap-occ;
+    m.add(2,'Evaluar return','Se calcula '+cap+' - '+occ+' = '+value+' y se termina el cuerpo.',{returned:String(value)});
+    m.add(3,'Asignar retorno','La llamada produce '+value+'; resultado se asigna en el ámbito exterior.',{local:false,capacity:null,occupied:null,assigned:String(value)});
+    m.add(4,'Mostrar resultado','El valor retornado ya está disponible para quien llamó.',{done:true},'Resultado: '+value);
+    return {lines,frames:m.frames};
+  }
+  function returnPathModel(minutes,mode){
+    const returning=mode==='return',printing=mode==='print';
+    const lines=['def calcular_segundos(minutos):'];
+    if(returning)lines.push('    if minutos < 0 or minutos > 60:','        return None','    return minutos * 60');
+    else lines.push('    if 0 <= minutos <= 60:',printing?'        print("Segundos dentro:", minutos * 60)':'        return minutos * 60');
+    const call=lines.push('resultado = calcular_segundos('+minutes+')');
+    const condition=lines.push('if resultado is None:'),missing=lines.push('    print("Sin valor retornado")'),otherwise=lines.push('else:'),show=lines.push('    print("Segundos:", resultado)');
+    const m=loopFrames({minutes:null,valid:null,returned:null,result:null});
+    m.add(1,'Definir calcular_segundos','La definición no ejecuta su cuerpo.');
+    m.add(call,'Llamar a la función','Se vincula minutos con el argumento '+minutes+'.',{minutes});
+    const valid=minutes>=0&&minutes<=60;
+    m.add(2,'Evaluar condición','El intervalo válido es 0 a 60, inclusive. La condición escrita es '+logicText(returning?!valid:valid)+'.',{valid},null,returning?(valid?[3]:[4]):(valid?[]:[3]));
+    const value=valid?minutes*60:null;
+    let returned='None';
+    if(returning){
+      if(valid){returned=String(value);m.add(4,'Retornar segundos','El cálculo devuelve '+value+'.',{returned});}
+      else m.add(3,'Retornar None','La duración incumple el intervalo; se termina la llamada sin ejecutar el cálculo.',{returned});
+    }else if(printing&&valid){
+      m.add(3,'Imprimir dentro de la función','El cálculo aparece en la consola, pero print no lo devuelve como resultado de calcular_segundos.',{},'Segundos dentro: '+value);
+      m.add(call,'Retorno implícito','Se alcanzó el final del cuerpo sin return; la llamada produce None.',{returned});
+    }else if(!printing&&valid){returned=String(value);m.add(3,'Retornar segundos','Se devuelve '+value+'.',{returned});}
+    else m.add(call,'Retorno implícito','La condición es falsa y se alcanza el fin del cuerpo, sin ejecutar un return explícito.',{returned});
+    m.add(call,'Asignar resultado','El espacio local deja de estar activo. resultado recibe '+returned+'.',{minutes:null,result:returned});
+    const none=returned==='None';
+    m.add(condition,'Comprobar None','resultado is None es '+logicText(none)+'.',{},null,none?[otherwise,show]:[missing]);
+    if(none)m.add(missing,'Informar ausencia de valor','No se utiliza None como si fuera un número.',{done:true},'Sin valor retornado');
+    else{m.add(otherwise,'Seleccionar else','El resultado es un entero, incluso si es cero.');m.add(show,'Mostrar segundos','El programa utiliza el valor retornado.',{done:true},'Segundos: '+returned);}
+    return {lines,frames:m.frames};
+  }
+  function scopeNameModel(start,delta,mode){
+    const lines=['stock = '+start];
+    const body=mode==='read'?['def operar():','    print("Dentro:", stock)']:
+      mode==='local'?['def operar():','    stock = '+delta,'    print("Dentro:", stock)']:
+      mode==='unbound'?['def operar():','    stock = stock + '+delta,'    print("Dentro:", stock)']:
+      mode==='global'?['def operar():','    global stock','    stock += '+delta,'    print("Dentro:", stock)']:
+      ['def operar(stock, cantidad):','    return stock + cantidad'];
+    lines.push(...body);
+    const call=lines.push(mode==='return'?'stock = operar(stock, '+delta+')':'operar()'),show=lines.push('print("Fuera:", stock)');
+    const m=loopFrames({globalStock:null,local:false,localStock:null,amount:null,returned:null,resolution:'—',error:null});
+    m.add(1,'Inicializar stock global','Se asigna '+start+' en el ámbito del módulo.',{globalStock:start,resolution:'Global'});
+    m.add(2,'Definir operar','Se define la función; el cuerpo no se ejecuta.');
+    m.add(call,'Entrar en la llamada',mode==='return'?'Se evalúan los argumentos y se vinculan los parámetros.':mode==='local'||mode==='unbound'?'La asignación del cuerpo clasifica stock como local, antes de ejecutar el cuerpo.':'La referencia a stock se resolverá en el ámbito global.',
+      {local:true,localStock:mode==='return'?start:null,amount:mode==='return'?delta:null,resolution:mode==='return'||mode==='local'||mode==='unbound'?'Local':'Global'});
+    if(mode==='unbound'){
+      m.add(3,'Lectura local sin asignación','Para calcular la parte derecha, Python intenta leer stock local. No existe un valor local todavía, aunque haya un stock global.',{error:'UnboundLocalError',done:true},null,[4,show]);
+      return {lines,frames:m.frames};
+    }
+    if(mode==='read'){
+      m.add(3,'Leer nombre global','No hay una asignación local a stock. Se consulta el valor del módulo.',{},'Dentro: '+start);
+    }else if(mode==='local'){
+      m.add(3,'Asignar stock local','Se crea una vinculación local con '+delta+'. El global no cambia.',{localStock:delta});
+      m.add(4,'Leer stock local','Dentro de la función este nombre oculta al stock global.',{},'Dentro: '+delta);
+    }else if(mode==='global'){
+      m.add(3,'Declaración global','La declaración indica que stock se resuelve en el módulo; no crea una variable local.');
+      m.add(4,'Modificar vinculación global','La asignación se realiza en el ámbito global.',{globalStock:start+delta});
+      m.add(5,'Leer stock global','La consulta utiliza el nuevo valor exterior.',{},'Dentro: '+(start+delta));
+    }else{
+      m.add(3,'Devolver cálculo','Se utilizan los parámetros locales y se entrega '+(start+delta)+'.',{returned:String(start+delta)});
+    }
+    m.add(call,mode==='return'?'Asignar valor retornado':'Regresar al programa principal',mode==='return'?'La asignación exterior cambia el stock global.':'El ámbito de esa llamada deja de estar activo; el retorno implícito es None.',
+      {local:false,localStock:null,amount:null,returned:mode==='return'?String(start+delta):'None',globalStock:mode==='return'||mode==='global'?start+delta:start,resolution:'Global'});
+    m.add(show,'Mostrar stock exterior','El programa principal consulta su propio nombre stock.',{done:true},'Fuera: '+m.s.globalStock);
+    return {lines,frames:m.frames};
+  }
+  function scopeObjectModel(base,codigo,mode){
+    const value=base==='two'?['E01','E02']:base==='one'?['E01']:[];
+    const newValue=JSON.stringify(codigo);
+    const mutate=mode==='mutate'||mode==='mutatereturn',copy=mode==='copy';
+    const lines=['equipos = '+nestedRepr(value),'def operar(registros, codigo):'];
+    if(mutate)lines.push('    registros.append(codigo)');
+    else if(copy)lines.push('    registros = registros.copy()','    registros.append(codigo)');
+    else lines.push('    registros = [codigo]');
+    const inside=lines.push('    print("Dentro:", registros)');
+    const ret=copy||mode==='mutatereturn'?lines.push('    return registros'):null;
+    const call=lines.push('resultado = operar(equipos, '+newValue+')');
+    const out1=lines.push('print("Equipos:", equipos)'),out2=lines.push('print("Resultado:", resultado)');
+    const m=loopFrames({objects:{},equipos:null,registros:null,codigo:null,active:false,returned:null,result:null});
+    m.add(1,'Crear lista A','El nombre equipos se refiere a la lista original.',{objects:{A:value},equipos:'A'});
+    m.add(2,'Definir operar','Se establece el cuerpo de la función.');
+    m.add(call,'Vincular parámetros','registros se refiere al mismo objeto A que equipos. codigo recibe la cadena del segundo argumento.',{active:true,registros:'A',codigo});
+    if(mutate){
+      m.add(3,'Modificar lista A','append cambia el objeto compartido, no la asociación del nombre registros.',{objects:{A:[...value,codigo]}});
+    }else if(copy){
+      m.add(3,'Crear copia superficial B','registros se reasigna a un nuevo objeto lista; equipos conserva A.',{registros:'B',objects:{A:value,B:[...value]}});
+      m.add(4,'Modificar lista B','Se agrega el código a B; la lista A no cambia.',{objects:{A:value,B:[...value,codigo]}});
+    }else{
+      m.add(3,'Reasignar el parámetro','registros se vincula a una lista nueva B. A no cambia.',{registros:'B',objects:{A:value,B:[codigo]}});
+    }
+    m.add(inside,'Mostrar lista local','Se consulta el objeto vinculado al parámetro.',{},'Dentro: '+nestedRepr(m.s.objects[m.s.registros]));
+    const returned=ret?m.s.registros:'None';
+    if(ret)m.add(ret,'Devolver referencia','Se devuelve la referencia al objeto '+returned+'.',{returned});
+    const objects=returned==='B'?m.s.objects:{A:m.s.objects.A};
+    m.add(call,'Regresar y asignar resultado',ret?'resultado se vincula al objeto '+returned+'. Los nombres locales dejan de estar activos.':'Sin return explícito, resultado recibe None. Si B no tiene otra referencia visible, deja de mostrarse.',
+      {active:false,registros:null,codigo:null,returned,result:returned,objects});
+    m.add(out1,'Consultar equipos','equipos conserva su referencia al objeto A.',{},'Equipos: '+nestedRepr(m.s.objects.A));
+    m.add(out2,'Consultar resultado','resultado '+(returned==='None'?'contiene None.':'se refiere al objeto '+returned+'.'),{done:true},'Resultado: '+(returned==='None'?'None':nestedRepr(m.s.objects[returned])));
+    return {lines,frames:m.frames};
+  }
+  if($('#sim-python-argument-binding')){
+    const a=$('#pab-capacity'),b=$('#pab-occupied'),mode=$('#pab-mode');
+    installLoopFrames('pab',()=>argumentBindingModel(Number(a.value),Number(b.value),mode.value),[a,b,mode],s=>{
+      scopeBoxes($('#pab-bindings'),s.local?[{title:'calcular_restante · ámbito local',active:true,names:{capacidad:s.capacity,ocupado:s.occupied}}]:[{title:'Sin llamada activa',names:{},note:s.error?'Los argumentos no se pudieron asociar.':'Los parámetros no están vinculados en este momento.'}]);
+      loopMemory('pab',{result:s.returned,assigned:s.assigned},['result','assigned']);
+      loopVerdict('pab',s.error?s.error+': no se ejecutó el cuerpo.':s.done?'La llamada terminó. resultado contiene '+s.assigned+'.':s.local?'Parámetros de la llamada activa.':'Observa la asociación antes de realizar el cálculo.',s.done&&!s.error,!!s.error);
+    });
+  }
+  if($('#sim-python-return-path')){
+    const minutes=$('#prtn-minutes-input'),mode=$('#prtn-mode');
+    installLoopFrames('prtn',()=>returnPathModel(Number(minutes.value),mode.value),[minutes,mode],s=>{
+      loopMemory('prtn',s,['minutes','valid','returned','result']);
+      loopVerdict('prtn',s.done?(s.result==='None'?'resultado contiene None: no se recibió un valor numérico.':'resultado contiene '+s.result+': un entero utilizable.'):'Observa qué instrucción produce la salida y cuál devuelve un valor.',s.done&&s.result!=='None');
+    });
+  }
+  if($('#sim-python-scope-names')){
+    const start=$('#psn-start'),delta=$('#psn-delta'),mode=$('#psn-mode');
+    installLoopFrames('psn',()=>scopeNameModel(Number(start.value),Number(delta.value),mode.value),[start,delta,mode],s=>{
+      const boxes=[{title:'Ámbito global · módulo',active:!s.local,names:{stock:s.globalStock===null?'Sin asignar':s.globalStock}}];
+      if(s.local){
+        const names=s.resolution==='Local'?{stock:s.localStock===null?'Sin asignar':s.localStock}:{};
+        if(s.amount!==null)names.cantidad=s.amount;
+        boxes.push({title:'Ámbito local · operar',active:true,names,note:s.resolution==='Global'?'No hay un stock local en esta función.':null});
+      }
+      scopeBoxes($('#psn-bindings'),boxes);loopMemory('psn',s,['returned','resolution']);
+      loopVerdict('psn',s.error?s.error+': stock es local y no está vinculado; el programa se detiene.':s.done?'La llamada terminó. Stock exterior: '+s.globalStock+'.':s.local?'La función está activa; observa en qué ámbito se resuelve stock.':'Programa principal.',s.done&&!s.error,!!s.error);
+    });
+  }
+  if($('#sim-python-scope-objects')){
+    const base=$('#pscobj-base'),code=$('#pscobj-code-input'),mode=$('#pscobj-mode');
+    installLoopFrames('pscobj',()=>scopeObjectModel(base.value,code.value,mode.value),[base,code,mode],s=>{
+      const ref=(name)=>name===null?'Sin asignar':name==='None'?'None':'→ objeto '+name;
+      const globalNames={equipos:ref(s.equipos),resultado:ref(s.result)};
+      const boxes=[{title:'Ámbito global · módulo',active:!s.active,names:globalNames}];
+      if(s.active)boxes.push({title:'Ámbito local · operar',active:true,names:{registros:ref(s.registros),codigo:nestedRepr(s.codigo)}});
+      Object.entries(s.objects).forEach(([id,arr])=>boxes.push({title:'Objeto lista '+id,active:false,names:{Contenido:nestedRepr(arr)}}));
+      scopeBoxes($('#pscobj-bindings'),boxes);
+      $('#pscobj-returned').textContent=s.returned===null?'—':ref(s.returned);
+      $('#pscobj-relation').textContent=s.result===null?'—':s.result==='None'?'resultado es None':s.result===s.equipos?'Mismo objeto':'Objetos distintos';
+      loopVerdict('pscobj',s.done?'La llamada terminó. equipos sigue vinculado a A. '+(s.result==='None'?'resultado contiene None.':s.result==='A'?'resultado también se refiere a A.':'resultado se refiere a B.'):s.active?'La función está activa. Observa las referencias y los contenidos de cada objeto.':'Programa principal.',s.done);
+    });
+  }
   navigate();
 })();

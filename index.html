@@ -5,8 +5,8 @@
 <meta name="description" content="Manual abierto de fundamentos de programación: pensamiento lógico, PSeInt y Python.">
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
-<link rel="stylesheet" href="assets/styles.css?v=f3d4ba41ba7c">
-<script src="assets/app.js?v=ba2318847f91" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=2bee2780f42b">
+<script src="assets/app.js?v=777591845bc0" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -77,6 +77,8 @@
       <a href="#capitulo-46" class="nav-chapter"><span>46</span> Diccionarios</a>
       <a href="#capitulo-47" class="nav-chapter"><span>47</span> Estructuras de datos anidadas y combinadas</a>
       <a href="#capitulo-48" class="nav-chapter"><span>48</span> Introducción a las funciones</a>
+      <a href="#capitulo-49" class="nav-chapter"><span>49</span> Parámetros, argumentos y valores de retorno</a>
+      <a href="#capitulo-50" class="nav-chapter"><span>50</span> Ámbito de las variables</a>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
   </aside>
@@ -142,6 +144,8 @@
       <a class="chapter-card" href="#capitulo-46"><div class="chapter-number">46</div><div><h3>Diccionarios</h3><p>Claves y valores, consultas, modificaciones, recorridos y acumulación por clave.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-47"><div class="chapter-number">47</div><div><h3>Estructuras de datos anidadas y combinadas</h3><p>Modelado de registros, rutas de acceso, búsquedas, referencias y coherencia de datos.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-48"><div class="chapter-number">48</div><div><h3>Introducción a las funciones</h3><p>Definiciones, llamadas, regresos, reutilización y separación de responsabilidades.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-49"><div class="chapter-number">49</div><div><h3>Parámetros, argumentos y valores de retorno</h3><p>Asociación de datos, valores predeterminados, retorno explícito y diseño de entradas y salidas.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-50"><div class="chapter-number">50</div><div><h3>Ámbito de las variables</h3><p>Nombres locales y globales, referencias, mutación de objetos y efectos de las llamadas.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -10537,7 +10541,530 @@ while True:
 <p>Para comprobar una solución inicial, ejecuta el programa con cero llamadas cuando sea posible, con una llamada y con varias. Verifica el orden de las salidas, los puntos de regreso, las alternativas de una decisión y que las operaciones repetidas no reutilicen datos accidentales. Cuando una función se llama desde un ciclo, comprueba que tanto el ciclo como la función puedan terminar de acuerdo con las reglas del problema.</p>
 <section class="summary" aria-labelledby="c48-resumen"><h2 id="c48-resumen">Síntesis del capítulo</h2><ul><li>Una función agrupa instrucciones con un propósito, bajo un nombre que permite invocarlas cuando se necesita esa operación.</li><li>Def define la función; los paréntesis de una llamada ejecutan su cuerpo. Definir y llamar son momentos diferentes del flujo.</li><li>Las funciones pueden llamarse entre sí y regresan normalmente al lugar de la llamada al terminar su cuerpo.</li><li>Las decisiones y ciclos pueden controlar llamadas; el cuerpo también puede contener decisiones, ciclos y manejo de excepciones.</li><li>Una lectura o asignación dentro del cuerpo se realiza cuando se ejecuta esa llamada, no al definir la función.</li><li>Mostrar un dato con print no equivale a devolverlo; una función sin retorno explícito devuelve None al terminar normalmente.</li><li>Separar tareas según su responsabilidad facilita la comprensión y la revisión de un programa.</li></ul></section>
 <p>En el próximo capítulo profundizaremos en los parámetros, los argumentos y los valores de retorno para que las funciones puedan recibir información, procesarla y comunicar resultados a otras partes del programa.</p>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-47">← Capítulo 47 · Estructuras de datos anidadas y combinadas</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-47">← Capítulo 47 · Estructuras de datos anidadas y combinadas</a><a href="#capitulo-49">Capítulo 49 · Parámetros, argumentos y valores de retorno →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-49" data-view="capitulo-49" aria-labelledby="titulo-49">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 49</p><h1 id="titulo-49">Parámetros, argumentos y valores de retorno</h1><p class="intro">Diseñar funciones que reciban información, produzcan resultados utilizables y se comuniquen mediante entradas y salidas explícitas, diferenciando los datos de una llamada de los nombres que utiliza su cuerpo.</p></header>
+<h2 id="c49-1">49.1. Funciones que reciben datos y entregan resultados</h2>
+<p>En el capítulo anterior agrupamos instrucciones en funciones sin parámetros. Una de ellas podía leer una duración y mostrar su conversión. Sin embargo, si otra parte del programa necesitara esa conversión para realizar un cálculo posterior, tendría que obtener el resultado de alguna forma distinta de la consola. Además, puede que la duración ya se encuentre disponible en una variable o en un registro de una lista.</p>
+<p>Pensemos en convertir minutos a segundos. La operación consiste en multiplicar por 60. No depende del origen del dato ni del destino del resultado. Podemos separar la lectura, el cálculo y la presentación para que la misma operación sirva en distintas situaciones.</p>
+<pre><code class="language-python">def convertir_segundos(minutos):
+    segundos = minutos * 60
+    return segundos
+
+duracion = 8
+resultado = convertir_segundos(duracion)
+print(&quot;Segundos:&quot;, resultado)</code></pre>
+<div class="terminal-output">Segundos: 480</div>
+<p>La función <code>convertir_segundos</code> no llama a input ni a print. Recibe el dato mediante un parámetro, realiza el proceso y devuelve el resultado con <code>return</code>. Quien la llama decide qué dato utilizar y qué hacer con el resultado. Esta separación es especialmente útil cuando una operación debe reutilizarse dentro de un ciclo, una condición o un menú.</p>
+<div class="function-anatomy"><div class="function-anatomy-call"><code>convertir_segundos(duracion)</code><small>Entrada: argumento evaluado, 8</small></div><div class="function-anatomy-body"><code>minutos = 8  ·  segundos = 8 * 60</code><small>Proceso dentro de la llamada</small></div><div class="function-anatomy-head"><code>return segundos → resultado = 480</code><small>Salida de la función: el valor devuelto vuelve a la expresión de llamada</small></div></div>
+<div class="callout"><strong>Idea central:</strong> antes de escribir la función, identifica qué información necesita para cumplir su responsabilidad, qué transformación realiza y qué debe devolver. La entrada de la función no tiene por qué provenir directamente del teclado y su salida no tiene por qué mostrarse en pantalla.</div>
+<h2 id="c49-2">49.2. Parámetros y argumentos</h2>
+<p>Un <strong>parámetro</strong> es un nombre declarado en el encabezado de la función. Un <strong>argumento</strong> es el dato o la expresión que se proporciona al llamarla. Al realizar la llamada, Python evalúa los argumentos y vincula sus valores a los parámetros correspondientes. Dentro del cuerpo, se trabaja con los nombres de los parámetros.</p>
+<pre><code class="language-python">def calcular_total(precio, cantidad):
+    total = precio * cantidad
+    return total
+
+precio_unitario = 2500
+unidades = 3
+subtotal = calcular_total(precio_unitario, unidades)
+print(subtotal)
+print(calcular_total(1000, 5))
+print(calcular_total(2000 + 500, 2))</code></pre>
+<div class="terminal-output">7500
+5000
+5000</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Ejemplo</th><th scope="col">Papel</th></tr></thead><tbody><tr><td>Parámetro</td><td><code>precio</code> y <code>cantidad</code></td><td>Nombres declarados en def.</td></tr><tr><td>Argumento</td><td><code>precio_unitario</code> y <code>unidades</code></td><td>Expresiones evaluadas en el lugar de la llamada; en este caso, variables.</td></tr><tr><td>Valor de los argumentos</td><td>2500 y 3</td><td>Los valores se vinculan con los parámetros al iniciar la llamada.</td></tr><tr><td>Valor de retorno</td><td>7500</td><td>Resultado de la expresión calcular_total(precio_unitario, unidades).</td></tr></tbody></table></div>
+<p>Los argumentos pueden ser literales, variables, expresiones o resultados de otras funciones. El nombre de una variable exterior no necesita coincidir con el del parámetro. En el ejemplo, <code>precio_unitario</code> aporta su valor al parámetro <code>precio</code>. Cada llamada establece sus propios parámetros, incluso si la función se utiliza muchas veces.</p>
+<p>Aunque en este caso esperamos números, Python no asocia automáticamente un tipo obligatorio a cada parámetro. Si entregamos una cadena en lugar de un número, las operaciones pueden producir un resultado inesperado o una excepción. Elegir y comprobar los datos de acuerdo con el propósito de la función es parte del diseño.</p>
+<h2 id="c49-3">49.3. Asociar argumentos por posición o por nombre</h2>
+<p>Cuando realizamos una llamada con argumentos posicionales, el primer argumento corresponde al primer parámetro, el segundo al segundo, y así sucesivamente. El orden importa especialmente cuando la operación no es conmutativa, como una resta, una división o el cálculo de una diferencia.</p>
+<pre><code class="language-python">def calcular_restante(capacidad, ocupado):
+    return capacidad - ocupado
+
+print(calcular_restante(20, 7))
+print(calcular_restante(7, 20))
+print(calcular_restante(ocupado=7, capacidad=20))</code></pre>
+<div class="terminal-output">13
+-13
+13</div>
+<p>En las dos primeras llamadas los argumentos son posicionales. Intercambiarlos cambia la asociación y, por lo tanto, el resultado. La segunda devuelve un valor matemáticamente correcto para esa llamada, pero no cumple la regla de una capacidad disponible no negativa; esto muestra que la corrección sintáctica no garantiza la validez de negocio.</p>
+<p>En la tercera llamada utilizamos <strong>argumentos por nombre</strong> (también llamados argumentos de palabra clave). Al escribir <code>ocupado=7</code> estamos indicando el parámetro que debe recibir ese valor, por lo que podemos invertir el orden. No estamos asignando una variable llamada ocupado en el programa principal.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Llamada</th><th scope="col">Asociación</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td><code>calcular_restante(20, 7)</code></td><td>capacidad = 20, ocupado = 7</td><td>13</td></tr><tr><td><code>calcular_restante(7, 20)</code></td><td>capacidad = 7, ocupado = 20</td><td>-13</td></tr><tr><td><code>calcular_restante(20, ocupado=7)</code></td><td>capacidad = 20, ocupado = 7</td><td>13</td></tr><tr><td><code>calcular_restante(ocupado=7, capacidad=20)</code></td><td>capacidad = 20, ocupado = 7</td><td>13</td></tr></tbody></table></div>
+<p>Puedes combinar argumentos posicionales primero y argumentos por nombre después, sin proporcionar dos valores al mismo parámetro. Con estas funciones sencillas, una llamada que omite un argumento requerido, entrega argumentos de más o utiliza un nombre que no existe provoca TypeError. Escribir un argumento posicional después de uno por nombre, como <code>calcular_restante(capacidad=20, 7)</code>, produce SyntaxError y el archivo no comienza a ejecutarse.</p>
+<h2 id="c49-4">49.4. Parámetros con valores predeterminados</h2>
+<p>Un parámetro puede tener un valor predeterminado, que se utiliza cuando la llamada no proporciona un argumento para él. Esto permite definir un comportamiento habitual y adaptarlo en llamadas concretas. En la forma de definición que estudiaremos, los parámetros obligatorios se escriben antes que los que tienen un valor predeterminado.</p>
+<pre><code class="language-python">def calcular_restante(capacidad, ocupado=0):
+    return capacidad - ocupado
+
+print(calcular_restante(20))
+print(calcular_restante(20, 7))
+print(calcular_restante(capacidad=20, ocupado=4))</code></pre>
+<div class="terminal-output">20
+13
+16</div>
+<p>El primer llamado entrega capacidad, pero no ocupado: se usa 0. El segundo y el tercero especifican un valor diferente. Conviene emplear valores predeterminados solo cuando exista un valor habitual con significado claro. Si es imprescindible que quien llama elija el dato, es mejor dejarlo obligatorio.</p>
+<p>Los valores predeterminados se evalúan al definir la función, no en cada llamada. Por ahora utiliza valores simples como enteros, booleanos o cadenas. Evita usar listas y diccionarios mutables como valores predeterminados si pretendes tener una colección independiente en cada llamada: veremos el efecto de las referencias y de las modificaciones en el capítulo siguiente.</p>
+<section class="simulator" id="sim-python-argument-binding" aria-labelledby="pab-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pab-main-title">Seguir la asociación de argumentos y parámetros</h3><p>Selecciona dos valores y una forma de llamar a calcular_restante. Predice qué recibirá cada parámetro. Avanza paso a paso para comparar argumentos posicionales, argumentos por nombre, valor predeterminado y errores de llamada. En los ejemplos de error, observa si el cuerpo llega a ejecutarse.</p>
+<div class="loop-options"><div class="test-select"><label for="pab-capacity">Primer valor</label><select id="pab-capacity"><option value="20">20</option><option value="7">7</option><option value="0">0</option></select></div><div class="test-select"><label for="pab-occupied">Segundo valor</label><select id="pab-occupied"><option value="7">7</option><option value="20">20</option><option value="0">0</option></select></div><div class="test-select"><label for="pab-mode">Forma de llamada</label><select id="pab-mode"><option value="pos">Posicional</option><option value="swap">Posicional invertida</option><option value="keyword">Por nombre (orden inverso)</option><option value="mixed">Mixta</option><option value="default">Omitir ocupado (predeterminado)</option><option value="missing">Omitir capacidad</option><option value="duplicate">Duplicar capacidad</option><option value="extra">Argumento de más</option><option value="unknown">Nombre desconocido</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pab-prev">Anterior</button><button type="button" class="primary-button" id="pab-next">Siguiente paso</button><button type="button" class="reset-button" id="pab-complete">Completar programa</button><button type="button" class="reset-button" id="pab-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pab-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pab-title">Preparado</strong><br><span id="pab-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><p class="label">Parámetros de la llamada</p><div class="scope-frames" id="pab-bindings" aria-label="Parámetros de la llamada"></div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Valor devuelto</span><span class="memory-value" id="pab-result">—</span></div><div class="memory-cell"><span class="memory-label">Variable resultado</span><span class="memory-value" id="pab-assigned">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pab-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pab-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del fragmento mostrado; no ejecuta Python. El panel de parámetros representa los nombres activos del cuerpo; se vacía al regresar. Las excepciones se identifican por su tipo, no por el mensaje exacto del intérprete. Aquí no se aplican las reglas de validación de capacidad. Cambiar una opción reinicia el recorrido.</p></section>
+<h2 id="c49-5">49.5. Retornar un valor con return</h2>
+<p>La instrucción <code>return expresión</code> evalúa la expresión, finaliza normalmente la llamada y entrega el valor a quien la realizó. La expresión de llamada se puede utilizar en una asignación, en un cálculo, como argumento o para decidir una condición. No es necesario crear una variable dentro de la función si el cálculo es sencillo.</p>
+<pre><code class="language-python">def convertir_segundos(minutos):
+    return minutos * 60
+
+segundos = convertir_segundos(5)
+print(segundos)
+print(convertir_segundos(2) + convertir_segundos(3))
+
+if convertir_segundos(10) &gt;= 600:
+    print(&quot;Diez minutos o más&quot;)</code></pre>
+<div class="terminal-output">300
+300
+Diez minutos o más</div>
+<p>En la asignación se evalúa la llamada y luego el valor 300 se asigna a segundos. En la segunda impresión, el cálculo utiliza los valores devueltos por ambas llamadas. En la condición se utiliza el valor 600 para comparar. El valor devuelto no se imprime automáticamente y tampoco se conserva por el solo hecho de escribir return; quien llama decide cómo utilizarlo.</p>
+<pre><code class="language-python">def calcular_total(precio, cantidad):
+    return precio * cantidad
+
+calcular_total(1000, 3)
+print(&quot;Fin&quot;)</code></pre>
+<div class="terminal-output">Fin</div>
+<p>En ese programa el resultado 3000 se produce, pero no se asigna, no se imprime ni se utiliza en otra expresión. La llamada es válida, aunque su resultado se descarta. Si la función tiene efectos, como modificar una lista, dichos efectos sí pueden ocurrir, incluso cuando se descarta su retorno.</p>
+<h2 id="c49-6">49.6. Diferencia entre mostrar y devolver</h2>
+<p>Print muestra información en la consola. Return entrega un valor al flujo que realizó la llamada. Una función que termina normalmente sin un return explícito, o que ejecuta un return sin expresión, devuelve el valor especial <code>None</code>. None representa ausencia de un resultado significativo; no es lo mismo que cero, False ni una cadena vacía.</p>
+<div class="contrast"><div><h3>Mostrar el cálculo</h3><pre><code class="language-python">def mostrar_total(precio, cantidad):
+    print(precio * cantidad)
+
+resultado = mostrar_total(1000, 3)
+print(&quot;Resultado:&quot;, resultado)</code></pre>
+<div class="terminal-output">3000
+Resultado: None</div>
+<p>El 3000 aparece en pantalla, pero la variable recibe None.</p>
+</div><div><h3>Devolver el cálculo</h3><pre><code class="language-python">def calcular_total(precio, cantidad):
+    return precio * cantidad
+
+resultado = calcular_total(1000, 3)
+print(&quot;Resultado:&quot;, resultado)</code></pre>
+<div class="terminal-output">Resultado: 3000</div>
+<p>La variable recibe 3000. La impresión se realiza en el programa principal.</p>
+</div></div><p>Si intentáramos sumar 100 a la variable resultado del primer programa, se produciría TypeError porque None no es un número. Por eso conviene elegir deliberadamente qué tiene que realizar la función: informar algo al usuario, devolver un cálculo o ambas cosas cuando su responsabilidad lo justifique.</p>
+<h2 id="c49-7">49.7. Retornos en decisiones y ciclos</h2>
+<p>Una función puede tener varios return, pero en una llamada normal se ejecuta como máximo uno. Al alcanzar cualquiera de ellos, se abandona el cuerpo completo, no solo el bloque if o el ciclo en el que está escrito. Las instrucciones posteriores del cuerpo ya no se alcanzan en esa llamada. En un bloque try con finally, las instrucciones de finally se ejecutan como se estudió en el capítulo 39 antes de completar el regreso; en los ejemplos siguientes no utilizamos finally.</p>
+<pre><code class="language-python">def validar_duracion(minutos):
+    if minutos &lt; 0:
+        return False
+    if minutos &gt; 60:
+        return False
+    return True
+
+print(validar_duracion(-1))
+print(validar_duracion(0))
+print(validar_duracion(60))
+print(validar_duracion(61))</code></pre>
+<div class="terminal-output">False
+True
+True
+False</div>
+<p>Cada retorno temprano rechaza un dato que incumple la regla. Si ninguna de las dos condiciones de rechazo se cumple, se alcanza return True. La función devuelve un booleano en todos sus caminos. Para estas entradas enteras también podríamos utilizar <code>return 0 &lt;= minutos &lt;= 60</code>. La primera versión hace explícito el orden de las comprobaciones.</p>
+<pre><code class="language-python">def buscar_posicion(codigos, buscado):
+    for indice in range(len(codigos)):
+        if codigos[indice] == buscado:
+            return indice
+    return -1
+
+codigos = [&quot;E01&quot;, &quot;E02&quot;, &quot;E03&quot;]
+print(buscar_posicion(codigos, &quot;E01&quot;))
+print(buscar_posicion(codigos, &quot;E03&quot;))
+print(buscar_posicion(codigos, &quot;E04&quot;))
+print(buscar_posicion([], &quot;E01&quot;))</code></pre>
+<div class="terminal-output">0
+2
+-1
+-1</div>
+<p>En una búsqueda, return permite comunicar inmediatamente la primera posición encontrada y finalizar el recorrido. El return -1 queda fuera del for porque la ausencia del código solo puede afirmarse una vez agotadas las posiciones. Si estuviera dentro del ciclo en un else, la búsqueda terminaría al primer elemento diferente y podría omitir una coincidencia posterior.</p>
+<p>La posición 0 es válida. En lugar de evaluar <code>if posicion:</code>, utiliza una comparación explícita con -1 antes de acceder a la lista. En Python, el índice -1 accede al último elemento de una lista no vacía; no tiene por sí mismo el significado de no encontrado. Es el convenio que hemos definido para esta función.</p>
+<h2 id="c49-8">49.8. Garantizar retornos coherentes para todos los caminos</h2>
+<p>Diseñemos una función que calcule segundos únicamente para duraciones enteras ya convertidas y que estén entre 0 y 60. Cuando el valor no cumple la regla, devolverá None. Quien llama comprobará este caso antes de utilizar el resultado. Observa la diferencia entre un resultado válido de 0 segundos y la ausencia de resultado.</p>
+<pre><code class="language-python">def calcular_segundos(minutos):
+    if minutos &lt; 0 or minutos &gt; 60:
+        return None
+    return minutos * 60
+
+resultado = calcular_segundos(0)
+if resultado is None:
+    print(&quot;Duración inválida&quot;)
+else:
+    print(&quot;Segundos:&quot;, resultado)</code></pre>
+<div class="terminal-output">Segundos: 0</div>
+<p><code>is None</code> comprueba específicamente si el valor es None. No utilizamos <code>if not resultado</code> porque cero también se considera falso en un contexto booleano, aun cuando sea válido. La función supone que el argumento es un número entero; si proviene de input, se debe convertir y manejar ValueError como se estudió en los capítulos 39 y 40.</p>
+<section class="simulator" id="sim-python-return-path" aria-labelledby="prtn-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="prtn-main-title">Comparar return, print y caminos sin retorno</h3><p>Cambia los minutos y el diseño de la función. Predice si la variable resultado recibirá un entero o None, y si aparecerá información desde la función antes del mensaje principal. Avanza y compara qué líneas quedan sin ejecutar.</p>
+<div class="loop-options"><div class="test-select"><label for="prtn-minutes-input">Minutos</label><select id="prtn-minutes-input"><option value="12">12</option><option value="0">0</option><option value="60">60</option><option value="-1">-1</option><option value="61">61</option></select></div><div class="test-select"><label for="prtn-mode">Diseño de la función</label><select id="prtn-mode"><option value="return">Retorna segundos o None</option><option value="print">Solo imprime los segundos válidos</option><option value="implicit">Retorna segundos; rechazo implícito</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="prtn-prev">Anterior</button><button type="button" class="primary-button" id="prtn-next">Siguiente paso</button><button type="button" class="reset-button" id="prtn-complete">Completar programa</button><button type="button" class="reset-button" id="prtn-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="prtn-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="prtn-title">Preparado</strong><br><span id="prtn-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Parámetro minutos</span><span class="memory-value" id="prtn-minutes">—</span></div><div class="memory-cell"><span class="memory-label">Intervalo válido</span><span class="memory-value" id="prtn-valid">—</span></div><div class="memory-cell"><span class="memory-label">Valor devuelto</span><span class="memory-value" id="prtn-returned">—</span></div><div class="memory-cell"><span class="memory-label">Variable resultado</span><span class="memory-value" id="prtn-result">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="prtn-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="prtn-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del fragmento mostrado; no ejecuta Python. None se distingue de un valor pendiente (—). La salida de consola muestra solo las instrucciones print de ese fragmento, y los pasos de retorno implícito representan el fin del cuerpo. Cambiar una opción reinicia el recorrido.</p></section>
+<h2 id="c49-9">49.9. Devolver colecciones y más de un dato</h2>
+<p>Una función puede devolver cualquiera de los tipos que conocemos: números, cadenas, booleanos, listas, conjuntos, diccionarios o tuplas. Si una operación necesita devolver varios datos relacionados, puede agruparlos en una tupla o en un diccionario. Es importante que el resultado tenga una estructura clara también cuando no existan elementos.</p>
+<pre><code class="language-python">def resumir_duraciones(duraciones):
+    total = 0
+    cantidad = 0
+
+    for minutos in duraciones:
+        if 0 &lt;= minutos &lt;= 60:
+            total += minutos
+            cantidad += 1
+
+    return cantidad, total
+
+validas, suma = resumir_duraciones([12, -1, 0, 30, 61])
+print(&quot;Válidas:&quot;, validas)
+print(&quot;Total:&quot;, suma)
+if validas &gt; 0:
+    print(&quot;Promedio:&quot;, suma / validas)</code></pre>
+<div class="terminal-output">Válidas: 3
+Total: 42
+Promedio: 14.0</div>
+<p>Return cantidad, total devuelve una sola tupla de dos elementos, que el programa desempaqueta en validas y suma en el mismo orden. El número de nombres que recibe la tupla debe coincidir con su longitud. Si no existen duraciones válidas, la función devuelve (0, 0); comprobar validas antes de dividir evita ZeroDivisionError.</p>
+<p>También podríamos devolver <code>{"cantidad": cantidad, "total": total}</code> y acceder a los valores mediante claves. Elegir una tupla o un diccionario depende de la claridad de la información y de las necesidades de quien usa el resultado; no es preciso devolver todas las variables intermedias de una función.</p>
+<h2 id="c49-10">49.10. Integración: calcular y validar una reserva</h2>
+<p>Un sistema de reserva debe calcular la disponibilidad de un recinto con capacidad de 20 personas y 7 lugares ocupados. Se solicitará la cantidad entera de lugares nuevos. Debe ser positiva y no superar la disponibilidad; si se acepta, se actualizará la cantidad ocupada y se mostrará la disponibilidad nueva. Separaremos la conversión de entrada (programa principal), el cálculo de disponibilidad, la validación y la presentación.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Responsabilidad</th><th scope="col">Entradas</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td>calcular_restante</td><td>capacidad, ocupado</td><td>Entero: diferencia. Se supone 0 ≤ ocupado ≤ capacidad.</td></tr><tr><td>reserva_valida</td><td>solicitados, disponibles</td><td>Booleano: 1 ≤ solicitados ≤ disponibles.</td></tr><tr><td>Programa principal</td><td>Entrada por teclado y estado inicial válido</td><td>Estado actualizado solo si se acepta; mensajes al usuario.</td></tr></tbody></table></div>
+<pre><code class="language-python">def calcular_restante(capacidad, ocupado):
+    return capacidad - ocupado
+
+
+def reserva_valida(solicitados, disponibles):
+    return 1 &lt;= solicitados &lt;= disponibles
+
+
+capacidad = 20
+ocupado = 7
+disponibles = calcular_restante(capacidad, ocupado)
+
+print(&quot;Disponibles:&quot;, disponibles)
+try:
+    solicitados = int(input(&quot;Lugares a reservar: &quot;))
+except ValueError:
+    print(&quot;Ingresa un número entero&quot;)
+else:
+    if reserva_valida(solicitados, disponibles):
+        ocupado += solicitados
+        disponibles = calcular_restante(capacidad, ocupado)
+        print(&quot;Reserva aceptada&quot;)
+    else:
+        print(&quot;Reserva rechazada&quot;)
+
+print(&quot;Ocupados:&quot;, ocupado)
+print(&quot;Disponibles:&quot;, disponibles)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada</th><th scope="col">Resultado de validación</th><th scope="col">Ocupado final</th><th scope="col">Disponible final</th></tr></thead><tbody><tr><td>3</td><td>True: se acepta</td><td>10</td><td>10</td></tr><tr><td>13</td><td>True: ocupa los lugares restantes</td><td>20</td><td>0</td></tr><tr><td>14</td><td>False: excede 13</td><td>7</td><td>13</td></tr><tr><td>0</td><td>False: no es positiva</td><td>7</td><td>13</td></tr><tr><td>-1</td><td>False: no es positiva</td><td>7</td><td>13</td></tr><tr><td>hola</td><td>ValueError; no se llama a reserva_valida</td><td>7</td><td>13</td></tr></tbody></table></div>
+<p>El cálculo de disponibilidad se reutiliza antes y después de la reserva. La función de validación no modifica el estado; devuelve una respuesta que el programa usa para tomar la decisión. El estado permanece coherente, porque ocupado solo se modifica después de que la conversión y la validación resultan correctas. Las funciones pueden probarse con distintos datos sin volver a solicitar una entrada.</p>
+<h2 id="c49-11">49.11. Errores frecuentes y criterios para diseñar funciones</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Consecuencia</th><th scope="col">Cómo evitarla</th></tr></thead><tbody><tr><td>Invertir argumentos posicionales.</td><td>Resultados incorrectos aunque la llamada funcione.</td><td>Revisar el orden o especificar nombres.</td></tr><tr><td>Entregar menos argumentos de los requeridos o más de los admitidos.</td><td>TypeError antes de ejecutar el cuerpo.</td><td>Consultar la definición y distinguir los predeterminados.</td></tr><tr><td>Usar print en vez de return.</td><td>La variable receptora obtiene None si no hay retorno explícito.</td><td>Separar presentación y cálculo.</td></tr><tr><td>Olvidar devolver en alguna rama.</td><td>Esa llamada puede devolver None.</td><td>Trazar todos los caminos, incluidos los límites.</td></tr><tr><td>Retornar no encontrado dentro del ciclo.</td><td>El recorrido termina demasiado pronto.</td><td>Situar el rechazo final después del recorrido.</td></tr><tr><td>Usar un valor falso como si fuera ausencia.</td><td>Se puede rechazar un resultado válido de 0 o False.</td><td>Comprobar None o el valor convenido de forma explícita.</td></tr><tr><td>Solicitar dentro de la función un dato que ya recibió.</td><td>Se ignora el argumento y se hace difícil reutilizar o probar la operación.</td><td>Definir claramente de dónde proviene cada entrada.</td></tr></tbody></table></div>
+<p>Al diseñar una función, describe su responsabilidad, señala los parámetros requeridos, establece las suposiciones sobre los datos y define el significado del retorno para todos los caminos relevantes. Luego comprueba llamadas con valores habituales, límites, resultados cero, colecciones vacías y datos rechazados; no basta con que una llamada produzca el resultado esperado.</p>
+<section class="summary" aria-labelledby="c49-resumen"><h2 id="c49-resumen">Síntesis del capítulo</h2><ul><li>Los parámetros son nombres del encabezado y los argumentos son las expresiones que proporcionan valores en una llamada.</li><li>Los argumentos pueden asociarse por posición o nombre; los valores predeterminados permiten omitir ciertos argumentos.</li><li>Return termina normalmente la llamada y proporciona un valor al flujo que la invocó.</li><li>Print muestra información; una función que llega al final sin devolver explícitamente un valor retorna None.</li><li>Los retornos dentro de decisiones o ciclos permiten finalizar cuando ya se conoce un resultado.</li><li>Una función puede devolver colecciones y tuplas, y debe establecer un significado claro para todos sus caminos.</li><li>Definir entradas y salidas explícitas permite reutilizar y probar las operaciones sin depender de su presentación.</li></ul></section>
+<p>En el capítulo siguiente veremos cuándo un nombre está disponible, qué ocurre con los datos locales de cada llamada y por qué modificar una colección no equivale a reasignar un parámetro.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-48">← Capítulo 48 · Introducción a las funciones</a><a href="#capitulo-50">Capítulo 50 · Ámbito de las variables →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-50" data-view="capitulo-50" aria-labelledby="titulo-50">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 50</p><h1 id="titulo-50">Ámbito de las variables</h1><p class="intro">Comprender qué nombres están disponibles dentro y fuera de las funciones, cómo se crean los datos locales de cada llamada y cómo distinguir la reasignación de un nombre de la modificación de un objeto compartido.</p></header>
+<h2 id="c50-1">50.1. Por qué importa el lugar donde se define un nombre</h2>
+<p>Hemos aprendido a definir funciones que reciben argumentos y devuelven valores. Ahora necesitamos comprender cómo se relacionan los nombres utilizados dentro de sus cuerpos con los nombres utilizados por el programa que las llama. Dos variables pueden tener el mismo nombre y, sin embargo, corresponder a espacios diferentes.</p>
+<pre><code class="language-python">cantidad = 10
+
+def mostrar_cantidad():
+    cantidad = 3
+    print(&quot;Dentro:&quot;, cantidad)
+
+mostrar_cantidad()
+print(&quot;Fuera:&quot;, cantidad)</code></pre>
+<div class="terminal-output">Dentro: 3
+Fuera: 10</div>
+<p>En este caso existe un nombre cantidad en el programa principal y otro nombre cantidad dentro de mostrar_cantidad. La asignación al nombre local no cambia el valor vinculado al nombre exterior. Para explicar este comportamiento debemos estudiar el <strong>ámbito</strong> (scope): la región del programa en la que un nombre puede resolverse con un significado determinado.</p>
+<div class="scope-frames"><div class="scope-frame"><strong>Ámbito global (módulo)</strong><dl><dt>cantidad</dt><dd>10</dd></dl></div><div class="scope-frame scope-active"><strong>Ámbito local · llamada a mostrar_cantidad()</strong><dl><dt>cantidad</dt><dd>3</dd></dl></div></div>
+<div class="callout"><strong>Idea central:</strong> un nombre permite acceder a un objeto en un ámbito determinado. No basta con mirar el nombre escrito: debemos identificar dónde se resuelve, cuándo recibe un valor y qué objeto referencia.</div>
+<h2 id="c50-2">50.2. Variables locales y parámetros</h2>
+<p>Una variable local es un nombre perteneciente al ámbito de una función. En nuestros ejemplos, los parámetros y los nombres a los que se asignan valores dentro del cuerpo son locales, salvo que se declare explícitamente otra cosa. Cada llamada crea su propio espacio local, de modo que al invocar la misma función con datos distintos no se heredan automáticamente las asignaciones de la llamada anterior.</p>
+<pre><code class="language-python">def calcular_total(precio, cantidad):
+    total = precio * cantidad
+    print(&quot;Dentro:&quot;, total)
+    return total
+
+primero = calcular_total(1000, 3)
+segundo = calcular_total(500, 2)
+print(primero, segundo)</code></pre>
+<div class="terminal-output">Dentro: 3000
+Dentro: 1000
+3000 1000</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Momento</th><th scope="col">Espacio local de calcular_total</th><th scope="col">Ámbito global</th></tr></thead><tbody><tr><td>Primera llamada</td><td>precio = 1000, cantidad = 3, total = 3000</td><td>primero aún no está asignado.</td></tr><tr><td>Regreso de la primera</td><td>La llamada finalizó.</td><td>primero = 3000</td></tr><tr><td>Segunda llamada</td><td>precio = 500, cantidad = 2, total = 1000</td><td>primero = 3000, segundo aún no está asignado.</td></tr><tr><td>Regreso de la segunda</td><td>La llamada finalizó.</td><td>primero = 3000, segundo = 1000</td></tr></tbody></table></div>
+<p>El valor devuelto permite que otro nombre del ámbito exterior haga referencia al resultado. La finalización de una llamada no significa que todos los objetos utilizados por ella desaparezcan necesariamente: los objetos que conservan referencias desde otros lugares pueden seguir disponibles. Sin embargo, los nombres de ese ámbito local no pasan automáticamente a ser nombres globales.</p>
+<pre><code class="language-python">def calcular():
+    total = 3000
+    return total
+
+resultado = calcular()
+print(resultado)
+
+try:
+    print(total)
+except NameError:
+    print(&quot;total no está definido aquí&quot;)</code></pre>
+<div class="terminal-output">3000
+total no está definido aquí</div>
+<p>La variable resultado pertenece al programa principal. El nombre total se definió en la función, no en el ámbito desde el que lo intenta consultar la última impresión. Esta lectura provocaría NameError, que aquí capturamos para hacer visible el error sin interrumpir la explicación. La solución no es hacer todas las variables globales: es recibir explícitamente el resultado que se necesita.</p>
+<h2 id="c50-3">50.3. Ámbito global y búsqueda de nombres</h2>
+<p>Los nombres asignados en el nivel superior de un archivo Python pertenecen al ámbito global de ese módulo. Son accesibles desde funciones definidas en él cuando no existe un nombre local que los oculte. Global no significa universal a todos los archivos de un proyecto: cada módulo tiene su propio espacio de nombres. Estudiaremos los módulos formalmente en el capítulo 52.</p>
+<pre><code class="language-python">FACTOR = 60
+
+def convertir(minutos):
+    return minutos * FACTOR
+
+print(convertir(2))</code></pre>
+<div class="terminal-output">120</div>
+<p>La función encuentra minutos entre sus parámetros locales y FACTOR en el ámbito global. La convención de escribir FACTOR en mayúsculas indica que se pretende mantener ese valor constante; Python no impide reasignarlo. El acceso a una constante con significado claro puede ser adecuado, aunque para que la función sea aplicable a factores distintos podríamos declarar también un parámetro.</p>
+<p>Una forma de recordar la búsqueda de nombres es la regla LEGB: local, ámbito envolvente de una función exterior, global del módulo e incorporado (built-in). Las funciones anidadas y el ámbito envolvente no forman parte de lo que necesitamos implementar por ahora. En los programas sencillos de este manual nos centraremos en nombres locales, globales e incorporados.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Ámbito</th><th scope="col">Ejemplo</th><th scope="col">Interpretación</th></tr></thead><tbody><tr><td>Local</td><td><code>minutos</code></td><td>Parámetro o variable de la llamada activa.</td></tr><tr><td>Envolvente</td><td>Función definida dentro de otra función.</td><td>Ámbito intermedio en funciones anidadas; se menciona para completar la regla.</td></tr><tr><td>Global</td><td><code>FACTOR</code></td><td>Nombre del módulo donde se definió la función.</td></tr><tr><td>Incorporado</td><td><code>print</code>, <code>len</code></td><td>Nombres que Python proporciona.</td></tr></tbody></table></div>
+<p>No conviene utilizar print, len, list o sum como nombres propios. Si asignamos otro objeto al nombre len, Python podría resolver ese objeto en lugar de la función incorporada, provocando un resultado inesperado o un TypeError cuando intentemos llamarla.</p>
+<h2 id="c50-4">50.4. Lectura de un nombre exterior frente a asignación local</h2>
+<p>Python diferencia la consulta de un nombre exterior y la creación o reasignación de un nombre local. Si dentro de una función solo leemos una variable global, la lectura puede utilizar el valor global. En cambio, si el cuerpo contiene una asignación a ese mismo nombre (sin una declaración global o nonlocal), Python lo considera local para esa función, aunque la asignación aparezca más abajo o solo se ejecute en una rama.</p>
+<div class="contrast"><div><h3>Solo leer</h3><pre><code class="language-python">stock = 10
+
+def informar():
+    print(stock)
+
+informar()</code></pre>
+<div class="terminal-output">10</div>
+<p>El nombre stock se resuelve en el ámbito global.</p>
+</div><div><h3>Asignar dentro</h3><pre><code class="language-python">stock = 10
+
+def informar():
+    stock = 3
+    print(stock)
+
+informar()
+print(stock)</code></pre>
+<div class="terminal-output">3
+10</div>
+<p>La asignación hace que stock sea local. El global conserva 10.</p>
+</div></div><p>Una consecuencia importante aparece cuando se intenta aumentar una variable exterior escribiendo una asignación como stock = stock + 1 dentro de una función. Python necesita leer stock para evaluar la expresión, pero ese nombre se considera local y aún no tiene valor. También ocurre con <code>stock += 1</code>.</p>
+<pre><code class="language-python">stock = 10
+
+def reponer():
+    stock = stock + 1
+    print(stock)
+
+try:
+    reponer()
+except UnboundLocalError:
+    print(&quot;stock local no tiene valor&quot;)
+
+print(stock)</code></pre>
+<div class="terminal-output">stock local no tiene valor
+10</div>
+<p>UnboundLocalError indica que se intentó acceder a una variable local antes de que recibiera un valor. Es una subclase de NameError, pero describe un caso más específico: el nombre está clasificado como local, aunque todavía no se encuentre vinculado a un valor. No debemos confundirlo con la búsqueda de un nombre que no existe en ningún ámbito.</p>
+<h2 id="c50-5">50.5. Modificar un nombre global: global y alternativas</h2>
+<p>La palabra reservada <code>global</code> dentro de una función indica que las referencias a ese nombre se resolverán en el ámbito global del módulo, incluidas las asignaciones. Debe declararse antes de utilizar o asignar ese nombre en el cuerpo. Esto permite modificar directamente la vinculación exterior.</p>
+<pre><code class="language-python">stock = 10
+
+def reponer():
+    global stock
+    stock += 1
+
+reponer()
+print(stock)
+reponer()
+print(stock)</code></pre>
+<div class="terminal-output">11
+12</div>
+<p>El cambio es visible fuera de la función, incluso si se llama sin capturar un retorno. Sin embargo, la función depende de un nombre exterior y modifica un estado que no aparece en su encabezado. Cuando varias funciones cambian el mismo estado global, identificar qué llamada produjo un resultado concreto se vuelve más difícil. Para la mayoría de los programas de este manual preferiremos parámetros y valores de retorno.</p>
+<pre><code class="language-python">def reponer(stock, cantidad):
+    return stock + cantidad
+
+stock = 10
+stock = reponer(stock, 1)
+print(stock)
+stock = reponer(stock, 1)
+print(stock)</code></pre>
+<div class="terminal-output">11
+12</div>
+<p>Ahora el cálculo recibe el stock y la cantidad, devuelve el valor actualizado, y el programa principal decide si reemplaza su variable stock. El lugar del cambio resulta visible. Podríamos verificar reponer(10, 1) y reponer(0, 3) independientemente de cualquier dato exterior. Observa que esta operación supone una reposición válida: la validación corresponde al diseño del problema.</p>
+<section class="simulator" id="sim-python-scope-names" aria-labelledby="psn-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="psn-main-title">Explorar nombres locales y globales</h3><p>Selecciona un stock inicial, una cantidad y la versión de la función. Sigue la lectura, la asignación y el regreso de la llamada. Compara el valor global antes y después, y distingue el caso en el que se intenta consultar un nombre local sin valor de aquel que devuelve explícitamente el valor actualizado.</p>
+<div class="loop-options"><div class="test-select"><label for="psn-start">Stock inicial</label><select id="psn-start"><option value="10">10</option><option value="0">0</option><option value="5">5</option></select></div><div class="test-select"><label for="psn-delta">Cantidad</label><select id="psn-delta"><option value="1">1</option><option value="0">0</option><option value="3">3</option></select></div><div class="test-select"><label for="psn-mode">Diseño de la función</label><select id="psn-mode"><option value="read">Leer stock global</option><option value="local">Asignar stock local</option><option value="unbound">Sumar a stock sin declararlo global</option><option value="global">Declarar global y actualizar</option><option value="return">Entregar stock y recibir retorno</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="psn-prev">Anterior</button><button type="button" class="primary-button" id="psn-next">Siguiente paso</button><button type="button" class="reset-button" id="psn-complete">Completar programa</button><button type="button" class="reset-button" id="psn-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="psn-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="psn-title">Preparado</strong><br><span id="psn-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><p class="label">Espacios de nombres</p><div class="scope-frames" id="psn-bindings" aria-label="Espacios de nombres"></div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Valor devuelto</span><span class="memory-value" id="psn-returned">—</span></div><div class="memory-cell"><span class="memory-label">Resolución de stock</span><span class="memory-value" id="psn-resolution">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="psn-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="psn-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del fragmento mostrado; no ejecuta Python. El ámbito local se muestra únicamente mientras la llamada está activa; el programa se detiene si se produce UnboundLocalError sin manejar. La vista de nombres omite las funciones definidas y los nombres incorporados. Cambiar una opción reinicia el recorrido.</p></section>
+<h2 id="c50-6">50.6. El ámbito de los bloques if, for, while y try</h2>
+<p>En Python, los bloques de control comunes no crean por sí mismos un ámbito local nuevo. Una variable asignada dentro de un if o de un for permanece en el espacio de nombres donde se ejecuta ese bloque. Esto no garantiza que el nombre llegue a tener un valor: una rama puede no ejecutarse y un ciclo puede realizar cero iteraciones.</p>
+<pre><code class="language-python">def procesar(cantidad):
+    if cantidad &gt; 0:
+        mensaje = &quot;Hay registros&quot;
+    else:
+        mensaje = &quot;Sin registros&quot;
+
+    for indice in range(cantidad):
+        print(indice)
+
+    print(mensaje)
+
+procesar(2)
+procesar(0)</code></pre>
+<div class="terminal-output">0
+1
+Hay registros
+Sin registros</div>
+<p>Mensaje queda definido para ambas alternativas y se puede consultar después del if dentro de la función. Indice pertenece al mismo ámbito local de procesar; si el for itera, se le asignan los valores correspondientes. En la llamada procesar(0), el for no realiza ninguna asignación a indice. Las variables de una llamada anterior no proporcionan un valor para la siguiente.</p>
+<pre><code class="language-python">def informar(cantidad):
+    if cantidad &gt; 0:
+        mensaje = &quot;Hay registros&quot;
+    return mensaje
+
+print(informar(2))
+try:
+    informar(0)
+except UnboundLocalError:
+    print(&quot;mensaje local no tiene valor&quot;)</code></pre>
+<div class="terminal-output">Hay registros
+mensaje local no tiene valor</div>
+<p>La solución consiste en asignar mensaje en todos los caminos o establecer un valor inicial apropiado antes de la decisión. La misma idea se aplica a lecturas realizadas dentro de try, si una conversión falla antes de asignar el resultado, y a contadores que deben inicializarse antes de un ciclo. Las comprehensions y otros mecanismos avanzados tienen reglas propias; no se necesitan para los programas de este capítulo.</p>
+<h2 id="c50-7">50.7. Parámetros, referencias y objetos mutables</h2>
+<p>En los capítulos 43 a 47 conocimos referencias a colecciones y la diferencia entre reasignar un nombre y modificar un objeto. Esta diferencia es esencial cuando las colecciones se proporcionan como argumentos. Python vincula los parámetros a los objetos resultantes de evaluar los argumentos. No copia automáticamente los objetos al entrar a una función.</p>
+<pre><code class="language-python">def aumentar(numero):
+    numero += 1
+    print(&quot;Dentro:&quot;, numero)
+
+cantidad = 10
+aumentar(cantidad)
+print(&quot;Fuera:&quot;, cantidad)</code></pre>
+<div class="terminal-output">Dentro: 11
+Fuera: 10</div>
+<p>Los enteros son inmutables: no podemos alterar el objeto entero 10 para convertirlo en 11. La operación numero += 1 hace que el parámetro local se refiera a otro entero. El nombre cantidad continúa vinculado al entero anterior. Si quisiéramos usar el nuevo valor en el programa principal, podríamos devolver numero y asignarlo.</p>
+<pre><code class="language-python">def agregar(registros):
+    registros.append(&quot;E03&quot;)
+    print(&quot;Dentro:&quot;, registros)
+
+equipos = [&quot;E01&quot;, &quot;E02&quot;]
+agregar(equipos)
+print(&quot;Fuera:&quot;, equipos)</code></pre>
+<div class="terminal-output">Dentro: [&#x27;E01&#x27;, &#x27;E02&#x27;, &#x27;E03&#x27;]
+Fuera: [&#x27;E01&#x27;, &#x27;E02&#x27;, &#x27;E03&#x27;]</div>
+<p>En este caso, equipos y registros son nombres en ámbitos distintos, pero se refieren a la misma lista. Append modifica esa lista; no cambia la vinculación de ninguno de los dos nombres. Por tanto, la modificación es visible desde ambos ámbitos, sin utilizar global y sin devolver la lista.</p>
+<div class="shared-reference" aria-label="equipos en el ámbito global y registros en el ámbito local se refieren a la misma lista"><div><strong>equipos</strong><span>Nombre global</span></div><div><strong>registros</strong><span>Parámetro local</span></div><div class="shared-ref-arrows" aria-hidden="true"><span>↘</span><span>↙</span></div><div class="shared-ref-object"><strong>["E01", "E02", "E03"]</strong><span>Un mismo objeto lista modificado</span></div></div>
+<p>Afirmar que Python pasa listas por referencia y números por valor puede dar lugar a confusiones. El mecanismo es el mismo: los parámetros reciben referencias a objetos. Lo que cambia aquí es si se modifica un objeto mutable compartido o si se reasigna un nombre local. Incluso con una lista, reasignar el parámetro no sustituye automáticamente el nombre del programa principal.</p>
+<h2 id="c50-8">50.8. Modificar una colección, reasignar el parámetro o trabajar con una copia</h2>
+<pre><code class="language-python">def reemplazar(registros):
+    registros = [&quot;E99&quot;]
+    print(&quot;Dentro:&quot;, registros)
+
+equipos = [&quot;E01&quot;, &quot;E02&quot;]
+reemplazar(equipos)
+print(&quot;Fuera:&quot;, equipos)</code></pre>
+<div class="terminal-output">Dentro: [&#x27;E99&#x27;]
+Fuera: [&#x27;E01&#x27;, &#x27;E02&#x27;]</div>
+<p>Reemplazar crea una nueva lista y vincula a ella el parámetro registros. La lista que recibe el nombre equipos no se modifica. Si la intención es construir una colección nueva y conservar la original, podemos devolver la nueva lista y asignarla a otro nombre.</p>
+<pre><code class="language-python">def con_nuevo_equipo(registros, codigo):
+    copia = registros.copy()
+    copia.append(codigo)
+    return copia
+
+equipos = [&quot;E01&quot;, &quot;E02&quot;]
+ampliados = con_nuevo_equipo(equipos, &quot;E03&quot;)
+print(equipos)
+print(ampliados)</code></pre>
+<div class="terminal-output">[&#x27;E01&#x27;, &#x27;E02&#x27;]
+[&#x27;E01&#x27;, &#x27;E02&#x27;, &#x27;E03&#x27;]</div>
+<p>Copy crea una copia superficial: una nueva lista con referencias a los mismos elementos originales. Aquí los elementos son cadenas inmutables, así que añadir un código a la nueva lista no altera la original. Si los elementos fueran diccionarios o listas anidadas, modificar uno de esos objetos compartidos podría seguir siendo visible desde ambas listas. Una copia superficial no es una copia independiente de todas las estructuras interiores.</p>
+<pre><code class="language-python">def activar_primero(registros):
+    copia = registros.copy()
+    copia[0][&quot;estado&quot;] = True
+    return copia
+
+equipos = [{&quot;codigo&quot;: &quot;E01&quot;, &quot;estado&quot;: False}]
+actualizados = activar_primero(equipos)
+print(equipos[0][&quot;estado&quot;])
+print(actualizados[0][&quot;estado&quot;])</code></pre>
+<div class="terminal-output">True
+True</div>
+<p>Las dos listas son objetos diferentes, pero el diccionario de la posición 0 es el mismo. Si este ejemplo necesitara conservar los diccionarios originales sin cambios, habría que crear también nuevos diccionarios para los registros que se modifiquen, según las referencias estudiadas en el capítulo 47. No debemos asumir que copy duplica recursivamente todos los datos.</p>
+<section class="simulator" id="sim-python-scope-objects" aria-labelledby="pscobj-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pscobj-main-title">Seguir referencias a listas en una llamada</h3><p>Selecciona la lista inicial y la operación de la función. Sigue qué objeto se vincula al parámetro registros y a la variable equipos; al completar el recorrido comprueba si las dos referencias apuntan al mismo objeto o si se creó otra lista, y qué devuelve la función. Los elementos son cadenas, de modo que no hay modificaciones interiores compartidas por una copia superficial.</p>
+<div class="loop-options"><div class="test-select"><label for="pscobj-base">Lista inicial</label><select id="pscobj-base"><option value="two">[&quot;E01&quot;, &quot;E02&quot;]</option><option value="one">[&quot;E01&quot;]</option><option value="empty">[]</option></select></div><div class="test-select"><label for="pscobj-code-input">Código nuevo</label><select id="pscobj-code-input"><option value="E03">E03</option><option value="E99">E99</option></select></div><div class="test-select"><label for="pscobj-mode">Operación</label><select id="pscobj-mode"><option value="mutate">Modificar con append, sin return</option><option value="rebind">Reasignar registros, sin return</option><option value="copy">Copiar, agregar y retornar</option><option value="mutatereturn">Modificar y retornar la misma lista</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pscobj-prev">Anterior</button><button type="button" class="primary-button" id="pscobj-next">Siguiente paso</button><button type="button" class="reset-button" id="pscobj-complete">Completar programa</button><button type="button" class="reset-button" id="pscobj-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pscobj-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pscobj-title">Preparado</strong><br><span id="pscobj-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><p class="label">Nombres activos y objetos</p><div id="pscobj-bindings" class="scope-frames" aria-label="Nombres activos y objetos"></div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Retorno de la llamada</span><span class="memory-value" id="pscobj-returned">—</span></div><div class="memory-cell"><span class="memory-label">Relación de equipos y resultado</span><span class="memory-value" id="pscobj-relation">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pscobj-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pscobj-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del fragmento mostrado; no ejecuta Python. Los identificadores A y B son etiquetas didácticas de identidad de objeto, no direcciones de memoria reales. Las listas sin ninguna referencia visible en el ejemplo dejan de mostrarse. La consola usa la representación de las listas de Python. Cambiar una opción reinicia el recorrido.</p></section>
+<h2 id="c50-9">50.9. Evitar dependencias inesperadas entre llamadas</h2>
+<p>El hecho de que cada llamada tenga su propio espacio local no significa que todos los objetos utilizados por ella sean nuevos. Además de los objetos recibidos como argumentos, un valor predeterminado mutable puede ser compartido por varias llamadas. El valor predeterminado se evalúa cuando se ejecuta def, tal como vimos en el capítulo anterior.</p>
+<pre><code class="language-python">def guardar(codigo, registros=[]):
+    registros.append(codigo)
+    return registros
+
+print(guardar(&quot;E01&quot;))
+print(guardar(&quot;E02&quot;))</code></pre>
+<div class="terminal-output">[&#x27;E01&#x27;]
+[&#x27;E01&#x27;, &#x27;E02&#x27;]</div>
+<p>Aunque las llamadas no entregan registros, ambas utilizan la lista predeterminada creada una sola vez. Si necesitábamos un nuevo registro independiente en cada llamada, aparece una dependencia inesperada. Una alternativa consiste en utilizar None como valor predeterminado y crear la lista cuando corresponda.</p>
+<pre><code class="language-python">def guardar(codigo, registros=None):
+    if registros is None:
+        registros = []
+    registros.append(codigo)
+    return registros
+
+print(guardar(&quot;E01&quot;))
+print(guardar(&quot;E02&quot;))</code></pre>
+<div class="terminal-output">[&#x27;E01&#x27;]
+[&#x27;E02&#x27;]</div>
+<p>Ahora, cuando se omite registros, cada llamada crea su propia lista. Si se entrega una lista de forma explícita, esta versión modifica la lista recibida, así que su comportamiento debe quedar claro para quien llama. Si no existe una razón para que la función cree una lista, un parámetro obligatorio puede ser aún más claro.</p>
+<h2 id="c50-10">50.10. Integración: actualizar un catálogo sin variables globales ocultas</h2>
+<p>En el capítulo 47 trabajamos con un catálogo de equipos. Cada registro contiene código, stock y estado. Queremos retirar unidades, conservando la regla de que estado es True si stock es mayor que cero. Nuestro diseño recibirá el catálogo explícitamente, buscará un registro y realizará la modificación solo si se cumplen las restricciones. La función devolverá un booleano para distinguir una operación aceptada de una rechazada. Su efecto sobre el catálogo será deliberado.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Responsabilidad</th><th scope="col">Datos que necesita</th><th scope="col">Resultado y efecto</th></tr></thead><tbody><tr><td>buscar_equipo</td><td>catálogo, código</td><td>Posición encontrada o -1. No modifica el catálogo.</td></tr><tr><td>retirar_equipo</td><td>catálogo, código, cantidad entera</td><td>True si acepta y modifica stock y estado del registro; False si rechaza sin cambios.</td></tr><tr><td>Programa principal</td><td>Catálogo y solicitudes</td><td>Decide qué operación ejecutar y qué información mostrar.</td></tr></tbody></table></div>
+<pre><code class="language-python">def buscar_equipo(catalogo, codigo):
+    for indice in range(len(catalogo)):
+        if catalogo[indice][&quot;codigo&quot;] == codigo:
+            return indice
+    return -1
+
+
+def retirar_equipo(catalogo, codigo, cantidad):
+    posicion = buscar_equipo(catalogo, codigo)
+    if posicion == -1:
+        return False
+
+    equipo = catalogo[posicion]
+    if cantidad &lt;= 0 or not equipo[&quot;estado&quot;]:
+        return False
+    if cantidad &gt; equipo[&quot;stock&quot;]:
+        return False
+
+    equipo[&quot;stock&quot;] -= cantidad
+    equipo[&quot;estado&quot;] = equipo[&quot;stock&quot;] &gt; 0
+    return True
+
+
+equipos = [
+    {&quot;codigo&quot;: &quot;E01&quot;, &quot;stock&quot;: 3, &quot;estado&quot;: True},
+    {&quot;codigo&quot;: &quot;E02&quot;, &quot;stock&quot;: 0, &quot;estado&quot;: False}
+]
+
+print(retirar_equipo(equipos, &quot;E01&quot;, 3))
+print(equipos[0])
+print(retirar_equipo(equipos, &quot;E01&quot;, 1))
+print(equipos[0])</code></pre>
+<div class="terminal-output">True
+{&#x27;codigo&#x27;: &#x27;E01&#x27;, &#x27;stock&#x27;: 0, &#x27;estado&#x27;: False}
+False
+{&#x27;codigo&#x27;: &#x27;E01&#x27;, &#x27;stock&#x27;: 0, &#x27;estado&#x27;: False}</div>
+<p>El catálogo inicial es coherente y los códigos son únicos; las cantidades ya son enteros. Si provienen del usuario, se debe validar la conversión antes de llamar. Dentro de retirar_equipo, el parámetro catalogo se refiere a la misma lista que equipos. El nombre equipo se refiere al diccionario que está dentro de esa lista. Por eso modificar sus campos cambia el catálogo, aunque equipo sea una variable local.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Solicitud (desde catálogo inicial)</th><th scope="col">Retorno</th><th scope="col">Stock E01 / estado</th><th scope="col">Motivo</th></tr></thead><tbody><tr><td>E01, 1</td><td>True</td><td>2 / True</td><td>Retiro parcial.</td></tr><tr><td>E01, 3</td><td>True</td><td>0 / False</td><td>Se retiran las últimas unidades.</td></tr><tr><td>E01, 4</td><td>False</td><td>3 / True</td><td>Stock insuficiente.</td></tr><tr><td>E01, 0</td><td>False</td><td>3 / True</td><td>Cantidad no positiva.</td></tr><tr><td>E02, 1</td><td>False</td><td>3 / True</td><td>Equipo agotado; E02 permanece 0 / False.</td></tr><tr><td>E99, 1</td><td>False</td><td>3 / True</td><td>Código inexistente.</td></tr></tbody></table></div>
+<p>Al comparar casos de prueba independientes, es importante restaurar el catálogo inicial para cada uno. En cambio, las dos llamadas consecutivas del código muestran una sesión que conserva las modificaciones: después del primer retiro se agota E01; el segundo retiro se rechaza. Una función no debe restablecer el catálogo en cada llamada si el problema necesita conservar los datos.</p>
+<p>La operación muestra una alternativa válida al uso de global: recibir una colección y modificarla de manera explícita, de acuerdo con su responsabilidad. Para un cálculo numérico, suele ser más claro devolver el nuevo valor y dejar la asignación exterior a quien llama. Para una operación que modifica registros, el cambio de la colección es parte de su comportamiento. Lo fundamental es poder identificar qué datos recibe, qué efecto permite y qué resultado comunica.</p>
+<h2 id="c50-11">50.11. Errores frecuentes y cómo razonar el ámbito</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Qué sucede</th><th scope="col">Estrategia</th></tr></thead><tbody><tr><td>Consultar fuera un nombre definido solo en una función.</td><td>NameError si no existe en ese ámbito.</td><td>Usar return y asignar su resultado.</td></tr><tr><td>Leer una variable local antes de asignarla.</td><td>UnboundLocalError; no recurre al global del mismo nombre.</td><td>Inicializar en todos los caminos antes de consultar.</td></tr><tr><td>Creer que if o for crean variables privadas.</td><td>Los nombres pertenecen al ámbito donde se ejecutan esos bloques.</td><td>Considerar ramas no ejecutadas y ciclos vacíos.</td></tr><tr><td>Confundir reasignación de parámetro con modificación del dato exterior.</td><td>El nombre de quien llama puede conservar el objeto original.</td><td>Seguir referencias y distinguir reasignación de mutación.</td></tr><tr><td>Modificar una colección pensando que es independiente.</td><td>Los cambios pueden ser visibles desde otras referencias.</td><td>Acordar si la función modifica o crea otra colección; comprobar niveles anidados.</td></tr><tr><td>Utilizar global para comunicar todos los resultados.</td><td>Dependencias ocultas entre funciones.</td><td>Explicitar argumentos, retornos y efectos.</td></tr><tr><td>Usar una lista como valor predeterminado esperando una lista nueva.</td><td>Varias llamadas pueden compartir el mismo objeto.</td><td>Usar un parámetro obligatorio o None si se debe crear una lista nueva.</td></tr></tbody></table></div>
+<p>Al recorrer mentalmente un programa, dibuja los ámbitos y sus nombres, y separa los objetos cuando sea importante su identidad. Anota qué argumentos se evalúan, qué parámetros comienzan con un valor, qué nombres se asignan dentro de cada llamada, si una colección se modifica o se reemplaza una referencia y qué valor retorna. Al regresar, conserva solo los nombres disponibles en el ámbito que continúa y las modificaciones que realmente se realizaron.</p>
+<section class="summary" aria-labelledby="c50-resumen"><h2 id="c50-resumen">Síntesis del capítulo</h2><ul><li>Cada llamada a una función tiene un ámbito local propio, que contiene sus parámetros y otros nombres locales.</li><li>Los nombres globales pertenecen al módulo; se pueden leer desde funciones si no quedan ocultos por un nombre local.</li><li>Una asignación local no modifica automáticamente el nombre global del mismo nombre. Leer un local sin valor provoca UnboundLocalError.</li><li>Global permite reasignar un nombre global, pero los parámetros y retornos hacen más explícitas las dependencias.</li><li>Los bloques if, for, while y try no crean por sí mismos un ámbito local nuevo.</li><li>Los parámetros reciben referencias a objetos; mutar una colección compartida no equivale a reasignar el parámetro.</li><li>Una copia superficial conserva referencias a objetos interiores; un valor predeterminado mutable puede compartirse entre llamadas.</li><li>Los efectos sobre datos compartidos deben ser intencionales, claros y verificables.</li></ul></section>
+<p>En el próximo capítulo integraremos estas ideas para descomponer problemas y construir soluciones modulares con responsabilidades, entradas, resultados y efectos bien definidos.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-49">← Capítulo 49 · Parámetros, argumentos y valores de retorno</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>

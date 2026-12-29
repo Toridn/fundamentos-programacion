@@ -1,0 +1,223 @@
+<article class="view chapter" id="capitulo-49" data-view="capitulo-49" aria-labelledby="titulo-49">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 49</p><h1 id="titulo-49">Parámetros, argumentos y valores de retorno</h1><p class="intro">Diseñar funciones que reciban información, produzcan resultados utilizables y se comuniquen mediante entradas y salidas explícitas, diferenciando los datos de una llamada de los nombres que utiliza su cuerpo.</p></header>
+<h2 id="c49-1">49.1. Funciones que reciben datos y entregan resultados</h2>
+<p>En el capítulo anterior agrupamos instrucciones en funciones sin parámetros. Una de ellas podía leer una duración y mostrar su conversión. Sin embargo, si otra parte del programa necesitara esa conversión para realizar un cálculo posterior, tendría que obtener el resultado de alguna forma distinta de la consola. Además, puede que la duración ya se encuentre disponible en una variable o en un registro de una lista.</p>
+<p>Pensemos en convertir minutos a segundos. La operación consiste en multiplicar por 60. No depende del origen del dato ni del destino del resultado. Podemos separar la lectura, el cálculo y la presentación para que la misma operación sirva en distintas situaciones.</p>
+<pre><code class="language-python">def convertir_segundos(minutos):
+    segundos = minutos * 60
+    return segundos
+
+duracion = 8
+resultado = convertir_segundos(duracion)
+print(&quot;Segundos:&quot;, resultado)</code></pre>
+<div class="terminal-output">Segundos: 480</div>
+<p>La función <code>convertir_segundos</code> no llama a input ni a print. Recibe el dato mediante un parámetro, realiza el proceso y devuelve el resultado con <code>return</code>. Quien la llama decide qué dato utilizar y qué hacer con el resultado. Esta separación es especialmente útil cuando una operación debe reutilizarse dentro de un ciclo, una condición o un menú.</p>
+<div class="function-anatomy"><div class="function-anatomy-call"><code>convertir_segundos(duracion)</code><small>Entrada: argumento evaluado, 8</small></div><div class="function-anatomy-body"><code>minutos = 8  ·  segundos = 8 * 60</code><small>Proceso dentro de la llamada</small></div><div class="function-anatomy-head"><code>return segundos → resultado = 480</code><small>Salida de la función: el valor devuelto vuelve a la expresión de llamada</small></div></div>
+<div class="callout"><strong>Idea central:</strong> antes de escribir la función, identifica qué información necesita para cumplir su responsabilidad, qué transformación realiza y qué debe devolver. La entrada de la función no tiene por qué provenir directamente del teclado y su salida no tiene por qué mostrarse en pantalla.</div>
+<h2 id="c49-2">49.2. Parámetros y argumentos</h2>
+<p>Un <strong>parámetro</strong> es un nombre declarado en el encabezado de la función. Un <strong>argumento</strong> es el dato o la expresión que se proporciona al llamarla. Al realizar la llamada, Python evalúa los argumentos y vincula sus valores a los parámetros correspondientes. Dentro del cuerpo, se trabaja con los nombres de los parámetros.</p>
+<pre><code class="language-python">def calcular_total(precio, cantidad):
+    total = precio * cantidad
+    return total
+
+precio_unitario = 2500
+unidades = 3
+subtotal = calcular_total(precio_unitario, unidades)
+print(subtotal)
+print(calcular_total(1000, 5))
+print(calcular_total(2000 + 500, 2))</code></pre>
+<div class="terminal-output">7500
+5000
+5000</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Ejemplo</th><th scope="col">Papel</th></tr></thead><tbody><tr><td>Parámetro</td><td><code>precio</code> y <code>cantidad</code></td><td>Nombres declarados en def.</td></tr><tr><td>Argumento</td><td><code>precio_unitario</code> y <code>unidades</code></td><td>Expresiones evaluadas en el lugar de la llamada; en este caso, variables.</td></tr><tr><td>Valor de los argumentos</td><td>2500 y 3</td><td>Los valores se vinculan con los parámetros al iniciar la llamada.</td></tr><tr><td>Valor de retorno</td><td>7500</td><td>Resultado de la expresión calcular_total(precio_unitario, unidades).</td></tr></tbody></table></div>
+<p>Los argumentos pueden ser literales, variables, expresiones o resultados de otras funciones. El nombre de una variable exterior no necesita coincidir con el del parámetro. En el ejemplo, <code>precio_unitario</code> aporta su valor al parámetro <code>precio</code>. Cada llamada establece sus propios parámetros, incluso si la función se utiliza muchas veces.</p>
+<p>Aunque en este caso esperamos números, Python no asocia automáticamente un tipo obligatorio a cada parámetro. Si entregamos una cadena en lugar de un número, las operaciones pueden producir un resultado inesperado o una excepción. Elegir y comprobar los datos de acuerdo con el propósito de la función es parte del diseño.</p>
+<h2 id="c49-3">49.3. Asociar argumentos por posición o por nombre</h2>
+<p>Cuando realizamos una llamada con argumentos posicionales, el primer argumento corresponde al primer parámetro, el segundo al segundo, y así sucesivamente. El orden importa especialmente cuando la operación no es conmutativa, como una resta, una división o el cálculo de una diferencia.</p>
+<pre><code class="language-python">def calcular_restante(capacidad, ocupado):
+    return capacidad - ocupado
+
+print(calcular_restante(20, 7))
+print(calcular_restante(7, 20))
+print(calcular_restante(ocupado=7, capacidad=20))</code></pre>
+<div class="terminal-output">13
+-13
+13</div>
+<p>En las dos primeras llamadas los argumentos son posicionales. Intercambiarlos cambia la asociación y, por lo tanto, el resultado. La segunda devuelve un valor matemáticamente correcto para esa llamada, pero no cumple la regla de una capacidad disponible no negativa; esto muestra que la corrección sintáctica no garantiza la validez de negocio.</p>
+<p>En la tercera llamada utilizamos <strong>argumentos por nombre</strong> (también llamados argumentos de palabra clave). Al escribir <code>ocupado=7</code> estamos indicando el parámetro que debe recibir ese valor, por lo que podemos invertir el orden. No estamos asignando una variable llamada ocupado en el programa principal.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Llamada</th><th scope="col">Asociación</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td><code>calcular_restante(20, 7)</code></td><td>capacidad = 20, ocupado = 7</td><td>13</td></tr><tr><td><code>calcular_restante(7, 20)</code></td><td>capacidad = 7, ocupado = 20</td><td>-13</td></tr><tr><td><code>calcular_restante(20, ocupado=7)</code></td><td>capacidad = 20, ocupado = 7</td><td>13</td></tr><tr><td><code>calcular_restante(ocupado=7, capacidad=20)</code></td><td>capacidad = 20, ocupado = 7</td><td>13</td></tr></tbody></table></div>
+<p>Puedes combinar argumentos posicionales primero y argumentos por nombre después, sin proporcionar dos valores al mismo parámetro. Con estas funciones sencillas, una llamada que omite un argumento requerido, entrega argumentos de más o utiliza un nombre que no existe provoca TypeError. Escribir un argumento posicional después de uno por nombre, como <code>calcular_restante(capacidad=20, 7)</code>, produce SyntaxError y el archivo no comienza a ejecutarse.</p>
+<h2 id="c49-4">49.4. Parámetros con valores predeterminados</h2>
+<p>Un parámetro puede tener un valor predeterminado, que se utiliza cuando la llamada no proporciona un argumento para él. Esto permite definir un comportamiento habitual y adaptarlo en llamadas concretas. En la forma de definición que estudiaremos, los parámetros obligatorios se escriben antes que los que tienen un valor predeterminado.</p>
+<pre><code class="language-python">def calcular_restante(capacidad, ocupado=0):
+    return capacidad - ocupado
+
+print(calcular_restante(20))
+print(calcular_restante(20, 7))
+print(calcular_restante(capacidad=20, ocupado=4))</code></pre>
+<div class="terminal-output">20
+13
+16</div>
+<p>El primer llamado entrega capacidad, pero no ocupado: se usa 0. El segundo y el tercero especifican un valor diferente. Conviene emplear valores predeterminados solo cuando exista un valor habitual con significado claro. Si es imprescindible que quien llama elija el dato, es mejor dejarlo obligatorio.</p>
+<p>Los valores predeterminados se evalúan al definir la función, no en cada llamada. Por ahora utiliza valores simples como enteros, booleanos o cadenas. Evita usar listas y diccionarios mutables como valores predeterminados si pretendes tener una colección independiente en cada llamada: veremos el efecto de las referencias y de las modificaciones en el capítulo siguiente.</p>
+<section class="simulator" id="sim-python-argument-binding" aria-labelledby="pab-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pab-main-title">Seguir la asociación de argumentos y parámetros</h3><p>Selecciona dos valores y una forma de llamar a calcular_restante. Predice qué recibirá cada parámetro. Avanza paso a paso para comparar argumentos posicionales, argumentos por nombre, valor predeterminado y errores de llamada. En los ejemplos de error, observa si el cuerpo llega a ejecutarse.</p>
+<div class="loop-options"><div class="test-select"><label for="pab-capacity">Primer valor</label><select id="pab-capacity"><option value="20">20</option><option value="7">7</option><option value="0">0</option></select></div><div class="test-select"><label for="pab-occupied">Segundo valor</label><select id="pab-occupied"><option value="7">7</option><option value="20">20</option><option value="0">0</option></select></div><div class="test-select"><label for="pab-mode">Forma de llamada</label><select id="pab-mode"><option value="pos">Posicional</option><option value="swap">Posicional invertida</option><option value="keyword">Por nombre (orden inverso)</option><option value="mixed">Mixta</option><option value="default">Omitir ocupado (predeterminado)</option><option value="missing">Omitir capacidad</option><option value="duplicate">Duplicar capacidad</option><option value="extra">Argumento de más</option><option value="unknown">Nombre desconocido</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pab-prev">Anterior</button><button type="button" class="primary-button" id="pab-next">Siguiente paso</button><button type="button" class="reset-button" id="pab-complete">Completar programa</button><button type="button" class="reset-button" id="pab-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pab-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pab-title">Preparado</strong><br><span id="pab-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><p class="label">Parámetros de la llamada</p><div class="scope-frames" id="pab-bindings" aria-label="Parámetros de la llamada"></div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Valor devuelto</span><span class="memory-value" id="pab-result">—</span></div><div class="memory-cell"><span class="memory-label">Variable resultado</span><span class="memory-value" id="pab-assigned">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pab-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pab-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del fragmento mostrado; no ejecuta Python. El panel de parámetros representa los nombres activos del cuerpo; se vacía al regresar. Las excepciones se identifican por su tipo, no por el mensaje exacto del intérprete. Aquí no se aplican las reglas de validación de capacidad. Cambiar una opción reinicia el recorrido.</p></section>
+<h2 id="c49-5">49.5. Retornar un valor con return</h2>
+<p>La instrucción <code>return expresión</code> evalúa la expresión, finaliza normalmente la llamada y entrega el valor a quien la realizó. La expresión de llamada se puede utilizar en una asignación, en un cálculo, como argumento o para decidir una condición. No es necesario crear una variable dentro de la función si el cálculo es sencillo.</p>
+<pre><code class="language-python">def convertir_segundos(minutos):
+    return minutos * 60
+
+segundos = convertir_segundos(5)
+print(segundos)
+print(convertir_segundos(2) + convertir_segundos(3))
+
+if convertir_segundos(10) &gt;= 600:
+    print(&quot;Diez minutos o más&quot;)</code></pre>
+<div class="terminal-output">300
+300
+Diez minutos o más</div>
+<p>En la asignación se evalúa la llamada y luego el valor 300 se asigna a segundos. En la segunda impresión, el cálculo utiliza los valores devueltos por ambas llamadas. En la condición se utiliza el valor 600 para comparar. El valor devuelto no se imprime automáticamente y tampoco se conserva por el solo hecho de escribir return; quien llama decide cómo utilizarlo.</p>
+<pre><code class="language-python">def calcular_total(precio, cantidad):
+    return precio * cantidad
+
+calcular_total(1000, 3)
+print(&quot;Fin&quot;)</code></pre>
+<div class="terminal-output">Fin</div>
+<p>En ese programa el resultado 3000 se produce, pero no se asigna, no se imprime ni se utiliza en otra expresión. La llamada es válida, aunque su resultado se descarta. Si la función tiene efectos, como modificar una lista, dichos efectos sí pueden ocurrir, incluso cuando se descarta su retorno.</p>
+<h2 id="c49-6">49.6. Diferencia entre mostrar y devolver</h2>
+<p>Print muestra información en la consola. Return entrega un valor al flujo que realizó la llamada. Una función que termina normalmente sin un return explícito, o que ejecuta un return sin expresión, devuelve el valor especial <code>None</code>. None representa ausencia de un resultado significativo; no es lo mismo que cero, False ni una cadena vacía.</p>
+<div class="contrast"><div><h3>Mostrar el cálculo</h3><pre><code class="language-python">def mostrar_total(precio, cantidad):
+    print(precio * cantidad)
+
+resultado = mostrar_total(1000, 3)
+print(&quot;Resultado:&quot;, resultado)</code></pre>
+<div class="terminal-output">3000
+Resultado: None</div>
+<p>El 3000 aparece en pantalla, pero la variable recibe None.</p>
+</div><div><h3>Devolver el cálculo</h3><pre><code class="language-python">def calcular_total(precio, cantidad):
+    return precio * cantidad
+
+resultado = calcular_total(1000, 3)
+print(&quot;Resultado:&quot;, resultado)</code></pre>
+<div class="terminal-output">Resultado: 3000</div>
+<p>La variable recibe 3000. La impresión se realiza en el programa principal.</p>
+</div></div><p>Si intentáramos sumar 100 a la variable resultado del primer programa, se produciría TypeError porque None no es un número. Por eso conviene elegir deliberadamente qué tiene que realizar la función: informar algo al usuario, devolver un cálculo o ambas cosas cuando su responsabilidad lo justifique.</p>
+<h2 id="c49-7">49.7. Retornos en decisiones y ciclos</h2>
+<p>Una función puede tener varios return, pero en una llamada normal se ejecuta como máximo uno. Al alcanzar cualquiera de ellos, se abandona el cuerpo completo, no solo el bloque if o el ciclo en el que está escrito. Las instrucciones posteriores del cuerpo ya no se alcanzan en esa llamada. En un bloque try con finally, las instrucciones de finally se ejecutan como se estudió en el capítulo 39 antes de completar el regreso; en los ejemplos siguientes no utilizamos finally.</p>
+<pre><code class="language-python">def validar_duracion(minutos):
+    if minutos &lt; 0:
+        return False
+    if minutos &gt; 60:
+        return False
+    return True
+
+print(validar_duracion(-1))
+print(validar_duracion(0))
+print(validar_duracion(60))
+print(validar_duracion(61))</code></pre>
+<div class="terminal-output">False
+True
+True
+False</div>
+<p>Cada retorno temprano rechaza un dato que incumple la regla. Si ninguna de las dos condiciones de rechazo se cumple, se alcanza return True. La función devuelve un booleano en todos sus caminos. Para estas entradas enteras también podríamos utilizar <code>return 0 &lt;= minutos &lt;= 60</code>. La primera versión hace explícito el orden de las comprobaciones.</p>
+<pre><code class="language-python">def buscar_posicion(codigos, buscado):
+    for indice in range(len(codigos)):
+        if codigos[indice] == buscado:
+            return indice
+    return -1
+
+codigos = [&quot;E01&quot;, &quot;E02&quot;, &quot;E03&quot;]
+print(buscar_posicion(codigos, &quot;E01&quot;))
+print(buscar_posicion(codigos, &quot;E03&quot;))
+print(buscar_posicion(codigos, &quot;E04&quot;))
+print(buscar_posicion([], &quot;E01&quot;))</code></pre>
+<div class="terminal-output">0
+2
+-1
+-1</div>
+<p>En una búsqueda, return permite comunicar inmediatamente la primera posición encontrada y finalizar el recorrido. El return -1 queda fuera del for porque la ausencia del código solo puede afirmarse una vez agotadas las posiciones. Si estuviera dentro del ciclo en un else, la búsqueda terminaría al primer elemento diferente y podría omitir una coincidencia posterior.</p>
+<p>La posición 0 es válida. En lugar de evaluar <code>if posicion:</code>, utiliza una comparación explícita con -1 antes de acceder a la lista. En Python, el índice -1 accede al último elemento de una lista no vacía; no tiene por sí mismo el significado de no encontrado. Es el convenio que hemos definido para esta función.</p>
+<h2 id="c49-8">49.8. Garantizar retornos coherentes para todos los caminos</h2>
+<p>Diseñemos una función que calcule segundos únicamente para duraciones enteras ya convertidas y que estén entre 0 y 60. Cuando el valor no cumple la regla, devolverá None. Quien llama comprobará este caso antes de utilizar el resultado. Observa la diferencia entre un resultado válido de 0 segundos y la ausencia de resultado.</p>
+<pre><code class="language-python">def calcular_segundos(minutos):
+    if minutos &lt; 0 or minutos &gt; 60:
+        return None
+    return minutos * 60
+
+resultado = calcular_segundos(0)
+if resultado is None:
+    print(&quot;Duración inválida&quot;)
+else:
+    print(&quot;Segundos:&quot;, resultado)</code></pre>
+<div class="terminal-output">Segundos: 0</div>
+<p><code>is None</code> comprueba específicamente si el valor es None. No utilizamos <code>if not resultado</code> porque cero también se considera falso en un contexto booleano, aun cuando sea válido. La función supone que el argumento es un número entero; si proviene de input, se debe convertir y manejar ValueError como se estudió en los capítulos 39 y 40.</p>
+<section class="simulator" id="sim-python-return-path" aria-labelledby="prtn-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="prtn-main-title">Comparar return, print y caminos sin retorno</h3><p>Cambia los minutos y el diseño de la función. Predice si la variable resultado recibirá un entero o None, y si aparecerá información desde la función antes del mensaje principal. Avanza y compara qué líneas quedan sin ejecutar.</p>
+<div class="loop-options"><div class="test-select"><label for="prtn-minutes-input">Minutos</label><select id="prtn-minutes-input"><option value="12">12</option><option value="0">0</option><option value="60">60</option><option value="-1">-1</option><option value="61">61</option></select></div><div class="test-select"><label for="prtn-mode">Diseño de la función</label><select id="prtn-mode"><option value="return">Retorna segundos o None</option><option value="print">Solo imprime los segundos válidos</option><option value="implicit">Retorna segundos; rechazo implícito</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="prtn-prev">Anterior</button><button type="button" class="primary-button" id="prtn-next">Siguiente paso</button><button type="button" class="reset-button" id="prtn-complete">Completar programa</button><button type="button" class="reset-button" id="prtn-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="prtn-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="prtn-title">Preparado</strong><br><span id="prtn-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Parámetro minutos</span><span class="memory-value" id="prtn-minutes">—</span></div><div class="memory-cell"><span class="memory-label">Intervalo válido</span><span class="memory-value" id="prtn-valid">—</span></div><div class="memory-cell"><span class="memory-label">Valor devuelto</span><span class="memory-value" id="prtn-returned">—</span></div><div class="memory-cell"><span class="memory-label">Variable resultado</span><span class="memory-value" id="prtn-result">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="prtn-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="prtn-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del fragmento mostrado; no ejecuta Python. None se distingue de un valor pendiente (—). La salida de consola muestra solo las instrucciones print de ese fragmento, y los pasos de retorno implícito representan el fin del cuerpo. Cambiar una opción reinicia el recorrido.</p></section>
+<h2 id="c49-9">49.9. Devolver colecciones y más de un dato</h2>
+<p>Una función puede devolver cualquiera de los tipos que conocemos: números, cadenas, booleanos, listas, conjuntos, diccionarios o tuplas. Si una operación necesita devolver varios datos relacionados, puede agruparlos en una tupla o en un diccionario. Es importante que el resultado tenga una estructura clara también cuando no existan elementos.</p>
+<pre><code class="language-python">def resumir_duraciones(duraciones):
+    total = 0
+    cantidad = 0
+
+    for minutos in duraciones:
+        if 0 &lt;= minutos &lt;= 60:
+            total += minutos
+            cantidad += 1
+
+    return cantidad, total
+
+validas, suma = resumir_duraciones([12, -1, 0, 30, 61])
+print(&quot;Válidas:&quot;, validas)
+print(&quot;Total:&quot;, suma)
+if validas &gt; 0:
+    print(&quot;Promedio:&quot;, suma / validas)</code></pre>
+<div class="terminal-output">Válidas: 3
+Total: 42
+Promedio: 14.0</div>
+<p>Return cantidad, total devuelve una sola tupla de dos elementos, que el programa desempaqueta en validas y suma en el mismo orden. El número de nombres que recibe la tupla debe coincidir con su longitud. Si no existen duraciones válidas, la función devuelve (0, 0); comprobar validas antes de dividir evita ZeroDivisionError.</p>
+<p>También podríamos devolver <code>{"cantidad": cantidad, "total": total}</code> y acceder a los valores mediante claves. Elegir una tupla o un diccionario depende de la claridad de la información y de las necesidades de quien usa el resultado; no es preciso devolver todas las variables intermedias de una función.</p>
+<h2 id="c49-10">49.10. Integración: calcular y validar una reserva</h2>
+<p>Un sistema de reserva debe calcular la disponibilidad de un recinto con capacidad de 20 personas y 7 lugares ocupados. Se solicitará la cantidad entera de lugares nuevos. Debe ser positiva y no superar la disponibilidad; si se acepta, se actualizará la cantidad ocupada y se mostrará la disponibilidad nueva. Separaremos la conversión de entrada (programa principal), el cálculo de disponibilidad, la validación y la presentación.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Responsabilidad</th><th scope="col">Entradas</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td>calcular_restante</td><td>capacidad, ocupado</td><td>Entero: diferencia. Se supone 0 ≤ ocupado ≤ capacidad.</td></tr><tr><td>reserva_valida</td><td>solicitados, disponibles</td><td>Booleano: 1 ≤ solicitados ≤ disponibles.</td></tr><tr><td>Programa principal</td><td>Entrada por teclado y estado inicial válido</td><td>Estado actualizado solo si se acepta; mensajes al usuario.</td></tr></tbody></table></div>
+<pre><code class="language-python">def calcular_restante(capacidad, ocupado):
+    return capacidad - ocupado
+
+
+def reserva_valida(solicitados, disponibles):
+    return 1 &lt;= solicitados &lt;= disponibles
+
+
+capacidad = 20
+ocupado = 7
+disponibles = calcular_restante(capacidad, ocupado)
+
+print(&quot;Disponibles:&quot;, disponibles)
+try:
+    solicitados = int(input(&quot;Lugares a reservar: &quot;))
+except ValueError:
+    print(&quot;Ingresa un número entero&quot;)
+else:
+    if reserva_valida(solicitados, disponibles):
+        ocupado += solicitados
+        disponibles = calcular_restante(capacidad, ocupado)
+        print(&quot;Reserva aceptada&quot;)
+    else:
+        print(&quot;Reserva rechazada&quot;)
+
+print(&quot;Ocupados:&quot;, ocupado)
+print(&quot;Disponibles:&quot;, disponibles)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada</th><th scope="col">Resultado de validación</th><th scope="col">Ocupado final</th><th scope="col">Disponible final</th></tr></thead><tbody><tr><td>3</td><td>True: se acepta</td><td>10</td><td>10</td></tr><tr><td>13</td><td>True: ocupa los lugares restantes</td><td>20</td><td>0</td></tr><tr><td>14</td><td>False: excede 13</td><td>7</td><td>13</td></tr><tr><td>0</td><td>False: no es positiva</td><td>7</td><td>13</td></tr><tr><td>-1</td><td>False: no es positiva</td><td>7</td><td>13</td></tr><tr><td>hola</td><td>ValueError; no se llama a reserva_valida</td><td>7</td><td>13</td></tr></tbody></table></div>
+<p>El cálculo de disponibilidad se reutiliza antes y después de la reserva. La función de validación no modifica el estado; devuelve una respuesta que el programa usa para tomar la decisión. El estado permanece coherente, porque ocupado solo se modifica después de que la conversión y la validación resultan correctas. Las funciones pueden probarse con distintos datos sin volver a solicitar una entrada.</p>
+<h2 id="c49-11">49.11. Errores frecuentes y criterios para diseñar funciones</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Consecuencia</th><th scope="col">Cómo evitarla</th></tr></thead><tbody><tr><td>Invertir argumentos posicionales.</td><td>Resultados incorrectos aunque la llamada funcione.</td><td>Revisar el orden o especificar nombres.</td></tr><tr><td>Entregar menos argumentos de los requeridos o más de los admitidos.</td><td>TypeError antes de ejecutar el cuerpo.</td><td>Consultar la definición y distinguir los predeterminados.</td></tr><tr><td>Usar print en vez de return.</td><td>La variable receptora obtiene None si no hay retorno explícito.</td><td>Separar presentación y cálculo.</td></tr><tr><td>Olvidar devolver en alguna rama.</td><td>Esa llamada puede devolver None.</td><td>Trazar todos los caminos, incluidos los límites.</td></tr><tr><td>Retornar no encontrado dentro del ciclo.</td><td>El recorrido termina demasiado pronto.</td><td>Situar el rechazo final después del recorrido.</td></tr><tr><td>Usar un valor falso como si fuera ausencia.</td><td>Se puede rechazar un resultado válido de 0 o False.</td><td>Comprobar None o el valor convenido de forma explícita.</td></tr><tr><td>Solicitar dentro de la función un dato que ya recibió.</td><td>Se ignora el argumento y se hace difícil reutilizar o probar la operación.</td><td>Definir claramente de dónde proviene cada entrada.</td></tr></tbody></table></div>
+<p>Al diseñar una función, describe su responsabilidad, señala los parámetros requeridos, establece las suposiciones sobre los datos y define el significado del retorno para todos los caminos relevantes. Luego comprueba llamadas con valores habituales, límites, resultados cero, colecciones vacías y datos rechazados; no basta con que una llamada produzca el resultado esperado.</p>
+<section class="summary" aria-labelledby="c49-resumen"><h2 id="c49-resumen">Síntesis del capítulo</h2><ul><li>Los parámetros son nombres del encabezado y los argumentos son las expresiones que proporcionan valores en una llamada.</li><li>Los argumentos pueden asociarse por posición o nombre; los valores predeterminados permiten omitir ciertos argumentos.</li><li>Return termina normalmente la llamada y proporciona un valor al flujo que la invocó.</li><li>Print muestra información; una función que llega al final sin devolver explícitamente un valor retorna None.</li><li>Los retornos dentro de decisiones o ciclos permiten finalizar cuando ya se conoce un resultado.</li><li>Una función puede devolver colecciones y tuplas, y debe establecer un significado claro para todos sus caminos.</li><li>Definir entradas y salidas explícitas permite reutilizar y probar las operaciones sin depender de su presentación.</li></ul></section>
+<p>En el capítulo siguiente veremos cuándo un nombre está disponible, qué ocurre con los datos locales de cada llamada y por qué modificar una colección no equivale a reasignar un parámetro.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-48">← Capítulo 48 · Introducción a las funciones</a><a href="#capitulo-50">Capítulo 50 · Ámbito de las variables →</a></nav>
+</article>
