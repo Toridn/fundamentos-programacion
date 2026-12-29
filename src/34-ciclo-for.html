@@ -1,0 +1,246 @@
+<article class="view chapter" id="capitulo-34" data-view="capitulo-34" aria-labelledby="titulo-34">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 34</p><h1 id="titulo-34">Estructura repetitiva for y uso de range()</h1><p class="intro">Identificar instrucciones que deben repetirse, determinar los valores que recorrerá un ciclo y seguir la ejecución de cada iteración para comprobar que la solución cumple el número y el orden de repeticiones previstos.</p></header>
+
+<h2 id="c34-1">34.1. De ejecutar una instrucción a repetirla</h2>
+<p>Hasta este momento, los programas construidos ejecutan instrucciones en secuencia o seleccionan diferentes bloques mediante decisiones. Si necesitamos emitir cinco etiquetas numeradas, podríamos escribir cinco instrucciones:</p>
+<pre><code class="language-python">print("Etiqueta", 1)
+print("Etiqueta", 2)
+print("Etiqueta", 3)
+print("Etiqueta", 4)
+print("Etiqueta", 5)</code></pre>
+<p>Este programa funciona para cinco etiquetas, pero obliga a modificar el código si necesitamos otro número. En realidad, la tarea se repite: imprimir un mensaje cambiando únicamente el número de etiqueta. Podemos expresar ese patrón con una estructura repetitiva.</p>
+<pre><code class="language-python">for numero in range(1, 6):
+    print("Etiqueta", numero)</code></pre>
+<div class="terminal-output">Etiqueta 1
+Etiqueta 2
+Etiqueta 3
+Etiqueta 4
+Etiqueta 5</div>
+<p>Una <strong>iteración</strong> es cada ejecución del cuerpo del ciclo. En Python, el <code>for</code> recorre los elementos de un objeto que puede entregar valores sucesivamente (un iterable) y asigna cada valor a una variable de recorrido antes de ejecutar el bloque. En este capítulo utilizaremos principalmente <code>range()</code>, que representa una progresión de enteros. Más adelante recorreremos textos y estructuras de datos.</p>
+<div class="callout"><strong>El ciclo expresa un patrón, no una copia de instrucciones.</strong> Para diseñarlo, determina qué acciones se repiten, qué cambia en cada iteración, qué valores deben recorrerse y qué acciones deben ocurrir antes o después.</div>
+<p>En PSeInt aprendimos el concepto de repetición en el <a href="#capitulo-15">capítulo 15</a> y el ciclo <code>Para</code> en el <a href="#capitulo-16">capítulo 16</a>. Aunque el uso inicial del <code>for</code> con <code>range()</code> resulta parecido, sus límites y su mecanismo de recorrido no son idénticos.</p>
+
+<h2 id="c34-2">34.2. Sintaxis del for y recorrido de los valores</h2>
+<pre><code class="language-python">for numero in range(1, 4):
+    print(numero)
+
+print("Fin del recorrido")</code></pre>
+<div class="syntax-anatomy for-python-anatomy"><div><strong><code>for</code></strong><span>Inicia el encabezado del ciclo.</span></div><div><strong><code>numero</code></strong><span>Variable de recorrido; recibe un valor por iteración.</span></div><div><strong><code>in range(1, 4)</code></strong><span>Indica de dónde se obtienen los valores a recorrer.</span></div></div>
+<p>Los dos puntos marcan el inicio del cuerpo. Como en las decisiones, cada instrucción que pertenece al ciclo se indenta respecto del encabezado. Al volver al nivel exterior, las instrucciones quedan fuera del ciclo. No existe una palabra de cierre equivalente a <code>FinPara</code>.</p>
+<div class="example"><h3>Cómo se desarrolla el recorrido</h3><div class="loop-compare for-mechanism"><div class="loop-example-panel"><h4>Mientras quedan valores</h4><div class="loop-task">Tomar el siguiente valor</div><div class="loop-branch-label">↓ Asignar a numero</div><div class="loop-task loop-active">Ejecutar print(numero)</div><div class="loop-return"><span aria-hidden="true">↺</span> Solicitar otro valor</div></div><div class="loop-example-panel"><h4>Cuando se agotan los valores</h4><div class="loop-task">No hay un siguiente valor</div><div class="loop-branch-label">↓ Sale del ciclo</div><div class="loop-exit">print("Fin del recorrido")</div><p>La instrucción exterior se ejecuta una vez.</p></div></div><p>El <code>for</code> obtiene sucesivamente los valores disponibles. No necesita una comparación de continuación ni una actualización manual de la variable de recorrido cuando usa <code>range()</code>.</p></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Momento</th><th scope="col">Valor de numero</th><th scope="col">Salida</th></tr></thead><tbody><tr><td>Primera iteración</td><td>1</td><td>1</td></tr><tr><td>Segunda iteración</td><td>2</td><td>2</td></tr><tr><td>Tercera iteración</td><td>3</td><td>3</td></tr><tr><td>Secuencia agotada</td><td>Conserva 3</td><td>Fin del recorrido</td></tr></tbody></table></div>
+<div class="terminal-output">1
+2
+3
+Fin del recorrido</div>
+<p>El número 4 no se asignó a la variable de recorrido. La función <code>range(1, 4)</code> entrega los números desde 1 hasta antes de 4.</p>
+
+<h2 id="c34-3">34.3. range(): inicio, límite final excluido y paso</h2>
+<p>La función incorporada <code>range()</code> representa una secuencia inmutable de números enteros determinada por un inicio, un límite excluido y un paso. No necesitamos construir una lista de valores para utilizarla. En el <code>for</code>, esta secuencia proporciona los números uno a uno.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Forma</th><th scope="col">Inicio</th><th scope="col">Límite excluido</th><th scope="col">Paso</th></tr></thead><tbody><tr><td><code>range(fin)</code></td><td>0</td><td>fin</td><td>1</td></tr><tr><td><code>range(inicio, fin)</code></td><td>inicio</td><td>fin</td><td>1</td></tr><tr><td><code>range(inicio, fin, paso)</code></td><td>inicio</td><td>fin</td><td>paso</td></tr></tbody></table></div>
+<p>El límite final, a menudo llamado <em>stop</em>, nunca se incluye. Con paso positivo, recorremos los valores menores que ese límite; con paso negativo, recorremos los valores mayores que él. El inicio se incluye únicamente cuando la dirección y el límite permiten que exista al menos un valor. El paso indica cuánto aumenta o disminuye el siguiente valor; no puede ser cero.</p>
+<h3>Repetir una cantidad conocida de veces</h3>
+<p>Cuando queremos repetir una tarea tres veces y no necesitamos que la numeración comience en 1, podemos utilizar <code>range(3)</code>.</p>
+<pre><code class="language-python">for vuelta in range(3):
+    print("Preparando material:", vuelta)</code></pre>
+<div class="terminal-output">Preparando material: 0
+Preparando material: 1
+Preparando material: 2</div>
+<p>Se realizan tres iteraciones, comenzando en cero. El último valor es 2, no 3. Si el usuario necesita ver la numeración humana 1, 2 y 3, podemos recorrer <code>range(1, 4)</code> o mostrar <code>vuelta + 1</code> sin modificar la secuencia recorrida.</p>
+<h3>Incluir el último número que indica el problema</h3>
+<p>Para numerar desde 1 hasta 5, ambos incluidos, podemos escribir <code>range(1, 6)</code>. Si el límite está almacenado en una variable, la expresión <code>cantidad + 1</code> permite representar la exclusión del límite final.</p>
+<div class="contrast"><div class="bad"><h4>range(1, 5)</h4><div class="range-chips" aria-label="Valores 1, 2, 3 y 4. El 5 queda excluido."><span>1</span><span>2</span><span>3</span><span>4</span><span class="range-excluded">5</span></div><p>Cuatro iteraciones: se omite la etiqueta 5.</p></div><div class="good"><h4>range(1, 6)</h4><div class="range-chips" aria-label="Valores 1, 2, 3, 4 y 5. El 6 queda excluido."><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span class="range-excluded">6</span></div><p>Cinco iteraciones: se recorre exactamente del 1 al 5.</p></div></div>
+<div class="callout"><strong>El argumento final no es necesariamente la cantidad de iteraciones.</strong> <code>range(5)</code> produce cinco valores, pero <code>range(2, 5)</code> produce tres (2, 3 y 4). Analiza el inicio, el límite y el paso juntos.</div>
+<h3>La diferencia con el ciclo Para de PSeInt</h3>
+<div class="contrast"><div><h4>PSeInt: límite inclusivo</h4><pre><code class="language-pseint">Para numero &lt;- 1 Hasta 5 Hacer
+    Escribir numero;
+FinPara</code></pre></div><div><h4>Python: límite excluido</h4><pre><code class="language-python">for numero in range(1, 6):
+    print(numero)</code></pre></div></div>
+<p>Los dos fragmentos producen los números de 1 a 5. Cuando trasladamos un algoritmo desde PSeInt, debemos conservar los valores que se recorren, no traducir mecánicamente su límite. Con paso de 1 y límite entero inclusivo, podemos sumar 1 al límite para expresarlo con <code>range()</code>. En recorridos decrecientes analizaremos el ajuste correspondiente.</p>
+
+<h2 id="c34-4">34.4. Pasos positivos, negativos y recorridos vacíos</h2>
+<p>El paso permite recorrer enteros sin visitar necesariamente todos los valores consecutivos. Por ejemplo, para mostrar los números pares del 2 al 10:</p>
+<pre><code class="language-python">for numero in range(2, 11, 2):
+    print(numero)</code></pre>
+<div class="terminal-output">2
+4
+6
+8
+10</div>
+<p>Partimos de 2, avanzamos de dos en dos y no alcanzamos ni superamos el límite 11. La secuencia puede terminar antes del límite sin que el último valor sea necesariamente el límite menos uno.</p>
+<h3>Recorrer en sentido decreciente</h3>
+<pre><code class="language-python">for numero in range(5, 0, -1):
+    print(numero)
+print("Inicio")</code></pre>
+<div class="terminal-output">5
+4
+3
+2
+1
+Inicio</div>
+<p>Con paso negativo, el valor inicial debe ser mayor que el límite excluido para producir algún valor. El cero no se incluye; para llegar hasta el cero, utilizaríamos <code>range(5, -1, -1)</code>. No basta con invertir el orden de los argumentos: necesitamos especificar un paso negativo.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Expresión</th><th scope="col">Valores recorridos</th><th scope="col">Cantidad de iteraciones</th></tr></thead><tbody>
+<tr><td><code>range(5)</code></td><td>0, 1, 2, 3, 4</td><td>5</td></tr><tr><td><code>range(2, 5)</code></td><td>2, 3, 4</td><td>3</td></tr><tr><td><code>range(2, 9, 3)</code></td><td>2, 5, 8</td><td>3</td></tr><tr><td><code>range(5, 0, -2)</code></td><td>5, 3, 1</td><td>3</td></tr><tr><td><code>range(3, -2, -2)</code></td><td>3, 1, -1</td><td>3</td></tr><tr><td><code>range(4, 4)</code></td><td>Ninguno</td><td>0</td></tr><tr><td><code>range(5, 1)</code></td><td>Ninguno</td><td>0</td></tr><tr><td><code>range(1, 5, -1)</code></td><td>Ninguno</td><td>0</td></tr><tr><td><code>range(0)</code></td><td>Ninguno</td><td>0</td></tr>
+</tbody></table></div>
+<p>Una secuencia vacía no constituye por sí misma un error: el ciclo realiza cero iteraciones y el programa continúa por las instrucciones situadas después del bloque. En cambio, utilizar un paso igual a cero produce <code>ValueError</code>; entregar un número decimal a <code>range()</code> produce <code>TypeError</code>. Por ahora trabajaremos con enteros y pasos distintos de cero; en el capítulo 39 estudiaremos el tratamiento de excepciones.</p>
+
+<section class="simulator" id="sim-python-range" aria-labelledby="python-range-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-range-title">Explorador de range(): predecir los valores y las iteraciones</h3>
+<p>Modifica el inicio, el límite final y el paso. Antes de avanzar, observa la expresión construida y predice cuántos valores producirá. Pulsa «Avanzar iteración» para seguir el recorrido y ver cómo cambia la variable. El límite queda marcado de forma diferenciada, incluso si el paso no llega a tocarlo. Usa «Completar recorrido» para comparar tu predicción.</p>
+<div class="logic-params"><div class="slider-row range-slider"><label for="pyr-start">Inicio</label><input id="pyr-start" type="range" min="-8" max="10" value="1" step="1"><output id="pyr-start-out" for="pyr-start">1</output></div><div class="slider-row range-slider"><label for="pyr-stop">Límite excluido</label><input id="pyr-stop" type="range" min="-8" max="10" value="6" step="1"><output id="pyr-stop-out" for="pyr-stop">6</output></div><div class="slider-row range-slider"><label for="pyr-step">Paso</label><input id="pyr-step" type="range" min="-4" max="4" value="1" step="1"><output id="pyr-step-out" for="pyr-step">1</output></div></div>
+<div class="test-result"><code id="pyr-expression">range(1, 6, 1)</code></div>
+<div id="pyr-numberline" class="range-numberline" aria-label="Valores del intervalo que se visitan y límite excluido"></div>
+<p class="hint"><span class="decision-legend used">Valor recorrido</span> <span class="decision-legend current">Valor actual</span> <span class="range-legend-stop">Límite excluido</span> · Los números se muestran en orden numérico, no necesariamente en el orden de recorrido.</p>
+<div class="trace-controls"><button type="button" class="primary-button" id="pyr-next">Avanzar iteración</button><button type="button" class="reset-button" id="pyr-complete">Completar recorrido</button><button type="button" class="reset-button" id="pyr-reset">Reiniciar recorrido</button></div>
+<div class="trace-grid range-explorer-trace"><div><p class="label">Código del recorrido</p><div class="for-code" id="pyr-code" aria-label="Código Python del recorrido"></div><p class="label">Valores ya recorridos, en orden de ejecución</p><div class="range-chips" id="pyr-visited" aria-live="polite"><span class="range-placeholder">Todavía ninguno.</span></div></div><div><p class="label">Estado actual</p><div class="memory-grid range-memory"><div class="memory-cell"><span class="memory-label">Iteraciones realizadas</span><span class="memory-value" id="pyr-iterations">0</span></div><div class="memory-cell"><span class="memory-label">Total previsto</span><span class="memory-value" id="pyr-count">5</span></div><div class="memory-cell"><span class="memory-label">numero</span><span class="memory-value" id="pyr-current">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pyr-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pyr-status" role="status"><strong id="pyr-title">Antes de ejecutar</strong><br><span id="pyr-detail">La secuencia contiene cinco valores.</span></div>
+<p class="hint">La herramienta simula en JavaScript los recorridos enteros en los límites indicados del explorador. No ejecuta Python. Cada avance representa una iteración completa; después de consumir la secuencia, un avance adicional muestra la salida común. Cambiar cualquier argumento reinicia el recorrido. Un paso de cero representa el error de construcción de range y no permite iniciar el ciclo.</p></section>
+
+<h2 id="c34-5">34.5. Usar variables y determinar cuántas veces se ejecuta el cuerpo</h2>
+<p>Los argumentos de <code>range()</code> pueden ser expresiones enteras, no únicamente números escritos directamente. Esto permite que el número de iteraciones dependa de los datos ingresados.</p>
+<p>Un taller necesita imprimir los números de los comprobantes de una jornada. Solicita una cantidad entera y solo genera comprobantes si dicha cantidad es positiva.</p>
+<pre><code class="language-python">cantidad = int(input("Cantidad de comprobantes: "))
+
+if cantidad &gt; 0:
+    for numero in range(1, cantidad + 1):
+        print("Comprobante", numero)
+    print("Emisión finalizada")
+else:
+    print("La cantidad debe ser positiva")</code></pre>
+<div class="terminal-output">Cantidad de comprobantes: 3
+Comprobante 1
+Comprobante 2
+Comprobante 3
+Emisión finalizada</div>
+<p>El <code>if</code> exterior decide si la generación se inicia; el <code>for</code> recorre los enteros de 1 a cantidad. El mensaje «Emisión finalizada» está después del ciclo, pero todavía dentro del bloque verdadero del <code>if</code>. Se imprime una vez y solo cuando se acepta la cantidad.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Cantidad</th><th scope="col">¿Se ejecuta el for?</th><th scope="col">Valores de numero</th><th scope="col">Comprobantes</th></tr></thead><tbody><tr><td>-1</td><td>No: la condición exterior es falsa.</td><td>Ninguno</td><td>0</td></tr><tr><td>0</td><td>No: la condición exterior es falsa.</td><td>Ninguno</td><td>0</td></tr><tr><td>1</td><td>Sí</td><td>1</td><td>1</td></tr><tr><td>3</td><td>Sí</td><td>1, 2, 3</td><td>3</td></tr></tbody></table></div>
+<p>La entrada se convierte a entero y después se valida su valor. El programa todavía no trata texto que no sea convertible. Si el problema aceptara cero comprobantes, podríamos permitirlo y el <code>for</code> recorrería una secuencia vacía. La distinción entre cantidad negativa, cero y positiva depende del enunciado, no únicamente del comportamiento del ciclo.</p>
+<h3>La variable de recorrido no controla manualmente el ciclo</h3>
+<p>En cada iteración, Python asigna el siguiente valor de la secuencia a la variable. Modificar esa variable dentro del cuerpo no modifica la secuencia que el <code>for</code> recorre.</p>
+<pre><code class="language-python">for numero in range(1, 4):
+    print("Valor recibido:", numero)
+    numero = 100
+    print("Valor modificado:", numero)
+
+print("Después del ciclo:", numero)</code></pre>
+<div class="terminal-output">Valor recibido: 1
+Valor modificado: 100
+Valor recibido: 2
+Valor modificado: 100
+Valor recibido: 3
+Valor modificado: 100
+Después del ciclo: 100</div>
+<p>La siguiente iteración vuelve a asignar un valor procedente de <code>range()</code>; no calcula el siguiente número a partir de la asignación <code>numero = 100</code>. Modificar la variable de recorrido puede confundir la lectura y no es una manera adecuada de controlar el número de repeticiones.</p>
+<p>De forma similar, los argumentos de <code>range()</code> se evalúan al comenzar el ciclo y se crea la secuencia que se recorrerá. Si modificamos la variable utilizada como límite dentro del cuerpo, la secuencia ya construida no cambia:</p>
+<pre><code class="language-python">cantidad = 3
+
+for numero in range(1, cantidad + 1):
+    print(numero)
+    cantidad = 10</code></pre>
+<div class="terminal-output">1
+2
+3</div>
+<p>Si necesitamos que la repetición dependa de una condición cuyo valor cambia durante la ejecución, estudiaremos el ciclo <code>while</code> en el próximo capítulo.</p>
+<h3>Qué valor queda después del ciclo</h3>
+<p>Cuando el ciclo realiza iteraciones, la variable de recorrido conserva el último valor que se le asignó, siempre que no la hayamos modificado después. Un ciclo sin iteraciones no realiza ninguna asignación a esa variable.</p>
+<pre><code class="language-python">numero = 99
+
+for numero in range(0):
+    print(numero)
+
+print("Valor final:", numero)</code></pre>
+<div class="terminal-output">Valor final: 99</div>
+<p>Si <code>numero</code> no hubiese estado definida antes de un recorrido vacío, intentar imprimirla después del ciclo produciría un <code>NameError</code> en este programa. No debemos depender de una asignación interior sin comprobar que el cuerpo se ejecutará. Este es un problema de recorridos y asignaciones, no de que el <code>for</code> cree un nuevo ámbito.</p>
+
+<h2 id="c34-6">34.6. Instrucciones antes, dentro y después del ciclo</h2>
+<p>Una de las decisiones más importantes al diseñar una repetición consiste en determinar qué instrucciones deben pertenecer a su cuerpo. La colocación de una lectura, un cálculo o un mensaje puede modificar por completo el comportamiento del programa.</p>
+<p>Consideremos dos situaciones de una imprenta. En la primera, se solicita una única descripción de producto y se imprime en tres etiquetas. En la segunda, se deben ingresar tres descripciones distintas, una para cada etiqueta.</p>
+<div class="contrast"><div><h4>Una lectura para todas las etiquetas</h4><pre><code class="language-python">producto = input("Producto: ")
+
+for numero in range(1, 4):
+    print("Etiqueta", numero, producto)
+
+print("Impresión finalizada")</code></pre><div class="terminal-output">Producto: Cuaderno
+Etiqueta 1 Cuaderno
+Etiqueta 2 Cuaderno
+Etiqueta 3 Cuaderno
+Impresión finalizada</div></div><div><h4>Una lectura en cada iteración</h4><pre><code class="language-python">for numero in range(1, 4):
+    producto = input("Producto: ")
+    print("Etiqueta", numero, producto)
+
+print("Impresión finalizada")</code></pre><div class="terminal-output">Producto: Cuaderno
+Etiqueta 1 Cuaderno
+Producto: Lápiz
+Etiqueta 2 Lápiz
+Producto: Regla
+Etiqueta 3 Regla
+Impresión finalizada</div></div></div>
+<p>En la primera versión el <code>input()</code> se ejecuta una vez y las tres iteraciones utilizan el mismo texto. En la segunda, el <code>input()</code> se ejecuta tres veces y la variable se actualiza antes de cada impresión. En ambas, el mensaje de finalización se ejecuta una sola vez.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Ubicación</th><th scope="col">Frecuencia para tres iteraciones</th><th scope="col">Qué representa</th></tr></thead><tbody><tr><td>Antes del ciclo</td><td>Una vez</td><td>Preparación, valores comunes, datos iniciales.</td></tr><tr><td>Dentro del ciclo</td><td>Tres veces si la instrucción es incondicional dentro del cuerpo.</td><td>Operaciones de cada elemento.</td></tr><tr><td>Después del ciclo</td><td>Una vez, al terminar normalmente.</td><td>Continuación o finalización.</td></tr></tbody></table></div>
+<p>Si la secuencia es vacía, no se ejecuta el cuerpo. En una terminación normal sí se ejecutan las instrucciones exteriores. Una instrucción dentro de un bloque condicional del ciclo puede ejecutarse menos veces que el propio cuerpo; lo estudiaremos a continuación.</p>
+
+<h2 id="c34-7">34.7. Integrar el for con decisiones</h2>
+<p>La repetición nos permite realizar las mismas comprobaciones con diferentes datos. No significa que todas las instrucciones de una iteración deban ejecutarse necesariamente: podemos colocar estructuras condicionales dentro del cuerpo del ciclo.</p>
+<p>Una empresa imprime una etiqueta numerada para cada estación de trabajo. Las estaciones impares reciben la indicación «Revisión inicial» y las pares «Revisión completa». Se imprime el número y su indicación para cada estación. Al finalizar, se muestra un único mensaje de cierre.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento del problema</th><th scope="col">Diseño</th></tr></thead><tbody><tr><td>Cantidad de estaciones</td><td>Entero positivo conocido antes de comenzar.</td></tr><tr><td>Valores de recorrido</td><td>Desde 1 hasta cantidad, incluidos ambos.</td></tr><tr><td>Regla de clasificación</td><td><code>numero % 2 == 0</code> selecciona las estaciones pares; en otro caso son impares.</td></tr><tr><td>Salida de cada iteración</td><td>Número e indicación de revisión.</td></tr><tr><td>Salida común</td><td>«Etiquetado finalizado», una vez fuera del ciclo.</td></tr></tbody></table></div>
+<pre><code class="language-python" id="c34-station-code">cantidad = 5
+
+for numero in range(1, cantidad + 1):
+    if numero % 2 == 0:
+        revision = "Revisión completa"
+    else:
+        revision = "Revisión inicial"
+    print("Estación", numero, revision)
+
+print("Etiquetado finalizado")</code></pre>
+<div class="terminal-output">Estación 1 Revisión inicial
+Estación 2 Revisión completa
+Estación 3 Revisión inicial
+Estación 4 Revisión completa
+Estación 5 Revisión inicial
+Etiquetado finalizado</div>
+<p>La clasificación se evalúa una vez por cada estación. La variable <code>revision</code> recibe un valor en ambas alternativas, de modo que el mensaje común de esa iteración se puede imprimir después del <code>if</code>, pero dentro del cuerpo del <code>for</code>. Aunque la variable sea la misma, el valor se asigna nuevamente en cada recorrido.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Iteración</th><th scope="col">numero</th><th scope="col">numero % 2</th><th scope="col">Condición</th><th scope="col">revision</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>1</td><td>False</td><td>Revisión inicial</td></tr><tr><td>2</td><td>2</td><td>0</td><td>True</td><td>Revisión completa</td></tr><tr><td>3</td><td>3</td><td>1</td><td>False</td><td>Revisión inicial</td></tr><tr><td>4</td><td>4</td><td>0</td><td>True</td><td>Revisión completa</td></tr><tr><td>5</td><td>5</td><td>1</td><td>False</td><td>Revisión inicial</td></tr></tbody></table></div>
+<p>El contador de iteraciones de la tabla es una forma de seguir mentalmente el recorrido. No existe una variable contadora adicional en el programa. En el capítulo 36 aprenderemos a mantener contadores y acumuladores cuando debamos conservar estadísticas de varias iteraciones.</p>
+
+<section class="simulator" id="sim-python-for-stations" aria-labelledby="python-for-stations-title"><p class="interactive-label">Recurso interactivo</p><h3 id="python-for-stations-title">Seguimiento del ciclo y sus decisiones: numerar estaciones</h3>
+<p>Elige la cantidad de estaciones y una forma de escribir el rango. Predice cuántas etiquetas se imprimirán y a qué estaciones corresponderán. Avanza una instrucción a la vez o completa el recorrido. El recurso muestra el número de estación, la evaluación de la paridad, el valor de revisión y los resultados esperados y obtenidos al finalizar. Se permite cero estaciones para estudiar también un recorrido vacío.</p>
+<div class="slider-row"><label for="pfs-qty">Cantidad de estaciones</label><input type="range" id="pfs-qty" min="0" max="8" step="1" value="5"><output id="pfs-qty-out" for="pfs-qty">5</output></div>
+<div class="test-select"><label for="pfs-range">Versión del rango</label><select id="pfs-range"><option value="correct">range(1, cantidad + 1)</option><option value="short">range(1, cantidad)</option><option value="zero">range(cantidad)</option></select></div>
+<div class="trace-controls"><button type="button" class="primary-button" id="pfs-next">Siguiente instrucción</button><button type="button" class="reset-button" id="pfs-complete">Completar recorrido</button><button type="button" class="reset-button" id="pfs-reset">Reiniciar recorrido</button></div>
+<div class="trace-grid for-station-trace"><div><p class="label">Código y recorrido</p><div class="for-code" id="pfs-code" aria-label="Código Python y línea actual"></div><p class="hint">Las marcas corresponden a la iteración actual; se actualizan al comenzar la siguiente.</p><div class="status" id="pfs-status" role="status"><strong id="pfs-title">Antes del ciclo</strong><br><span id="pfs-detail">La cantidad ya está asignada; el recorrido todavía no comienza.</span></div></div><div><p class="label">Memoria y evaluación</p><div class="memory-grid station-memory"><div class="memory-cell"><span class="memory-label">numero</span><span class="memory-value" id="pfs-num">—</span></div><div class="memory-cell"><span class="memory-label">numero % 2 == 0</span><span class="memory-value" id="pfs-condition">—</span></div><div class="memory-cell"><span class="memory-label">revision</span><span class="memory-value" id="pfs-revision">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pfs-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="debug-result"><div><span>Números esperados</span><strong id="pfs-expected">1, 2, 3, 4, 5</strong></div><div><span>Números impresos</span><strong id="pfs-actual">—</strong></div></div><div class="for-metrics suite-metrics" aria-live="polite"><div><span>Iteraciones iniciadas</span><strong id="pfs-iterations">0</strong></div><div><span>Etiquetas impresas</span><strong id="pfs-printed">0</strong></div><div><span>Etiquetas esperadas</span><strong id="pfs-count">5</strong></div></div>
+<div class="status" id="pfs-verdict" role="status"><strong id="pfs-verdict-title">Recorrido pendiente</strong><br><span id="pfs-verdict-detail">Compara la numeración completa después de ejecutarlo.</span></div>
+<p class="hint">Esta herramienta simula en JavaScript los tres programas predefinidos; no ejecuta Python. Los indicadores de iteraciones y etiquetas se muestran para facilitar el seguimiento, no son variables adicionales del programa. Cambiar la cantidad o la versión reinicia la simulación.</p></section>
+<h3>Por qué revisar la numeración y no solo la cantidad</h3>
+<p>Con cinco estaciones, <code>range(1, cantidad)</code> produce 1, 2, 3 y 4; falta la última estación. <code>range(cantidad)</code> produce cinco valores, pero estos son 0, 1, 2, 3 y 4. Aunque coincide el número de etiquetas, una se asigna a una estación inexistente y se omite la estación 5. La estructura debe recorrer los valores exactos del problema, no simplemente la cantidad correcta de veces.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Cantidad</th><th scope="col">range(1, cantidad + 1)</th><th scope="col">range(1, cantidad)</th><th scope="col">range(cantidad)</th></tr></thead><tbody><tr><td>0</td><td>Ninguno</td><td>Ninguno</td><td>Ninguno</td></tr><tr><td>1</td><td>1</td><td>Ninguno</td><td>0</td></tr><tr><td>2</td><td>1, 2</td><td>1</td><td>0, 1</td></tr><tr><td>5</td><td>1, 2, 3, 4, 5</td><td>1, 2, 3, 4</td><td>0, 1, 2, 3, 4</td></tr></tbody></table></div>
+<p>Las tres versiones pueden coincidir con un recorrido vacío. Por eso probar únicamente el caso cero no permite detectar los errores de numeración. El caso de una sola estación evidencia con claridad ambos errores.</p>
+
+<h2 id="c34-8">34.8. Diseñar y comprobar un recorrido</h2>
+<p>Antes de implementar un ciclo, es útil separar las siguientes preguntas:</p>
+<ol><li><strong>¿Qué se repite?</strong> Identificar la acción y los datos que varían entre iteraciones.</li><li><strong>¿Qué valores deben recorrerse?</strong> Definir el primer valor, el último incluido y la dirección o separación entre valores.</li><li><strong>¿Cuántas iteraciones debería haber?</strong> Comprobar que el rango construido coincide con lo esperado.</li><li><strong>¿Qué instrucciones pertenecen a cada nivel?</strong> Distinguir preparación, cuerpo, decisiones interiores y continuación común.</li><li><strong>¿Cómo comprobar que termina correctamente?</strong> Predecir los primeros y últimos valores, probar valores límite y revisar las salidas posteriores al ciclo.</li></ol>
+<h3>Ejemplo: generar horarios en intervalos regulares</h3>
+<p>Un espacio de atención habilita horarios cada 30 minutos desde las 9:00 hasta las 11:00, incluyendo ambos extremos. Representaremos el tiempo mediante minutos transcurridos desde las 9:00, desde 0 hasta 120. El número de hora se obtiene mediante división entera y los minutos mediante módulo, operadores estudiados en el <a href="#capitulo-28">capítulo 28</a>.</p>
+<pre><code class="language-python">for transcurrido in range(0, 121, 30):
+    hora = 9 + transcurrido // 60
+    minuto = transcurrido % 60
+    print("Hora:", hora, "Minuto:", minuto)
+
+print("Horarios generados")</code></pre>
+<div class="terminal-output">Hora: 9 Minuto: 0
+Hora: 9 Minuto: 30
+Hora: 10 Minuto: 0
+Hora: 10 Minuto: 30
+Hora: 11 Minuto: 0
+Horarios generados</div>
+<p>El ciclo recibe los valores 0, 30, 60, 90 y 120; 150 quedaría fuera. Hemos usado un límite excluido de 121 para incluir 120 sin depender de que el siguiente salto sea 30. El programa usa una salida sencilla para concentrarnos en la lógica, no en el formato de la hora.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Valor recorrido</th><th scope="col">transcurrido // 60</th><th scope="col">transcurrido % 60</th><th scope="col">Hora</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>9:00</td></tr><tr><td>30</td><td>0</td><td>30</td><td>9:30</td></tr><tr><td>60</td><td>1</td><td>0</td><td>10:00</td></tr><tr><td>90</td><td>1</td><td>30</td><td>10:30</td></tr><tr><td>120</td><td>2</td><td>0</td><td>11:00</td></tr></tbody></table></div>
+<p>Podemos determinar la cantidad de valores sin recorrerlos manualmente en programas largos. Con paso positivo y una secuencia no vacía, la diferencia entre el último valor y el inicial, dividida por el paso, más uno, da el número de elementos. Con el ejemplo hay (120 − 0) / 30 + 1 = 5 valores. Python también permite obtener esa cantidad con <code>len(range(0, 121, 30))</code>, que devuelve 5 sin construir una lista. Lo importante es entender los valores que incluye el rango, no memorizar una fórmula.</p>
+
+<h2 id="c34-9">34.9. Errores frecuentes y revisión del ciclo for</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Consecuencia</th><th scope="col">Qué revisar</th></tr></thead><tbody><tr><td><code>range(1, n)</code> para numerar hasta n.</td><td>No incluye n.</td><td>¿El enunciado exige incluir el extremo? Usa <code>range(1, n + 1)</code> con paso de 1.</td></tr><tr><td><code>range(n)</code> cuando se requiere numerar desde 1.</td><td>Comienza en 0, aunque realiza n iteraciones si n es no negativo.</td><td>Comprobar los valores, no solo cuántos hay.</td></tr><tr><td><code>range(5, 0)</code> para contar hacia atrás.</td><td>Recorrido vacío, porque el paso por defecto es positivo.</td><td>Indicar un paso negativo.</td></tr><tr><td><code>range(1, 5, 0)</code>.</td><td>ValueError al construir range.</td><td>El paso no puede ser cero.</td></tr><tr><td>Modificar la variable de recorrido esperando alterar las repeticiones.</td><td>El siguiente valor proviene igualmente de la secuencia original.</td><td>Definir correctamente el recorrido y elegir otro ciclo si depende de una condición dinámica.</td></tr><tr><td>Colocar la lectura o el cierre dentro del cuerpo sin que corresponda.</td><td>Se ejecuta una vez por iteración, no una vez por consulta.</td><td>Revisar la indentación y la frecuencia de cada instrucción.</td></tr><tr><td>Utilizar después una variable que solo se asignó dentro de un ciclo que pudo ser vacío.</td><td>Puede no tener valor definido.</td><td>Comprobar la asignación previa o el camino sin iteraciones.</td></tr></tbody></table></div>
+<p>Una buena prueba verifica un recorrido de cero elementos cuando es permitido, uno de un solo elemento, varios elementos y los límites relevantes. Si se usa un paso distinto de uno, verifica la separación entre valores y que el último quede del lado permitido del límite.</p>
+<section class="summary" aria-labelledby="c34-resumen"><h2 id="c34-resumen">Síntesis del capítulo</h2><ul><li><code>for</code> recorre valores sucesivos de un iterable; <code>range()</code> representa una secuencia de enteros determinada por inicio, límite excluido y paso.</li><li><code>range(n)</code> comienza en cero; para incluir n desde 1, con paso de uno, utilizamos <code>range(1, n + 1)</code>.</li><li>Los pasos positivos y negativos determinan la dirección. Si la dirección no permite alcanzar ningún valor, el cuerpo no se ejecuta; el paso cero es inválido.</li><li>La variable de recorrido recibe el siguiente valor automáticamente. No es necesario actualizarla ni modificarla para que el ciclo avance.</li><li>La indentación define qué acciones se ejecutan por cada iteración, cuáles ocurren una sola vez y cuáles dependen de decisiones interiores.</li><li>Para comprobar una repetición, verifica el orden de los valores, el número de iteraciones, la pertenencia de las instrucciones y las salidas obtenidas.</li></ul></section>
+<p>En el próximo capítulo estudiaremos la <strong>estructura repetitiva while</strong>, que permite repetir instrucciones mientras se cumpla una condición que puede cambiar a medida que avanza el programa.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-33">← Capítulo 33 · Operadores lógicos y condiciones compuestas</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

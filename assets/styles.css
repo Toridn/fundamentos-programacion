@@ -238,3 +238,57 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 
 #sim-python-nested-else .trace-line.visited:not(.current),#sim-python-nested-reservation .trace-line.visited:not(.current){border-left-color:#78ad8b;background:#203b38;color:#edf7ef}
 @media print{#sim-python-nested-else .trace-line.visited:not(.current),#sim-python-nested-reservation .trace-line.visited:not(.current){background:#e1eee3;color:#16281b;border-left-color:#3b7550}}
+
+/* Chapters 33 and 34: boolean evaluation, integer ranges and loop state. */
+.logic-range-picture{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);gap:7px;margin:14px 0}
+.logic-range-picture>div{display:grid;gap:6px;text-align:center;align-content:center;padding:10px 5px;border:1px solid var(--border);border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.logic-range-picture strong{font-size:.9rem}.logic-range-picture span,.logic-range-picture small{font-size:.76rem}
+.logic-range-out{background:var(--warning-soft);color:var(--warning)}
+.logic-range-in{background:var(--good-soft);color:var(--good)}
+.logic-live-expression{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.logic-live-expression>div{display:grid;gap:6px;text-align:center;padding:11px 6px;background:var(--soft);border:1px solid var(--border);border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.logic-live-expression>div:nth-child(2){background:var(--accent-soft);color:var(--accent)}
+.logic-live-expression span{font-size:.8rem;color:var(--muted)}.logic-live-expression strong{font-size:1rem}
+.logic-params{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.logic-params .test-select{grid-template-columns:1fr;min-width:0;margin:0;gap:5px}
+.logic-params .test-select select{min-width:0}
+.logic-group-compare>div{min-width:0}
+.logic-group-compare pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.logic-group-compare pre code{white-space:pre-wrap}
+.logic-group-compare .test-result{margin-bottom:0}
+.logic-divergent td{background:var(--warning-soft);color:var(--warning)}
+.logic-selected td:first-child{box-shadow:inset 4px 0 var(--accent)}
+.logic-selected td{font-weight:700}
+.for-python-anatomy{grid-template-columns:repeat(3,minmax(0,1fr))}
+.for-mechanism h4{margin:0}
+.range-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.range-chips>span{min-width:32px;display:inline-grid;place-items:center;padding:5px 8px;border:1px solid var(--good);border-radius:6px;background:var(--good-soft);color:var(--good);font-weight:650;font-size:.89rem}
+.range-chips>span.range-excluded{border:1px dashed var(--warning);background:var(--warning-soft);color:var(--warning);text-decoration:line-through}
+.range-chips>span.range-placeholder{border:1px solid var(--border);background:var(--soft);color:var(--muted);font-weight:500}
+#sim-python-range .range-slider{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin:0}
+#sim-python-range .range-slider label{grid-column:1/-1}
+#sim-python-range .range-slider input{width:100%;min-width:0}
+#sim-python-range .range-slider output{min-width:24px}
+.range-numberline{display:grid;grid-template-columns:repeat(auto-fit,minmax(51px,1fr));gap:5px;margin:13px 0}
+.range-node{display:grid;gap:5px;text-align:center;align-content:center;min-width:0;padding:7px 3px;border:1px solid var(--border);background:var(--soft);border-radius:6px;color:var(--muted)}
+.range-node strong{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.range-node small{font-size:.65rem;overflow-wrap:anywhere;line-height:1.2}
+.range-node.range-member{border-color:var(--good);color:var(--good)}
+.range-node.range-visited{background:var(--good-soft)}
+.range-node.range-current{outline:2px solid var(--accent);outline-offset:1px;background:var(--accent-soft);color:var(--accent)}
+.range-node.range-stop{border:2px dashed var(--warning);background:var(--warning-soft);color:var(--warning)}
+.range-legend-stop{display:inline-block;padding:1px 6px;border-radius:4px;font-weight:700;color:var(--warning);background:var(--warning-soft);border:1px dashed var(--warning)}
+#sim-python-range .for-code,#sim-python-for-stations .for-code{margin-top:0}
+#sim-python-range .trace-line,#sim-python-for-stations .trace-line{grid-template-columns:22px minmax(0,1fr);font-size:.79rem}
+#sim-python-range .trace-line.visited:not(.current),#sim-python-for-stations .trace-line.visited:not(.current){border-left-color:#78ad8b;background:#203b38;color:#edf7ef}
+#sim-python-range .decision-skipped,#sim-python-for-stations .decision-skipped{opacity:.7;border-left:3px dashed #b4c1d1}
+#sim-python-range .decision-skipped code,#sim-python-for-stations .decision-skipped code{text-decoration:line-through}
+#sim-python-range .range-memory,#sim-python-for-stations .station-memory{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+#sim-python-range .range-memory .memory-cell:last-child,#sim-python-for-stations .station-memory .memory-cell:last-child{grid-column:1/-1}
+#sim-python-range .memory-cell,#sim-python-for-stations .memory-cell{padding:9px 5px;gap:5px}
+#sim-python-range .memory-value,#sim-python-for-stations .memory-value{font-size:1.1rem}
+#sim-python-range .trace-output,#sim-python-for-stations .trace-output{min-height:90px}
+.range-explorer-trace,.for-station-trace{align-items:start}
+#sim-python-for-stations .debug-result strong{overflow-wrap:anywhere}
+@media(max-width:620px){.logic-params{grid-template-columns:1fr}.for-python-anatomy{grid-template-columns:1fr}.range-numberline{grid-template-columns:repeat(auto-fit,minmax(43px,1fr))}.logic-range-picture{grid-template-columns:1fr}.logic-live-expression{gap:5px}}
+@media print{.logic-range-picture,.logic-live-expression,.range-numberline,.range-chips{break-inside:avoid}.logic-divergent td{background:#fff1df!important;color:#62300b!important}.logic-selected td:first-child{border-left:3px solid #163c65}.for-python-anatomy{grid-template-columns:repeat(3,minmax(0,1fr))}#sim-python-range input,#sim-python-for-stations input{display:none}#sim-python-range .decision-skipped,#sim-python-for-stations .decision-skipped{opacity:1;color:#555}#sim-python-range .trace-line.visited:not(.current),#sim-python-for-stations .trace-line.visited:not(.current){background:#e1eee3;color:#16281b;border-left-color:#3b7550}}

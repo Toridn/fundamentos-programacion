@@ -2244,5 +2244,180 @@
     $('#pnr-reset').addEventListener('click',resetNestedReservation);
     resetNestedReservation();
   }
+  // Chapter 33: boolean operands, short-circuit decisions and grouping.
+  function booleanLogicModel(expression,a,b){
+    let value,usedB=false,detail='';
+    if(expression==='not'){value=!a;detail='not invierte A; B no forma parte de esta expresión.';}
+    else if(expression==='demorgan'){
+      usedB=a;value=!a||!b;
+      detail=usedB?'not A es False. Se evalúa not B.':'not A es True. or ya tiene un resultado verdadero y omite not B.';
+    }else{
+      const conjunction=expression==='and'||expression==='notAnd';
+      usedB=conjunction?a:!a;
+      const inner=conjunction?a&&b:a||b;
+      value=expression==='notAnd'||expression==='notOr'?!inner:inner;
+      detail=usedB?(conjunction?'A es True: and necesita evaluar B.':'A es False: or necesita evaluar B.'):(conjunction?'A es False: and omite B.':'A es True: or omite B.');
+      if(expression==='notAnd'||expression==='notOr')detail+=' Después, not invierte el resultado de la expresión agrupada.';
+    }
+    return {value,usedB,detail};
+  }
+  function booleanGroupModel(account,card,permit,grouped){
+    const accessed=['account'];let value;
+    if(grouped){
+      if(!account)value=false;
+      else{accessed.push('card');if(card)value=true;else{accessed.push('permit');value=permit;}}
+    }else{
+      let left=false;
+      if(account){accessed.push('card');left=card;}
+      if(left)value=true;else{accessed.push('permit');value=permit;}
+    }
+    return {value,accessed};
+  }
+  const logicText=b=>b?'True':'False';
+  function appendLogicRow(body,values,selected,divergent=false){
+    const row=document.createElement('tr');
+    if(divergent)row.classList.add('logic-divergent');
+    if(selected){row.classList.add('logic-selected');row.setAttribute('aria-current','true');}
+    values.forEach(value=>{const td=document.createElement('td');td.textContent=value;row.append(td);});body.append(row);
+  }
+  const pythonLogic=$('#sim-python-logic');
+  if(pythonLogic){
+    const expr=$('#pl-expression'),a=$('#pl-a'),b=$('#pl-b');
+    const expressions={and:'A and B',or:'A or B',not:'not A',notAnd:'not (A and B)',notOr:'not (A or B)',demorgan:'not A or not B'};
+    function renderLogic(run=false){
+      const x=a.value==='true',y=b.value==='true',type=expr.value,m=booleanLogicModel(type,x,y);
+      $('#pl-expression-text').textContent=expressions[type];
+      $('#pl-state-a').textContent=run?logicText(x):'Pendiente';
+      $('#pl-state-b').textContent=type==='not'?'No participa':run?(m.usedB?logicText(y):'No evaluada'):'Pendiente';
+      $('#pl-result').textContent=run?logicText(m.value):'—';
+      $('#pl-title').textContent=run?'Resultado: '+logicText(m.value):'Antes de evaluar';
+      $('#pl-detail').textContent=run?m.detail:'Selecciona los valores y evalúa la expresión.';
+      $('#pl-status').classList.toggle('good',run);
+      const body=$('#pl-table');body.replaceChildren();
+      for(const aa of [false,true])for(const bb of [false,true]){
+        const r=booleanLogicModel(type,aa,bb);
+        appendLogicRow(body,[logicText(aa),logicText(bb),logicText(r.value),type==='not'?'No participa':r.usedB?'Sí':'No'],aa===x&&bb===y);
+      }
+    }
+    for(const el of [expr,a,b])el.addEventListener('change',()=>renderLogic());
+    $('#pl-run').addEventListener('click',()=>renderLogic(true));
+    $('#pl-reset').addEventListener('click',()=>{expr.value='and';a.value='false';b.value='true';renderLogic();expr.focus();});
+    renderLogic();
+  }
+  const pythonLogicGroups=$('#sim-python-logic-groups');
+  if(pythonLogicGroups){
+    const keys=['account','card','permit'],controls=keys.map(k=>$('#plg-'+k));
+    function renderGroups(run=false){
+      const values=controls.map(el=>el.value==='true'),[account,card,permit]=values;
+      const a=booleanGroupModel(...values,false),b=booleanGroupModel(...values,true);
+      for(const [letter,model] of [['a',a],['b',b]]){
+        keys.forEach((key,i)=>{$('#plg-'+letter+'-'+key).textContent=run?(model.accessed.includes(key)?logicText(values[i]):'No evaluada'):'Pendiente';});
+        $('#plg-'+letter+'-result').textContent=run?(model.value?'True · Autorizado':'False · Rechazado'):'—';
+      }
+      const same=a.value===b.value;
+      $('#plg-status').classList.toggle('good',run&&same);$('#plg-status').classList.toggle('bad',run&&!same);
+      $('#plg-title').textContent=!run?'Antes de comparar':same?'Coinciden en este caso':'La versión sin paréntesis autoriza incorrectamente';
+      $('#plg-detail').textContent=!run?'Selecciona un caso y compara.':same?'Ambas expresiones producen el mismo resultado con estos valores. Revisa las demás combinaciones para comprobar la regla.':'El permiso se evalúa pese a que la cuenta está deshabilitada. La agrupación correcta omite las alternativas y rechaza.';
+      const body=$('#plg-table');body.replaceChildren();
+      for(const x of [false,true])for(const y of [false,true])for(const z of [false,true]){
+        const r=booleanGroupModel(x,y,z,false),s=booleanGroupModel(x,y,z,true);
+        appendLogicRow(body,[logicText(x),logicText(y),logicText(z),logicText(r.value),logicText(s.value),r.value===s.value?'Sí':'No'],x===account&&y===card&&z===permit,r.value!==s.value);
+      }
+    }
+    controls.forEach(el=>el.addEventListener('change',()=>renderGroups()));
+    $('#plg-run').addEventListener('click',()=>renderGroups(true));
+    $('#plg-reset').addEventListener('click',()=>{controls[0].value='false';controls[1].value='false';controls[2].value='true';renderGroups();controls[0].focus();});
+    renderGroups();
+  }
+
+  // Chapter 34: integer progressions and decisions within a for loop.
+  function pythonIntegerRange(start,stop,step){
+    if(step===0)return {values:[],error:'ValueError'};
+    const values=[];
+    for(let n=start;step>0?n<stop:n>stop;n+=step)values.push(n);
+    return {values,error:null};
+  }
+  const pythonRange=$('#sim-python-range');
+  if(pythonRange){
+    const keys=['start','stop','step'],controls=keys.map(k=>$('#pyr-'+k)),next=$('#pyr-next'),complete=$('#pyr-complete');
+    let model,inputs,index;
+    function renderRange(){
+      const [start,stop,step]=inputs,values=model.values,err=model.error,done=!err&&index>values.length,count=Math.min(index,values.length),seen=values.slice(0,count),last=count?seen[count-1]:null;
+      keys.forEach((key,i)=>{$('#pyr-'+key+'-out').textContent=String(inputs[i]);});
+      const expr='range('+[start,stop,step].join(', ')+')',lines=['for numero in '+expr+':','    print(numero)','print("Fin del recorrido")'];
+      $('#pyr-expression').textContent=expr;
+      renderNestedCode($('#pyr-code'),lines,err?[1]:done?[1,...(count?[2]:[]),3]:count?[1,2]:[],err?[2,3]:done&&!count?[2]:[],err?1:done?3:count?2:null);
+      const strip=$('#pyr-numberline');strip.replaceChildren();
+      for(let n=Math.min(start,stop);n<=Math.max(start,stop);n++){
+        const el=document.createElement('div');el.className='range-node';
+        const member=values.includes(n),visited=seen.includes(n);
+        if(member)el.classList.add('range-member');if(visited)el.classList.add('range-visited');if(n===last&&!done)el.classList.add('range-current');if(n===stop)el.classList.add('range-stop');
+        const label=document.createElement('strong');label.textContent=String(n);el.append(label);
+        const kind=document.createElement('small');kind.textContent=n===stop?'Límite':n===last&&!done?'Actual':visited?'Visitado':member?'Por visitar':'Fuera';el.append(kind);strip.append(el);
+      }
+      const visited=$('#pyr-visited');visited.replaceChildren();
+      if(seen.length)seen.forEach(n=>{const el=document.createElement('span');el.textContent=String(n);visited.append(el);});
+      else{const el=document.createElement('span');el.className='range-placeholder';el.textContent='Todavía ninguno.';visited.append(el);}
+      $('#pyr-iterations').textContent=String(count);$('#pyr-count').textContent=err?'—':String(values.length);$('#pyr-current').textContent=last===null?'—':String(last);
+      $('#pyr-output').textContent=err?'ValueError: range() arg 3 must not be zero':seen.length||done?[...seen.map(String),...(done?['Fin del recorrido']:[])].join('\n'):'Todavía no hay salida.';
+      $('#pyr-title').textContent=err?'Paso inválido':done?'Recorrido finalizado':count?'Iteración '+count:'Antes de ejecutar';
+      $('#pyr-detail').textContent=err?'El paso de range() no puede ser cero. La función produce ValueError antes de que el ciclo comience.':done?'Se agotó la secuencia. Se ejecutó la instrucción común fuera del ciclo.':count?'Se asignó '+last+' a numero y se ejecutó el cuerpo. '+(count===values.length?'No quedan más valores; el siguiente avance terminará el recorrido.':'El próximo valor será '+values[count]+'.'):values.length?'Hay '+values.length+' valores en la secuencia; el primer valor será '+values[0]+'.':'La secuencia está vacía: el cuerpo se omitirá y la ejecución continuará fuera del ciclo.';
+      $('#pyr-status').classList.toggle('bad',!!err);$('#pyr-status').classList.toggle('good',done);next.disabled=!!err||done;complete.disabled=!!err||done;
+    }
+    function resetRange(){inputs=controls.map(el=>Number(el.value));model=pythonIntegerRange(...inputs);index=0;renderRange();}
+    controls.forEach(el=>el.addEventListener('input',resetRange));
+    next.addEventListener('click',()=>{if(!model.error&&index<=model.values.length){index++;renderRange();}});
+    complete.addEventListener('click',()=>{if(!model.error){index=model.values.length+1;renderRange();}});
+    $('#pyr-reset').addEventListener('click',resetRange);resetRange();
+  }
+  function pythonStationModel(quantity,version){
+    const form={correct:'range(1, cantidad + 1)',short:'range(1, cantidad)',zero:'range(cantidad)'}[version];
+    const lines=['cantidad = '+quantity,'for numero in '+form+':','    if numero % 2 == 0:','        revision = "Revisión completa"','    else:','        revision = "Revisión inicial"','    print("Estación", numero, revision)','print("Etiquetado finalizado")'];
+    const expected=pythonIntegerRange(1,quantity+1,1).values;
+    const numbers=version==='correct'?expected:version==='short'?pythonIntegerRange(1,quantity,1).values:pythonIntegerRange(0,quantity,1).values;
+    let state={num:null,condition:null,revision:null,iterations:0,printed:[],output:[],line:1,visited:[1],skipped:[],title:'Antes del ciclo',detail:'La cantidad ya está asignada; el recorrido todavía no comienza.'};
+    const snapshots=[state];
+    function add(line,title,detail,changes={},newVisit=false,skip=[],out=null,printed=null){
+      state={...state,...changes,line,title,detail,visited:newVisit?[line]:[...state.visited,line],skipped:newVisit?[...skip]:[...state.skipped,...skip],output:out===null?[...state.output]:[...state.output,out],printed:printed===null?[...state.printed]:[...state.printed,printed]};
+      snapshots.push(state);
+    }
+    for(let i=0;i<numbers.length;i++){
+      const n=numbers[i],even=n%2===0;
+      add(2,'Comenzar iteración '+(i+1),'El for obtiene el siguiente valor de range: '+n+'.',{num:n,condition:null,iterations:i+1},true);
+      add(3,'Evaluar la paridad','El resto de '+n+' dividido por 2 es '+n%2+'. La condición es '+logicText(even)+'.',{condition:even},false,even?[5,6]:[4]);
+      if(even)add(4,'Asignar revisión completa','Se ejecuta el bloque verdadero.',{revision:'Revisión completa'});
+      else{
+        add(5,'Seleccionar else','La estación es impar; se selecciona la alternativa falsa.');
+        add(6,'Asignar revisión inicial','Se ejecuta el bloque del else.',{revision:'Revisión inicial'});
+      }
+      add(7,'Imprimir etiqueta','El mensaje está fuera del if, pero dentro del for. Se ejecuta para cada estación.',{},false,[],'Estación '+n+' '+state.revision,n);
+    }
+    add(2,'Secuencia agotada',numbers.length?'No quedan valores en range. El for termina sin asignar un nuevo número.':'El rango está vacío; ninguna instrucción del cuerpo se ejecuta.',{condition:null},true,[3,4,5,6,7]);
+    add(8,'Finalizar el etiquetado','El mensaje común se imprime una sola vez después del ciclo.',{},false,[],'Etiquetado finalizado');
+    return {lines,snapshots,expected,numbers};
+  }
+  const pythonForStations=$('#sim-python-for-stations');
+  if(pythonForStations){
+    const qty=$('#pfs-qty'),version=$('#pfs-range'),next=$('#pfs-next'),complete=$('#pfs-complete');let model,index;
+    function renderStations(){
+      const s=model.snapshots[index],done=index===model.snapshots.length-1,ok=done&&s.printed.join(',')===model.expected.join(',');
+      $('#pfs-qty-out').textContent=qty.value;
+      renderNestedCode($('#pfs-code'),model.lines,s.visited,s.skipped,index===0?null:s.line);
+      $('#pfs-num').textContent=s.num===null?'—':String(s.num);$('#pfs-condition').textContent=s.condition===null?'—':logicText(s.condition);$('#pfs-revision').textContent=s.revision===null?'—':s.revision;
+      $('#pfs-output').textContent=s.output.length?s.output.join('\n'):'Todavía no hay salida.';
+      $('#pfs-title').textContent=s.title;$('#pfs-detail').textContent=s.detail;
+      $('#pfs-expected').textContent=model.expected.join(', ')||'Ninguno';$('#pfs-actual').textContent=s.printed.join(', ')||(done?'Ninguno':'—');
+      $('#pfs-iterations').textContent=String(s.iterations);$('#pfs-printed').textContent=String(s.printed.length);$('#pfs-count').textContent=String(model.expected.length);
+      $('#pfs-verdict').classList.toggle('good',done&&ok);$('#pfs-verdict').classList.toggle('bad',done&&!ok);
+      $('#pfs-verdict-title').textContent=!done?'Recorrido pendiente':ok?'Numeración correcta para este caso':'La numeración no coincide';
+      $('#pfs-verdict-detail').textContent=!done?'Compara la numeración completa después de ejecutarlo.':ok?'Las etiquetas impresas coinciden con los números esperados. Comprueba también otros valores de cantidad.':s.printed.length===model.expected.length?'La cantidad de etiquetas coincide, pero los números recorridos son incorrectos.':'No se imprimió el número de etiquetas esperado; revisa el límite excluido.';
+      next.disabled=done;complete.disabled=done;
+    }
+    function resetStations(){model=pythonStationModel(Number(qty.value),version.value);index=0;renderStations();}
+    qty.addEventListener('input',resetStations);version.addEventListener('change',resetStations);
+    next.addEventListener('click',()=>{if(index<model.snapshots.length-1){index++;renderStations();}});
+    complete.addEventListener('click',()=>{index=model.snapshots.length-1;renderStations();});
+    $('#pfs-reset').addEventListener('click',resetStations);resetStations();
+  }
   navigate();
 })();

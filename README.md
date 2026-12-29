@@ -61,5 +61,7 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 30: Estructuras condicionales simples y dobles (if, else) (seguimiento de caminos de ejecución y comparación interactiva de una decisión doble frente a dos if independientes).
 - Capítulo 31: Condicionales encadenadas y orden lógico (elif) (explorador de seis órdenes de evaluación y laboratorio de pruebas de intervalos y límites).
 - Capítulo 32: Condicionales anidadas (laboratorio de pertenencia del else y seguimiento de los recorridos y del estado de una reserva).
+- Capítulo 33: Operadores lógicos y condiciones compuestas (and, or, not) (laboratorio booleano con cortocircuito y comparador de agrupación).
+- Capítulo 34: Estructura repetitiva for y uso de range() (explorador de progresiones enteras y seguimiento de decisiones y numeración dentro de un ciclo).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

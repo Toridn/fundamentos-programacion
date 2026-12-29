@@ -4,7 +4,7 @@
 
 Este manual educativo público en español es un material de estudio autónomo y progresivo, no un programa de una asignatura, institución, evaluación o nivel particular. La lógica de resolución de problemas es el objetivo de aprendizaje; PSeInt y Python son medios para desarrollarla. Python será el lenguaje de implementación central, preparando al estudiante para transferir sus aprendizajes a otros lenguajes.
 
-La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y los capítulos 23–32 de la Parte III están incorporados a main. La siguiente entrega es el **capítulo 33: Operadores lógicos y condiciones compuestas (and, or, not)**. Confirmar siempre el último capítulo disponible en el repositorio antes de continuar.
+La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y los capítulos 23–34 de la Parte III están incorporados a main. La siguiente entrega corresponde a los **capítulos 35: Estructura repetitiva while y 36: Contadores y acumuladores**. Confirmar siempre el último capítulo disponible en el repositorio antes de continuar.
 
 ## Ruta acordada para Python
 
@@ -83,7 +83,7 @@ Publicación: GitHub Pages desde main, raíz.
 
 1. Revisar siempre la rama main y el estado actual del repositorio antes de editar; no confiar en una copia local antigua.
 2. Leer README.md y los capítulos anteriores pertinentes para mantener continuidad. Los archivos fuente de los capítulos están en src/, la estructura e índice en template.html, los simuladores en assets/app.js y los estilos en assets/styles.css.
-3. Crear un capítulo por entrega, con numeración continua y enlaces anterior/siguiente. Agregarlo al índice lateral, portada y README y actualizar el enlace siguiente del capítulo anterior.
+3. Crear dos capítulos consecutivos por entrega, salvo que el propietario indique otra cantidad o la complejidad aconseje una entrega individual. Mantener la profundidad, calidad y comprobaciones de cada capítulo. Conservar la numeración continua y enlaces anterior/siguiente, agregarlos al índice lateral, portada y README y actualizar el enlace siguiente del capítulo anterior.
 4. Generar index.html con python3 build.py, no editarlo manualmente. La compilación versiona los recursos CSS y JS por contenido.
 5. Comprobar la sintaxis de los scripts, identificadores únicos, enlaces internos y referencias de accesibilidad; validar los casos de los simuladores. Para los ejemplos Python, ejecutar pruebas con un intérprete Python cuando sea posible y declarar cualquier limitación.
 6. El propietario autoriza expresamente publicar directamente en main cada capítulo que solicite desarrollar, tras completar las comprobaciones; no es necesario pedir una aprobación adicional ni abrir una solicitud de incorporación por cada capítulo si la integración directa está permitida. Publicar de forma coherente y sin sobrescribir cambios concurrentes. Comprobar la acción de Pages y, cuando sea posible, verificar los recursos del sitio publicado. No declarar una publicación o verificación sin confirmación. Si las herramientas bloquean una publicación, informar al propietario y respetar sus mecanismos de autorización.
