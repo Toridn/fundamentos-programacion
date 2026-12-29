@@ -352,3 +352,25 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 #sim-python-nested-grid .trace-output,#sim-python-flow-nested .trace-output{max-height:280px;overflow:auto}
 @media(max-width:600px){.loop-options{grid-template-columns:1fr}.python-nest-grid>div{font-size:.7rem;padding:6px 2px}.flow-cells>span{font-size:.68rem}.nested-python-memory{gap:6px}}
 @media print{.control-flow-compare,.loop-role-list,.python-nest-grid{break-inside:avoid}.loop-options{grid-template-columns:repeat(3,minmax(0,1fr))}#sim-python-nested-grid .trace-output,#sim-python-flow-nested .trace-output{max-height:none;overflow:visible}}
+
+/* Chapters 39–40: exception paths and staged validation. */
+.exception-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.exception-paths>div{display:grid;gap:5px;align-content:start;padding:9px;border:1px solid var(--border);background:var(--surface);border-radius:8px;min-width:0;text-align:center}
+.exception-paths strong{font-size:.82rem;min-height:2.5em;display:grid;align-items:center}
+.exception-paths span{font-size:.79rem;border:1px solid var(--border);background:var(--soft);border-radius:5px;padding:7px 5px;min-height:2.6em;display:grid;align-items:center;overflow-wrap:anywhere}
+.exception-paths b{color:var(--muted);font-size:.85rem}
+.exception-paths .path-good{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.exception-paths .path-warn{border-color:var(--warning);font-weight:650}
+.exception-value{font-size:.78rem!important;overflow-wrap:anywhere}
+.validation-stage-list{display:grid;gap:8px;margin:16px 0}
+.validation-stage-list>div{min-width:0;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;background:var(--surface)}
+.validation-stage-list p{margin:5px 0 9px!important}
+.validation-stage-list code{font-size:.85rem;overflow-wrap:anywhere}
+.validation-checks{display:grid;gap:7px;margin-bottom:12px}
+.validation-checks>div{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);padding:8px 10px;font-size:.82rem}
+.validation-checks>div strong{font-size:.79rem;overflow-wrap:anywhere;text-align:right}
+.validation-checks>.check-pass{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.validation-checks>.check-fail{border-color:var(--warning);background:var(--soft)}
+#sim-python-validation-reservations .trace-line{font-size:.76rem}
+@media(max-width:600px){.exception-paths{grid-template-columns:1fr}.exception-paths strong{min-height:0}.exception-paths span{min-height:0}}
+@media print{.exception-paths,.validation-stage-list,.validation-checks{break-inside:avoid}.exception-paths{grid-template-columns:repeat(3,minmax(0,1fr))}}

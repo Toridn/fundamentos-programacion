@@ -2854,5 +2854,226 @@
       loopVerdict('pcp',s.stopped?'Detención de seguridad: el programa real no termina. El mensaje Fin no se ejecutó.':s.done?'Terminó normalmente: '+s.count+' iteraciones y '+s.updates+' actualizaciones.':'Comprueba el valor de numero al volver a la condición.',s.done,s.stopped);
     });
   }
+  // Chapters 39–40: simulate the fixed teaching fragments, not arbitrary Python.
+  // The available inputs contain only ASCII decimal digits, optional sign,
+  // whitespace and (in one example) a single underscore between digits.
+  function teachingInteger(text){
+    const clean=text.trim();
+    return /^[+-]?[0-9]+(?:_[0-9]+)*$/.test(clean)?Number(clean.replaceAll('_','')):null;
+  }
+  function teachingFloatText(value){
+    return Object.is(value,-0)?'-0.0':Number.isInteger(value)?value.toFixed(1):String(value);
+  }
+  function exceptionPathModel(unitsText,containersText,handler){
+    const both=handler==='both';
+    const lines=['try:','    unidades = int(input("Unidades: "))','    contenedores = int(input("Contenedores: "))','    promedio = unidades / contenedores',
+      'except ValueError:','    print("Ambos datos deben ser enteros")'];
+    const zeroHandler=both?lines.push('except ZeroDivisionError:'):null;
+    const zeroMessage=both?lines.push('    print("No se puede dividir entre cero")'):null;
+    const elseLine=lines.push('else:');
+    const success=lines.push('    print("Unidades por contenedor:", promedio)');
+    const finallyLine=lines.push('finally:');
+    const closure=lines.push('    print("Intento de cálculo finalizado")');
+    const next=lines.push('print("Fin del cálculo")');
+    const m=loopFrames({unitsvalue:null,containervalue:null,average:null,error:null,handled:false,stopped:false});
+    m.add(1,'Entrar en try','Comienza el bloque protegido.');
+    const units=teachingInteger(unitsText),containers=teachingInteger(containersText);
+    const unitsOK=units!==null;
+    m.add(2,unitsOK?'Conversión de unidades completada':'ValueError en unidades',
+      unitsOK?'Se asigna '+units+' a unidades.':'La conversión falla antes de asignar unidades; se abandonan las instrucciones restantes del try.',
+      unitsOK?{unitsvalue:units}:{error:'ValueError'},null,unitsOK?[]:[3,4]);
+    if(unitsOK){
+      const containersOK=containers!==null;
+      m.add(3,containersOK?'Conversión de contenedores completada':'ValueError en contenedores',
+        containersOK?'Se asigna '+containers+' a contenedores.':'La asignación a contenedores no se completa. Unidades conserva su valor.',
+        containersOK?{containervalue:containers}:{error:'ValueError'},null,containersOK?[]:[4]);
+      if(containersOK){
+        const ok=containers!==0;
+        m.add(4,ok?'División completada':'ZeroDivisionError en la división',
+          ok?'Se asigna el resultado de la división a promedio.':'No es posible dividir por cero; promedio no recibe un valor.',
+          ok?{average:units/containers}:{error:'ZeroDivisionError'});
+      }
+    }
+    const error=m.s.error;
+    if(error==='ValueError'){
+      m.add(5,'Seleccionar except ValueError','Se maneja la excepción de conversión. No se alcanza else.',{handled:true},null,[elseLine,success,...(both?[zeroHandler,zeroMessage]:[])]);
+      m.add(6,'Informar el fallo de conversión','El dato no se puede convertir a entero.',{},'Ambos datos deben ser enteros');
+    }else if(error==='ZeroDivisionError'){
+      if(both){
+        m.add(zeroHandler,'Seleccionar except ZeroDivisionError','El segundo manejador coincide con el tipo de excepción.',{handled:true},null,[5,6,elseLine,success]);
+        m.add(zeroMessage,'Informar división por cero','La excepción queda manejada.',{},'No se puede dividir entre cero');
+      }
+    }else{
+      m.add(elseLine,'Seleccionar else','El try terminó normalmente; no se ejecuta ningún except.',{},null,[5,6,...(both?[zeroHandler,zeroMessage]:[])]);
+      m.add(success,'Mostrar el resultado','Solo se muestra promedio en el recorrido exitoso.',{},'Unidades por contenedor: '+teachingFloatText(m.s.average));
+    }
+    const unhandled=error!==null&&!m.s.handled;
+    m.add(finallyLine,'Entrar en finally',unhandled?'La excepción no coincide con el manejador disponible, pero finally se ejecuta antes de propagarla.':'Se ejecuta el bloque de cierre con independencia del resultado.',{},null,unhandled?[5,6,elseLine,success,next]:[]);
+    m.add(closure,'Informar cierre del intento','La acción de cierre no afirma que el cálculo haya funcionado.',{},'Intento de cálculo finalizado');
+    if(unhandled)m.add(closure,'Excepción no manejada','Después del finally, ZeroDivisionError se propaga. No se alcanza el print posterior.',{stopped:true},null,[next]);
+    else m.add(next,'Continuar después de la estructura','Se alcanza el mensaje final porque no queda una excepción pendiente.',{done:true},'Fin del cálculo');
+    return {lines,frames:m.frames};
+  }
+  function exceptionAttemptsModel(values){
+    const lines=['aceptado = False','for intento in range(1, 4):','    try:','        numero = int(input("Ingrese un entero: "))','    except ValueError:',
+      '        print("No es un entero")','        continue','    else:','        aceptado = True','        print("Número recibido:", numero)','        break','    finally:',
+      '        print("Intento finalizado:", intento)','if not aceptado:','    print("No se obtuvo un entero")','print("Fin de solicitudes")'];
+    const m=loopFrames({attempt:null,number:null,accepted:null,closed:0,records:[]});
+    m.add(1,'Inicializar aceptado','Todavía no se obtuvo ningún entero.',{accepted:false});
+    for(let i=0;i<values.length;i++){
+      const attempt=i+1,number=teachingInteger(values[i]),ok=number!==null;
+      m.add(2,'Iniciar intento '+attempt,'Se obtiene el siguiente número de intento.',{attempt},null,[],true);
+      m.add(3,'Entrar en try','La conversión de esta lectura está protegida.');
+      m.add(4,ok?'Conversión completada':'ValueError en la conversión',
+        ok?'La entrada se convierte en '+number+'.':'No se obtiene un valor entero; la asignación no se completa.',
+        {number:ok?number:m.s.number,records:[...m.s.records,{ok,closed:false}]});
+      if(ok){
+        m.add(8,'Seleccionar else','El try terminó normalmente.',{},null,[5,6,7]);
+        m.add(9,'Marcar aceptación','Se obtuvo un entero.',{accepted:true});
+        m.add(10,'Mostrar número','Se muestra el dato convertido.',{},'Número recibido: '+number);
+        m.add(11,'Ejecutar break','Se solicita abandonar el for; antes debe ejecutarse finally.');
+      }else{
+        m.add(5,'Seleccionar except','ValueError se maneja y se omite el else.',{},null,[8,9,10,11]);
+        m.add(6,'Mostrar rechazo','Se informa el problema de conversión.',{},'No es un entero');
+        m.add(7,'Ejecutar continue','Se solicita volver al for; antes debe ejecutarse finally.');
+      }
+      m.add(12,'Entrar en finally','El cambio de flujo espera hasta completar el cierre.');
+      m.add(13,'Cerrar intento',ok?'Después de este cierre se abandona el ciclo y las entradas restantes no se leen.':'Después de este cierre se vuelve al control del for.',
+        {closed:m.s.closed+1,records:m.s.records.map((r,j)=>j===i?{...r,closed:true}:r)},'Intento finalizado: '+attempt);
+      if(ok)break;
+    }
+    if(!m.s.accepted)m.add(2,'Secuencia agotada','No quedan intentos disponibles.',{},null,[],true);
+    m.add(14,'Comprobar resultado','not aceptado es '+logicText(!m.s.accepted)+'.',{},null,m.s.accepted?[15]:[]);
+    if(!m.s.accepted)m.add(15,'Informar falta de un entero','Se agotaron los intentos sin éxito.',{},'No se obtuvo un entero');
+    m.add(16,'Fin de solicitudes','La sesión llega al mensaje exterior.',{done:true},'Fin de solicitudes');
+    return {lines,frames:m.frames};
+  }
+  function validationChainModel(text,stock){
+    const lines=['disponibles = '+stock,'try:','    cantidad = int(input("Cantidad (1 a 8): "))','except ValueError:','    print("Ingresa un número entero")',
+      'else:','    if cantidad < 1 or cantidad > 8:','        print("Cantidad fuera del intervalo")','    elif cantidad > disponibles:','        print("Cupos insuficientes")','    else:','        print("Cantidad aceptada:", cantidad)'];
+    const m=loopFrames({number:null,available:null,conversion:'Pendiente',range:'Pendiente',availability:'Pendiente',accepted:null,reason:null});
+    m.add(1,'Inicializar disponibilidad','El programa solo verifica; no modifica los cupos.',{available:stock});
+    m.add(2,'Entrar en try','La conversión está protegida por except ValueError.');
+    const number=teachingInteger(text),ok=number!==null;
+    m.add(3,ok?'Conversión completada':'Conversión rechazada',
+      ok?'El texto se convierte al entero '+number+'. Todavía no se ha validado el rango.':'Se produce ValueError; no se asigna cantidad ni se evalúan las reglas numéricas.',
+      ok?{number,conversion:'Correcta'}:{conversion:'ValueError',range:'No evaluado',availability:'No evaluada'});
+    if(!ok){
+      m.add(4,'Seleccionar except','Se elige el manejador de la conversión fallida.',{},null,[6,7,8,9,10,11,12]);
+      m.add(5,'Rechazar representación','El dato no se puede convertir a entero.',{done:true,accepted:false,reason:'Conversión'},'Ingresa un número entero');
+    }else{
+      m.add(6,'Seleccionar else','El try se completó normalmente.',{},null,[4,5]);
+      const range=number>=1&&number<=8;
+      m.add(7,'Comprobar el intervalo','La condición de rechazo cantidad < 1 or cantidad > 8 es '+logicText(!range)+'.',
+        {range:range?'Válido':'Inválido',availability:range?'Pendiente':'No evaluada'},null,range?[8]:[9,10,11,12]);
+      if(!range)m.add(8,'Rechazar dominio','La cantidad no pertenece al intervalo permitido.',{done:true,accepted:false,reason:'Intervalo'},'Cantidad fuera del intervalo');
+      else{
+        const available=number<=stock;
+        m.add(9,'Comprobar cupos','La condición de rechazo cantidad > disponibles es '+logicText(!available)+'.',{availability:available?'Suficientes':'Insuficientes'},null,available?[10]:[11,12]);
+        if(!available)m.add(10,'Rechazar disponibilidad','La cantidad supera los cupos disponibles.',{done:true,accepted:false,reason:'Disponibilidad'},'Cupos insuficientes');
+        else{
+          m.add(11,'Seleccionar else final','Se completaron todas las verificaciones.');
+          m.add(12,'Aceptar dato','La cantidad es admisible para el estado actual; no se reservan cupos.',{done:true,accepted:true,reason:'Aceptada'},'Cantidad aceptada: '+number);
+        }
+      }
+    }
+    return {lines,frames:m.frames};
+  }
+  function validationReservationsModel(initial,requests){
+    const lines=['disponibles = '+initial,'reservas = 0','for solicitud in range(1, 4):',
+      '    modalidad = input("Modalidad I o G: ").strip().upper()','    if modalidad != "I" and modalidad != "G":',
+      '        print("Modalidad no válida")','        continue','    try:','        cantidad = int(input("Cantidad de personas: "))','    except ValueError:',
+      '        print("Ingresa un número entero")','        continue','    if cantidad < 1 or cantidad > 8:','        print("Cantidad fuera del intervalo")','        continue',
+      '    if modalidad == "I" and cantidad != 1:','        print("Una reserva individual exige una persona")','        continue',
+      '    if modalidad == "G" and cantidad < 3:','        print("Una reserva grupal exige al menos tres personas")','        continue',
+      '    if cantidad > disponibles:','        print("Cupos insuficientes")','        continue','    disponibles = disponibles - cantidad',
+      '    reservas = reservas + 1','    print("Reserva aceptada:", cantidad)','print("Reservas aceptadas:", reservas)','print("Cupos disponibles:", disponibles)'];
+    const m=loopFrames({record:null,mode:null,quantity:null,stockvalue:null,count:null,results:[],reads:0});
+    m.add(1,'Inicializar disponibles','Se establece la disponibilidad inicial.',{stockvalue:initial});
+    m.add(2,'Inicializar reservas','Todavía no hay reservas aceptadas.',{count:0});
+    for(let i=0;i<requests.length;i++){
+      const record=i+1,before=m.s.stockvalue,[rawMode,rawNumber]=requests[i],mode=rawMode.trim().toUpperCase();
+      // Rejections close the record without writing either global variable.
+      function reject(printLine,continueLine,reason,message){
+        m.add(printLine,'Informar rechazo',message,{},message);
+        m.add(continueLine,'Continuar con otra solicitud','Se conserva el estado global y se vuelve al for.',
+          {results:[...m.s.results,{reason,before,after:m.s.stockvalue,count:m.s.count}]},null,Array.from({length:27-continueLine},(_,j)=>continueLine+j+1));
+      }
+      m.add(3,'Iniciar solicitud '+record,'El estado global conserva los resultados previos.',{record},null,[],true);
+      m.add(4,'Leer y normalizar modalidad','Se eliminan espacios exteriores y se transforma a mayúsculas.',{mode});
+      const modeOK=mode==='I'||mode==='G';
+      m.add(5,'Comprobar modalidad','¿La modalidad es distinta de I y de G? '+logicText(!modeOK)+'.',{},null,modeOK?[6,7]:[]);
+      if(!modeOK){reject(6,7,'Modalidad','Modalidad no válida');continue;}
+      m.add(8,'Entrar en try','La modalidad es válida; se solicita la cantidad.');
+      const quantity=teachingInteger(rawNumber),ok=quantity!==null;
+      m.add(9,ok?'Conversión completada':'ValueError en cantidad',
+        ok?'Se asigna '+quantity+' a cantidad.':'La asignación falla; no se utiliza un valor anterior de cantidad.',
+        {quantity:ok?quantity:m.s.quantity,reads:m.s.reads+1},null,ok?[10,11,12]:[]);
+      if(!ok){m.add(10,'Seleccionar except','El fallo de conversión coincide con ValueError.');reject(11,12,'Conversión','Ingresa un número entero');continue;}
+      const range=quantity>=1&&quantity<=8;
+      m.add(13,'Comprobar intervalo','¿Cantidad fuera de 1 a 8? '+logicText(!range)+'.',{},null,range?[14,15]:[]);
+      if(!range){reject(14,15,'Intervalo','Cantidad fuera del intervalo');continue;}
+      const invalidIndividual=mode==='I'&&quantity!==1;
+      m.add(16,'Comprobar modalidad individual','¿Es I y la cantidad es distinta de 1? '+logicText(invalidIndividual)+'.',{},null,invalidIndividual?[]:[17,18]);
+      if(invalidIndividual){reject(17,18,'Individual','Una reserva individual exige una persona');continue;}
+      const invalidGroup=mode==='G'&&quantity<3;
+      m.add(19,'Comprobar modalidad grupal','¿Es G y la cantidad es menor que 3? '+logicText(invalidGroup)+'.',{},null,invalidGroup?[]:[20,21]);
+      if(invalidGroup){reject(20,21,'Grupal','Una reserva grupal exige al menos tres personas');continue;}
+      const enough=quantity<=m.s.stockvalue;
+      m.add(22,'Comprobar disponibilidad','¿La cantidad supera los cupos restantes? '+logicText(!enough)+'.',{},null,enough?[23,24]:[]);
+      if(!enough){reject(23,24,'Cupos insuficientes','Cupos insuficientes');continue;}
+      m.add(25,'Descontar cupos','Todas las restricciones se cumplieron; ahora se modifica el estado.',{stockvalue:m.s.stockvalue-quantity});
+      m.add(26,'Contar reserva aceptada','Se cuenta una solicitud aceptada, no la cantidad de personas.',{count:m.s.count+1});
+      m.add(27,'Cerrar solicitud aceptada','Se informa el resultado y se conserva el estado actualizado.',
+        {results:[...m.s.results,{reason:'Aceptada',before,after:m.s.stockvalue,count:m.s.count}]},'Reserva aceptada: '+quantity);
+    }
+    m.add(3,'Recorrido agotado','Se han procesado las tres solicitudes.',{},null,[],true);
+    m.add(28,'Mostrar reservas','Se muestra el número de solicitudes aceptadas.',{},'Reservas aceptadas: '+m.s.count);
+    m.add(29,'Mostrar cupos restantes','Se muestra la disponibilidad que quedó después de todos los registros.',{done:true},'Cupos disponibles: '+m.s.stockvalue);
+    return {lines,frames:m.frames};
+  }
+  function validationStatus(id,value){
+    const el=$('#'+id);el.textContent=value;
+    el.parentElement.classList.toggle('check-pass',['Correcta','Válido','Suficientes'].includes(value));
+    el.parentElement.classList.toggle('check-fail',['ValueError','Inválido','Insuficientes'].includes(value));
+  }
+  if($('#sim-python-exception-path')){
+    const units=$('#pep-units'),containers=$('#pep-containers'),handler=$('#pep-handler');
+    installLoopFrames('pep',()=>exceptionPathModel(units.value,containers.value,handler.value),[units,containers,handler],s=>{
+      loopMemory('pep',s,['unitsvalue','containervalue','error']);
+      $('#pep-average').textContent=s.average===null?'—':teachingFloatText(s.average);
+      loopVerdict('pep',s.stopped?'Excepción no manejada: '+s.error+'. Finalmente se ejecutó el cierre, pero no el mensaje exterior.':s.done?(s.error?'Excepción manejada: '+s.error+'. Se ejecutó finally y se continuó después de la estructura.':'Cálculo exitoso. Se ejecutaron else, finally y el mensaje exterior.'):'Recorrido pendiente. Observa dónde se interrumpe el try.',s.done&&!s.error,s.stopped);
+    });
+  }
+  if($('#sim-python-exception-attempts')){
+    const fields=[1,2,3].map(i=>$('#pea-input'+i));
+    installLoopFrames('pea',()=>exceptionAttemptsModel(fields.map(f=>f.value)),fields,s=>{
+      loopMemory('pea',s,['attempt','number','accepted','closed']);
+      const table=$('#pea-table');table.replaceChildren();
+      fields.forEach((el,i)=>{const record=s.records[i];appendLogicRow(table,[String(i+1),JSON.stringify(el.value),record?(record.ok?'Correcta':'ValueError'):(s.done?'No leída':'Pendiente'),record?(record.closed?'Ejecutado':'Pendiente'):(s.done?'No alcanzado':'Pendiente')],!!record&&i===s.records.length-1);});
+      loopVerdict('pea',s.done?(s.accepted?'Entero recibido en el intento '+s.attempt+'.':'Se agotaron los intentos sin obtener un entero.')+' Cierres realizados: '+s.closed+'.':'Comprueba que finally se alcance antes de ejecutar el siguiente recorrido o salir.',s.done&&s.accepted);
+    });
+  }
+  if($('#sim-python-validation-chain')){
+    const input=$('#pvc-input'),stock=$('#pvc-stock');
+    installLoopFrames('pvc',()=>validationChainModel(input.value,Number(stock.value)),[input,stock],s=>{
+      loopMemory('pvc',s,['number','available']);
+      ['conversion','range','availability'].forEach(k=>validationStatus('pvc-'+k,s[k]));
+      loopVerdict('pvc',s.done?(s.accepted?'Dato aceptado. No se modificó la disponibilidad.':'Dato rechazado: '+s.reason+'. No se modificó la disponibilidad.'):'Comprueba el punto exacto en que se acepta o se rechaza la entrada.',s.done&&s.accepted,s.done&&!s.accepted);
+    });
+  }
+  if($('#sim-python-validation-reservations')){
+    const stock=$('#pvr-stock'),modes=[1,2,3].map(i=>$('#pvr-mode'+i)),quantities=[1,2,3].map(i=>$('#pvr-qty'+i));
+    installLoopFrames('pvr',()=>validationReservationsModel(Number(stock.value),modes.map((m,i)=>[m.value,quantities[i].value])),[stock,...modes,...quantities],s=>{
+      loopMemory('pvr',s,['record','quantity','stockvalue','count']);
+      $('#pvr-mode').textContent=s.mode===null?'—':JSON.stringify(s.mode);
+      const table=$('#pvr-table');table.replaceChildren();
+      for(let i=0;i<3;i++){
+        const r=s.results[i];
+        appendLogicRow(table,[String(i+1),r?r.reason:'Pendiente',r?String(r.before):'—',r?String(r.after):'—',r?String(r.count):'—'],!!r&&i===s.results.length-1);
+      }
+      loopVerdict('pvr',s.done?'Sesión finalizada: '+s.count+' reservas aceptadas, '+(Number(stock.value)-s.stockvalue)+' personas reservadas y '+s.stockvalue+' cupos disponibles.':'Los cambios de estado se realizan solo al superar todas las verificaciones.',s.done);
+    });
+  }
   navigate();
 })();

@@ -5,8 +5,8 @@
 <meta name="description" content="Manual abierto de fundamentos de programación: pensamiento lógico, PSeInt y Python.">
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
-<link rel="stylesheet" href="assets/styles.css?v=4f231ed9ee16">
-<script src="assets/app.js?v=31ab383b53d9" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=d76bb8747a08">
+<script src="assets/app.js?v=6bdfe3793db9" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -67,6 +67,8 @@
       <a href="#capitulo-36" class="nav-chapter"><span>36</span> Contadores y acumuladores</a>
       <a href="#capitulo-37" class="nav-chapter"><span>37</span> Ciclos anidados</a>
       <a href="#capitulo-38" class="nav-chapter"><span>38</span> Control del flujo de los ciclos (break y continue)</a>
+      <a href="#capitulo-39" class="nav-chapter"><span>39</span> Manejo de errores y excepciones (try, except, else y finally)</a>
+      <a href="#capitulo-40" class="nav-chapter"><span>40</span> Validación de datos</a>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
   </aside>
@@ -122,6 +124,8 @@
       <a class="chapter-card" href="#capitulo-36"><div class="chapter-number">36</div><div><h3>Contadores y acumuladores</h3><p>Inicialización, actualización selectiva, conservación de resultados, promedios y comprobación del estado.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-37"><div class="chapter-number">37</div><div><h3>Ciclos anidados</h3><p>Recorridos por niveles, límites variables, grupos vacíos, subtotales y ciclos combinados.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-38"><div class="chapter-number">38</div><div><h3>Control del flujo de los ciclos (break y continue)</h3><p>Salidas anticipadas, omisión de iteraciones, alcance y progreso de la condición.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-39"><div class="chapter-number">39</div><div><h3>Manejo de errores y excepciones (try, except, else y finally)</h3><p>Diagnósticos, manejo específico, conservación del estado, recorridos de excepción y cierre de intentos.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-40"><div class="chapter-number">40</div><div><h3>Validación de datos</h3><p>Representación, restricciones, normalización, reintentos, relaciones y cambios de estado seguros.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -7549,7 +7553,436 @@ print("Total:", total)</code></pre>
 <p>Python también permite asociar un bloque <code>else</code> a los ciclos, con una semántica diferente a la del condicional; ese bloque se ejecuta al finalizar normalmente el ciclo, no al terminar mediante <code>break</code>. No es necesario utilizarlo para los problemas de este manual en esta etapa: una variable de resultado explícita permite leer y comprobar las búsquedas. El <code>else</code> que estudiaremos con las excepciones en el capítulo siguiente tiene otro propósito.</p>
 <section class="summary" aria-labelledby="c38-resumen"><h2 id="c38-resumen">Síntesis del capítulo</h2><ul><li>break termina el ciclo que lo contiene; continue omite el resto de la iteración y vuelve al control de ese ciclo.</li><li>Las instrucciones ejecutadas antes de una interrupción conservan sus efectos. Las que aparecen después solo se alcanzan en los recorridos permitidos.</li><li>En ciclos anidados ambas instrucciones afectan al nivel inmediatamente envolvente. Una salida de varios niveles requiere una estrategia explícita.</li><li>while True necesita una condición de salida efectiva. El centinela debe comprobarse antes de registrarlo o rechazarlo.</li><li>continue no actualiza las variables de un while: revisa que todos los caminos tengan progreso o una salida.</li><li>El orden de las instrucciones debe respetar el significado de contadores, acumuladores y reglas de negocio.</li><li>No es obligatorio utilizar estas instrucciones; selecciona la forma más clara y verifica todos los caminos.</li></ul></section>
 <p>En el próximo capítulo estudiaremos el manejo de errores y excepciones: cómo responder a situaciones en las que una operación no puede completarse normalmente.</p>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-37">← Capítulo 37 · Ciclos anidados</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-37">← Capítulo 37 · Ciclos anidados</a><a href="#capitulo-39">Capítulo 39 · Manejo de errores y excepciones →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-39" data-view="capitulo-39" aria-labelledby="titulo-39">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 39</p><h1 id="titulo-39">Manejo de errores y excepciones: try, except, else y finally</h1><p class="intro">Comprender por qué un programa puede interrumpirse, identificar con precisión las operaciones que pueden fallar y organizar recorridos capaces de responder a una excepción sin ocultar problemas de lógica.</p></header>
+
+<h2 id="c39-1">39.1. Cuando una operación no puede completarse</h2>
+<p>Desde los primeros programas hemos supuesto que el usuario ingresará datos del tipo esperado. Al solicitar una cantidad entera, por ejemplo, utilizamos <code>int(input(...))</code>. Pero un usuario puede escribir una palabra, un número decimal o dejar la entrada vacía. El algoritmo debe considerar qué ocurre cuando una operación no puede realizarse.</p>
+<pre><code class="language-python">cantidad = int(input("Cantidad: "))
+print("Cantidad registrada:", cantidad)
+print("Fin")</code></pre>
+<p>Con una entrada de <code>12</code>, la conversión funciona, se asigna la variable y se muestran ambos mensajes. Con la entrada <code>doce</code>, <code>input()</code> sí funciona: devuelve el texto ingresado. Es <code>int()</code> quien no puede interpretarlo como un entero.</p>
+<div class="terminal-output">Cantidad: doce
+Traceback (most recent call last):
+  File "registro.py", line 1, in &lt;module&gt;
+    cantidad = int(input("Cantidad: "))
+ValueError: invalid literal for int() with base 10: 'doce'</div>
+<p>La representación exacta del diagnóstico puede variar según el entorno o la versión de Python. En este ejemplo, se indica el archivo, la línea, la operación en la que ocurrió el problema y el nombre de la excepción. La asignación a <code>cantidad</code> no se completa y las siguientes instrucciones no se ejecutan si la excepción no se maneja.</p>
+<div class="callout"><strong>Una excepción no es simplemente un resultado falso.</strong> Es una señal producida durante la ejecución que interrumpe el flujo normal de instrucciones. Python busca un manejador adecuado; si no lo encuentra, la excepción llega al nivel exterior y, en un programa simple como este, suele finalizar su ejecución con un diagnóstico.</div>
+
+<h2 id="c39-2">39.2. Distinguir errores de sintaxis, excepciones y errores lógicos</h2>
+<p>En el <a href="#capitulo-22">capítulo 22</a> ya distinguimos diferentes clases de problemas en un algoritmo. Python proporciona diagnósticos concretos, pero no todos los problemas de programación se pueden ni se deben solucionar mediante el manejo de excepciones.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Tipo de problema</th><th scope="col">Ejemplo</th><th scope="col">Cómo se aborda</th></tr></thead><tbody>
+<tr><td>Error de sintaxis</td><td><code>if cantidad &gt; 0</code> sin dos puntos.</td><td>Corregir la escritura del código. En un archivo ordinario Python detecta el error al analizarlo, antes de ejecutar sus instrucciones.</td></tr>
+<tr><td>Excepción durante la ejecución</td><td><code>int("hola")</code> o <code>10 / 0</code>.</td><td>Identificar la operación que puede fallar, prevenir el problema si es razonable o responder a una excepción específica.</td></tr>
+<tr><td>Error lógico</td><td>Calcular el promedio de tres valores dividiendo la suma por dos.</td><td>Revisar el algoritmo, las reglas y los resultados esperados; el programa puede ejecutarse sin ninguna excepción.</td></tr>
+</tbody></table></div>
+<p>Una excepción puede surgir por una entrada inesperada, por una operación imposible o por un defecto en el código. Que Python entregue un diagnóstico no significa que todos esos casos deban ignorarse. Una variable mal escrita, por ejemplo, suele requerir corregir el programa en vez de continuar como si nada hubiera sucedido.</p>
+<h3>Leer el diagnóstico antes de intentar corregir</h3>
+<ol><li>Lee el nombre de la excepción en la última línea del diagnóstico.</li><li>Ubica el archivo y las líneas implicadas; un traceback puede incluir varias llamadas (las estudiaremos más adelante).</li><li>Identifica qué valores tenía la operación en ese punto.</li><li>Pregunta si el problema es parte de una situación prevista del programa o un defecto que debe corregirse.</li></ol>
+<p>El manejo de excepciones es una herramienta para diseñar respuestas ante fallos identificados. No reemplaza la lectura de los mensajes de error, el seguimiento del estado ni las pruebas del algoritmo.</p>
+
+<h2 id="c39-3">39.3. try y except: recuperar el control</h2>
+<p>Una estructura <code>try</code> delimita el bloque de instrucciones cuyas excepciones se desean manejar. Un bloque <code>except</code> indica qué hacer cuando en ese bloque se produce una excepción de un tipo compatible con el especificado.</p>
+<pre><code class="language-python">try:
+    cantidad = int(input("Cantidad: "))
+    print("Cantidad registrada:", cantidad)
+except ValueError:
+    print("Debes ingresar un número entero")
+
+print("Fin")</code></pre>
+<div class="control-flow-compare"><div><strong>Entrada: 12</strong><div class="terminal-output">Cantidad: 12
+Cantidad registrada: 12
+Fin</div><p>El try se completa sin excepciones y el except no se ejecuta.</p></div><div><strong>Entrada: doce</strong><div class="terminal-output">Cantidad: doce
+Debes ingresar un número entero
+Fin</div><p>La conversión falla, se omite el resto del try y se ejecuta el except correspondiente.</p></div></div>
+<p>El <code>except ValueError:</code> no se evalúa como una expresión booleana. Python lo selecciona cuando una excepción de ese tipo (o de un tipo derivado) se produce dentro del <code>try</code>. Si no se produce esa excepción, su cuerpo no se realiza. Si se produce otra excepción que no coincide, este manejador no puede resolverla.</p>
+<p>Una vez que termina el manejador sin producir otra excepción ni transferir el control de otro modo, el programa sigue después de toda la estructura. No regresa automáticamente a la instrucción que falló. Si queremos solicitar nuevamente un dato, necesitamos un ciclo o una estrategia explícita para repetir la lectura.</p>
+<div class="callout"><strong>Protege operaciones concretas.</strong> Conviene mantener el try tan acotado como sea razonable, para que el except responda a la situación que realmente se espera manejar. No encierres todo el programa en un try solo para evitar que aparezcan diagnósticos.</div>
+
+<h2 id="c39-4">39.4. El estado de las variables y las instrucciones omitidas</h2>
+<p>Cuando una instrucción produce una excepción, Python abandona el bloque <code>try</code> en ese punto. Las instrucciones que ya se ejecutaron conservan sus efectos. Si el fallo ocurre antes de completar una asignación simple, el nuevo valor no se almacena.</p>
+<pre><code class="language-python">cantidad = 7
+registrados = 0
+
+try:
+    registrados = registrados + 1
+    cantidad = int(input("Nueva cantidad: "))
+    print("Conversión completada")
+except ValueError:
+    print("No se pudo convertir")
+
+print("Cantidad:", cantidad)
+print("Registros:", registrados)</code></pre>
+<div class="control-flow-compare"><div><strong>Entrada: 15</strong><div class="terminal-output">Nueva cantidad: 15
+Conversión completada
+Cantidad: 15
+Registros: 1</div></div><div><strong>Entrada: quince</strong><div class="terminal-output">Nueva cantidad: quince
+No se pudo convertir
+Cantidad: 7
+Registros: 1</div></div></div>
+<p>En el segundo recorrido, <code>registrados</code> se incrementó antes del error y no vuelve a cero. La variable <code>cantidad</code> conserva 7, porque la conversión falló antes de realizar la nueva asignación. El mensaje de conversión completada nunca se alcanza. Si no hubiéramos inicializado cantidad y la leyéramos después del except, podríamos provocar un <code>NameError</code> al referirnos a un nombre que todavía no existe.</p>
+<p>Si <code>registrados</code> debe contar conversiones exitosas y no intentos, su incremento está mal ubicado. Debe suceder después de la conversión exitosa, o en un bloque que se ejecute únicamente cuando el try se complete. Este error de significado no se corrige por el mero hecho de utilizar except.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Momento</th><th scope="col">cantidad (entrada quince)</th><th scope="col">registrados</th></tr></thead><tbody><tr><td>Antes del try</td><td>7</td><td>0</td></tr><tr><td>Después del incremento</td><td>7</td><td>1</td></tr><tr><td>Conversión fallida</td><td>7</td><td>1</td></tr><tr><td>Después del except</td><td>7</td><td>1</td></tr></tbody></table></div>
+
+<h2 id="c39-5">39.5. Manejar diferentes tipos de excepciones</h2>
+<p>Una operación que calcula unidades por contenedor podría fallar al convertir cualquiera de las dos entradas, o al dividir una cantidad entre cero. Las causas son distintas y requieren mensajes diferentes.</p>
+<pre><code class="language-python">try:
+    unidades = int(input("Unidades: "))
+    contenedores = int(input("Contenedores: "))
+    promedio = unidades / contenedores
+    print("Unidades por contenedor:", promedio)
+except ValueError:
+    print("Ambos datos deben ser enteros")
+except ZeroDivisionError:
+    print("No se puede dividir entre cero")
+
+print("Fin del cálculo")</code></pre>
+<p>Python considera los manejadores en el orden escrito y ejecuta el primero que coincide con la excepción. No ejecuta todos los except consecutivamente. Si se produce ValueError en la primera conversión, la segunda lectura y la división ni siquiera se alcanzan.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Unidades</th><th scope="col">Contenedores</th><th scope="col">Operación que falla o resultado</th><th scope="col">Recorrido</th></tr></thead><tbody>
+<tr><td>12</td><td>3</td><td>4.0</td><td>Try completo</td></tr><tr><td>doce</td><td>No se solicita</td><td>Primera conversión</td><td>ValueError</td></tr><tr><td>12</td><td>tres</td><td>Segunda conversión</td><td>ValueError</td></tr><tr><td>12</td><td>0</td><td>División</td><td>ZeroDivisionError</td></tr></tbody></table></div>
+<p>Cuando dos excepciones realmente tienen la misma respuesta, Python permite agrupar sus tipos en un único manejador: <code>except (ValueError, ZeroDivisionError):</code>. Aquí los paréntesis reúnen los tipos que se manejarán; estudiaremos las tuplas formalmente en el capítulo 45. No equivale a escribir una condición con <code>or</code>.</p>
+<p>También existe <code>except Exception:</code>, que captura muchas excepciones habituales, y un <code>except:</code> sin tipo, que es aún más amplio. Evita usarlos como solución rutinaria para entradas inválidas: pueden confundir errores de programación con errores del usuario. El manejador sin tipo alcanza incluso señales destinadas a interrumpir una ejecución. Prefiere un manejador específico; si se usa uno más general, debe tener una finalidad explícita y no ocultar información relevante.</p>
+
+<h2 id="c39-6">39.6. else: ejecutar lo que corresponde al éxito del try</h2>
+<p>El bloque opcional <code>else</code> de un <code>try</code> se ejecuta cuando el bloque try termina normalmente, sin excepciones y sin salir de él mediante una transferencia de control como break o continue. No significa «la excepción es falsa», ni equivale al else de una condición.</p>
+<pre><code class="language-python">try:
+    cantidad = int(input("Cantidad: "))
+except ValueError:
+    print("Entrada no convertible a entero")
+else:
+    print("Conversión exitosa:", cantidad)
+
+print("Fin")</code></pre>
+<p>El <code>try</code> solo protege la lectura y conversión. La asignación completada permite usar cantidad dentro de else sin depender de un valor inexistente o antiguo. En un programa más amplio, situar las operaciones posteriores en else evita que una excepción de esas instrucciones se confunda con un fallo de la conversión. Una excepción que ocurra dentro del else no se maneja por los except de esa misma estructura; tendría que manejarse en otro nivel.</p>
+<p>Convertir con éxito no garantiza que el dato sea válido para el problema. La entrada <code>-5</code>, por ejemplo, se convierte sin excepción en el entero −5 y se ejecuta else. Si cantidad representa elementos de un pedido, corresponde comprobar después si ese número cumple la regla de negocio.</p>
+
+<h2 id="c39-7">39.7. finally: acciones que deben realizarse al salir de la estructura</h2>
+<p>El bloque <code>finally</code>, también opcional, se ejecuta al salir normalmente de la estructura o cuando se propaga una excepción, incluyendo casos donde se ejecuta un <code>break</code> o <code>continue</code> que sale de ella. Permite colocar acciones de cierre que deben realizarse independientemente del camino. Más adelante será útil para comprender el cierre de recursos como archivos; aquí lo emplearemos para mostrar que el intento finalizó.</p>
+<pre><code class="language-python">try:
+    unidades = int(input("Unidades: "))
+    contenedores = int(input("Contenedores: "))
+    promedio = unidades / contenedores
+except ValueError:
+    print("Ambos datos deben ser enteros")
+except ZeroDivisionError:
+    print("No se puede dividir entre cero")
+else:
+    print("Unidades por contenedor:", promedio)
+finally:
+    print("Intento de cálculo finalizado")
+
+print("Fin del cálculo")</code></pre>
+<div class="example"><h3>Orden de los bloques</h3><div class="exception-paths"><div><strong>Sin excepción</strong><span>try completo</span><b aria-hidden="true">↓</b><span class="path-good">else</span><b aria-hidden="true">↓</b><span>finally</span><b aria-hidden="true">↓</b><span>Código posterior</span></div><div><strong>Excepción manejada</strong><span>try interrumpido</span><b aria-hidden="true">↓</b><span class="path-warn">except adecuado</span><b aria-hidden="true">↓</b><span>finally</span><b aria-hidden="true">↓</b><span>Código posterior</span></div><div><strong>Excepción no manejada</strong><span>try interrumpido</span><b aria-hidden="true">↓</b><span class="path-warn">Sin except compatible</span><b aria-hidden="true">↓</b><span>finally</span><b aria-hidden="true">↓</b><span class="path-warn">Propagación</span></div></div><p>En el tercer camino finally no elimina la excepción: luego de ejecutarse, esta continúa propagándose. Si ningún nivel exterior la maneja, el programa no alcanza la instrucción posterior a la estructura.</p></div>
+<p>Un <code>finally</code> no garantiza que el programa termine con éxito y no es apropiado para mostrar resultados que dependen de una operación exitosa. No debe leerse una variable que puede no haber sido asignada. Además, si el propio finally produce una excepción o cambia el flujo de un modo que oculta una excepción pendiente, puede impedir que el fallo original se comunique adecuadamente. Mantén las acciones de cierre simples y evita interrupciones dentro de finally. Tampoco garantiza su ejecución ante la terminación forzada del proceso o un apagado del equipo.</p>
+<section class="simulator" id="sim-python-exception-path" aria-labelledby="pep-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pep-main-title">El recorrido de una excepción</h3>
+<p>Selecciona dos entradas y elige si ZeroDivisionError se maneja. Avanza instrucción por instrucción. Observa qué asignaciones se completan, qué bloque se selecciona y si se alcanza el mensaje posterior. El primer dato puede impedir incluso que se solicite el segundo.</p>
+<div class="loop-options"><div class="test-select"><label for="pep-units">Texto ingresado en unidades</label><select id="pep-units"><option value="12" selected>12</option><option value="0">0</option><option value="-5">-5</option><option value="doce">doce</option><option value="2.5">2.5</option><option value="">(vacío)</option><option value=" 4 ">" 4 " (espacios)</option></select></div><div class="test-select"><label for="pep-containers">Texto ingresado en contenedores</label><select id="pep-containers"><option value="3" selected>3</option><option value="0">0</option><option value="-2">-2</option><option value="tres">tres</option><option value="1.5">1.5</option><option value="">(vacío)</option><option value=" 2 ">" 2 " (espacios)</option></select></div><div class="test-select"><label for="pep-handler">Manejadores declarados</label><select id="pep-handler"><option value="both">ValueError y ZeroDivisionError</option><option value="value">Solo ValueError</option></select></div></div>
+<div class="trace-controls"><button class="reset-button" type="button" id="pep-prev">← Paso anterior</button><button class="primary-button trace-button" type="button" id="pep-next">Siguiente paso →</button><button class="reset-button" type="button" id="pep-complete">Ver recorrido completo</button><button class="reset-button" type="button" id="pep-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pep-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pep-title">Preparado</strong><br><span id="pep-detail">Todavía no se inicia el cálculo.</span></div></div><div><p class="label">Memoria</p><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">unidades</span><span class="memory-value" id="pep-unitsvalue">—</span></div><div class="memory-cell"><span class="memory-label">contenedores</span><span class="memory-value" id="pep-containervalue">—</span></div><div class="memory-cell"><span class="memory-label">promedio</span><span class="memory-value" id="pep-average">—</span></div><div class="memory-cell"><span class="memory-label">Excepción detectada</span><span class="memory-value exception-value" id="pep-error">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pep-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pep-verdict" role="status">Recorrido pendiente.</div><p class="hint">Simulación de este código en JavaScript con entradas preseleccionadas; no ejecuta Python. El guion — indica que aún no existe un valor. La consola presenta los mensajes de print, no las solicitudes de entrada. Si una excepción queda sin manejar, el recurso identifica su tipo fuera de la consola; no reproduce el traceback exacto.</p></section>
+
+<h2 id="c39-8">39.8. Integrar excepciones con ciclos y cambios de flujo</h2>
+<p>Un programa puede conceder hasta tres intentos para obtener un entero. Queremos informar cada intento completado y dejar de solicitar datos al conseguir la primera conversión correcta. Aquí se evalúa únicamente la conversión, no el rango ni el significado del número.</p>
+<pre><code class="language-python">aceptado = False
+
+for intento in range(1, 4):
+    try:
+        numero = int(input("Ingrese un entero: "))
+    except ValueError:
+        print("No es un entero")
+        continue
+    else:
+        aceptado = True
+        print("Número recibido:", numero)
+        break
+    finally:
+        print("Intento finalizado:", intento)
+
+if not aceptado:
+    print("No se obtuvo un entero")
+
+print("Fin de solicitudes")</code></pre>
+<div class="terminal-output">Ingrese un entero: hola
+No es un entero
+Intento finalizado: 1
+Ingrese un entero: 2.5
+No es un entero
+Intento finalizado: 2
+Ingrese un entero: 8
+Número recibido: 8
+Intento finalizado: 3
+Fin de solicitudes</div>
+<p>Cuando la conversión falla, el <code>continue</code> solicita una nueva vuelta del for, pero antes de volver a su control se ejecuta finally. Cuando la conversión funciona, <code>break</code> termina el ciclo, también después de realizar el finally. La instrucción <code>if not aceptado</code> se comprueba al finalizar el recorrido y permite distinguir el agotamiento de intentos de la salida por éxito.</p>
+<section class="simulator" id="sim-python-exception-attempts" aria-labelledby="pea-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pea-main-title">Tres intentos y cierre de cada recorrido</h3><p>Preselecciona las tres entradas. Ejecuta hasta que se consiga un entero o se agoten los intentos. Sigue el orden de except, else y finally, y comprueba qué entradas quedan sin leer.</p>
+<div class="loop-options">
+<div class="test-select"><label for="pea-input1">Intento 1</label><select id="pea-input1"><option value="hola" selected>hola</option><option value="2.5">2.5</option><option value="">(vacío)</option><option value="8">8</option><option value="-4">-4</option><option value="0">0</option><option value=" 3 ">" 3 " (espacios)</option></select></div>
+<div class="test-select"><label for="pea-input2">Intento 2</label><select id="pea-input2"><option value="hola">hola</option><option value="2.5" selected>2.5</option><option value="">(vacío)</option><option value="8">8</option><option value="-4">-4</option><option value="0">0</option><option value=" 3 ">" 3 " (espacios)</option></select></div>
+<div class="test-select"><label for="pea-input3">Intento 3</label><select id="pea-input3"><option value="hola">hola</option><option value="2.5">2.5</option><option value="">(vacío)</option><option value="8" selected>8</option><option value="-4">-4</option><option value="0">0</option><option value=" 3 ">" 3 " (espacios)</option></select></div>
+</div><div class="trace-controls"><button class="reset-button" type="button" id="pea-prev">← Paso anterior</button><button class="primary-button trace-button" type="button" id="pea-next">Siguiente paso →</button><button class="reset-button" type="button" id="pea-complete">Ver recorrido completo</button><button class="reset-button" type="button" id="pea-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pea-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pea-title">Preparado</strong><br><span id="pea-detail">Todavía no se ha iniciado el primer intento.</span></div></div><div><p class="label">Memoria y seguimiento</p><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">intento</span><span class="memory-value" id="pea-attempt">—</span></div><div class="memory-cell"><span class="memory-label">numero</span><span class="memory-value" id="pea-number">—</span></div><div class="memory-cell"><span class="memory-label">aceptado</span><span class="memory-value" id="pea-accepted">—</span></div><div class="memory-cell"><span class="memory-label">Cierres realizados</span><span class="memory-value" id="pea-closed">0</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pea-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Intento</th><th scope="col">Entrada prevista</th><th scope="col">Conversión</th><th scope="col">finally</th></tr></thead><tbody id="pea-table"></tbody></table></div><div class="status" id="pea-verdict" role="status">Recorrido pendiente.</div><p class="hint">Simulación en JavaScript. La consola contiene los mensajes de print; las entradas se muestran en la tabla. El cierre de finally también ocurre cuando se ejecuta continue o break. El recurso no llama a un intérprete Python.</p></section>
+<p>Si se utiliza un <code>while</code> con un límite de intentos, hay que garantizar que el contador progrese en el camino del except. Una actualización antes de la conversión, o una acción de cierre apropiada, puede contar todos los intentos. Una actualización que aparezca únicamente después de un <code>continue</code> podría no ejecutarse para las entradas erróneas, como observamos en el <a href="#capitulo-38">capítulo 38</a>.</p>
+
+<h2 id="c39-9">39.9. Excepciones frecuentes y cómo interpretarlas</h2>
+<p>El nombre de una excepción es una pista para investigar la causa. Esta tabla reúne tipos que pueden aparecer durante el aprendizaje. Algunos se relacionan con estructuras que estudiaremos después; no necesitamos conocerlas todavía para comprender que cada diagnóstico tiene un significado específico.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Tipo</th><th scope="col">Significado habitual</th><th scope="col">Ejemplo o etapa</th></tr></thead><tbody>
+<tr><td><code>ValueError</code></td><td>El tipo de dato es admisible para la operación, pero su valor no es adecuado.</td><td><code>int("abc")</code></td></tr>
+<tr><td><code>ZeroDivisionError</code></td><td>División o módulo por cero.</td><td><code>10 / 0</code></td></tr>
+<tr><td><code>TypeError</code></td><td>Una operación recibe tipos o argumentos incompatibles.</td><td><code>"5" + 2</code></td></tr>
+<tr><td><code>NameError</code></td><td>Se utiliza un nombre que no está definido en ese contexto.</td><td><code>print(cantida)</code> si la variable era cantidad.</td></tr>
+<tr><td><code>IndexError</code></td><td>Se intenta acceder a una posición inexistente en una secuencia.</td><td>Texto o listas (capítulos 42–44).</td></tr>
+<tr><td><code>KeyError</code></td><td>Se busca una clave que no existe en un diccionario.</td><td>Diccionarios (capítulo 46).</td></tr>
+<tr><td><code>FileNotFoundError</code></td><td>Un archivo o ruta solicitados no existen.</td><td>Archivos (capítulo 53).</td></tr>
+<tr><td><code>EOFError</code></td><td>input alcanza el fin de la entrada sin obtener una línea.</td><td>Fin inesperado de la fuente de datos; no equivale a escribir una línea vacía.</td></tr>
+<tr><td><code>SyntaxError</code> / <code>IndentationError</code></td><td>No se puede analizar correctamente el código o su indentación.</td><td>Corregir el archivo antes de ejecutarlo.</td></tr>
+</tbody></table></div>
+<p>Si necesitas inspeccionar el mensaje de una excepción manejada para diagnosticar un problema, la sintaxis <code>except ValueError as error:</code> permite referirse al objeto de excepción mediante el nombre <code>error</code> dentro del manejador. Podemos mostrarlo con <code>print(error)</code>. No es necesario conocer su estructura interna para interpretar el mensaje. Para una interacción con usuarios suele ser preferible mostrar una explicación clara de cómo corregir su entrada, mientras conservamos los detalles técnicos para depurar cuando corresponda.</p>
+
+<h2 id="c39-10">39.10. Diseñar el manejo de excepciones y comprobar los caminos</h2>
+<p>Antes de escribir un try, pregunta qué operación puede fallar, qué excepción esperas, qué valores podrían haber cambiado hasta ese punto, qué respuesta debe darse y dónde debe continuar el programa.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error frecuente</th><th scope="col">Efecto</th><th scope="col">Estrategia de revisión</th></tr></thead><tbody>
+<tr><td>Capturar cualquier excepción y mostrar siempre «Dato no válido».</td><td>Puede ocultar defectos que no provienen de la entrada.</td><td>Limitar try y utilizar tipos de excepción específicos.</td></tr>
+<tr><td>Suponer que except repite una lectura.</td><td>El programa continúa con un estado incompleto.</td><td>Usar un ciclo y definir los criterios de repetición y salida.</td></tr>
+<tr><td>Utilizar una variable después de una conversión fallida.</td><td>Puede no existir o conservar el dato anterior.</td><td>Utilizarla en el recorrido exitoso.</td></tr>
+<tr><td>Incrementar un contador de éxitos antes de la operación que puede fallar.</td><td>Se cuentan intentos como éxitos.</td><td>Actualizar solo después de confirmar el éxito correspondiente.</td></tr>
+<tr><td>Interpretar finally como resultado correcto.</td><td>Se anuncian éxitos incluso si ocurrió una excepción.</td><td>Separar else (éxito) de finally (cierre).</td></tr>
+</tbody></table></div>
+<p>Comprueba al menos un recorrido exitoso, una excepción de cada tipo esperado, una excepción no manejada cuando corresponda y la ausencia de asignaciones en los caminos donde falla la operación. Si hay reintentos, verifica el éxito en el primer y último intento y el agotamiento de la cantidad disponible. Los resultados previos a la excepción deben conservar su significado.</p>
+<section class="summary" aria-labelledby="c39-resumen"><h2 id="c39-resumen">Síntesis del capítulo</h2><ul><li>Los errores de sintaxis, las excepciones en ejecución y los errores de lógica requieren estrategias distintas.</li><li>try contiene operaciones que pueden producir excepciones; except establece una respuesta para tipos determinados.</li><li>Las instrucciones posteriores a la que falla se omiten dentro del try. Los cambios anteriores no se deshacen automáticamente.</li><li>else se ejecuta cuando el try se completa normalmente. finally se usa para acciones de cierre, aun en caminos con excepciones o salidas del bloque.</li><li>Un manejador específico y un try acotado facilitan el diagnóstico.</li><li>La recuperación y los reintentos requieren reglas de flujo y estado; manejar una excepción no equivale a validar todas las restricciones.</li></ul></section>
+<p>En el siguiente capítulo integraremos la conversión, las excepciones y las decisiones para validar datos de acuerdo con las restricciones de un problema.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-38">← Capítulo 38 · Control del flujo de los ciclos</a><a href="#capitulo-40">Capítulo 40 · Validación de datos →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-40" data-view="capitulo-40" aria-labelledby="titulo-40">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 40</p><h1 id="titulo-40">Validación de datos</h1><p class="intro">Transformar las restricciones de un problema en verificaciones claras, distinguir entradas convertibles de datos válidos y proteger el estado del programa antes de procesar una operación.</p></header>
+
+<h2 id="c40-1">40.1. ¿Qué significa que un dato sea válido?</h2>
+<p>Validar consiste en comprobar que un dato satisface las condiciones necesarias para ser utilizado en una operación. No es una propiedad absoluta del dato: depende de lo que represente y de las reglas del problema.</p>
+<p>El entero −5 puede representar una temperatura perfectamente válida, pero no una cantidad de asistentes. El número 0 puede representar una cantidad de unidades existentes en un inventario, pero quizás no una cantidad permitida para una nueva orden de compra. Antes de programar una validación debemos conocer el significado y las restricciones de la entrada.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Dato</th><th scope="col">Restricción del problema</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td>-5</td><td>Temperatura entre −10 y 40</td><td>Válido</td></tr><tr><td>-5</td><td>Cantidad de personas mayor que cero</td><td>Inválido</td></tr><tr><td>0</td><td>Unidades disponibles, no negativas</td><td>Válido</td></tr><tr><td>0</td><td>Divisor de un cálculo</td><td>Inválido</td></tr></tbody></table></div>
+<p>En los capítulos anteriores validamos rangos mediante condiciones, repetimos solicitudes con while y manejamos excepciones de conversión mediante try y except. Ahora reuniremos esas herramientas en una metodología que sirve para diseñar programas completos, no solo para responder a un texto que int no puede convertir.</p>
+
+<h2 id="c40-2">40.2. Niveles de validación: representación, dominio y relación</h2>
+<p>Una entrada puede ser incorrecta de diferentes maneras. Conviene separar la verificación de cómo se presenta el dato de las reglas que determinan si ese valor puede utilizarse.</p>
+<div class="validation-stage-list"><div><strong>1. Presencia y representación</strong><p>¿Existe un dato? ¿El texto tiene el formato necesario? ¿Se puede convertir al tipo requerido?</p><code>"tres" → no convertible a int</code></div><div><strong>2. Dominio del dato</strong><p>¿El valor pertenece al conjunto o intervalo permitido por el problema?</p><code>-3 → entero, pero no cantidad positiva</code></div><div><strong>3. Relación con otros datos o con el estado</strong><p>¿El valor es coherente con otras entradas, disponibilidad y reglas de negocio?</p><code>7 → cantidad positiva, pero solo quedan 5 cupos</code></div></div>
+<p>Estas comprobaciones no siempre requieren todas las herramientas. Una opción de menú recibida como texto se puede comparar con <code>"1"</code>, <code>"2"</code> y <code>"3"</code> sin convertirla. Una cantidad con la cual calcularemos necesita un tipo numérico; un código de identificación puede requerir conservar exactamente su representación textual.</p>
+<p>El siguiente ejemplo muestra tres capas diferentes de rechazo al intentar reservar una cantidad de uno a ocho cupos cuando quedan cinco:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada</th><th scope="col">Conversión</th><th scope="col">Rango 1 a 8</th><th scope="col">Disponibilidad (5)</th><th scope="col">Decisión</th></tr></thead><tbody><tr><td>"dos"</td><td>Falla</td><td>No evaluado</td><td>No evaluada</td><td>Rechazar representación</td></tr><tr><td>"0"</td><td>0</td><td>False</td><td>No evaluada</td><td>Rechazar dominio</td></tr><tr><td>"9"</td><td>9</td><td>False</td><td>No evaluada</td><td>Rechazar dominio</td></tr><tr><td>"6"</td><td>6</td><td>True</td><td>False</td><td>Rechazar falta de cupos</td></tr><tr><td>"5"</td><td>5</td><td>True</td><td>True</td><td>Aceptar</td></tr></tbody></table></div>
+<div class="callout"><strong>Convertir no es validar completamente.</strong> int o float pueden completar la conversión aunque el resultado no cumpla las restricciones. El manejo de excepciones resuelve un tipo de problema; las condiciones del programa expresan las reglas que hacen admisible el dato.</div>
+
+<h2 id="c40-3">40.3. Establecer restricciones antes de escribir las condiciones</h2>
+<p>La validación comienza en el análisis del enunciado. Si se pide «un valor correcto», no tenemos todavía una regla que podamos implementar. Debemos identificar el tipo, los valores permitidos, los límites inclusivos o exclusivos y qué ocurrirá cuando el dato no cumpla esas reglas.</p>
+<div class="example"><h3>De una regla escrita a una expresión booleana</h3><p>Una organización admite solicitudes de entre 1 y 8 lugares, ambos inclusive. La cantidad es un entero. Si quedan menos lugares de los solicitados, la operación se rechaza sin modificar la disponibilidad.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Requerimiento</th><th scope="col">Condición de aceptación</th><th scope="col">Condición de rechazo</th></tr></thead><tbody><tr><td>Entero</td><td>int completa la conversión</td><td>ValueError en la conversión</td></tr><tr><td>1 a 8, incluidos</td><td><code>cantidad &gt;= 1 and cantidad &lt;= 8</code></td><td><code>cantidad &lt; 1 or cantidad &gt; 8</code></td></tr><tr><td>Cupos suficientes</td><td><code>cantidad &lt;= disponibles</code></td><td><code>cantidad &gt; disponibles</code></td></tr></tbody></table></div></div>
+<p>Para valores enteros, las dos expresiones del intervalo son complementarias. Utilizar <code>and</code> en el rechazo <code>cantidad &lt; 1 and cantidad &gt; 8</code> provocaría que ninguna cantidad lo cumpliera, porque un mismo número no puede ser simultáneamente menor que 1 y mayor que 8. Recuerda las condiciones compuestas del <a href="#capitulo-33">capítulo 33</a>.</p>
+<p>Los casos de prueba se derivan directamente de los límites: 0, 1, 8 y 9 permiten comprobar si se incluyeron correctamente los extremos. Además debemos probar valores interiores y el estado de disponibilidad. Si el enunciado no indica si el límite está incluido, es mejor aclarar esa regla antes de implementar que decidirla de forma arbitraria.</p>
+
+<h2 id="c40-4">40.4. Validar entradas numéricas y su representación</h2>
+<p>Para obtener una cantidad entera podemos realizar primero la conversión en una estructura try y except específica, y después verificar el rango. En este ejemplo el resultado es una decisión de aceptación; todavía no repetimos la entrada ni modificamos disponibilidad.</p>
+<pre><code class="language-python">disponibles = 5
+
+try:
+    cantidad = int(input("Cantidad (1 a 8): "))
+except ValueError:
+    print("Ingresa un número entero")
+else:
+    if cantidad &lt; 1 or cantidad &gt; 8:
+        print("Cantidad fuera del intervalo")
+    elif cantidad &gt; disponibles:
+        print("Cupos insuficientes")
+    else:
+        print("Cantidad aceptada:", cantidad)</code></pre>
+<p>Ubicar las condiciones en else garantiza que solo se evalúen si la variable recibió un entero. Evaluamos el intervalo antes de la disponibilidad porque una cantidad negativa no puede convertirse en una solicitud válida simplemente por ser menor que los cupos restantes. El orden expresa qué restricción se comprueba primero y qué mensaje corresponde al primer fallo.</p>
+<p>La conversión <code>int()</code> admite algunas representaciones textuales diferentes para un mismo valor: <code>int(" 3 ")</code>, <code>int("+3")</code> y <code>int("003")</code> producen 3. No acepta <code>"3.0"</code> como entero, aunque el número matemático sea equivalente a tres. Si un enunciado exige únicamente dígitos sin signos ni espacios, convertir a entero no basta para validar ese formato más estricto.</p>
+<p>Evita convertir primero a float y después a int para «aceptar» cantidades enteras: <code>int(float("3.8"))</code> da 3, truncando la parte decimal y cambiando el dato ingresado. La elección depende del tipo que exige la regla, no de evitar un mensaje de error a cualquier costo.</p>
+<h3>Cuando el dato admite decimales</h3>
+<p>Si una distancia admite valores reales de 0 a 100, podemos convertirla mediante float y comprobar el intervalo. Python también admite representaciones especiales como <code>"nan"</code> y <code>"inf"</code> al convertir a float. No representan una distancia finita admisible. Una comprobación positiva de ambos límites permite rechazar esos valores en este caso.</p>
+<pre><code class="language-python">try:
+    distancia = float(input("Distancia (0 a 100): "))
+except ValueError:
+    print("Ingresa un número")
+else:
+    if distancia &gt;= 0 and distancia &lt;= 100:
+        print("Distancia válida:", distancia)
+    else:
+        print("Distancia fuera del intervalo")</code></pre>
+<p>Con <code>nan</code>, las comparaciones de orden son falsas: no debemos suponer que <code>distancia &lt; 0 or distancia &gt; 100</code> detecta ese caso. Por eso preferimos expresar un intervalo permitido mediante una condición positiva y rechazar lo demás cuando trabajamos con float. Para otros dominios numéricos más amplios estudiaremos funciones de la biblioteca estándar más adelante. En Python el separador decimal convencional de float es el punto: si la entrada usa coma, se requerirá una regla explícita para interpretarla, no una conversión silenciosa que pueda modificar su significado.</p>
+<section class="simulator" id="sim-python-validation-chain" aria-labelledby="pvc-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pvc-main-title">De texto ingresado a dato admisible</h3>
+<p>Elige una representación de entrada y la disponibilidad actual. Avanza por la conversión, el intervalo y la disponibilidad para observar qué restricciones llegan a comprobarse. El texto seleccionado puede ser convertible y aun así rechazarse.</p>
+<div class="loop-options"><div class="test-select"><label for="pvc-input">Texto de la cantidad</label><select id="pvc-input"><option value="5" selected>5</option><option value="1">1</option><option value="8">8</option><option value="9">9</option><option value="0">0</option><option value="-2">-2</option><option value="6">6</option><option value="dos">dos</option><option value="3.0">3.0</option><option value="">(vacío)</option><option value=" 3 ">" 3 " (espacios)</option><option value="+3">+3</option><option value="003">003</option><option value="1_0">1_0</option></select></div><div class="test-select"><label for="pvc-stock">Cupos disponibles</label><select id="pvc-stock"><option>0</option><option>1</option><option>3</option><option selected>5</option><option>8</option></select></div></div>
+<div class="trace-controls"><button class="reset-button" type="button" id="pvc-prev">← Paso anterior</button><button class="primary-button trace-button" type="button" id="pvc-next">Siguiente paso →</button><button class="reset-button" type="button" id="pvc-complete">Ver recorrido completo</button><button class="reset-button" type="button" id="pvc-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pvc-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pvc-title">Preparado</strong><br><span id="pvc-detail">Todavía no se inicia la comprobación.</span></div></div><div><p class="label">Comprobaciones alcanzadas</p><div class="validation-checks"><div><span>Conversión a int</span><strong id="pvc-conversion">Pendiente</strong></div><div><span>Intervalo 1 a 8</span><strong id="pvc-range">Pendiente</strong></div><div><span>Disponibilidad</span><strong id="pvc-availability">Pendiente</strong></div></div><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">cantidad</span><span class="memory-value" id="pvc-number">—</span></div><div class="memory-cell"><span class="memory-label">disponibles</span><span class="memory-value" id="pvc-available">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pvc-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" role="status" id="pvc-verdict">Recorrido pendiente.</div><p class="hint">Simulación en JavaScript de las entradas preseleccionadas y el código representado; no ejecuta Python. Se muestran los estados de las comprobaciones, incluso cuando una anterior impide evaluar las siguientes. El valor 1_0 se convierte en 10: Python admite guiones bajos entre dígitos en int, pero el rango sigue siendo 1 a 8. El ejemplo solo valida, no reserva cupos.</p></section>
+
+<h2 id="c40-5">40.5. Validar texto, opciones y formatos</h2>
+<p>No todas las entradas deben convertirse a números. Para un menú con opciones representadas por texto, basta comprobar que el valor coincida con alguna alternativa permitida. Para un nombre, podemos requerir que contenga información y para un código, establecer longitud y caracteres admitidos.</p>
+<pre><code class="language-python">opcion = input("Seleccione A o B: ")
+
+if opcion == "A" or opcion == "B":
+    print("Opción válida")
+else:
+    print("Opción no válida")</code></pre>
+<p>Este programa exige coincidencia exacta. La entrada <code>"a"</code> o <code>" A "</code> se rechaza, porque Python distingue mayúsculas de minúsculas y conserva los espacios del texto. Según las reglas del problema, a veces conviene aceptar esas variantes mediante una normalización previa.</p>
+<pre><code class="language-python">opcion = input("Seleccione A o B: ")
+opcion = opcion.strip().upper()
+
+if opcion == "A" or opcion == "B":
+    print("Opción válida:", opcion)
+else:
+    print("Opción no válida")</code></pre>
+<p>El método <code>strip()</code> devuelve el texto sin espacios en blanco de sus extremos; no elimina los espacios intermedios. <code>upper()</code> devuelve su versión en mayúsculas. Los utilizamos aquí para expresar una regla de normalización sin profundizar todavía en sus métodos, que estudiaremos en el bloque de cadenas de texto a partir del capítulo 42. No debemos normalizar por costumbre: si el enunciado exige una coincidencia exacta o distingue mayúsculas, modificar la entrada puede destruir información.</p>
+<p>También podemos comprobar la longitud con <code>len()</code>, que devuelve la cantidad de elementos de una cadena. Por ejemplo, un sistema recibe un identificador que debe contener exactamente cinco caracteres y no puede contener espacios en blanco. Supongamos que la regla incluye espacios, tabulaciones y otros caracteres de espacio en blanco. El siguiente programa utiliza <code>isspace()</code> sobre cada carácter para reconocer esa categoría: devuelve True cuando el carácter es de espacio en blanco.</p>
+<pre><code class="language-python">codigo = input("Código de cinco caracteres: ")
+hay_espacios = False
+
+for caracter in codigo:
+    if caracter.isspace():
+        hay_espacios = True
+        break
+
+if len(codigo) == 5 and not hay_espacios:
+    print("Código válido")
+else:
+    print("Código no válido")</code></pre>
+<p>El for recorre los caracteres del texto en orden, del mismo modo que recorríamos los números de range. Introducimos solamente ese principio necesario para validar este formato; el recorrido y los métodos de cadenas se desarrollarán formalmente en el capítulo 42. La regla de este ejemplo permite cualquier otro carácter: no asegura que el código esté compuesto solo por letras o números. Un requisito de caracteres permitidos tendría que formularse y verificarse aparte. No usamos strip en este caso, porque eliminar espacios corregiría un dato que el enunciado exige rechazar.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada literal</th><th scope="col">Longitud</th><th scope="col">Contiene espacio en blanco</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td><code>"AB123"</code></td><td>5</td><td>No</td><td>Válido</td></tr><tr><td><code>"A 123"</code></td><td>5</td><td>Sí</td><td>Inválido</td></tr><tr><td><code>"AB12 "</code></td><td>5</td><td>Sí</td><td>Inválido</td></tr><tr><td><code>"AB12"</code></td><td>4</td><td>No</td><td>Inválido</td></tr><tr><td><code>""</code></td><td>0</td><td>No</td><td>Inválido</td></tr></tbody></table></div>
+
+<h2 id="c40-6">40.6. Volver a solicitar, rechazar o finalizar</h2>
+<p>Validar no significa necesariamente insistir hasta que el usuario ingrese un dato correcto. Debemos establecer qué ocurre al rechazar cada entrada. En algunos procesos es necesario repetir el mismo campo; en otros se registra un rechazo y se continúa con el siguiente caso, o se finaliza al agotar un límite.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Regla del problema</th><th scope="col">Estrategia</th><th scope="col">Ejemplo de aplicación</th></tr></thead><tbody><tr><td>No se puede continuar sin un dato válido.</td><td>while hasta aceptar o cancelar.</td><td>Configurar una cantidad inicial.</td></tr><tr><td>Procesar una cantidad definida de registros.</td><td>for y continue ante rechazos.</td><td>Examinar cuatro solicitudes independientes.</td></tr><tr><td>Ofrecer una cantidad máxima de oportunidades.</td><td>for con break o while con contador.</td><td>Hasta tres intentos de conversión y rango.</td></tr><tr><td>Una entrada especial termina la sesión.</td><td>Comprobar centinela antes de otras reglas.</td><td>Finalizar cuando se ingresa 0, si el problema lo define así.</td></tr></tbody></table></div>
+<p>Un sistema quiere obtener una cantidad entera entre 1 y 8. Se permite cancelar ingresando 0. La entrada inválida debe solicitarse nuevamente, y una cancelación no debe procesarse como una cantidad.</p>
+<pre><code class="language-python">aceptado = False
+
+while True:
+    try:
+        cantidad = int(input("Cantidad (1 a 8, 0 para cancelar): "))
+    except ValueError:
+        print("Ingresa un número entero")
+        continue
+
+    if cantidad == 0:
+        print("Solicitud cancelada")
+        break
+
+    if cantidad &lt; 1 or cantidad &gt; 8:
+        print("Cantidad fuera del intervalo")
+        continue
+
+    aceptado = True
+    break
+
+if aceptado:
+    print("Cantidad registrada:", cantidad)</code></pre>
+<div class="terminal-output">Cantidad (1 a 8, 0 para cancelar): hola
+Ingresa un número entero
+Cantidad (1 a 8, 0 para cancelar): 9
+Cantidad fuera del intervalo
+Cantidad (1 a 8, 0 para cancelar): 4
+Cantidad registrada: 4</div>
+<p>El programa comprueba el centinela después de que se completó la conversión pero antes de aplicar el rango que rechazaría al cero. La variable aceptado solo cambia si se cumple la regla de aceptación. Si el usuario escribe 0, el programa termina sin mostrar una cantidad registrada. Si sigue ingresando valores inválidos, continúa solicitándolos. La condición de término depende de ese comportamiento: el problema no ha definido un límite de intentos.</p>
+<h3>Un límite de intentos es una regla distinta</h3>
+<p>Si solicitamos un máximo de tres intentos para la misma cantidad, debemos contar cada lectura, aunque la conversión falle. El contador de intentos no representa el número de registros exitosos.</p>
+<pre><code class="language-python">aceptado = False
+
+for intento in range(1, 4):
+    try:
+        cantidad = int(input("Cantidad (1 a 8): "))
+    except ValueError:
+        print("Ingresa un número entero")
+        continue
+
+    if cantidad &lt; 1 or cantidad &gt; 8:
+        print("Cantidad fuera del intervalo")
+        continue
+
+    aceptado = True
+    print("Cantidad registrada:", cantidad)
+    break
+
+if not aceptado:
+    print("No se registró una cantidad válida")</code></pre>
+<p>Este segundo problema no permite cancelar con 0; cero cuenta como un intento inválido. No conviene trasladar los mismos valores especiales de un programa a otro sin que el enunciado los defina.</p>
+
+<h2 id="c40-7">40.7. Validar relaciones y proteger las actualizaciones de estado</h2>
+<p>Cuando una operación modifica variables que persisten durante la sesión, debemos verificar todas las condiciones relevantes antes de realizar la modificación. Por ejemplo, reservar cupos requiere conocer la cantidad solicitada y los cupos disponibles. Aceptar una cantidad fuera de rango o superior a la disponibilidad podría generar un estado imposible.</p>
+<p>Consideremos tres solicitudes independientes para un taller con ocho lugares inicialmente disponibles. Hay dos modalidades: individual (I), exige exactamente una persona, y grupal (G), exige entre tres y ocho personas. Se aceptan variantes de mayúsculas y espacios exteriores en la modalidad. Cada solicitud rechazada consume uno de los tres intentos de registro, pero no debe modificar los cupos. Al finalizar se informa el número de reservas aceptadas y la disponibilidad.</p>
+<dl class="loop-role-list"><div><dt>Entradas</dt><dd>Modalidad (texto) y cantidad (entero) de cada una de las tres solicitudes.</dd></div><div><dt>Restricciones</dt><dd>Modalidad I o G; cantidad entera entre 1 y 8; coherencia entre modalidad y cantidad; cupos suficientes.</dd></div><div><dt>Estado y salidas</dt><dd>disponibles parte en 8; reservas parte en 0. Ambos cambian solo cuando se acepta una solicitud.</dd></div></dl>
+<pre><code class="language-python">disponibles = 8
+reservas = 0
+
+for solicitud in range(1, 4):
+    modalidad = input("Modalidad I o G: ").strip().upper()
+
+    if modalidad != "I" and modalidad != "G":
+        print("Modalidad no válida")
+        continue
+
+    try:
+        cantidad = int(input("Cantidad de personas: "))
+    except ValueError:
+        print("Ingresa un número entero")
+        continue
+
+    if cantidad &lt; 1 or cantidad &gt; 8:
+        print("Cantidad fuera del intervalo")
+        continue
+
+    if modalidad == "I" and cantidad != 1:
+        print("Una reserva individual exige una persona")
+        continue
+
+    if modalidad == "G" and cantidad &lt; 3:
+        print("Una reserva grupal exige al menos tres personas")
+        continue
+
+    if cantidad &gt; disponibles:
+        print("Cupos insuficientes")
+        continue
+
+    disponibles = disponibles - cantidad
+    reservas = reservas + 1
+    print("Reserva aceptada:", cantidad)
+
+print("Reservas aceptadas:", reservas)
+print("Cupos disponibles:", disponibles)</code></pre>
+<p>La cantidad se solicita únicamente cuando la modalidad es válida. El intervalo se comprueba antes de las restricciones de cada modalidad y, después de esas reglas, se verifica la disponibilidad del momento. El dato de la siguiente solicitud se valida contra el estado actualizado, no contra la disponibilidad inicial.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Solicitud</th><th scope="col">Modalidad</th><th scope="col">Cantidad</th><th scope="col">Decisión</th><th scope="col">disponibles</th><th scope="col">reservas</th></tr></thead><tbody><tr><td>1</td><td>G</td><td>3</td><td>Aceptada</td><td>5</td><td>1</td></tr><tr><td>2</td><td>I</td><td>2</td><td>Rechazada: modalidad individual</td><td>5</td><td>1</td></tr><tr><td>3</td><td>G</td><td>6</td><td>Rechazada: cupos insuficientes</td><td>5</td><td>1</td></tr></tbody></table></div>
+<p>Un diseño incorrecto podría descontar cupos antes de comprobar la modalidad o incrementar reservas antes de la conversión. El estado ya habría cambiado incluso para una solicitud que luego se rechaza. No es necesario intentar deshacer operaciones parciales: podemos ordenar el algoritmo de modo que llegue al bloque de actualización solo después de comprobar todas las reglas.</p>
+<section class="simulator" id="sim-python-validation-reservations" aria-labelledby="pvr-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pvr-main-title">Validar antes de modificar el estado</h3>
+<p>Configura los cupos iniciales y tres solicitudes. Sigue las comprobaciones de cada registro. Si la solicitud es rechazada, observa que los dos resultados globales conservan su valor. Si una modalidad no es válida, la cantidad de ese registro ni siquiera se lee.</p>
+<div class="test-select"><label for="pvr-stock">Cupos iniciales</label><select id="pvr-stock"><option>0</option><option>1</option><option>3</option><option>5</option><option selected>8</option></select></div>
+<div class="table-scroll"><table class="nested-data-table"><thead><tr><th scope="col">Solicitud</th><th scope="col">Modalidad</th><th scope="col">Cantidad prevista</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td><select id="pvr-mode1" aria-label="Solicitud 1: modalidad"><option value="I">I</option><option value="G" selected>G</option><option value=" g ">" g "</option><option value="X">X</option><option value="">(vacío)</option></select></td><td><select id="pvr-qty1" aria-label="Solicitud 1: cantidad prevista"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="9">9</option><option value="-1">-1</option><option value="dos">dos</option><option value="">(vacío)</option><option value=" 3 ">" 3 "</option></select></td></tr>
+<tr><th scope="row">2</th><td><select id="pvr-mode2" aria-label="Solicitud 2: modalidad"><option value="I" selected>I</option><option value="G">G</option><option value=" g ">" g "</option><option value="X">X</option><option value="">(vacío)</option></select></td><td><select id="pvr-qty2" aria-label="Solicitud 2: cantidad prevista"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="9">9</option><option value="-1">-1</option><option value="dos">dos</option><option value="">(vacío)</option><option value=" 3 ">" 3 "</option></select></td></tr>
+<tr><th scope="row">3</th><td><select id="pvr-mode3" aria-label="Solicitud 3: modalidad"><option value="I">I</option><option value="G" selected>G</option><option value=" g ">" g "</option><option value="X">X</option><option value="">(vacío)</option></select></td><td><select id="pvr-qty3" aria-label="Solicitud 3: cantidad prevista"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="6" selected>6</option><option value="8">8</option><option value="9">9</option><option value="-1">-1</option><option value="dos">dos</option><option value="">(vacío)</option><option value=" 3 ">" 3 "</option></select></td></tr>
+</tbody></table></div>
+<div class="trace-controls"><button class="reset-button" type="button" id="pvr-prev">← Paso anterior</button><button class="primary-button trace-button" type="button" id="pvr-next">Siguiente paso →</button><button class="reset-button" type="button" id="pvr-complete">Ver recorrido completo</button><button class="reset-button" type="button" id="pvr-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pvr-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pvr-title">Preparado</strong><br><span id="pvr-detail">Todavía no se ha iniciado ninguna solicitud.</span></div></div><div><p class="label">Memoria</p><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">solicitud</span><span class="memory-value" id="pvr-record">—</span></div><div class="memory-cell"><span class="memory-label">modalidad</span><span class="memory-value" id="pvr-mode">—</span></div><div class="memory-cell"><span class="memory-label">cantidad</span><span class="memory-value" id="pvr-quantity">—</span></div><div class="memory-cell"><span class="memory-label">disponibles</span><span class="memory-value" id="pvr-stockvalue">—</span></div><div class="memory-cell"><span class="memory-label">reservas</span><span class="memory-value" id="pvr-count">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pvr-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Solicitud</th><th scope="col">Decisión</th><th scope="col">Cup. antes</th><th scope="col">Cup. después</th><th scope="col">Reservas después</th></tr></thead><tbody id="pvr-table"></tbody></table></div><div class="status" role="status" id="pvr-verdict">Recorrido pendiente.</div><p class="hint">Simulación en JavaScript de las entradas preseleccionadas, no ejecución de Python. La cantidad en memoria conserva el valor anterior cuando no se solicita o falla su conversión; nunca se usa en ese recorrido. La tabla se actualiza al terminar cada solicitud y la consola muestra únicamente print. Cambiar un control reinicia el recorrido.</p></section>
+
+<h2 id="c40-8">40.8. Mensajes que permiten corregir el dato</h2>
+<p>La respuesta al usuario forma parte de la solución. Un mensaje como «Error» no informa qué dato falló ni cómo corregirlo. En una operación con varias comprobaciones, los mensajes deben expresar la regla incumplida y distinguir si hay que reingresar el campo, comenzar otra solicitud o finalizar.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Mensaje poco informativo</th><th scope="col">Mensaje más claro</th></tr></thead><tbody><tr><td>Texto no convertible</td><td>Error</td><td>Ingresa un número entero.</td></tr><tr><td>Fuera del intervalo</td><td>Incorrecto</td><td>La cantidad debe estar entre 1 y 8.</td></tr><tr><td>Tipo de reserva incompatible</td><td>No válido</td><td>Una reserva grupal exige al menos tres personas.</td></tr><tr><td>Disponibilidad insuficiente</td><td>No se puede</td><td>No hay suficientes cupos disponibles para esa cantidad.</td></tr><tr><td>Límite de intentos alcanzado</td><td>Error final</td><td>No se registró una cantidad válida en los intentos disponibles.</td></tr></tbody></table></div>
+<p>El mensaje debe corresponder al punto exacto del rechazo. Si la cantidad no se pudo convertir, no podemos afirmar que esté fuera del intervalo; su valor numérico ni siquiera existe. Si se acepta la conversión pero el rango falla, no corresponde pedir «un entero» porque el usuario ya lo ingresó. También es útil informar la disponibilidad actual cuando ayuda a corregir una solicitud, utilizando un print que combine el texto y la variable.</p>
+
+<h2 id="c40-9">40.9. Diseñar casos de prueba a partir de las restricciones</h2>
+<p>Probar validaciones consiste en diseñar datos que atraviesen caminos distintos. No basta con ingresar una entrada correcta una vez. Cada regla del enunciado debe tener casos que demuestren su aceptación y rechazo, además de comprobar cómo se conserva el estado tras cada intento.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Caso (independiente, 8 cupos iniciales salvo indicación)</th><th scope="col">Modalidad y cantidad</th><th scope="col">Resultado esperado</th><th scope="col">Disponibilidad posterior</th></tr></thead><tbody><tr><td>Modalidad desconocida</td><td>X, no se lee cantidad</td><td>Rechazada por modalidad</td><td>8</td></tr><tr><td>Fallo de conversión</td><td>G, "dos"</td><td>Rechazada por conversión</td><td>8</td></tr><tr><td>Límite inferior excluido</td><td>I, 0</td><td>Rechazada por intervalo</td><td>8</td></tr><tr><td>Límite inferior incluido y modalidad coherente</td><td>I, 1</td><td>Aceptada</td><td>7</td></tr><tr><td>Modalidad individual incompatible</td><td>I, 2</td><td>Rechazada por modalidad</td><td>8</td></tr><tr><td>Modalidad grupal incompatible</td><td>G, 2</td><td>Rechazada por modalidad</td><td>8</td></tr><tr><td>Mínimo grupal y normalización</td><td>" g ", 3</td><td>Aceptada</td><td>5</td></tr><tr><td>Límite superior incluido</td><td>G, 8</td><td>Aceptada</td><td>0</td></tr><tr><td>Límite superior excluido</td><td>G, 9</td><td>Rechazada por intervalo</td><td>8</td></tr><tr><td>Disponibilidad menor a la solicitud (5)</td><td>G, 6</td><td>Rechazada por cupos</td><td>5</td></tr><tr><td>Disponibilidad igual a la solicitud (5)</td><td>G, 5</td><td>Aceptada</td><td>0</td></tr><tr><td>Sin cupos disponibles (0)</td><td>I, 1</td><td>Rechazada por cupos</td><td>0</td></tr></tbody></table></div>
+<p>Además de casos aislados, necesitamos secuencias. Con ocho cupos iniciales, una reserva grupal de cinco seguida por otra de tres debe agotar la disponibilidad. Cualquier solicitud posterior debe rechazarse. Una solicitud inválida entre esas dos reservas no debe producir ningún cambio. Esas comprobaciones detectan errores de actualización que no necesariamente aparecen al probar una sola operación.</p>
+<p>Una propiedad que debe mantenerse al cerrar cada solicitud es que los cupos disponibles sean no negativos y que la diferencia entre cupos iniciales y actuales sea exactamente la cantidad de personas de las reservas aceptadas. El número de reservas debe equivaler al número de solicitudes aceptadas, no a la suma de personas.</p>
+
+<h2 id="c40-10">40.10. Metodología para integrar validaciones en la resolución de problemas</h2>
+<ol><li><strong>Comprender:</strong> identificar el significado de cada dato y escribir las restricciones explícitas, incluidos los límites.</li><li><strong>Separar:</strong> determinar qué debe validarse antes de la conversión, qué corresponde al dominio y qué depende de otros datos o del estado.</li><li><strong>Ordenar:</strong> comprobar primero los requisitos de los que dependen las verificaciones posteriores. Definir cuándo puede accederse al valor convertido.</li><li><strong>Decidir:</strong> establecer la respuesta al rechazo: volver a solicitar, continuar con otro registro, cancelar o finalizar.</li><li><strong>Proteger:</strong> ejecutar cálculos y modificaciones de estado solamente cuando todas las condiciones requeridas estén satisfechas.</li><li><strong>Probar:</strong> utilizar casos válidos, inválidos, límite y secuencias de datos, verificando tanto mensajes como cambios de estado.</li></ol>
+<p>Esta metodología no depende de un lenguaje particular. Python nos proporciona input, conversión, condiciones, ciclos y manejo de excepciones para expresarla. En otro lenguaje cambiarán las instrucciones, pero las preguntas sobre validez, coherencia y estado seguirán siendo las mismas.</p>
+<section class="summary" aria-labelledby="c40-resumen"><h2 id="c40-resumen">Síntesis del capítulo</h2><ul><li>Validar significa comprobar un dato contra las reglas de un problema, no simplemente convertirlo.</li><li>Las restricciones pueden referirse a representación, dominio y relación con otras entradas o con el estado.</li><li>try y except permiten responder a conversiones fallidas; las condiciones determinan la admisibilidad del valor convertido.</li><li>Normalizar texto solo cuando el problema lo permita; una representación exacta también puede ser una restricción.</li><li>La regla de repetición determina si se reingresa el mismo campo, se rechaza una solicitud o se termina la sesión.</li><li>Los cambios de estado se realizan después de comprobar las reglas que permiten la operación.</li><li>Los mensajes deben identificar la causa de rechazo; las pruebas deben verificar valores límite, recorridos variados y el estado posterior.</li></ul></section>
+<p>En el próximo capítulo construiremos menús repetitivos que integran entradas, decisiones, ciclos, manejo de excepciones, validaciones y conservación del estado.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-39">← Capítulo 39 · Manejo de errores y excepciones</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>

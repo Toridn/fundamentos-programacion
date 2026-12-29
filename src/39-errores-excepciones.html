@@ -1,0 +1,200 @@
+<article class="view chapter" id="capitulo-39" data-view="capitulo-39" aria-labelledby="titulo-39">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 39</p><h1 id="titulo-39">Manejo de errores y excepciones: try, except, else y finally</h1><p class="intro">Comprender por qué un programa puede interrumpirse, identificar con precisión las operaciones que pueden fallar y organizar recorridos capaces de responder a una excepción sin ocultar problemas de lógica.</p></header>
+
+<h2 id="c39-1">39.1. Cuando una operación no puede completarse</h2>
+<p>Desde los primeros programas hemos supuesto que el usuario ingresará datos del tipo esperado. Al solicitar una cantidad entera, por ejemplo, utilizamos <code>int(input(...))</code>. Pero un usuario puede escribir una palabra, un número decimal o dejar la entrada vacía. El algoritmo debe considerar qué ocurre cuando una operación no puede realizarse.</p>
+<pre><code class="language-python">cantidad = int(input("Cantidad: "))
+print("Cantidad registrada:", cantidad)
+print("Fin")</code></pre>
+<p>Con una entrada de <code>12</code>, la conversión funciona, se asigna la variable y se muestran ambos mensajes. Con la entrada <code>doce</code>, <code>input()</code> sí funciona: devuelve el texto ingresado. Es <code>int()</code> quien no puede interpretarlo como un entero.</p>
+<div class="terminal-output">Cantidad: doce
+Traceback (most recent call last):
+  File "registro.py", line 1, in &lt;module&gt;
+    cantidad = int(input("Cantidad: "))
+ValueError: invalid literal for int() with base 10: 'doce'</div>
+<p>La representación exacta del diagnóstico puede variar según el entorno o la versión de Python. En este ejemplo, se indica el archivo, la línea, la operación en la que ocurrió el problema y el nombre de la excepción. La asignación a <code>cantidad</code> no se completa y las siguientes instrucciones no se ejecutan si la excepción no se maneja.</p>
+<div class="callout"><strong>Una excepción no es simplemente un resultado falso.</strong> Es una señal producida durante la ejecución que interrumpe el flujo normal de instrucciones. Python busca un manejador adecuado; si no lo encuentra, la excepción llega al nivel exterior y, en un programa simple como este, suele finalizar su ejecución con un diagnóstico.</div>
+
+<h2 id="c39-2">39.2. Distinguir errores de sintaxis, excepciones y errores lógicos</h2>
+<p>En el <a href="#capitulo-22">capítulo 22</a> ya distinguimos diferentes clases de problemas en un algoritmo. Python proporciona diagnósticos concretos, pero no todos los problemas de programación se pueden ni se deben solucionar mediante el manejo de excepciones.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Tipo de problema</th><th scope="col">Ejemplo</th><th scope="col">Cómo se aborda</th></tr></thead><tbody>
+<tr><td>Error de sintaxis</td><td><code>if cantidad &gt; 0</code> sin dos puntos.</td><td>Corregir la escritura del código. En un archivo ordinario Python detecta el error al analizarlo, antes de ejecutar sus instrucciones.</td></tr>
+<tr><td>Excepción durante la ejecución</td><td><code>int("hola")</code> o <code>10 / 0</code>.</td><td>Identificar la operación que puede fallar, prevenir el problema si es razonable o responder a una excepción específica.</td></tr>
+<tr><td>Error lógico</td><td>Calcular el promedio de tres valores dividiendo la suma por dos.</td><td>Revisar el algoritmo, las reglas y los resultados esperados; el programa puede ejecutarse sin ninguna excepción.</td></tr>
+</tbody></table></div>
+<p>Una excepción puede surgir por una entrada inesperada, por una operación imposible o por un defecto en el código. Que Python entregue un diagnóstico no significa que todos esos casos deban ignorarse. Una variable mal escrita, por ejemplo, suele requerir corregir el programa en vez de continuar como si nada hubiera sucedido.</p>
+<h3>Leer el diagnóstico antes de intentar corregir</h3>
+<ol><li>Lee el nombre de la excepción en la última línea del diagnóstico.</li><li>Ubica el archivo y las líneas implicadas; un traceback puede incluir varias llamadas (las estudiaremos más adelante).</li><li>Identifica qué valores tenía la operación en ese punto.</li><li>Pregunta si el problema es parte de una situación prevista del programa o un defecto que debe corregirse.</li></ol>
+<p>El manejo de excepciones es una herramienta para diseñar respuestas ante fallos identificados. No reemplaza la lectura de los mensajes de error, el seguimiento del estado ni las pruebas del algoritmo.</p>
+
+<h2 id="c39-3">39.3. try y except: recuperar el control</h2>
+<p>Una estructura <code>try</code> delimita el bloque de instrucciones cuyas excepciones se desean manejar. Un bloque <code>except</code> indica qué hacer cuando en ese bloque se produce una excepción de un tipo compatible con el especificado.</p>
+<pre><code class="language-python">try:
+    cantidad = int(input("Cantidad: "))
+    print("Cantidad registrada:", cantidad)
+except ValueError:
+    print("Debes ingresar un número entero")
+
+print("Fin")</code></pre>
+<div class="control-flow-compare"><div><strong>Entrada: 12</strong><div class="terminal-output">Cantidad: 12
+Cantidad registrada: 12
+Fin</div><p>El try se completa sin excepciones y el except no se ejecuta.</p></div><div><strong>Entrada: doce</strong><div class="terminal-output">Cantidad: doce
+Debes ingresar un número entero
+Fin</div><p>La conversión falla, se omite el resto del try y se ejecuta el except correspondiente.</p></div></div>
+<p>El <code>except ValueError:</code> no se evalúa como una expresión booleana. Python lo selecciona cuando una excepción de ese tipo (o de un tipo derivado) se produce dentro del <code>try</code>. Si no se produce esa excepción, su cuerpo no se realiza. Si se produce otra excepción que no coincide, este manejador no puede resolverla.</p>
+<p>Una vez que termina el manejador sin producir otra excepción ni transferir el control de otro modo, el programa sigue después de toda la estructura. No regresa automáticamente a la instrucción que falló. Si queremos solicitar nuevamente un dato, necesitamos un ciclo o una estrategia explícita para repetir la lectura.</p>
+<div class="callout"><strong>Protege operaciones concretas.</strong> Conviene mantener el try tan acotado como sea razonable, para que el except responda a la situación que realmente se espera manejar. No encierres todo el programa en un try solo para evitar que aparezcan diagnósticos.</div>
+
+<h2 id="c39-4">39.4. El estado de las variables y las instrucciones omitidas</h2>
+<p>Cuando una instrucción produce una excepción, Python abandona el bloque <code>try</code> en ese punto. Las instrucciones que ya se ejecutaron conservan sus efectos. Si el fallo ocurre antes de completar una asignación simple, el nuevo valor no se almacena.</p>
+<pre><code class="language-python">cantidad = 7
+registrados = 0
+
+try:
+    registrados = registrados + 1
+    cantidad = int(input("Nueva cantidad: "))
+    print("Conversión completada")
+except ValueError:
+    print("No se pudo convertir")
+
+print("Cantidad:", cantidad)
+print("Registros:", registrados)</code></pre>
+<div class="control-flow-compare"><div><strong>Entrada: 15</strong><div class="terminal-output">Nueva cantidad: 15
+Conversión completada
+Cantidad: 15
+Registros: 1</div></div><div><strong>Entrada: quince</strong><div class="terminal-output">Nueva cantidad: quince
+No se pudo convertir
+Cantidad: 7
+Registros: 1</div></div></div>
+<p>En el segundo recorrido, <code>registrados</code> se incrementó antes del error y no vuelve a cero. La variable <code>cantidad</code> conserva 7, porque la conversión falló antes de realizar la nueva asignación. El mensaje de conversión completada nunca se alcanza. Si no hubiéramos inicializado cantidad y la leyéramos después del except, podríamos provocar un <code>NameError</code> al referirnos a un nombre que todavía no existe.</p>
+<p>Si <code>registrados</code> debe contar conversiones exitosas y no intentos, su incremento está mal ubicado. Debe suceder después de la conversión exitosa, o en un bloque que se ejecute únicamente cuando el try se complete. Este error de significado no se corrige por el mero hecho de utilizar except.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Momento</th><th scope="col">cantidad (entrada quince)</th><th scope="col">registrados</th></tr></thead><tbody><tr><td>Antes del try</td><td>7</td><td>0</td></tr><tr><td>Después del incremento</td><td>7</td><td>1</td></tr><tr><td>Conversión fallida</td><td>7</td><td>1</td></tr><tr><td>Después del except</td><td>7</td><td>1</td></tr></tbody></table></div>
+
+<h2 id="c39-5">39.5. Manejar diferentes tipos de excepciones</h2>
+<p>Una operación que calcula unidades por contenedor podría fallar al convertir cualquiera de las dos entradas, o al dividir una cantidad entre cero. Las causas son distintas y requieren mensajes diferentes.</p>
+<pre><code class="language-python">try:
+    unidades = int(input("Unidades: "))
+    contenedores = int(input("Contenedores: "))
+    promedio = unidades / contenedores
+    print("Unidades por contenedor:", promedio)
+except ValueError:
+    print("Ambos datos deben ser enteros")
+except ZeroDivisionError:
+    print("No se puede dividir entre cero")
+
+print("Fin del cálculo")</code></pre>
+<p>Python considera los manejadores en el orden escrito y ejecuta el primero que coincide con la excepción. No ejecuta todos los except consecutivamente. Si se produce ValueError en la primera conversión, la segunda lectura y la división ni siquiera se alcanzan.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Unidades</th><th scope="col">Contenedores</th><th scope="col">Operación que falla o resultado</th><th scope="col">Recorrido</th></tr></thead><tbody>
+<tr><td>12</td><td>3</td><td>4.0</td><td>Try completo</td></tr><tr><td>doce</td><td>No se solicita</td><td>Primera conversión</td><td>ValueError</td></tr><tr><td>12</td><td>tres</td><td>Segunda conversión</td><td>ValueError</td></tr><tr><td>12</td><td>0</td><td>División</td><td>ZeroDivisionError</td></tr></tbody></table></div>
+<p>Cuando dos excepciones realmente tienen la misma respuesta, Python permite agrupar sus tipos en un único manejador: <code>except (ValueError, ZeroDivisionError):</code>. Aquí los paréntesis reúnen los tipos que se manejarán; estudiaremos las tuplas formalmente en el capítulo 45. No equivale a escribir una condición con <code>or</code>.</p>
+<p>También existe <code>except Exception:</code>, que captura muchas excepciones habituales, y un <code>except:</code> sin tipo, que es aún más amplio. Evita usarlos como solución rutinaria para entradas inválidas: pueden confundir errores de programación con errores del usuario. El manejador sin tipo alcanza incluso señales destinadas a interrumpir una ejecución. Prefiere un manejador específico; si se usa uno más general, debe tener una finalidad explícita y no ocultar información relevante.</p>
+
+<h2 id="c39-6">39.6. else: ejecutar lo que corresponde al éxito del try</h2>
+<p>El bloque opcional <code>else</code> de un <code>try</code> se ejecuta cuando el bloque try termina normalmente, sin excepciones y sin salir de él mediante una transferencia de control como break o continue. No significa «la excepción es falsa», ni equivale al else de una condición.</p>
+<pre><code class="language-python">try:
+    cantidad = int(input("Cantidad: "))
+except ValueError:
+    print("Entrada no convertible a entero")
+else:
+    print("Conversión exitosa:", cantidad)
+
+print("Fin")</code></pre>
+<p>El <code>try</code> solo protege la lectura y conversión. La asignación completada permite usar cantidad dentro de else sin depender de un valor inexistente o antiguo. En un programa más amplio, situar las operaciones posteriores en else evita que una excepción de esas instrucciones se confunda con un fallo de la conversión. Una excepción que ocurra dentro del else no se maneja por los except de esa misma estructura; tendría que manejarse en otro nivel.</p>
+<p>Convertir con éxito no garantiza que el dato sea válido para el problema. La entrada <code>-5</code>, por ejemplo, se convierte sin excepción en el entero −5 y se ejecuta else. Si cantidad representa elementos de un pedido, corresponde comprobar después si ese número cumple la regla de negocio.</p>
+
+<h2 id="c39-7">39.7. finally: acciones que deben realizarse al salir de la estructura</h2>
+<p>El bloque <code>finally</code>, también opcional, se ejecuta al salir normalmente de la estructura o cuando se propaga una excepción, incluyendo casos donde se ejecuta un <code>break</code> o <code>continue</code> que sale de ella. Permite colocar acciones de cierre que deben realizarse independientemente del camino. Más adelante será útil para comprender el cierre de recursos como archivos; aquí lo emplearemos para mostrar que el intento finalizó.</p>
+<pre><code class="language-python">try:
+    unidades = int(input("Unidades: "))
+    contenedores = int(input("Contenedores: "))
+    promedio = unidades / contenedores
+except ValueError:
+    print("Ambos datos deben ser enteros")
+except ZeroDivisionError:
+    print("No se puede dividir entre cero")
+else:
+    print("Unidades por contenedor:", promedio)
+finally:
+    print("Intento de cálculo finalizado")
+
+print("Fin del cálculo")</code></pre>
+<div class="example"><h3>Orden de los bloques</h3><div class="exception-paths"><div><strong>Sin excepción</strong><span>try completo</span><b aria-hidden="true">↓</b><span class="path-good">else</span><b aria-hidden="true">↓</b><span>finally</span><b aria-hidden="true">↓</b><span>Código posterior</span></div><div><strong>Excepción manejada</strong><span>try interrumpido</span><b aria-hidden="true">↓</b><span class="path-warn">except adecuado</span><b aria-hidden="true">↓</b><span>finally</span><b aria-hidden="true">↓</b><span>Código posterior</span></div><div><strong>Excepción no manejada</strong><span>try interrumpido</span><b aria-hidden="true">↓</b><span class="path-warn">Sin except compatible</span><b aria-hidden="true">↓</b><span>finally</span><b aria-hidden="true">↓</b><span class="path-warn">Propagación</span></div></div><p>En el tercer camino finally no elimina la excepción: luego de ejecutarse, esta continúa propagándose. Si ningún nivel exterior la maneja, el programa no alcanza la instrucción posterior a la estructura.</p></div>
+<p>Un <code>finally</code> no garantiza que el programa termine con éxito y no es apropiado para mostrar resultados que dependen de una operación exitosa. No debe leerse una variable que puede no haber sido asignada. Además, si el propio finally produce una excepción o cambia el flujo de un modo que oculta una excepción pendiente, puede impedir que el fallo original se comunique adecuadamente. Mantén las acciones de cierre simples y evita interrupciones dentro de finally. Tampoco garantiza su ejecución ante la terminación forzada del proceso o un apagado del equipo.</p>
+<section class="simulator" id="sim-python-exception-path" aria-labelledby="pep-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pep-main-title">El recorrido de una excepción</h3>
+<p>Selecciona dos entradas y elige si ZeroDivisionError se maneja. Avanza instrucción por instrucción. Observa qué asignaciones se completan, qué bloque se selecciona y si se alcanza el mensaje posterior. El primer dato puede impedir incluso que se solicite el segundo.</p>
+<div class="loop-options"><div class="test-select"><label for="pep-units">Texto ingresado en unidades</label><select id="pep-units"><option value="12" selected>12</option><option value="0">0</option><option value="-5">-5</option><option value="doce">doce</option><option value="2.5">2.5</option><option value="">(vacío)</option><option value=" 4 ">" 4 " (espacios)</option></select></div><div class="test-select"><label for="pep-containers">Texto ingresado en contenedores</label><select id="pep-containers"><option value="3" selected>3</option><option value="0">0</option><option value="-2">-2</option><option value="tres">tres</option><option value="1.5">1.5</option><option value="">(vacío)</option><option value=" 2 ">" 2 " (espacios)</option></select></div><div class="test-select"><label for="pep-handler">Manejadores declarados</label><select id="pep-handler"><option value="both">ValueError y ZeroDivisionError</option><option value="value">Solo ValueError</option></select></div></div>
+<div class="trace-controls"><button class="reset-button" type="button" id="pep-prev">← Paso anterior</button><button class="primary-button trace-button" type="button" id="pep-next">Siguiente paso →</button><button class="reset-button" type="button" id="pep-complete">Ver recorrido completo</button><button class="reset-button" type="button" id="pep-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pep-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pep-title">Preparado</strong><br><span id="pep-detail">Todavía no se inicia el cálculo.</span></div></div><div><p class="label">Memoria</p><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">unidades</span><span class="memory-value" id="pep-unitsvalue">—</span></div><div class="memory-cell"><span class="memory-label">contenedores</span><span class="memory-value" id="pep-containervalue">—</span></div><div class="memory-cell"><span class="memory-label">promedio</span><span class="memory-value" id="pep-average">—</span></div><div class="memory-cell"><span class="memory-label">Excepción detectada</span><span class="memory-value exception-value" id="pep-error">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pep-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pep-verdict" role="status">Recorrido pendiente.</div><p class="hint">Simulación de este código en JavaScript con entradas preseleccionadas; no ejecuta Python. El guion — indica que aún no existe un valor. La consola presenta los mensajes de print, no las solicitudes de entrada. Si una excepción queda sin manejar, el recurso identifica su tipo fuera de la consola; no reproduce el traceback exacto.</p></section>
+
+<h2 id="c39-8">39.8. Integrar excepciones con ciclos y cambios de flujo</h2>
+<p>Un programa puede conceder hasta tres intentos para obtener un entero. Queremos informar cada intento completado y dejar de solicitar datos al conseguir la primera conversión correcta. Aquí se evalúa únicamente la conversión, no el rango ni el significado del número.</p>
+<pre><code class="language-python">aceptado = False
+
+for intento in range(1, 4):
+    try:
+        numero = int(input("Ingrese un entero: "))
+    except ValueError:
+        print("No es un entero")
+        continue
+    else:
+        aceptado = True
+        print("Número recibido:", numero)
+        break
+    finally:
+        print("Intento finalizado:", intento)
+
+if not aceptado:
+    print("No se obtuvo un entero")
+
+print("Fin de solicitudes")</code></pre>
+<div class="terminal-output">Ingrese un entero: hola
+No es un entero
+Intento finalizado: 1
+Ingrese un entero: 2.5
+No es un entero
+Intento finalizado: 2
+Ingrese un entero: 8
+Número recibido: 8
+Intento finalizado: 3
+Fin de solicitudes</div>
+<p>Cuando la conversión falla, el <code>continue</code> solicita una nueva vuelta del for, pero antes de volver a su control se ejecuta finally. Cuando la conversión funciona, <code>break</code> termina el ciclo, también después de realizar el finally. La instrucción <code>if not aceptado</code> se comprueba al finalizar el recorrido y permite distinguir el agotamiento de intentos de la salida por éxito.</p>
+<section class="simulator" id="sim-python-exception-attempts" aria-labelledby="pea-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pea-main-title">Tres intentos y cierre de cada recorrido</h3><p>Preselecciona las tres entradas. Ejecuta hasta que se consiga un entero o se agoten los intentos. Sigue el orden de except, else y finally, y comprueba qué entradas quedan sin leer.</p>
+<div class="loop-options">
+<div class="test-select"><label for="pea-input1">Intento 1</label><select id="pea-input1"><option value="hola" selected>hola</option><option value="2.5">2.5</option><option value="">(vacío)</option><option value="8">8</option><option value="-4">-4</option><option value="0">0</option><option value=" 3 ">" 3 " (espacios)</option></select></div>
+<div class="test-select"><label for="pea-input2">Intento 2</label><select id="pea-input2"><option value="hola">hola</option><option value="2.5" selected>2.5</option><option value="">(vacío)</option><option value="8">8</option><option value="-4">-4</option><option value="0">0</option><option value=" 3 ">" 3 " (espacios)</option></select></div>
+<div class="test-select"><label for="pea-input3">Intento 3</label><select id="pea-input3"><option value="hola">hola</option><option value="2.5">2.5</option><option value="">(vacío)</option><option value="8" selected>8</option><option value="-4">-4</option><option value="0">0</option><option value=" 3 ">" 3 " (espacios)</option></select></div>
+</div><div class="trace-controls"><button class="reset-button" type="button" id="pea-prev">← Paso anterior</button><button class="primary-button trace-button" type="button" id="pea-next">Siguiente paso →</button><button class="reset-button" type="button" id="pea-complete">Ver recorrido completo</button><button class="reset-button" type="button" id="pea-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pea-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pea-title">Preparado</strong><br><span id="pea-detail">Todavía no se ha iniciado el primer intento.</span></div></div><div><p class="label">Memoria y seguimiento</p><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">intento</span><span class="memory-value" id="pea-attempt">—</span></div><div class="memory-cell"><span class="memory-label">numero</span><span class="memory-value" id="pea-number">—</span></div><div class="memory-cell"><span class="memory-label">aceptado</span><span class="memory-value" id="pea-accepted">—</span></div><div class="memory-cell"><span class="memory-label">Cierres realizados</span><span class="memory-value" id="pea-closed">0</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pea-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Intento</th><th scope="col">Entrada prevista</th><th scope="col">Conversión</th><th scope="col">finally</th></tr></thead><tbody id="pea-table"></tbody></table></div><div class="status" id="pea-verdict" role="status">Recorrido pendiente.</div><p class="hint">Simulación en JavaScript. La consola contiene los mensajes de print; las entradas se muestran en la tabla. El cierre de finally también ocurre cuando se ejecuta continue o break. El recurso no llama a un intérprete Python.</p></section>
+<p>Si se utiliza un <code>while</code> con un límite de intentos, hay que garantizar que el contador progrese en el camino del except. Una actualización antes de la conversión, o una acción de cierre apropiada, puede contar todos los intentos. Una actualización que aparezca únicamente después de un <code>continue</code> podría no ejecutarse para las entradas erróneas, como observamos en el <a href="#capitulo-38">capítulo 38</a>.</p>
+
+<h2 id="c39-9">39.9. Excepciones frecuentes y cómo interpretarlas</h2>
+<p>El nombre de una excepción es una pista para investigar la causa. Esta tabla reúne tipos que pueden aparecer durante el aprendizaje. Algunos se relacionan con estructuras que estudiaremos después; no necesitamos conocerlas todavía para comprender que cada diagnóstico tiene un significado específico.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Tipo</th><th scope="col">Significado habitual</th><th scope="col">Ejemplo o etapa</th></tr></thead><tbody>
+<tr><td><code>ValueError</code></td><td>El tipo de dato es admisible para la operación, pero su valor no es adecuado.</td><td><code>int("abc")</code></td></tr>
+<tr><td><code>ZeroDivisionError</code></td><td>División o módulo por cero.</td><td><code>10 / 0</code></td></tr>
+<tr><td><code>TypeError</code></td><td>Una operación recibe tipos o argumentos incompatibles.</td><td><code>"5" + 2</code></td></tr>
+<tr><td><code>NameError</code></td><td>Se utiliza un nombre que no está definido en ese contexto.</td><td><code>print(cantida)</code> si la variable era cantidad.</td></tr>
+<tr><td><code>IndexError</code></td><td>Se intenta acceder a una posición inexistente en una secuencia.</td><td>Texto o listas (capítulos 42–44).</td></tr>
+<tr><td><code>KeyError</code></td><td>Se busca una clave que no existe en un diccionario.</td><td>Diccionarios (capítulo 46).</td></tr>
+<tr><td><code>FileNotFoundError</code></td><td>Un archivo o ruta solicitados no existen.</td><td>Archivos (capítulo 53).</td></tr>
+<tr><td><code>EOFError</code></td><td>input alcanza el fin de la entrada sin obtener una línea.</td><td>Fin inesperado de la fuente de datos; no equivale a escribir una línea vacía.</td></tr>
+<tr><td><code>SyntaxError</code> / <code>IndentationError</code></td><td>No se puede analizar correctamente el código o su indentación.</td><td>Corregir el archivo antes de ejecutarlo.</td></tr>
+</tbody></table></div>
+<p>Si necesitas inspeccionar el mensaje de una excepción manejada para diagnosticar un problema, la sintaxis <code>except ValueError as error:</code> permite referirse al objeto de excepción mediante el nombre <code>error</code> dentro del manejador. Podemos mostrarlo con <code>print(error)</code>. No es necesario conocer su estructura interna para interpretar el mensaje. Para una interacción con usuarios suele ser preferible mostrar una explicación clara de cómo corregir su entrada, mientras conservamos los detalles técnicos para depurar cuando corresponda.</p>
+
+<h2 id="c39-10">39.10. Diseñar el manejo de excepciones y comprobar los caminos</h2>
+<p>Antes de escribir un try, pregunta qué operación puede fallar, qué excepción esperas, qué valores podrían haber cambiado hasta ese punto, qué respuesta debe darse y dónde debe continuar el programa.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error frecuente</th><th scope="col">Efecto</th><th scope="col">Estrategia de revisión</th></tr></thead><tbody>
+<tr><td>Capturar cualquier excepción y mostrar siempre «Dato no válido».</td><td>Puede ocultar defectos que no provienen de la entrada.</td><td>Limitar try y utilizar tipos de excepción específicos.</td></tr>
+<tr><td>Suponer que except repite una lectura.</td><td>El programa continúa con un estado incompleto.</td><td>Usar un ciclo y definir los criterios de repetición y salida.</td></tr>
+<tr><td>Utilizar una variable después de una conversión fallida.</td><td>Puede no existir o conservar el dato anterior.</td><td>Utilizarla en el recorrido exitoso.</td></tr>
+<tr><td>Incrementar un contador de éxitos antes de la operación que puede fallar.</td><td>Se cuentan intentos como éxitos.</td><td>Actualizar solo después de confirmar el éxito correspondiente.</td></tr>
+<tr><td>Interpretar finally como resultado correcto.</td><td>Se anuncian éxitos incluso si ocurrió una excepción.</td><td>Separar else (éxito) de finally (cierre).</td></tr>
+</tbody></table></div>
+<p>Comprueba al menos un recorrido exitoso, una excepción de cada tipo esperado, una excepción no manejada cuando corresponda y la ausencia de asignaciones en los caminos donde falla la operación. Si hay reintentos, verifica el éxito en el primer y último intento y el agotamiento de la cantidad disponible. Los resultados previos a la excepción deben conservar su significado.</p>
+<section class="summary" aria-labelledby="c39-resumen"><h2 id="c39-resumen">Síntesis del capítulo</h2><ul><li>Los errores de sintaxis, las excepciones en ejecución y los errores de lógica requieren estrategias distintas.</li><li>try contiene operaciones que pueden producir excepciones; except establece una respuesta para tipos determinados.</li><li>Las instrucciones posteriores a la que falla se omiten dentro del try. Los cambios anteriores no se deshacen automáticamente.</li><li>else se ejecuta cuando el try se completa normalmente. finally se usa para acciones de cierre, aun en caminos con excepciones o salidas del bloque.</li><li>Un manejador específico y un try acotado facilitan el diagnóstico.</li><li>La recuperación y los reintentos requieren reglas de flujo y estado; manejar una excepción no equivale a validar todas las restricciones.</li></ul></section>
+<p>En el siguiente capítulo integraremos la conversión, las excepciones y las decisiones para validar datos de acuerdo con las restricciones de un problema.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-38">← Capítulo 38 · Control del flujo de los ciclos</a><a href="#capitulo-40">Capítulo 40 · Validación de datos →</a></nav>
+</article>
