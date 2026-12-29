@@ -1,0 +1,348 @@
+<article class="view chapter" id="capitulo-44" data-view="capitulo-44" aria-labelledby="titulo-44">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 44</p><h1 id="titulo-44">Recorrido, búsqueda y procesamiento de listas</h1><p class="intro">Transformar colecciones de datos en información útil mediante recorridos, búsquedas, filtros y cálculos, integrando decisiones, ciclos, contadores, acumuladores y validaciones.</p></header>
+
+<h2 id="c44-1">44.1. Del almacenamiento al procesamiento</h2>
+<p>En el capítulo anterior aprendimos a conservar varios valores en una lista y modificar su contenido. Ahora necesitamos responder preguntas sobre esos datos: ¿existe algún registro específico?, ¿en qué posición se encuentra?, ¿cuántas veces aparece?, ¿cuál es el total?, ¿qué registros cumplen una condición? La lista no responde automáticamente a todas esas preguntas. Debemos determinar el recorrido y las operaciones necesarias.</p>
+<p>Consideremos las cantidades de materiales solicitadas por distintos talleres, conservadas en orden de llegada: <code>[8, 3, 12, 3, 5]</code>. Para mostrar el total necesitamos revisar cada cantidad y acumularla. Para determinar si existe una solicitud de tres unidades, basta encontrar una. Para determinar cuántas solicitudes tienen esa cantidad, debemos continuar hasta el final.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Pregunta</th><th scope="col">Datos que necesitamos</th><th scope="col">Resultado esperado</th></tr></thead><tbody><tr><td>¿Existe una solicitud de 3?</td><td>Al menos una coincidencia.</td><td>True</td></tr><tr><td>¿Dónde aparece por primera vez?</td><td>Posición de la primera coincidencia.</td><td>Índice 1 (segunda solicitud)</td></tr><tr><td>¿En qué posiciones aparece?</td><td>Todas las coincidencias.</td><td>[1, 3]</td></tr><tr><td>¿Cuántas unidades se solicitaron?</td><td>Todas las cantidades.</td><td>31</td></tr><tr><td>¿Qué solicitudes superan 5 unidades?</td><td>Elementos que cumplen una condición.</td><td>[8, 12]</td></tr></tbody></table></div>
+<p>Una misma colección permite obtener resultados distintos. El algoritmo correcto depende de la pregunta, no solo de qué métodos tiene Python. Antes de programar, identifica si necesitas el valor, su posición, un resultado global o una colección de resultados.</p>
+
+<h2 id="c44-2">44.2. Recorrer una lista: valores, posiciones y control de avance</h2>
+<p>Cuando solo necesitamos utilizar los elementos, el recorrido directo con <code>for</code> resulta natural. En cada iteración Python asigna a la variable de recorrido el siguiente elemento de la lista; el ciclo termina al agotar la secuencia.</p>
+<pre><code class="language-python">solicitudes = [8, 3, 12, 3, 5]
+
+for cantidad in solicitudes:
+    print("Unidades:", cantidad)</code></pre>
+<div class="terminal-output">Unidades: 8
+Unidades: 3
+Unidades: 12
+Unidades: 3
+Unidades: 5</div>
+<p>Si también necesitamos la posición, podemos recorrer los índices mediante <code>range(len(lista))</code>. Range genera los índices desde 0 hasta len(lista) − 1 cuando la longitud es positiva. Así podemos acceder al elemento en cada vuelta.</p>
+<pre><code class="language-python">solicitudes = [8, 3, 12, 3, 5]
+
+for indice in range(len(solicitudes)):
+    print("Solicitud", indice + 1, ":", solicitudes[indice])</code></pre>
+<div class="terminal-output">Solicitud 1 : 8
+Solicitud 2 : 3
+Solicitud 3 : 12
+Solicitud 4 : 3
+Solicitud 5 : 5</div>
+<p>El índice y el valor no son intercambiables. Si el for recorre directamente los elementos, la variable cantidad contiene valores como 8 o 12, no posiciones. Intentar acceder a <code>solicitudes[cantidad]</code> en ese caso puede provocar IndexError o recuperar un dato que no corresponde.</p>
+<p>Python ofrece otra herramienta, <code>enumerate()</code>, que permite recorrer la lista obteniendo simultáneamente la posición y el valor. En la cabecera del for, los dos nombres reciben respectivamente el índice y el elemento de cada par generado por enumerate. Su funcionamiento se relaciona con la representación de pares que profundizaremos al estudiar tuplas en el próximo capítulo.</p>
+<pre><code class="language-python">solicitudes = [8, 3, 12, 3, 5]
+
+for indice, cantidad in enumerate(solicitudes):
+    print(indice, cantidad)
+
+for numero, cantidad in enumerate(solicitudes, start=1):
+    print("Solicitud", numero, ":", cantidad)</code></pre>
+<p>El segundo recorrido comienza a numerar desde 1 para mostrar información. Esa numeración no modifica los índices reales de la lista. Si debemos utilizar un índice para modificar un dato, conviene conservar el valor de enumerate por defecto o transformar la numeración explícitamente.</p>
+<p>También es posible recorrer mediante <code>while</code>. Resulta útil cuando el avance depende de condiciones adicionales, aunque exige inicializar y actualizar la posición correctamente.</p>
+<pre><code class="language-python">solicitudes = [8, 3, 12, 3, 5]
+indice = 0
+
+while indice &lt; len(solicitudes):
+    print(solicitudes[indice])
+    indice = indice + 1</code></pre>
+<p>El ciclo de una lista vacía no ejecuta su cuerpo en ninguno de estos recorridos. Inicializar variables solo dentro del ciclo puede dejar resultados sin definir cuando no hay registros. Si no se modifica la longitud de la lista durante el recorrido, todos estos patrones permiten revisar cada elemento una vez respetando el orden.</p>
+
+<h2 id="c44-3">44.3. Contar, acumular y calcular estadísticas</h2>
+<p>Los patrones de los capítulos de ciclos siguen siendo válidos. Para contar valores que superan un límite, inicializamos un contador antes del recorrido y lo incrementamos únicamente cuando se cumple la condición. Para obtener el total, iniciamos un acumulador y sumamos los datos pertinentes.</p>
+<pre><code class="language-python">solicitudes = [8, 3, 12, 3, 5]
+total = 0
+grandes = 0
+
+for cantidad in solicitudes:
+    total = total + cantidad
+    if cantidad &gt; 5:
+        grandes = grandes + 1
+
+print("Total de unidades:", total)
+print("Solicitudes mayores que 5:", grandes)
+
+if len(solicitudes) &gt; 0:
+    promedio = total / len(solicitudes)
+    print("Promedio:", promedio)
+else:
+    print("No hay solicitudes")</code></pre>
+<div class="terminal-output">Total de unidades: 31
+Solicitudes mayores que 5: 2
+Promedio: 6.2</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Índice</th><th scope="col">cantidad</th><th scope="col">cantidad &gt; 5</th><th scope="col">total</th><th scope="col">grandes</th></tr></thead><tbody><tr><td>Antes</td><td>—</td><td>—</td><td>0</td><td>0</td></tr><tr><td>0</td><td>8</td><td>True</td><td>8</td><td>1</td></tr><tr><td>1</td><td>3</td><td>False</td><td>11</td><td>1</td></tr><tr><td>2</td><td>12</td><td>True</td><td>23</td><td>2</td></tr><tr><td>3</td><td>3</td><td>False</td><td>26</td><td>2</td></tr><tr><td>4</td><td>5</td><td>False</td><td>31</td><td>2</td></tr></tbody></table></div>
+<p>El contador grandes no representa la cantidad total de solicitudes, sino el subconjunto que cumple la condición. El total suma todos los datos. Si queremos el promedio únicamente de las solicitudes mayores que cinco, debemos acumular solo esos datos y dividir por la cantidad de registros que cumplen la misma condición. Dividir ese subtotal por la longitud de la lista original respondería otra pregunta.</p>
+<p>Si únicamente se necesita sumar una colección numérica, <code>sum()</code> simplifica la operación. También existen <code>min()</code> y <code>max()</code> para obtener el menor y mayor elemento, cuando los elementos son comparables. Estas herramientas son útiles después de comprender qué lógica resumen.</p>
+<pre><code class="language-python">solicitudes = [8, 3, 12, 3, 5]
+
+print(sum(solicitudes))
+if len(solicitudes) &gt; 0:
+    print(min(solicitudes))
+    print(max(solicitudes))</code></pre>
+<div class="terminal-output">31
+3
+12</div>
+<p>Si la lista está vacía, sum devuelve 0; min y max sin un valor predeterminado producen ValueError. El promedio tampoco existe si no hay elementos. No se debe confundir «sin registros» con un conjunto de registros cuyo valor total es cero.</p>
+<p>Para comprender la búsqueda de un máximo sin la función incorporada, inicializamos el candidato con un elemento real. Inicializar el mayor en cero sería incorrecto si todos los valores pueden ser negativos, como en temperaturas bajo cero.</p>
+<pre><code class="language-python">temperaturas = [-8, -3, -12, -5]
+
+if len(temperaturas) &gt; 0:
+    mayor = temperaturas[0]
+
+    for temperatura in temperaturas[1:]:
+        if temperatura &gt; mayor:
+            mayor = temperatura
+
+    print("Mayor temperatura:", mayor)
+else:
+    print("No hay temperaturas")</code></pre>
+<div class="terminal-output">Mayor temperatura: -3</div>
+<p>Al iniciar con el primer valor y recorrer los restantes, siempre se conserva el mayor de los elementos ya examinados. Si también se requiere su posición, se guarda el índice cuando se actualiza el candidato. El uso de &gt; conserva la primera aparición en caso de empate; &gt;= actualiza también en empates y conserva la última. La decisión debe coincidir con el requisito.</p>
+
+<h2 id="c44-4">44.4. Búsqueda por valor y búsquedas condicionadas</h2>
+<p>Para saber si un valor está presente utilizamos la expresión <code>in</code>. Su resultado es booleano. <code>not in</code> comprueba su ausencia. A diferencia de la búsqueda en una cadena, en una lista de cadenas se busca un elemento igual al texto completo; no un fragmento dentro de cada elemento.</p>
+<pre><code class="language-python">equipos = ["AB-01", "CD-02", "AB-03"]
+
+print("AB-01" in equipos)
+print("AB" in equipos)
+print("ZZ-99" not in equipos)</code></pre>
+<div class="terminal-output">True
+False
+True</div>
+<p>Si la pregunta fuera «¿existe un código que comience con AB?», habría que comprobar el prefijo de cada cadena. En la búsqueda lineal o secuencial examinamos los elementos de uno en uno hasta encontrar el resultado o agotar la secuencia. El ejemplo termina al encontrar una coincidencia y utiliza una variable booleana para informar el resultado fuera del ciclo.</p>
+<pre><code class="language-python">equipos = ["AB-01", "CD-02", "AB-03"]
+encontrado = False
+
+for codigo in equipos:
+    if codigo.startswith("AB"):
+        encontrado = True
+        break
+
+if encontrado:
+    print("Existe un equipo con prefijo AB")
+else:
+    print("No existe un equipo con ese prefijo")</code></pre>
+<p>El orden de búsqueda no depende de que los datos estén ordenados. Break finaliza la búsqueda al alcanzar una condición suficiente para responder si existe una coincidencia. Si necesitamos todas, detenernos después de la primera sería un error lógico.</p>
+
+<h2 id="c44-5">44.5. Encontrar la primera posición, todas las coincidencias o su cantidad</h2>
+<p>El método <code>index(valor)</code> devuelve el índice de la primera aparición de un elemento igual al valor indicado. Si no lo encuentra, produce ValueError. <code>count(valor)</code> devuelve cuántas veces aparece el valor; devuelve cero cuando está ausente. Una búsqueda que utiliza solo el valor no necesariamente necesita una posición.</p>
+<pre><code class="language-python">solicitudes = [8, 3, 12, 3, 5]
+
+if 3 in solicitudes:
+    print("Primera posición:", solicitudes.index(3))
+
+print("Cantidad de apariciones:", solicitudes.count(3))
+print("Apariciones de 99:", solicitudes.count(99))</code></pre>
+<div class="terminal-output">Primera posición: 1
+Cantidad de apariciones: 2
+Apariciones de 99: 0</div>
+<p>El uso de in evita la excepción si el dato no existe, aunque puede implicar revisar la colección dos veces cuando luego buscamos el índice. Una búsqueda manual permite obtener la posición en un solo recorrido y aplicar reglas más complejas que la igualdad. Utilizamos −1 como centinela para representar que todavía no hemos encontrado una posición no negativa.</p>
+<pre><code class="language-python">solicitudes = [8, 3, 12, 3, 5]
+buscado = 3
+posicion = -1
+
+for indice in range(len(solicitudes)):
+    if solicitudes[indice] == buscado:
+        posicion = indice
+        break
+
+if posicion != -1:
+    print("Número de solicitud:", posicion + 1)
+else:
+    print("No se encontró la solicitud")</code></pre>
+<p>En Python −1 también es un índice real que accede al último elemento. Por eso no podemos utilizar directamente <code>solicitudes[posicion]</code> sin verificar antes el centinela; una búsqueda sin éxito podría mostrar silenciosamente el último dato como si fuera el encontrado. Otra posibilidad es inicializar posicion con None y comprobar si existe un índice asignado.</p>
+<p>Para encontrar todas las posiciones, en vez de salir del ciclo agregamos cada índice coincidente a otra lista. La colección de resultados empieza vacía y termina con tantas posiciones como coincidencias existan.</p>
+<pre><code class="language-python">solicitudes = [8, 3, 12, 3, 5]
+buscado = 3
+posiciones = []
+
+for indice in range(len(solicitudes)):
+    if solicitudes[indice] == buscado:
+        posiciones.append(indice)
+
+print("Posiciones:", posiciones)
+print("Coincidencias:", len(posiciones))</code></pre>
+<div class="terminal-output">Posiciones: [1, 3]
+Coincidencias: 2</div>
+<p>La lista de posiciones referencia lugares en la colección en el momento de la búsqueda. Si insertamos, eliminamos u ordenamos los registros después, esos lugares podrían identificar otros datos.</p>
+<section class="simulator" id="sim-python-list-search" aria-labelledby="pls-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pls-main-title">Seguir una búsqueda: primera aparición o todas</h3><p>Elige una lista, un número buscado y el objetivo. Avanza instrucción por instrucción, observando qué posición se examina y cuándo se ejecuta break o se agrega una posición. Compara la cantidad de comparaciones y el resultado en los casos con duplicados, coincidencia inicial, ausencia y lista vacía.</p>
+<div class="loop-options"><div class="test-select"><label for="pls-data">Lista de solicitudes</label><select id="pls-data"><option value="mixed">[8, 3, 12, 3, 5]</option><option value="start">[3, 8, 3, 12]</option><option value="last">[8, 12, 5, 3]</option><option value="single">[3]</option><option value="empty">[]</option></select></div><div class="test-select"><label for="pls-target">Valor buscado</label><select id="pls-target"><option value="3" selected>3</option><option>8</option><option>5</option><option>99</option></select></div><div class="test-select"><label for="pls-mode">Objetivo</label><select id="pls-mode"><option value="first">Primera posición</option><option value="all">Todas las posiciones</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pls-prev">Anterior</button><button type="button" class="primary-button" id="pls-next">Siguiente instrucción</button><button type="button" class="reset-button" id="pls-complete">Completar búsqueda</button><button type="button" class="reset-button" id="pls-reset">Reiniciar</button></div>
+<div class="text-selection-grid list-dynamic" id="pls-grid" aria-label="Posiciones examinadas durante la búsqueda"></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pls-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pls-title">Preparado</strong><br><span id="pls-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><p class="label">Memoria y comparaciones</p><div class="memory-grid acc-memory"><div class="memory-cell"><span class="memory-label">indice</span><span class="memory-value" id="pls-index">—</span></div><div class="memory-cell"><span class="memory-label">Valor examinado</span><span class="memory-value" id="pls-value">—</span></div><div class="memory-cell"><span class="memory-label">Comparaciones</span><span class="memory-value" id="pls-count">0</span></div><div class="memory-cell"><span class="memory-label" id="pls-result-label">posicion</span><span class="memory-value" id="pls-result">—</span></div></div><div class="terminal-output trace-output" id="pls-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Índice</th><th scope="col">Valor</th><th scope="col">Igualdad</th><th scope="col">Estado</th></tr></thead><tbody id="pls-table"></tbody></table></div>
+<div class="status" id="pls-verdict" role="status">Búsqueda pendiente.</div><p class="hint">Simulación en JavaScript del código mostrado, no ejecuta Python. El contador didáctico de comparaciones contabiliza las evaluaciones de igualdad, no las pruebas internas del for. Las marcas de código resaltan la iteración actual. Cambiar la configuración reinicia el seguimiento.</p></section>
+
+<h2 id="c44-6">44.6. Filtrar y transformar: construir otra colección</h2>
+<p>Filtrar consiste en seleccionar los elementos que cumplen una condición. En vez de modificar la lista original o perder información, normalmente creamos una lista de salida. El recorrido compara cada valor con la regla y agrega únicamente los que deben formar parte del resultado.</p>
+<pre><code class="language-python">solicitudes = [8, 3, 12, 3, 5]
+grandes = []
+
+for cantidad in solicitudes:
+    if cantidad &gt; 5:
+        grandes.append(cantidad)
+
+print(grandes)
+print(solicitudes)</code></pre>
+<div class="terminal-output">[8, 12]
+[8, 3, 12, 3, 5]</div>
+<p>La lista grandes conserva el orden relativo de los valores seleccionados y no contiene los que incumplen la condición. En una transformación, podemos conservar todos los registros pero calcular un valor nuevo a partir de cada elemento, por ejemplo, convertir minutos a segundos.</p>
+<pre><code class="language-python">minutos = [3, 5, 2]
+segundos = []
+
+for duracion in minutos:
+    segundos.append(duracion * 60)
+
+print(segundos)
+print(minutos)</code></pre>
+<div class="terminal-output">[180, 300, 120]
+[3, 5, 2]</div>
+<p>Elegimos una nueva colección cuando es relevante conservar los datos originales. Si estamos corrigiendo los datos y existe una regla de sustitución, podemos modificar los valores por índice.</p>
+<pre><code class="language-python">cantidades = [8, -3, 12, -1, 5]
+
+for indice in range(len(cantidades)):
+    if cantidades[indice] &lt; 0:
+        cantidades[indice] = 0
+
+print(cantidades)</code></pre>
+<div class="terminal-output">[8, 0, 12, 0, 5]</div>
+<p>En este ejemplo la regla expresa que los valores negativos se reemplazan por cero. No debe interpretarse como estrategia general de validación: en muchos problemas es preferible conservar el registro original o rechazarlo. La transformación depende del enunciado. En un for directo sobre enteros, asignar <code>cantidad = 0</code> solo modifica la variable local de recorrido, no una posición de la lista.</p>
+<p>Otro patrón es conservar los valores únicos en orden de primera aparición. Se crea una lista nueva y se agrega un elemento solo si todavía no está presente. Los datos de entrada no se pierden ni se ordenan.</p>
+<pre><code class="language-python">solicitudes = [8, 3, 12, 3, 5, 8]
+unicas = []
+
+for cantidad in solicitudes:
+    if cantidad not in unicas:
+        unicas.append(cantidad)
+
+print(unicas)</code></pre>
+<div class="terminal-output">[8, 3, 12, 5]</div>
+<p>Esta solución puede necesitar búsquedas adicionales dentro de la lista de salida. Aprenderemos otra estructura especialmente adecuada para representar pertenencia y unicidad al estudiar conjuntos.</p>
+
+<h2 id="c44-7">44.7. No alterar el tamaño de la colección que se está recorriendo</h2>
+<p>Durante un recorrido directo con for, eliminar un elemento desplaza las posiciones que quedan después de él. El iterador avanza a la siguiente posición y puede saltarse un elemento que se desplazó a la posición actual. Agregar elementos también puede prolongar un recorrido y, en ciertos algoritmos, impedir que termine. Veamos un error que puede pasar desapercibido cuando los elementos inválidos no son consecutivos.</p>
+<pre><code class="language-python">datos = [0, 0, 4, 0, 5]
+
+for valor in datos:
+    if valor == 0:
+        datos.remove(valor)
+
+print(datos)</code></pre>
+<div class="terminal-output">[4, 0, 5]</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Posición que examina el for</th><th scope="col">valor</th><th scope="col">Lista después del cuerpo</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>[0, 4, 0, 5]</td></tr><tr><td>1</td><td>4</td><td>[0, 4, 0, 5]</td></tr><tr><td>2</td><td>0</td><td>[4, 0, 5]</td></tr></tbody></table></div>
+<p>La segunda aparición del cero se desplaza al índice 0 después de la primera eliminación; el for continúa en el índice 1. Además, remove elimina la primera coincidencia, no necesariamente el elemento de la posición actual. Al final queda un cero. El programa no produjo una excepción, pero no satisface la regla. En este caso, construir una nueva lista con los elementos distintos de cero evita los desplazamientos durante el recorrido.</p>
+<pre><code class="language-python">datos = [0, 0, 4, 0, 5]
+validos = []
+
+for valor in datos:
+    if valor != 0:
+        validos.append(valor)
+
+print(validos)</code></pre>
+<div class="terminal-output">[4, 5]</div>
+<p>Si la regla exige eliminar elementos de la misma lista, es posible recorrer los índices desde el último hasta el primero y eliminar por posición. Al eliminar una posición, los índices inferiores que aún no hemos visitado no se desplazan. Si se usa while con avance manual, tampoco debemos incrementar el índice después de eliminar el elemento actual, porque otro ocupa su lugar.</p>
+<pre><code class="language-python">datos = [0, 0, 4, 0, 5]
+
+for indice in range(len(datos) - 1, -1, -1):
+    if datos[indice] == 0:
+        del datos[indice]
+
+print(datos)</code></pre>
+<div class="terminal-output">[4, 5]</div>
+<p>Cuando len(datos) es 0, range(-1, -1, -1) está vacío, de modo que el cuerpo no se ejecuta. Si recorremos una lista y solo reemplazamos datos en posiciones existentes, sin cambiar el tamaño o reordenarla, se mantienen las posiciones del recorrido por índice. Si la estructura se modifica de otras maneras, es necesario razonar cuidadosamente sobre qué colección se está recorriendo.</p>
+
+<h2 id="c44-8">44.8. Separar texto en listas y reunir cadenas</h2>
+<p>En el capítulo de cadenas conocimos métodos que transforman el texto. <code>split()</code> separa una cadena y devuelve una lista de fragmentos. Sin argumentos, separa por secuencias de espacios en blanco e ignora los espacios en blanco de los extremos. Si indicamos un separador como una coma, conserva los fragmentos vacíos cuando hay separadores consecutivos o en los extremos.</p>
+<pre><code class="language-python">print("  Ana   Luis  ".split())
+print("A01,B02,C03".split(","))
+print("A01,,C03,".split(","))</code></pre>
+<div class="terminal-output">['Ana', 'Luis']
+['A01', 'B02', 'C03']
+['A01', '', 'C03', '']</div>
+<p>Los fragmentos devueltos siguen siendo cadenas, aunque sean dígitos. Para analizar numéricamente los valores debemos convertirlos y validar sus restricciones de forma explícita. En este ejemplo consideramos una entrada de cantidades enteras positivas separadas por coma; los datos inválidos se informan y se omiten.</p>
+<pre><code class="language-python">entrada = "8, 3, x, -2,,12"
+fragmentos = entrada.split(",")
+cantidades = []
+
+for fragmento in fragmentos:
+    try:
+        valor = int(fragmento.strip())
+    except ValueError:
+        print("No es un entero:", repr(fragmento))
+        continue
+
+    if valor &gt; 0:
+        cantidades.append(valor)
+    else:
+        print("La cantidad debe ser positiva:", valor)
+
+print(cantidades)</code></pre>
+<div class="terminal-output">No es un entero: ' x'
+La cantidad debe ser positiva: -2
+No es un entero: ''
+[8, 3, 12]</div>
+<p><code>repr()</code> devuelve una representación textual que permite distinguir un fragmento vacío o sus espacios. La instrucción continue pasa al siguiente fragmento cuando falla la conversión y evita utilizar un valor no asignado o conservar accidentalmente el valor de una vuelta previa.</p>
+<p><code>join()</code> realiza la operación de reunir textos: es un método de la cadena que actúa como separador. Los elementos de la secuencia deben ser cadenas; no realiza conversiones numéricas automáticas. Si queremos unir números, primero los convertimos a texto.</p>
+<pre><code class="language-python">codigos = ["A01", "B02", "C03"]
+print(" / ".join(codigos))
+
+cantidades = [8, 3, 12]
+textos = []
+
+for cantidad in cantidades:
+    textos.append(str(cantidad))
+
+print(", ".join(textos))</code></pre>
+<div class="terminal-output">A01 / B02 / C03
+8, 3, 12</div>
+<p>Join reúne una lista vacía en la cadena vacía y no agrega separadores antes del primer elemento ni después del último. No siempre split y join son operaciones inversas exactas: por ejemplo, dividir sin un separador explícito pierde información sobre los espacios originales.</p>
+
+<h2 id="c44-9">44.9. Integración: analizar los registros válidos de una colección</h2>
+<p>Un sistema recibe cantidades de materiales registradas por distintos talleres. Por una falla de captura, la lista incluye posibles cantidades negativas. En este problema, el cero es válido; una cantidad negativa es inválida. Se necesita conservar el registro original, construir una lista con las cantidades válidas, contar los rechazos y calcular total y promedio únicamente de las aceptadas. También se informará la mayor cantidad válida si existe.</p>
+<div class="example"><h3>Comprensión antes de programar</h3><dl><dt>Entrada</dt><dd>Lista de cantidades enteras (ya convertidas a enteros).</dd><dt>Reglas</dt><dd>Una cantidad mayor o igual que cero se acepta; las negativas no participan del análisis. El cero sí cuenta como un registro.</dd><dt>Proceso</dt><dd>Recorrer sin modificar el original. Clasificar cada elemento, agregar los aceptados y acumular sus valores; contar los rechazados. Después, si hay al menos un aceptado, calcular promedio y máximo.</dd><dt>Salida</dt><dd>Lista válida, cantidad rechazada, total, y promedio y máximo cuando corresponda.</dd></dl></div>
+<pre><code class="language-python">registros = [8, -2, 0, 12, -1]
+validos = []
+rechazados = 0
+total = 0
+
+for cantidad in registros:
+    if cantidad &gt;= 0:
+        validos.append(cantidad)
+        total = total + cantidad
+    else:
+        rechazados = rechazados + 1
+
+print("Válidos:", validos)
+print("Rechazados:", rechazados)
+print("Total:", total)
+
+if len(validos) &gt; 0:
+    print("Promedio:", total / len(validos))
+    print("Máximo:", max(validos))
+else:
+    print("No hay registros válidos")</code></pre>
+<div class="terminal-output">Válidos: [8, 0, 12]
+Rechazados: 2
+Total: 20
+Promedio: 6.666666666666667
+Máximo: 12</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">cantidad</th><th scope="col">Aceptar</th><th scope="col">validos</th><th scope="col">rechazados</th><th scope="col">total</th></tr></thead><tbody><tr><td>Antes</td><td>—</td><td>[]</td><td>0</td><td>0</td></tr><tr><td>8</td><td>True</td><td>[8]</td><td>0</td><td>8</td></tr><tr><td>-2</td><td>False</td><td>[8]</td><td>1</td><td>8</td></tr><tr><td>0</td><td>True</td><td>[8, 0]</td><td>1</td><td>8</td></tr><tr><td>12</td><td>True</td><td>[8, 0, 12]</td><td>1</td><td>20</td></tr><tr><td>-1</td><td>False</td><td>[8, 0, 12]</td><td>2</td><td>20</td></tr></tbody></table></div>
+<p>Una forma de revisar la lógica es buscar una relación que debe mantenerse al completar cada iteración: la cantidad de válidos más la de rechazados debe coincidir con los registros ya procesados, y total debe ser la suma de los elementos de validos. Esta relación ayuda a descubrir si omitimos una actualización o contamos un registro dos veces.</p>
+<section class="simulator" id="sim-python-list-processing" aria-labelledby="plp-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="plp-main-title">Seguir la clasificación y el análisis de registros</h3><p>Elige un conjunto de registros y avanza instrucción por instrucción. Observa cómo se crea la lista de válidos, cuándo cambia el total y qué ocurre con los rechazos. Compara los casos de ausencia de datos, todos rechazados y registros válidos con total cero. Al completar el recorrido, verifica si es posible calcular el promedio y el máximo.</p>
+<div class="loop-options"><div class="test-select"><label for="plp-data">Registros de entrada</label><select id="plp-data"><option value="mixed">[8, -2, 0, 12, -1]</option><option value="positive">[4, 8, 12]</option><option value="zeros">[0, -1, 0]</option><option value="invalid">[-8, -2, -1]</option><option value="single">[0]</option><option value="empty">[]</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="plp-prev">Anterior</button><button type="button" class="primary-button" id="plp-next">Siguiente instrucción</button><button type="button" class="reset-button" id="plp-complete">Completar análisis</button><button type="button" class="reset-button" id="plp-reset">Reiniciar</button></div>
+<div class="text-selection-grid list-dynamic" id="plp-grid" aria-label="Registros originales y estado de clasificación"></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="plp-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="plp-title">Preparado</strong><br><span id="plp-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><p class="label">Memoria</p><div class="memory-grid acc-memory"><div class="memory-cell"><span class="memory-label">cantidad</span><span class="memory-value" id="plp-quantity">—</span></div><div class="memory-cell"><span class="memory-label">validos</span><span class="memory-value" id="plp-valid">—</span></div><div class="memory-cell"><span class="memory-label">rechazados</span><span class="memory-value" id="plp-rejected">—</span></div><div class="memory-cell"><span class="memory-label">total</span><span class="memory-value" id="plp-total">—</span></div><div class="memory-cell"><span class="memory-label">Promedio mostrado</span><span class="memory-value" id="plp-average">—</span></div><div class="memory-cell"><span class="memory-label">Máximo mostrado</span><span class="memory-value" id="plp-max">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="plp-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Índice</th><th scope="col">Cantidad</th><th scope="col">Decisión</th><th scope="col">Válidos</th><th scope="col">Rechazados</th><th scope="col">Total</th></tr></thead><tbody id="plp-table"></tbody></table></div>
+<div class="status" id="plp-verdict" role="status">Análisis pendiente.</div><p class="hint">Simulación en JavaScript del código mostrado; no ejecuta Python. La cuadrícula utiliza posiciones de la lista original para representar el avance del for. La tabla muestra estados al completar cada iteración, mientras que la memoria permite observar cambios intermedios. El guion — indica que aún no existe un valor mostrado o asignado. Cambiar la lista reinicia el seguimiento.</p></section>
+
+<h3>Comprobar los casos que pueden cambiar el resultado</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">registros</th><th scope="col">validos</th><th scope="col">Rechazados</th><th scope="col">Total</th><th scope="col">Promedio / máximo</th></tr></thead><tbody><tr><td>[]</td><td>[]</td><td>0</td><td>0</td><td>No existen</td></tr><tr><td>[-2, -1]</td><td>[]</td><td>2</td><td>0</td><td>No existen</td></tr><tr><td>[0]</td><td>[0]</td><td>0</td><td>0</td><td>0.0 / 0</td></tr><tr><td>[0, -1, 0]</td><td>[0, 0]</td><td>1</td><td>0</td><td>0.0 / 0</td></tr><tr><td>[4, 8, 12]</td><td>[4, 8, 12]</td><td>0</td><td>24</td><td>8.0 / 12</td></tr></tbody></table></div>
+<p>Los casos vacíos y los de valores cero pueden producir el mismo total, pero requieren respuestas diferentes. Si utilizáramos <code>if total &gt; 0</code> para decidir si hay registros válidos, los casos con cero resultarían incorrectos. La disponibilidad de datos para el cálculo depende de len(validos), no de la suma.</p>
+
+<h2 id="c44-10">44.10. Elegir el patrón y diseñar soluciones confiables</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Objetivo</th><th scope="col">Patrón de solución</th><th scope="col">Pregunta de comprobación</th></tr></thead><tbody><tr><td>Examinar todos los valores</td><td>for directo</td><td>¿Se necesita también la posición?</td></tr><tr><td>Actualizar posiciones existentes</td><td>range(len(lista)) o enumerate</td><td>¿Se conserva la longitud y el orden durante el recorrido?</td></tr><tr><td>Detectar una coincidencia</td><td>in o búsqueda con break</td><td>¿Es suficiente la primera?</td></tr><tr><td>Encontrar todas las coincidencias</td><td>Recorrer y acumular valores o índices</td><td>¿Se examinan todos los elementos, incluso los duplicados?</td></tr><tr><td>Obtener un resultado global</td><td>Contador, acumulador, candidato o función incorporada</td><td>¿Cuál es el resultado si no hay datos?</td></tr><tr><td>Filtrar o transformar</td><td>Crear una colección de salida y agregar datos</td><td>¿Debe conservarse el original?</td></tr><tr><td>Eliminar elementos durante un procesamiento</td><td>Crear lista filtrada o eliminar por índice en orden inverso</td><td>¿Pueden desplazarse posiciones aún no visitadas?</td></tr></tbody></table></div>
+<p>Antes de implementar, identifica las entradas y los resultados, decide qué colecciones deben existir y qué datos deben permanecer intactos, establece las condiciones de avance y el final, y diseña casos de prueba. Una función incorporada puede simplificar una expresión, pero no reemplaza el razonamiento necesario para elegir qué registros participan del resultado.</p>
+<section class="summary" aria-labelledby="c44-resumen"><h2 id="c44-resumen">Síntesis del capítulo</h2><ul><li>El recorrido directo obtiene valores; range y enumerate permiten usar posiciones.</li><li>Los patrones de conteo, acumulación y máximo dependen del conjunto de datos que realmente participa del cálculo.</li><li>Buscar una coincidencia y buscar todas requieren condiciones de término diferentes; los duplicados y la ausencia deben considerarse.</li><li>Un centinela como −1 debe comprobarse antes de usarlo como índice, porque −1 es también una posición válida desde el final.</li><li>Filtrar o transformar puede crear otra colección sin alterar el dato original.</li><li>Cambiar el tamaño de la lista durante un recorrido puede omitir elementos; debemos elegir una estrategia segura.</li><li>Split y join permiten pasar entre representaciones textuales y listas de fragmentos.</li><li>La lista vacía, los registros inválidos, los duplicados, los extremos y el cero son casos importantes de prueba.</li></ul></section>
+<p>Las listas son especialmente útiles cuando importan el orden y la modificación de los datos. En el próximo capítulo estudiaremos tuplas y conjuntos: dos estructuras que responden a necesidades distintas, como conservar una secuencia sin modificar sus posiciones o representar una colección de elementos únicos.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-43">← Capítulo 43 · Listas</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

@@ -1,0 +1,253 @@
+<article class="view chapter" id="capitulo-43" data-view="capitulo-43" aria-labelledby="titulo-43">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 43</p><h1 id="titulo-43">Listas: creación, acceso y modificación</h1><p class="intro">Organizar una cantidad variable de datos en una sola estructura, comprender la relación entre una posición y su valor, y modificar la colección sin perder información ni romper las reglas del problema.</p></header>
+
+<h2 id="c43-1">43.1. ¿Por qué necesitamos una estructura de datos?</h2>
+<p>Un programa registra las temperaturas de una estación durante varios días. Si solo necesita mostrar el promedio al terminar, podría trabajar con un contador y un acumulador. Pero si posteriormente debe consultar la temperatura de un día específico, corregir un registro o volver a analizar todos los valores, el promedio no será suficiente: debemos conservar los datos individuales.</p>
+<div class="contrast"><div><h3>Variables separadas</h3><pre><code class="language-python">temperatura_1 = 18
+temperatura_2 = 21
+temperatura_3 = 19
+temperatura_4 = 21</code></pre><p>Cada nuevo registro requiere otro nombre. No tenemos una sola secuencia sobre la cual trabajar.</p></div><div><h3>Una lista</h3><pre><code class="language-python">temperaturas = [18, 21, 19, 21]
+print(temperaturas)</code></pre><div class="terminal-output">[18, 21, 19, 21]</div><p>La colección conserva los cuatro valores en orden y permite incorporar nuevos registros.</p></div></div>
+<p>Una <strong>lista</strong>, de tipo <code>list</code>, es una secuencia ordenada y mutable de elementos. El orden determina la posición de cada elemento; ser mutable significa que podemos cambiar elementos, agregar otros y eliminarlos sin tener que crear necesariamente otra lista. Una lista admite valores repetidos: las dos apariciones de 21 representan dos registros distintos.</p>
+<p>En PSeInt trabajamos con arreglos dimensionados antes de utilizarlos. La lista de Python permite variar la cantidad de elementos durante la ejecución. Tanto la decisión de agrupar los datos como el razonamiento acerca de sus posiciones se transfieren de una herramienta a otra, aunque sus reglas de tamaño y representación sean diferentes.</p>
+<p>La pregunta inicial no es «¿cómo declaro una lista?», sino <strong>¿qué información debe conservar el programa para resolver el problema?</strong> Si es suficiente conocer un total, guardar todos los valores puede resultar innecesario. Si se necesita consultarlos individualmente, una colección ofrece una ventaja que el acumulador por sí solo no tiene.</p>
+
+<h2 id="c43-2">43.2. Crear listas, reconocer sus elementos y conocer su tamaño</h2>
+<p>Una lista literal se escribe entre corchetes y sus elementos se separan mediante comas. La lista vacía se representa con dos corchetes sin elementos. Es útil cuando el programa todavía no tiene registros y los incorporará posteriormente.</p>
+<pre><code class="language-python">ciudades = ["Los Ángeles", "Concepción", "Chillán"]
+cantidades = [5, 8, 5]
+registro = ["A012", 12, True]
+pendientes = []
+
+print(ciudades)
+print(cantidades)
+print(registro)
+print(pendientes)
+print(type(pendientes))
+print(len(ciudades))
+print(len(pendientes))</code></pre>
+<div class="terminal-output">['Los Ángeles', 'Concepción', 'Chillán']
+[5, 8, 5]
+['A012', 12, True]
+[]
+&lt;class 'list'&gt;
+3
+0</div>
+<p>Python permite combinar tipos de datos en una lista, como en registro. Sin embargo, conviene definir qué representa cada elemento. Una colección de cantidades debería contener cantidades compatibles entre sí, no mezclar números y mensajes de error. Una lista con valores de distintos tipos puede representar atributos en posiciones fijas, pero más adelante estudiaremos estructuras que permiten expresar las relaciones de forma más clara.</p>
+<p><code>len(lista)</code> devuelve el número actual de elementos, no el mayor valor ni la suma de sus valores. <code>[]</code>, <code>[""]</code> y <code>[0]</code> son listas diferentes: la primera no tiene datos, la segunda tiene una cadena vacía y la tercera contiene el número cero.</p>
+<pre><code class="language-python">print(len([]))
+print(len([""]))
+print(len([0]))
+
+numeros = list(range(1, 5))
+letras = list("sol")
+
+print(numeros)
+print(letras)</code></pre>
+<div class="terminal-output">0
+1
+1
+[1, 2, 3, 4]
+['s', 'o', 'l']</div>
+<p>La función incorporada <code>list()</code> puede construir una lista vacía sin argumentos o construir una lista a partir de una secuencia recorrible, como la secuencia generada por range o una cadena. <code>list("sol")</code> contiene tres elementos, mientras que <code>["sol"]</code> contiene uno.</p>
+
+<h2 id="c43-3">43.3. Posiciones, índices y cortes</h2>
+<p>Como ocurre en las cadenas, el índice comienza en cero. Para una lista de longitud n, los índices no negativos existentes van de 0 a n − 1 y los negativos van de −n a −1. Un índice permite recuperar un elemento, conservando su tipo.</p>
+<div class="example"><h3>temperaturas = [18, 21, 19, 21]</h3><div class="text-index-static list-four" aria-label="Cuatro temperaturas, con índices positivos 0 a 3 y negativos menos 4 a menos 1"><div><span>0</span><strong>18</strong><span>-4</span></div><div><span>1</span><strong>21</strong><span>-3</span></div><div><span>2</span><strong>19</strong><span>-2</span></div><div><span>3</span><strong>21</strong><span>-1</span></div></div><div class="text-index-legend"><span>Arriba: índice desde el inicio.</span><span>Abajo: índice desde el final.</span></div><p>El valor 21 aparece en las posiciones 1 y 3. El índice 2 identifica un lugar; el valor que ocupa ese lugar es 19.</p></div>
+<pre><code class="language-python">temperaturas = [18, 21, 19, 21]
+
+print(temperaturas[0])
+print(temperaturas[-1])
+print(temperaturas[1:3])
+print(temperaturas[:2])
+print(temperaturas[::-1])
+print(temperaturas)</code></pre>
+<div class="terminal-output">18
+21
+[21, 19]
+[18, 21]
+[21, 19, 21, 18]
+[18, 21, 19, 21]</div>
+<p>El acceso por índice obtiene el elemento; el corte devuelve una nueva lista con los elementos seleccionados. Recuerda que un corte incluye el inicio, excluye el fin y puede indicar el paso. El corte ajusta los límites fuera de rango, pero acceder a una posición inexistente provoca <code>IndexError</code>. El índice <code>len(temperaturas)</code> no existe para leer o reemplazar un elemento.</p>
+<pre><code class="language-python">registros = [18, 21, 19]
+
+if len(registros) &gt; 0:
+    print("Último registro:", registros[-1])
+else:
+    print("No hay registros")</code></pre>
+<p>Si presentamos los registros al usuario numerados desde 1, debemos traducir esa numeración antes de acceder. Validamos la numeración externa para impedir que un cero se convierta accidentalmente en el índice −1.</p>
+<pre><code class="language-python">registros = [18, 21, 19]
+
+try:
+    numero = int(input("Número de registro (desde 1): "))
+except ValueError:
+    print("Ingresa un número entero")
+else:
+    if 1 &lt;= numero &lt;= len(registros):
+        indice = numero - 1
+        print("Temperatura:", registros[indice])
+    else:
+        print("Número de registro no válido")</code></pre>
+
+<h2 id="c43-4">43.4. Reemplazar, agregar e insertar</h2>
+<p>Una lista puede cambiar sus elementos directamente. A diferencia de una cadena, podemos asignar un nuevo valor a un índice existente. Cambiar la temperatura del segundo registro no agrega otro registro ni altera el tamaño.</p>
+<pre><code class="language-python">temperaturas = [18, 21, 19, 21]
+temperaturas[1] = 20
+print(temperaturas)
+
+temperaturas.append(22)
+print(temperaturas)
+
+temperaturas.insert(1, 17)
+print(temperaturas)
+
+temperaturas.extend([24, 25])
+print(temperaturas)</code></pre>
+<div class="terminal-output">[18, 20, 19, 21]
+[18, 20, 19, 21, 22]
+[18, 17, 20, 19, 21, 22]
+[18, 17, 20, 19, 21, 22, 24, 25]</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operación</th><th scope="col">Efecto</th><th scope="col">Cambio de longitud</th></tr></thead><tbody><tr><td><code>lista[i] = valor</code></td><td>Reemplaza el elemento en una posición existente.</td><td>Ninguno</td></tr><tr><td><code>lista.append(valor)</code></td><td>Agrega un elemento al final.</td><td>+1</td></tr><tr><td><code>lista.insert(i, valor)</code></td><td>Inserta antes de la posición indicada; los elementos posteriores se desplazan.</td><td>+1</td></tr><tr><td><code>lista.extend(secuencia)</code></td><td>Agrega cada elemento de la secuencia al final, en orden.</td><td>Cantidad de elementos agregados</td></tr></tbody></table></div>
+<p>Insertar no es lo mismo que reemplazar. <code>insert(0, valor)</code> agrega al principio y <code>insert(len(lista), valor)</code> agrega al final. Si el índice es negativo, se interpreta desde el final; si excede los extremos, insert ajusta la posición al principio o al final, a diferencia de una asignación por índice. Si el dominio del problema exige una posición específica, debes validarla, aunque Python acepte un índice de inserción fuera de rango.</p>
+<p>También importa distinguir <code>append</code> de <code>extend</code>. Con append, su argumento completo se convierte en un solo elemento. Con extend, cada elemento de la secuencia se agrega por separado.</p>
+<pre><code class="language-python">a = ["A"]
+a.append("BC")
+b = ["A"]
+b.extend("BC")
+
+print(a)
+print(b)</code></pre>
+<div class="terminal-output">['A', 'BC']
+['A', 'B', 'C']</div>
+<p>Al extender con una cadena, Python recorre sus caracteres. Si queremos incorporar un nombre completo o un código como un registro individual, utilizamos append. Las listas que contienen otras listas se estudiarán en el capítulo de estructuras combinadas.</p>
+
+<h2 id="c43-5">43.5. Eliminar elementos: decidir por posición o por valor</h2>
+<p>Eliminar un registro exige identificar qué dato debe desaparecer. A veces se conoce su posición; otras veces solo se conoce su valor. Si existen duplicados, esta decisión cambia el resultado.</p>
+<pre><code class="language-python">turnos = [14, 18, 14, 20]
+turnos.remove(14)
+print(turnos)
+
+retirado = turnos.pop(1)
+print(retirado)
+print(turnos)
+
+ultimo = turnos.pop()
+print(ultimo)
+print(turnos)
+
+del turnos[0]
+print(turnos)</code></pre>
+<div class="terminal-output">[18, 14, 20]
+14
+[18, 20]
+20
+[18]
+[]</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operación</th><th scope="col">Criterio</th><th scope="col">Consideraciones</th></tr></thead><tbody><tr><td><code>remove(valor)</code></td><td>Primera aparición igual al valor.</td><td>ValueError si no existe; no elimina todas las coincidencias.</td></tr><tr><td><code>pop(i)</code></td><td>Índice (el último si se omite).</td><td>Devuelve el dato eliminado; IndexError si el índice no existe.</td></tr><tr><td><code>del lista[i]</code></td><td>Índice.</td><td>Elimina el elemento sin devolverlo; IndexError si no existe.</td></tr><tr><td><code>clear()</code></td><td>Todos los elementos.</td><td>Deja la misma lista vacía.</td></tr></tbody></table></div>
+<p>Tras una eliminación, los elementos situados después de la posición eliminada se desplazan hacia el inicio. Los índices son posiciones actuales de la lista, no identificadores permanentes. Guardar un índice para utilizarlo después puede producir un resultado incorrecto si la lista cambió.</p>
+<pre><code class="language-python">turnos = [14, 18, 14]
+
+if 14 in turnos:
+    turnos.remove(14)
+
+if len(turnos) &gt; 0:
+    ultimo = turnos.pop()
+    print("Turno retirado:", ultimo)
+
+print(turnos)</code></pre>
+<div class="terminal-output">Turno retirado: 14
+[18]</div>
+<p>La expresión <code>valor in lista</code> comprueba si existe un elemento igual al valor buscado. No comprueba que la posición exista. Por eso usamos in antes de una eliminación por valor y un límite de índices antes de una eliminación por posición. Si se requiere borrar todos los elementos iguales a un valor, es necesario considerar las múltiples coincidencias; abordaremos esa estrategia en el próximo capítulo.</p>
+<section class="simulator" id="sim-python-list-mutations" aria-labelledby="plm-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="plm-main-title">Laboratorio de operaciones sobre una lista</h3><p>La lista comienza con [18, 21, 19, 21]. Elige una operación y sus argumentos, predice el resultado y aplícala. Cada operación utiliza la lista resultante de la anterior. Observa las posiciones, la longitud, el valor devuelto (si corresponde) y el efecto de intentar una operación inválida. Puedes vaciar la lista y comprobar qué accesos siguen siendo posibles.</p>
+<div class="loop-options"><div class="test-select"><label for="plm-operation">Operación</label><select id="plm-operation"><option value="read">Leer por índice</option><option value="assign">Reemplazar por índice</option><option value="append">append(valor)</option><option value="insert">insert(índice, valor)</option><option value="remove">remove(valor)</option><option value="pop">pop(índice)</option><option value="last">pop()</option><option value="delete">del lista[índice]</option><option value="clear">clear()</option></select></div><div class="test-select"><label for="plm-index">Índice</label><select id="plm-index"><option>-10</option><option>-4</option><option>-2</option><option>-1</option><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>10</option></select></div><div class="test-select"><label for="plm-value">Valor</label><select id="plm-value"><option>17</option><option selected>21</option><option>22</option><option>99</option></select></div></div>
+<div class="trace-controls"><button type="button" class="primary-button" id="plm-apply">Aplicar operación</button><button type="button" class="reset-button" id="plm-reset">Restaurar lista inicial</button></div>
+<p class="label">Expresión que se aplicará</p><div class="for-code" id="plm-expression"></div>
+<div class="memory-grid acc-memory"><div class="memory-cell"><span class="memory-label">Lista actual</span><span class="memory-value" id="plm-list">[18, 21, 19, 21]</span></div><div class="memory-cell"><span class="memory-label">len(lista)</span><span class="memory-value" id="plm-length">4</span></div><div class="memory-cell"><span class="memory-label">Resultado de última operación</span><span class="memory-value" id="plm-result">—</span></div></div>
+<div class="text-selection-grid list-dynamic" id="plm-grid" aria-label="Posiciones y valores actuales"></div>
+<div id="plm-verdict" class="status" role="status">Todavía no se ha aplicado ninguna operación.</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Instrucción</th><th scope="col">Antes</th><th scope="col">Resultado</th><th scope="col">Después</th></tr></thead><tbody id="plm-history"></tbody></table></div>
+<p class="hint">Simulación en JavaScript de las operaciones de Python con las entradas disponibles; no ejecuta Python. Los errores se muestran sin detener el laboratorio, para permitir seguir explorando. None indica que el método no devuelve un valor útil; — indica una instrucción sin valor de retorno o que aún no se ejecuta. Por legibilidad se admiten hasta 12 elementos y se muestran las últimas 10 operaciones; estos límites son del recurso, no de Python.</p></section>
+
+<h2 id="c43-6">43.6. Métodos que modifican y operaciones que producen un resultado</h2>
+<p>Los métodos <code>append</code>, <code>extend</code>, <code>insert</code>, <code>remove</code> y <code>clear</code> modifican la lista y devuelven <code>None</code>. None representa la ausencia de un valor útil devuelto. No debemos asignar su resultado a la variable que contiene la lista. Por el contrario, pop modifica la lista y devuelve el dato retirado.</p>
+<div class="contrast"><div><h3>Modificación correcta</h3><pre><code class="language-python">datos = [10, 20]
+datos.append(30)
+print(datos)</code></pre><div class="terminal-output">[10, 20, 30]</div></div><div><h3>Asignación incorrecta</h3><pre><code class="language-python">datos = [10, 20]
+datos = datos.append(30)
+print(datos)</code></pre><div class="terminal-output">None</div></div></div>
+<p>La lista del segundo ejemplo sí recibió el número 30, pero el resultado del método fue None. La asignación reemplazó la referencia que manteníamos en datos por None. Si ahora intentamos llamar a <code>datos.append(40)</code>, obtendremos AttributeError, porque None no dispone de ese método.</p>
+<p>Otros métodos útiles son <code>sort()</code> y <code>reverse()</code>. Ambos modifican la lista y devuelven None. Sort ordena los elementos (en forma ascendente por defecto; <code>reverse=True</code> permite ordenar en sentido descendente). Reverse invierte el orden existente sin realizar una comparación para ordenar. La función <code>sorted()</code> entrega una nueva lista ordenada sin modificar la colección original.</p>
+<pre><code class="language-python">mediciones = [20, 14, 18, 14]
+ordenadas = sorted(mediciones)
+print(ordenadas)
+print(mediciones)
+
+mediciones.reverse()
+print(mediciones)
+
+mediciones.sort(reverse=True)
+print(mediciones)</code></pre>
+<div class="terminal-output">[14, 14, 18, 20]
+[20, 14, 18, 14]
+[14, 18, 14, 20]
+[20, 18, 14, 14]</div>
+<p>Para ordenar, los valores deben ser comparables: por ejemplo, una lista de enteros o una lista de cadenas. En Python 3, mezclar números y cadenas y tratar de ordenarlos directamente puede producir TypeError. El orden lexicográfico de cadenas no es el orden numérico: "10" se ordena antes de "2". Además, ordenar registros cronológicos modifica su significado posicional. Utiliza sorted cuando necesites una vista ordenada sin alterar el orden de registro.</p>
+<p>La concatenación con <code>+</code> entre listas crea una nueva lista con los elementos de ambas en orden; la repetición con <code>*</code> crea una lista repitiendo sus referencias a los elementos. Con valores simples, resulta útil crear una cantidad conocida de posiciones con un valor inicial.</p>
+<pre><code class="language-python">a = [10, 20]
+b = [30]
+print(a + b)
+print(a)
+print([0] * 4)</code></pre>
+<div class="terminal-output">[10, 20, 30]
+[10, 20]
+[0, 0, 0, 0]</div>
+<p>Al repetir objetos mutables, como listas internas, pueden quedar compartidos entre varias posiciones. Por ahora trabajaremos con listas de datos simples; examinaremos las colecciones internas en el capítulo 47.</p>
+
+<h2 id="c43-7">43.7. Asignación, referencias y copias: una diferencia fundamental</h2>
+<p>Cuando asignamos <code>b = a</code> y a contiene una lista, no se crea automáticamente otra lista. Ambos nombres se refieren al mismo objeto mutable. Por eso, modificarlo a través de uno de los nombres se observa también a través del otro. En cambio, <code>a.copy()</code> crea una lista nueva con los mismos elementos; <code>a[:]</code> y <code>list(a)</code> también pueden utilizarse para crear esa copia superficial.</p>
+<div class="contrast"><div><h3>Dos nombres, una lista</h3><pre><code class="language-python">original = [18, 21, 19]
+copia = original
+copia[0] = 25
+print(original)
+print(copia)</code></pre><div class="terminal-output">[25, 21, 19]
+[25, 21, 19]</div></div><div><h3>Dos listas independientes</h3><pre><code class="language-python">original = [18, 21, 19]
+copia = original.copy()
+copia[0] = 25
+print(original)
+print(copia)</code></pre><div class="terminal-output">[18, 21, 19]
+[25, 21, 19]</div></div></div>
+<p>Para listas de elementos simples e inmutables, como números o cadenas, las modificaciones de posiciones en la copia no alteran las posiciones de la original. Sin embargo, una copia superficial no copia recursivamente objetos mutables contenidos en ella. El capítulo de estructuras combinadas permitirá comprender ese caso con mayor detalle.</p>
+<p>Una reasignación cambia el objeto al que apunta un nombre, no el contenido del objeto al que se refería antes. Incluso si inicialmente los nombres compartían una lista, al ejecutar <code>copia = [99]</code> copia empieza a referirse a otra lista; original mantiene la referencia anterior.</p>
+<section class="simulator" id="sim-python-list-copy" aria-labelledby="plc-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="plc-main-title">Comparar referencias y copias</h3><p>Selecciona cómo se crea la variable copia y qué instrucción se ejecutará después. Avanza por las instrucciones de creación, modificación y salida, o completa la secuencia. El identificador «Lista A» o «Lista B» representa una lista conceptual en memoria: dos variables con el mismo identificador comparten el objeto. Compara una modificación con una reasignación.</p>
+<div class="loop-options"><div class="test-select"><label for="plc-mode">Asignación inicial</label><select id="plc-mode"><option value="alias">copia = original</option><option value="copy">copia = original.copy()</option></select></div><div class="test-select"><label for="plc-action">Instrucción posterior</label><select id="plc-action"><option value="assign">copia[0] = 25</option><option value="append">copia.append(22)</option><option value="clear">copia.clear()</option><option value="rebind">copia = [99]</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="plc-prev">Anterior</button><button type="button" class="primary-button" id="plc-next">Siguiente instrucción</button><button type="button" class="reset-button" id="plc-complete">Completar secuencia</button><button type="button" class="reset-button" id="plc-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="plc-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="plc-title">Preparado</strong><br><span id="plc-detail">Todavía no se han creado las listas.</span></div></div><div><p class="label">Referencias en memoria</p><div class="list-reference-grid"><div class="memory-cell"><span class="memory-label">original</span><span id="plc-original-ref" class="memory-value">—</span><p id="plc-original">—</p></div><div class="memory-cell"><span class="memory-label">copia</span><span id="plc-copy-ref" class="memory-value">—</span><p id="plc-copy">—</p></div></div><div class="terminal-output trace-output" id="plc-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="plc-verdict" role="status">Aún no existen las variables.</div><p class="hint">Simulación en JavaScript de los fragmentos predefinidos; no ejecuta Python. Los identificadores A y B (o C cuando se crea una tercera lista por reasignación) son etiquetas didácticas, no direcciones reales de memoria. Cambiar una opción reinicia el seguimiento.</p></section>
+
+<h2 id="c43-8">43.8. Construir una lista con datos de entrada validados</h2>
+<p>Supongamos que debemos registrar exactamente tres códigos diferentes de equipos. Cada código debe contener al menos un carácter distinto de los espacios exteriores; el sistema almacena los códigos en mayúsculas. Un nuevo código se agrega únicamente cuando supera ambas reglas. La lista comienza vacía y su longitud permite controlar cuántos registros se han aceptado. Un intento inválido no cambia la lista ni consume una posición.</p>
+<div class="example"><h3>Diseño de la solución</h3><dl><dt>Entrada</dt><dd>Un código de equipo por intento.</dd><dt>Proceso</dt><dd>Normalizar con strip y upper; rechazar el vacío o una clave repetida; agregar solo cuando sea válida; repetir hasta tres registros.</dd><dt>Salida</dt><dd>Mensaje por intento y lista final de códigos aceptados.</dd></dl></div>
+<pre><code class="language-python">codigos = []
+
+while len(codigos) &lt; 3:
+    codigo = input("Código de equipo: ").strip().upper()
+
+    if codigo == "":
+        print("El código no puede estar vacío")
+    elif codigo in codigos:
+        print("El código ya está registrado")
+    else:
+        codigos.append(codigo)
+        print("Registrados:", len(codigos))
+
+print("Equipos:", codigos)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada escrita</th><th scope="col">Valor normalizado</th><th scope="col">Decisión</th><th scope="col">codigos después del intento</th><th scope="col">len</th></tr></thead><tbody><tr><td>" a-01 "</td><td>"A-01"</td><td>Aceptar</td><td>["A-01"]</td><td>1</td></tr><tr><td>"A-01"</td><td>"A-01"</td><td>Rechazar duplicado</td><td>["A-01"]</td><td>1</td></tr><tr><td>" "</td><td>""</td><td>Rechazar vacío</td><td>["A-01"]</td><td>1</td></tr><tr><td>"b-02"</td><td>"B-02"</td><td>Aceptar</td><td>["A-01", "B-02"]</td><td>2</td></tr><tr><td>"C-03"</td><td>"C-03"</td><td>Aceptar y terminar</td><td>["A-01", "B-02", "C-03"]</td><td>3</td></tr></tbody></table></div>
+<p>El ciclo termina cuando hay tres códigos válidos, no al tercer intento. La regla de unicidad se evalúa sobre el código normalizado, de modo que las versiones con espacios exteriores o distintas mayúsculas no se registran dos veces. El programa no exige un patrón de guion o longitud específica: esas condiciones no forman parte de este enunciado. Si fueran requisitos, deberían comprobarse antes de append.</p>
+
+<h2 id="c43-9">43.9. Errores frecuentes y comprobaciones</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Qué sucede</th><th scope="col">Estrategia correcta</th></tr></thead><tbody><tr><td>Acceder a lista[len(lista)]</td><td>IndexError: ese índice no existe.</td><td>Validar 0 ≤ índice &lt; len(lista) para posiciones no negativas.</td></tr><tr><td>Usar lista[0] = valor en una lista vacía</td><td>IndexError: no existe un elemento que reemplazar.</td><td>Agregar con append cuando corresponda.</td></tr><tr><td>Asignar lista = lista.append(valor)</td><td>La variable pasa a contener None.</td><td>Llamar al método sin reasignar su retorno.</td></tr><tr><td>Eliminar un valor inexistente con remove</td><td>ValueError.</td><td>Comprobar pertenencia o manejar la excepción específica.</td></tr><tr><td>Usar una numeración externa de 1 como índice</td><td>Se accede a otra posición o se provoca un error.</td><td>Validar el número y convertirlo a índice restando 1.</td></tr><tr><td>Tratar b = a como una copia</td><td>Las mutaciones se observan desde ambos nombres.</td><td>Crear una copia superficial cuando los elementos simples deban conservarse separados.</td></tr></tbody></table></div>
+<p>Para comprobar una solución, observa el estado antes y después de cada operación. Incluye la lista vacía, un único elemento, duplicados, primera y última posición, índices inexistentes, un valor ausente y cambios de tamaño. Comprueba tanto lo que debería cambiar como lo que debe permanecer intacto. Si se mantiene un orden de llegada, verifica que las operaciones elegidas lo respetan.</p>
+<section class="summary" aria-labelledby="c43-resumen"><h2 id="c43-resumen">Síntesis del capítulo</h2><ul><li>Una lista es una secuencia ordenada, mutable y de longitud variable; admite elementos repetidos.</li><li>Los índices identifican posiciones actuales; los cortes producen nuevas listas.</li><li>Reemplazar, agregar, insertar y eliminar tienen efectos distintos sobre la longitud y las posiciones.</li><li>Es necesario distinguir eliminar por valor de eliminar por índice, y validar las condiciones de cada operación.</li><li>Los métodos que modifican la lista normalmente devuelven None; pop devuelve el elemento retirado.</li><li>La asignación de otra variable puede compartir la lista; una copia superficial crea otra colección de elementos.</li><li>Las reglas de negocio determinan cuándo modificar una lista y qué datos deben conservarse.</li></ul></section>
+<p>En el próximo capítulo utilizaremos los ciclos para recorrer listas, localizar coincidencias y producir resultados sin perder los datos originales. Veremos que almacenar datos es solamente el comienzo: el siguiente paso es transformarlos en información útil.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-42">← Capítulo 42 · Cadenas de texto</a><a href="#capitulo-44">Capítulo 44 · Recorrido, búsqueda y procesamiento de listas →</a></nav>
+</article>

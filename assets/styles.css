@@ -399,3 +399,17 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 @media(max-width:720px){.menu-session-grid,.menu-compare{grid-template-columns:1fr}}
 @media(max-width:440px){.text-index-static{gap:3px}.text-index-static span{font-size:.65rem}.text-index-static strong{font-size:1rem}.menu-inventory>div{font-size:.69rem}}
 @media print{.menu-session-grid,.menu-compare{grid-template-columns:1fr 1fr}.menu-session-console{max-height:none;overflow:visible}.text-index-static,.text-selection-grid,.menu-inventory{break-inside:avoid}.menu-session-grid button{display:none}}
+
+/* List diagrams and reference/processing states (chapters 43–44). */
+.list-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.text-selection-grid.list-dynamic{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+.list-dynamic .list-active{border:2px solid var(--accent);background:var(--soft)}
+.list-dynamic .list-active span:last-child{font-weight:700;color:var(--ink)}
+.list-dynamic .list-rejected{border-color:var(--warning);background:var(--warning-soft)}
+.list-dynamic .list-rejected span:last-child{font-weight:700;color:var(--warning)}
+.list-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.list-reference-grid p{margin:0;font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+#plm-expression{white-space:pre-wrap;padding:10px}
+#plm-list,#plp-valid,#pls-result{overflow-wrap:anywhere;font-size:clamp(.85rem,2vw,1rem)}
+@media(max-width:480px){.text-selection-grid.list-dynamic{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}}
+@media print{.list-reference-grid,.list-dynamic{break-inside:avoid}}

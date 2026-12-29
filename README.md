@@ -71,5 +71,7 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 40: Validación de datos (explorador de conversión, intervalo y disponibilidad, y simulador de validación de solicitudes antes de modificar el estado).
 - Capítulo 41: Menús repetitivos e integración de estructuras de control (simulador de una sesión de préstamo y comparador de inicializaciones).
 - Capítulo 42: Cadenas de texto: índices, recorridos, métodos y manipulación (explorador de índices y cortes, y laboratorio de validación de códigos).
+- Capítulo 43: Listas: creación, acceso y modificación (laboratorio de operaciones y comparador de referencias y copias).
+- Capítulo 44: Recorrido, búsqueda y procesamiento de listas (seguimiento de búsquedas y análisis de registros válidos).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

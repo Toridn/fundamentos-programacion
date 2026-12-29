@@ -3304,5 +3304,197 @@
       loopVerdict('psc',s.done?(s.accepted?'Código admitido: '+JSON.stringify(s.value)+'.':'Código rechazado: '+s.reason+'.'):'Observa qué comprobaciones se alcanzan antes de aceptar el formato.',s.done&&s.accepted,s.done&&!s.accepted);
     });
   }
+  // Chapter 43: mutations and object references; chapter 44: list processing.
+  const listRepr = values => '['+values.join(', ')+']';
+  function listMutationExpression(operation,index,value){
+    return ({read:'lista['+index+']',assign:'lista['+index+'] = '+value,append:'lista.append('+value+')',
+      insert:'lista.insert('+index+', '+value+')',remove:'lista.remove('+value+')',pop:'lista.pop('+index+')',
+      last:'lista.pop()',delete:'del lista['+index+']',clear:'lista.clear()'})[operation];
+  }
+  function listMutationModel(previous,operation,index,value){
+    const list=[...previous],n=list.length,i=index<0?n+index:index,valid=i>=0&&i<n;
+    let result='—',error=null,detail='',selected=null;
+    if(['read','assign','pop','delete'].includes(operation)&&!valid){
+      error='IndexError';detail='El índice no existe. La lista permanece intacta.';
+    }else if(operation==='last'&&!n){
+      error='IndexError';detail='No hay un último elemento para retirar.';
+    }else if(operation==='remove'&&!list.includes(value)){
+      error='ValueError';detail='El valor no está presente. La lista permanece intacta.';
+    }else if(['append','insert'].includes(operation)&&n>=12){
+      error='Límite del recurso';detail='El laboratorio admite hasta 12 elementos; Python no tiene este límite didáctico.';
+    }else switch(operation){
+      case 'read': result=String(list[i]);selected=i;detail='Se leyó la posición '+i+' sin modificar la lista.';break;
+      case 'assign': list[i]=value;selected=i;detail='Se reemplazó la posición '+i+'; la longitud no cambió.';break;
+      case 'append': list.push(value);result='None';selected=n;detail='Se agregó un elemento al final.';break;
+      case 'insert': {const p=Math.max(0,Math.min(n,i));list.splice(p,0,value);result='None';selected=p;detail='Se insertó en la posición '+p+' y se desplazaron los elementos posteriores.';break;}
+      case 'remove': {const p=list.indexOf(value);list.splice(p,1);result='None';detail='Se eliminó la primera coincidencia (posición '+p+').';break;}
+      case 'pop': result=String(list.splice(i,1)[0]);detail='Se retiró y devolvió el elemento de la posición '+i+'.';break;
+      case 'last': result=String(list.pop());detail='Se retiró y devolvió el último elemento.';break;
+      case 'delete': list.splice(i,1);detail='Se eliminó el elemento de la posición '+i+'.';break;
+      case 'clear': list.length=0;result='None';detail='Se vació la lista.';break;
+    }
+    return {list,result:error||result,error,detail,selected,expression:listMutationExpression(operation,index,value)};
+  }
+  function listCopyModel(mode,action){
+    const lines=['original = [18, 21, 19]',mode==='alias'?'copia = original':'copia = original.copy()',
+      ({assign:'copia[0] = 25',append:'copia.append(22)',clear:'copia.clear()',rebind:'copia = [99]'})[action],
+      'print(original)','print(copia)'];
+    const m=loopFrames({original:null,copy:null,originalRef:null,copyRef:null});
+    let original=[18,21,19],copy=null,copyRef=mode==='alias'?'A':'B';
+    m.add(1,'Crear original','Se crea la lista A y original se refiere a ella.',{original:[...original],originalRef:'A'});
+    copy=mode==='alias'?original:[...original];
+    m.add(2,'Asignar copia',mode==='alias'?'No se crea otra lista; ambas variables se refieren a A.':'Se crea la lista B con los mismos elementos.',{copy:[...copy],copyRef});
+    if(action==='rebind'){copy=[99];copyRef=mode==='alias'?'B':'C';}
+    else if(action==='assign')copy[0]=25;
+    else if(action==='append')copy.push(22);
+    else copy.length=0;
+    m.add(3,action==='rebind'?'Reasignar copia':'Modificar lista',action==='rebind'?'copia se refiere ahora a otra lista; original conserva su referencia.':mode==='alias'?'Ambas variables observan la modificación del mismo objeto.':'Solo la lista B cambia; la lista A conserva su contenido.',
+      {original:[...original],copy:[...copy],copyRef});
+    m.add(4,'Mostrar original','Se imprime la lista a la que original se refiere.',{},listRepr(original));
+    m.add(5,'Mostrar copia','Se imprime la lista a la que copia se refiere.',{done:true},listRepr(copy));
+    return {lines,frames:m.frames};
+  }
+  const listSearchData={mixed:[8,3,12,3,5],start:[3,8,3,12],last:[8,12,5,3],single:[3],empty:[]};
+  const listProcessingData={mixed:[8,-2,0,12,-1],positive:[4,8,12],zeros:[0,-1,0],invalid:[-8,-2,-1],single:[0],empty:[]};
+  function listSearchModel(data,target,mode){
+    const first=mode==='first';
+    const lines=['solicitudes = '+listRepr(data),'buscado = '+target,first?'posicion = -1':'posiciones = []',
+      'for indice in range(len(solicitudes)):','    if solicitudes[indice] == buscado:',
+      first?'        posicion = indice':'        posiciones.append(indice)'];
+    if(first)lines.push('        break','print("Posición:", posicion)');
+    else lines.push('print("Posiciones:", posiciones)');
+    const m=loopFrames({data:[],target:null,index:null,value:null,count:0,result:null,active:null,checks:[],selected:[]});
+    m.add(1,'Cargar solicitudes','Se crea la colección que se recorrerá.',{data:[...data]});
+    m.add(2,'Definir el valor buscado','Se establece el criterio de igualdad.',{target});
+    m.add(3,'Inicializar resultado',first?'−1 representa ausencia de una posición encontrada.':'La lista de resultados empieza vacía.',{result:first?-1:[]});
+    let stopped=false;
+    for(let i=0;i<data.length;i++){
+      const v=data[i],match=v===target;
+      m.add(4,'Asignar índice '+i,'El for asigna la siguiente posición existente.',{index:i,value:v,active:i},null,[],true);
+      m.add(5,'Evaluar igualdad',v+' == '+target+' es '+logicText(match)+'.',{count:m.s.count+1,checks:[...m.s.checks,{i,v,match}]},null,match?[]:first?[6,7]:[6]);
+      if(match){
+        m.add(6,first?'Guardar índice':'Agregar índice','La posición '+i+' coincide con el valor buscado.',{result:first?i:[...m.s.result,i],selected:[...m.s.selected,i]});
+        if(first){m.add(7,'Ejecutar break','La primera coincidencia responde la pregunta. No se examinan las posiciones restantes.',{active:null});stopped=true;break;}
+      }
+    }
+    if(!stopped)m.add(4,'Recorrido agotado','No quedan posiciones por examinar.',{active:null},null,data.length?[]:first?[5,6,7]:[5,6]);
+    m.add(lines.length,'Mostrar resultado',first?(m.s.result===-1?'No se encontró el valor; −1 indica ausencia.':'Se encontró la primera posición.'):'La lista contiene todas las posiciones coincidentes.',{done:true,active:null},first?'Posición: '+m.s.result:'Posiciones: '+listRepr(m.s.result));
+    return {lines,frames:m.frames,data,first,target};
+  }
+  function pythonListAverage(total,count){
+    const average=total/count;return Number.isInteger(average)?average.toFixed(1):String(average);
+  }
+  function listProcessingModel(data){
+    const lines=['registros = '+listRepr(data),'validos = []','rechazados = 0','total = 0',
+      'for cantidad in registros:','    if cantidad >= 0:','        validos.append(cantidad)','        total = total + cantidad',
+      '    else:','        rechazados = rechazados + 1','print("Válidos:", validos)','print("Rechazados:", rechazados)',
+      'print("Total:", total)','if len(validos) > 0:','    print("Promedio:", total / len(validos))',
+      '    print("Máximo:", max(validos))','else:','    print("No hay registros válidos")'];
+    const m=loopFrames({data:[],quantity:null,valid:null,rejected:null,total:null,average:null,max:null,active:null,records:[],decision:null});
+    m.add(1,'Cargar registros','La lista original se conserva durante todo el análisis.',{data:[...data]});
+    m.add(2,'Inicializar lista válida','Todavía no se han aceptado registros.',{valid:[]});
+    m.add(3,'Inicializar rechazos','El contador de rechazos comienza en cero.',{rejected:0});
+    m.add(4,'Inicializar total','El acumulador comienza en cero.',{total:0});
+    for(let i=0;i<data.length;i++){
+      const quantity=data[i],accepted=quantity>=0;
+      m.add(5,'Leer siguiente cantidad','Se asigna el valor de la posición '+i+'.',{quantity,active:i,decision:null},null,[],true);
+      m.add(6,'Evaluar cantidad',quantity+' >= 0 es '+logicText(accepted)+'.',{decision:accepted},null,accepted?[9,10]:[7,8]);
+      if(accepted){
+        m.add(7,'Registrar válido','El elemento se agrega a validos; el acumulador todavía conserva su valor anterior.',{valid:[...m.s.valid,quantity]});
+        const total=m.s.total+quantity;
+        m.add(8,'Acumular cantidad','Con esta suma se completa el procesamiento del registro válido.',{total,records:[...m.s.records,{i,quantity,accepted,valid:[...m.s.valid],rejected:m.s.rejected,total}]});
+      }else{
+        m.add(9,'Seleccionar else','No se agrega el dato ni se incorpora al total.');
+        const rejected=m.s.rejected+1;
+        m.add(10,'Contar rechazo','Con el incremento se completa el procesamiento de este registro.',{rejected,records:[...m.s.records,{i,quantity,accepted,valid:[...m.s.valid],rejected,total:m.s.total}]});
+      }
+    }
+    m.add(5,'Recorrido agotado','No hay más registros. Los resultados de la clasificación se conservan.',{active:null,decision:null},null,data.length?[]:[6,7,8,9,10]);
+    m.add(11,'Mostrar válidos','Se imprime la lista construida.',{},'Válidos: '+listRepr(m.s.valid));
+    m.add(12,'Mostrar rechazos','Se imprime el contador.',{},'Rechazados: '+m.s.rejected);
+    m.add(13,'Mostrar total','Se imprime la suma de los datos válidos.',{},'Total: '+m.s.total);
+    const has=m.s.valid.length>0;
+    m.add(14,'Comprobar si existen datos válidos','La longitud de validos es '+m.s.valid.length+'. La condición es '+logicText(has)+'.',{},null,has?[17,18]:[15,16]);
+    if(has){
+      const average=pythonListAverage(m.s.total,m.s.valid.length);
+      m.add(15,'Mostrar promedio','Se divide por el número de registros válidos.',{average},'Promedio: '+average);
+      const max=Math.max(...m.s.valid);
+      m.add(16,'Mostrar máximo','Existe al menos un elemento válido.',{max,done:true},'Máximo: '+max);
+    }else{
+      m.add(17,'Seleccionar else','No se calcula promedio ni máximo porque no hay datos válidos.');
+      m.add(18,'Informar ausencia de válidos','El total cero no representa un promedio ni un máximo.',{done:true},'No hay registros válidos');
+    }
+    return {lines,frames:m.frames,data};
+  }
+  function drawListPositions(container,data,describe){
+    container.replaceChildren();
+    if(!data.length){const p=document.createElement('p');p.textContent='Lista vacía: no existen posiciones.';container.append(p);return;}
+    data.forEach((value,i)=>{
+      const {label,style}=describe(i),cell=document.createElement('div'),top=document.createElement('span'),v=document.createElement('strong'),negative=document.createElement('span'),status=document.createElement('span');
+      top.textContent='Índice '+i;v.textContent=value;negative.textContent='Negativo '+(i-data.length);status.textContent=label;
+      cell.className=style||'';cell.setAttribute('aria-label','Índice '+i+', índice negativo '+(i-data.length)+', valor '+value+', '+label);
+      cell.append(top,v,negative,status);container.append(cell);
+    });
+  }
+  if($('#sim-python-list-mutations')){
+    const operation=$('#plm-operation'),index=$('#plm-index'),value=$('#plm-value');let list=[18,21,19,21],history=[],last=null;
+    function preview(){
+      index.disabled=!['read','assign','insert','pop','delete'].includes(operation.value);
+      value.disabled=!['assign','append','insert','remove'].includes(operation.value);
+      $('#plm-expression').textContent=listMutationExpression(operation.value,Number(index.value),Number(value.value));
+    }
+    function draw(){
+      $('#plm-list').textContent=listRepr(list);$('#plm-length').textContent=list.length;$('#plm-result').textContent=last?last.result:'—';
+      drawListPositions($('#plm-grid'),list,i=>({label:last&&last.selected===i?'Posición elegida':'Elemento',style:last&&last.selected===i?'text-selected':''}));
+      const tbody=$('#plm-history');tbody.replaceChildren();history.forEach((h,i)=>appendLogicRow(tbody,[h.expression,listRepr(h.before),h.result,listRepr(h.list)],i===history.length-1,!!h.error));
+      loopVerdict('plm',last?last.result+(last.error?': ':' · ')+last.detail:'Todavía no se ha aplicado ninguna operación.',!!last&&!last.error,!!last&&!!last.error);
+      preview();
+    }
+    [operation,index,value].forEach(el=>el.addEventListener('change',preview));
+    $('#plm-apply').addEventListener('click',()=>{
+      const before=[...list];last=listMutationModel(list,operation.value,Number(index.value),Number(value.value));list=last.list;
+      history=[...history,{...last,before}].slice(-10);draw();
+    });
+    $('#plm-reset').addEventListener('click',()=>{list=[18,21,19,21];history=[];last=null;operation.value='read';index.value='0';value.value='21';draw();});draw();
+  }
+  if($('#sim-python-list-copy')){
+    const mode=$('#plc-mode'),action=$('#plc-action');
+    installLoopFrames('plc',()=>listCopyModel(mode.value,action.value),[mode,action],s=>{
+      for(const key of ['original','copy']){
+        $('#plc-'+key).textContent=s[key]===null?'—':listRepr(s[key]);
+        $('#plc-'+key+'-ref').textContent=s[key+'Ref']===null?'—':'Lista '+s[key+'Ref'];
+      }
+      loopVerdict('plc',s.copyRef===null?'Aún no existen ambas referencias.':s.originalRef===s.copyRef?'Ambas variables se refieren al mismo objeto.':'Las variables se refieren a objetos distintos.',s.copyRef!==null&&s.originalRef!==s.copyRef);
+    });
+  }
+  if($('#sim-python-list-search')){
+    const data=$('#pls-data'),target=$('#pls-target'),mode=$('#pls-mode');
+    installLoopFrames('pls',()=>listSearchModel(listSearchData[data.value],Number(target.value),mode.value),[data,target,mode],(s,m)=>{
+      $('#pls-index').textContent=s.index===null?'—':s.index;$('#pls-value').textContent=s.value===null?'—':s.value;
+      $('#pls-count').textContent=s.count;$('#pls-result-label').textContent=m.first?'posicion':'posiciones';
+      $('#pls-result').textContent=s.result===null?'—':m.first?s.result:listRepr(s.result);
+      drawListPositions($('#pls-grid'),s.data,i=>{
+        const check=s.checks.find(c=>c.i===i),selected=s.selected.includes(i),active=s.active===i;
+        return {label:(active?'Actual · ':'')+(selected?'Guardada':check?check.match?'Coincide':'No coincide':active?'Por comparar':'Sin examinar'),style:active?'list-active':selected?'text-selected':''};
+      });
+      const tbody=$('#pls-table');tbody.replaceChildren();
+      s.data.forEach((v,i)=>{const c=s.checks.find(c=>c.i===i);appendLogicRow(tbody,[i,v,c?logicText(c.match):'—',s.selected.includes(i)?'Posición guardada':c?'Comparado':s.active===i?'Por comparar':s.done?'No examinado':'Pendiente'],s.active===i);});
+      loopVerdict('pls',s.done?(m.first?(s.result===-1?'No se encontró el valor.':'Primera posición: '+s.result+'.'):'Posiciones: '+listRepr(s.result)+'.')+' Comparaciones: '+s.count+'.':'Observa cuándo se comprueba la igualdad y se guarda una posición.',s.done);
+    });
+  }
+  if($('#sim-python-list-processing')){
+    const data=$('#plp-data');
+    installLoopFrames('plp',()=>listProcessingModel(listProcessingData[data.value]),[data],s=>{
+      for(const key of ['quantity','rejected','total','average','max'])$('#plp-'+key).textContent=s[key]===null?'—':s[key];
+      $('#plp-valid').textContent=s.valid===null?'—':listRepr(s.valid);
+      drawListPositions($('#plp-grid'),s.data,i=>{
+        const record=s.records.find(r=>r.i===i),active=s.active===i;
+        return {label:(active?'Actual · ':'')+(record?(record.accepted?'Válido':'Rechazado'):active?(s.decision===null?'Por evaluar':s.decision?'Aceptado':'Rechazado'):'Pendiente'),style:active?'list-active':record?(record.accepted?'text-selected':'list-rejected'):''};
+      });
+      const tbody=$('#plp-table');tbody.replaceChildren();
+      s.records.forEach(r=>appendLogicRow(tbody,[r.i,r.quantity,r.accepted?'Aceptar':'Rechazar',listRepr(r.valid),r.rejected,r.total],s.active===r.i));
+      loopVerdict('plp',s.done?(s.valid.length?'Análisis completo: '+s.valid.length+' válidos, '+s.rejected+' rechazados. Promedio y máximo calculados.':'Análisis completo: no hay datos válidos; no se calcula promedio ni máximo.'):s.active!==null&&s.records.some(r=>r.i===s.active)?'Registro procesado. Válidos + rechazados: '+(s.valid.length+s.rejected)+'.':'La tabla registra el estado una vez completada cada iteración.',s.done);
+    });
+  }
   navigate();
 })();
