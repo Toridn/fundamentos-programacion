@@ -330,3 +330,25 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 @media(max-width:720px){.while-python-anatomy,.while-design-grid{grid-template-columns:1fr}.counter-python-trace{grid-template-columns:1fr}.acc-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.counter-update,.indicator-relation{gap:3px}.counter-update>div:not(.counter-update-symbol),.indicator-relation>div:not(.counter-update-symbol){padding:8px 3px}.counter-update span,.indicator-relation span{font-size:.68rem}.counter-update-symbol{font-size:1rem}.accumulation-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.while-design-grid,.counter-update,.indicator-relation,.accumulation-steps{break-inside:avoid}.while-python-anatomy,.while-design-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.counter-python-trace{grid-template-columns:1.5fr 1fr}#sim-python-while-trace input{display:none}#capitulo-35 .trace-line.visited:not(.current),#capitulo-36 .trace-line.visited:not(.current){background:#e1eee3;color:#16281b;border-left-color:#3b7550}#capitulo-35 .trace-line.decision-skipped,#capitulo-36 .trace-line.decision-skipped{opacity:1;color:#555}.while-validation-console,#pwt-output{max-height:none}}
+
+/* Chapters 37–38: nested repetition and explicit control-flow paths. */
+.loop-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.loop-options .test-select{min-width:0;margin:0}
+.loop-options select,.nested-data-table select{max-width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:8px 5px;font:inherit}
+.loop-options select{width:100%}.loop-options select:disabled,.nested-data-table select:disabled{opacity:.55}
+.nested-python-memory{grid-template-columns:repeat(2,minmax(0,1fr))}
+.python-nest-grid>div{min-height:48px;padding:8px 5px;font-size:.78rem}
+.python-nest-grid .grid-none{border:0;background:transparent;color:var(--muted)}
+.python-nest-grid .flow-omitted{border:1px solid var(--warning);background:var(--soft);color:var(--ink)}
+.loop-role-list{display:grid;gap:7px;margin:16px 0}
+.loop-role-list>div{padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.loop-role-list dt{font-weight:700;color:var(--accent);margin-bottom:3px}.loop-role-list dd{margin:0}
+.control-flow-compare{display:grid;gap:12px}
+.control-flow-compare>div{border:1px solid var(--border);padding:12px;border-radius:8px;background:var(--surface);min-width:0}
+.flow-cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0}
+.flow-cells>span{display:block;text-align:center;padding:8px 3px;border:1px solid var(--good);border-radius:6px;background:var(--good-soft);color:var(--good);font-size:.76rem;overflow-wrap:anywhere}
+.flow-cells>.flow-stop,.flow-cells>.flow-skip{border-color:var(--warning);background:var(--soft);color:var(--ink);font-weight:700}
+.flow-cells>.flow-absent{border:1px dashed var(--border);background:var(--soft);color:var(--muted)}
+#sim-python-nested-grid .trace-output,#sim-python-flow-nested .trace-output{max-height:280px;overflow:auto}
+@media(max-width:600px){.loop-options{grid-template-columns:1fr}.python-nest-grid>div{font-size:.7rem;padding:6px 2px}.flow-cells>span{font-size:.68rem}.nested-python-memory{gap:6px}}
+@media print{.control-flow-compare,.loop-role-list,.python-nest-grid{break-inside:avoid}.loop-options{grid-template-columns:repeat(3,minmax(0,1fr))}#sim-python-nested-grid .trace-output,#sim-python-flow-nested .trace-output{max-height:none;overflow:visible}}

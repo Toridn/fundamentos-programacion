@@ -2611,5 +2611,248 @@
     controls.forEach(el=>el.addEventListener('change',resetCounterTrace));next.addEventListener('click',()=>{if(index<model.snapshots.length-1){index++;renderCounterTrace();}});complete.addEventListener('click',()=>{index=model.snapshots.length-1;renderCounterTrace();});
     $('#pct-reset').addEventListener('click',resetCounterTrace);resetCounterTrace();
   }
+  // Chapters 37–38: bounded, pure models for the displayed Python fragments.
+  // Each snapshot is independent, including the console and the records.
+  function loopFrames(initial){
+    let frames=[{...initial,line:null,title:'Preparado',detail:'Todavía no se ha iniciado el recorrido.',visited:[],skipped:[],output:[],done:false}];
+    function add(line,title,detail,changes={},message=null,skip=[],fresh=false){
+      const s=frames[frames.length-1];
+      frames.push({...s,...changes,line,title,detail,visited:fresh?[line]:[...s.visited,line],
+        skipped:fresh?[...skip]:[...s.skipped,...skip],output:message===null?s.output:[...s.output,message]});
+    }
+    return {frames,add,get s(){return frames[frames.length-1];}};
+  }
+  function pythonNestedGridModel(rows,cols,mode){
+    const lines=['for fila in range(1, '+(rows+1)+'):','    print("Fila:", fila)',
+      '    for asiento in range(1, '+(mode==='variable'?'fila + 1':cols+1)+'):',
+      '        print("Asiento:", fila, asiento)','    print("Fila completada:", fila)','print("Fin")'];
+    const m=loopFrames({row:null,col:null,finished:0,pairs:[],active:null});
+    const widths=Array.from({length:rows},(_,i)=>mode==='variable'?i+1:cols);
+    for(let row=1;row<=rows;row++){
+      m.add(1,'Iniciar fila '+row,'El for exterior asigna fila. Asiento todavía conserva su valor anterior si ya había sido asignado.',{row,active:null},null,[],true);
+      m.add(2,'Mostrar inicio de fila','Esta instrucción se ejecuta una vez por cada fila.',{},'Fila: '+row);
+      for(let col=1;col<=widths[row-1];col++){
+        m.add(3,'Asignar asiento '+col,'El recorrido interior avanza sin modificar fila.',{col,active:row+','+col});
+        m.add(4,'Mostrar el par','Se imprime la combinación actual.',{pairs:[...m.s.pairs,row+','+col]},'Asiento: '+row+' '+col);
+      }
+      m.add(3,'Recorrido interior agotado',widths[row-1]?'No queda otro asiento en esta fila. La variable conserva el último valor asignado.':'La secuencia está vacía: no se asigna asiento ni se ejecuta su cuerpo.',{active:null},null,widths[row-1]?[]:[4]);
+      m.add(5,'Completar fila','Se ejecuta esta instrucción una vez, incluso si la fila no tiene asientos.',{finished:row},'Fila completada: '+row);
+    }
+    m.add(1,'Recorrido exterior agotado','No se asigna una nueva fila. Las variables conservan su último valor.',{},null,[2,3,4,5],true);
+    m.add(6,'Fin del programa','La salida final se alcanza una sola vez.',{done:true},'Fin');
+    return {lines,frames:m.frames,widths};
+  }
+  function pythonGroupTotalsModel(groups,mode){
+    const lines=['total = 0','paquetes_total = 0'];
+    const init=()=>lines.push('subtotal = 0');
+    const global=mode==='global',globalInit=global?init():null;
+    const outer=lines.push('for turno in range(1, 4):');
+    const groupInit=global?null:lines.push('    subtotal = 0');
+    const readN=lines.push('    paquetes = int(input("Cantidad de paquetes: "))');
+    const inner=lines.push('    for paquete in range(1, paquetes + 1):');
+    const read=lines.push('        unidades = int(input("Unidades del paquete: "))');
+    const sum=lines.push('        subtotal = subtotal + unidades');
+    const count=lines.push('        paquetes_total = paquetes_total + 1');
+    const show=lines.push('    print("Turno:", turno, "Unidades:", subtotal)');
+    const total=lines.push('    total = total + subtotal');
+    const showCount=lines.push('print("Paquetes recibidos:", paquetes_total)');
+    const showTotal=lines.push('print("Unidades totales:", total)');
+    const m=loopFrames({turn:null,item:null,sub:null,total:null,count:null,closed:[],n:null,units:null});
+    m.add(1,'Inicializar total','Todavía no hay unidades de turnos cerrados.',{total:0});
+    m.add(2,'Inicializar paquetes_total','Todavía no se ha contado ningún paquete.',{count:0});
+    if(global)m.add(globalInit,'Inicializar subtotal una vez','No se restablecerá al cambiar de turno.',{sub:0});
+    groups.forEach((values,i)=>{
+      const turn=i+1;m.add(outer,'Iniciar turno '+turn,'El for exterior asigna turno, pero no reinicia las otras variables.',{turn},null,[],true);
+      if(!global)m.add(groupInit,'Reiniciar subtotal','Cada turno debe empezar con cero unidades.',{sub:0});
+      m.add(readN,'Leer cantidad de paquetes','El recorrido interior tendrá '+values.length+' iteraciones.',{n:values.length});
+      values.forEach((v,j)=>{
+        m.add(inner,'Asignar paquete '+(j+1),'El for interior avanza dentro del turno actual.',{item:j+1});
+        m.add(read,'Leer unidades','Se lee la cantidad del paquete: '+v+'.',{units:v});
+        m.add(sum,'Sumar al subtotal','Se incorpora el dato al subtotal anterior.',{sub:m.s.sub+v});
+        m.add(count,'Contar paquete','Un paquete cuenta incluso si contiene cero unidades.',{count:m.s.count+1});
+      });
+      m.add(inner,'Recorrido interior agotado',values.length?'No quedan paquetes de este turno.':'No hay paquetes; el cuerpo interior no se ejecuta.',{},null,values.length?[]:[read,sum,count]);
+      m.add(show,'Mostrar subtotal','Este es el valor que informa el programa, antes de agregarlo al total.',{},'Turno: '+turn+' Unidades: '+m.s.sub);
+      const next=m.s.total+m.s.sub;
+      m.add(total,'Cerrar turno','Se incorpora el subtotal al total general una vez.',{total:next,closed:[...m.s.closed,{sub:m.s.sub,total:next}]});
+    });
+    m.add(outer,'Recorrido exterior agotado','Se han cerrado los tres turnos.',{},null,[],true);
+    m.add(showCount,'Mostrar paquetes recibidos','El contador global conserva todos los paquetes.',{},'Paquetes recibidos: '+m.s.count);
+    m.add(showTotal,'Mostrar unidades totales','Se completa el resumen.',{done:true},'Unidades totales: '+m.s.total);
+    return {lines,frames:m.frames,expected:groups.map(v=>v.reduce((a,b)=>a+b,0))};
+  }
+  function pythonNestedFlowModel(action,scope,target){
+    const outer=scope==='outer';
+    const lines=['for fila in range(1, 3):','    print("Fila:", fila)'];
+    const condOuter=outer?lines.push('    if fila == '+target+':'):null;
+    const actOuter=outer?lines.push('        '+action):null;
+    const inner=lines.push('    for posicion in range(1, 5):');
+    const condInner=outer?null:lines.push('        if posicion == '+target+':');
+    const actInner=outer?null:lines.push('            '+action);
+    const show=lines.push('        print("Posición:", fila, posicion)');
+    const close=lines.push('    print("Fin de fila:", fila)');
+    const end=lines.push('print("Fin")');
+    const m=loopFrames({row:null,col:null,active:null,pairs:[],attempts:[],hits:0});
+    let breakOuter=false;
+    for(let row=1;row<=2;row++){
+      m.add(1,'Iniciar fila '+row,'El for asigna el siguiente valor de fila.',{row,active:null},null,[],true);
+      m.add(2,'Mostrar fila','Se muestra la fila antes de cualquier interrupción.',{},'Fila: '+row);
+      if(outer){
+        const match=row===target;
+        m.add(condOuter,'Comprobar fila',row+' == '+target+' → '+logicText(match),{},null,match?[]:[actOuter]);
+        if(match){
+          m.add(actOuter,action==='break'?'Salir del exterior':'Omitir esta fila',
+            action==='break'?'Se abandona el ciclo exterior; no se alcanza el interior ni el cierre de fila.':'Se vuelve al for exterior sin alcanzar el interior ni el cierre de esta fila.',
+            {hits:m.s.hits+1},null,[inner,show,close]);
+          if(action==='break'){breakOuter=true;break;}
+          continue;
+        }
+      }
+      let breakInner=false;
+      for(let col=1;col<=4;col++){
+        const key=row+','+col;
+        m.add(inner,'Iniciar posición '+col,'El valor exterior se conserva.',{col,active:key,attempts:[...m.s.attempts,key]});
+        if(!outer){
+          const match=col===target;
+          m.add(condInner,'Comprobar posición',col+' == '+target+' → '+logicText(match),{},null,match?[]:[actInner]);
+          if(match){
+            m.add(actInner,action==='break'?'Salir del interior':'Omitir esta posición',
+              action==='break'?'Se abandona el ciclo de posiciones, pero no el de filas.':'Se vuelve al for interior para intentar obtener la próxima posición.',
+              {hits:m.s.hits+1},null,[show]);
+            if(action==='break'){breakInner=true;break;}
+            continue;
+          }
+        }
+        m.add(show,'Mostrar posición','Esta posición alcanza el print.',{pairs:[...m.s.pairs,key]},'Posición: '+row+' '+col);
+      }
+      if(!breakInner)m.add(inner,'Secuencia interior agotada','No quedan posiciones en esta fila.',{active:null});
+      m.add(close,'Cerrar fila',breakInner?'El break interior lleva a la primera instrucción después de su ciclo.':'El recorrido interior terminó normalmente.',{active:null},'Fin de fila: '+row);
+    }
+    if(!breakOuter)m.add(1,'Secuencia exterior agotada','No quedan filas.',{active:null},null,[],true);
+    m.add(end,'Fin del programa','La instrucción exterior a ambos ciclos se alcanza.',{active:null,done:true},'Fin');
+    return {lines,frames:m.frames};
+  }
+  function pythonContinueProgressModel(start,limit,mode){
+    const lines=['numero = '+start,'while numero <= '+limit+':'];
+    const positive=mode==='positive',correct=mode==='correct';
+    const cond=lines.push('    if numero % 2 '+(positive?'!=':'==')+' 0:');
+    const advanceInside=correct?lines.push('        numero = numero + 1'):null;
+    const cont=positive?null:lines.push('        continue');
+    const print=lines.push((positive?'        ':'    ')+'print(numero)');
+    const advance=lines.push('    numero = numero + 1');
+    const end=lines.push('print("Fin")');
+    const m=loopFrames({number:null,cond:null,count:0,updates:0,stopped:false});
+    m.add(1,'Inicializar numero','Se establece el primer valor antes del control previo.',{number:start});
+    let previous=null;
+    while(true){
+      const number=m.s.number,ok=number<=limit;
+      // A repeated state after executing continue is a proof for these deterministic fragments.
+      if(ok&&number===previous){
+        m.add(2,'Estado sin progreso detectado','La condición sigue siendo True y numero conserva '+number+'. Se repetiría el mismo camino de forma indefinida. La simulación se detiene antes de iniciar otra vuelta.',{cond:true,stopped:true},null,[],true);
+        break;
+      }
+      m.add(2,'Evaluar condición del while',number+' <= '+limit+' → '+logicText(ok),{cond:ok,count:m.s.count+(ok?1:0)},null,ok?[]:lines.slice(2,-1).map((_,i)=>i+3),true);
+      if(!ok){m.add(end,'Finalizar','La condición es falsa; se alcanza el print exterior.',{done:true},'Fin');break;}
+      previous=number;
+      const match=positive?number%2!==0:number%2===0;
+      m.add(cond,'Evaluar paridad','El número '+number+' es '+(number%2===0?'par':'impar')+'. La condición del if es '+logicText(match)+'.',{},null,positive?(match?[]:[print]):(match?[]:(correct?[advanceInside,cont]:[cont])));
+      if(positive){
+        if(match)m.add(print,'Mostrar impar','Se imprime el número actual.',{},String(number));
+      }else if(match){
+        if(correct)m.add(advanceInside,'Actualizar antes de continuar','El número avanza antes de abandonar la iteración.',{number:number+1,updates:m.s.updates+1});
+        m.add(cont,'Ejecutar continue',correct?'Se vuelve al control con el número ya actualizado.':'Se vuelve al control sin actualizar numero.',{},null,[print,advance]);
+        continue;
+      }else{
+        m.add(print,'Mostrar impar','No se ejecutó continue, por lo que se alcanza esta instrucción.',{},String(number));
+      }
+      m.add(advance,'Actualizar numero','Se incrementa la variable para la siguiente evaluación.',{number:number+1,updates:m.s.updates+1});
+    }
+    return {lines,frames:m.frames};
+  }
+  // Shared rendering and controls; all selectors are scoped by unique prefixes.
+  function installLoopFrames(prefix,modelFactory,controls,render){
+    const prev=$('#'+prefix+'-prev'),next=$('#'+prefix+'-next'),complete=$('#'+prefix+'-complete');
+    let model,index;
+    function draw(){
+      const s=model.frames[index],last=index===model.frames.length-1;
+      renderNestedCode($('#'+prefix+'-code'),model.lines,s.visited,s.skipped,s.line);
+      $('#'+prefix+'-title').textContent=s.title;
+      $('#'+prefix+'-detail').textContent=s.detail;
+      $('#'+prefix+'-output').textContent=s.output.length?s.output.join('\n'):'Todavía no hay salida.';
+      prev.disabled=index===0;next.disabled=last;complete.disabled=last;
+      render(s,model);
+    }
+    function reset(){model=modelFactory();index=0;draw();}
+    controls.forEach(el=>el.addEventListener('change',reset));
+    prev.addEventListener('click',()=>{if(index>0){index--;draw();}});
+    next.addEventListener('click',()=>{if(index<model.frames.length-1){index++;draw();}});
+    complete.addEventListener('click',()=>{index=model.frames.length-1;draw();});
+    $('#'+prefix+'-reset').addEventListener('click',reset);
+    reset();
+  }
+  function loopMemory(prefix,s,keys){
+    keys.forEach(key=>{const value=s[key];$('#'+prefix+'-'+key).textContent=value===null?'—':typeof value==='boolean'?logicText(value):String(value);});
+  }
+  function loopVerdict(prefix,text,good=false,bad=false){
+    const el=$('#'+prefix+'-verdict');el.textContent=text;el.classList.toggle('good',good);el.classList.toggle('bad',bad);
+  }
+  function drawLoopGrid(container,widths,s,flow=false){
+    container.replaceChildren();
+    const max=Math.max(1,...widths);container.style.setProperty('--nest-cols',max);
+    widths.forEach((n,i)=>{
+      for(let j=0;j<max;j++){
+        const key=(i+1)+','+(j+1),cell=document.createElement('div');
+        if(j>=n){
+          cell.className='grid-none';cell.textContent=j===0?'Fila '+(i+1)+': vacía':'—';
+          cell.setAttribute('aria-label','Fila '+(i+1)+', sin posición '+(j+1));
+        }else{
+          const reached=s.pairs.includes(key),active=s.active===key,attempt=flow&&s.attempts.includes(key);
+          const status=reached?'Mostrada':active?'Activa':attempt?'Alcanzada, omitida':s.done?'No alcanzada':'Pendiente';
+          cell.textContent=key+' · '+status;
+          if(reached)cell.classList.add('visited');
+          if(active)cell.classList.add('active');
+          if(!reached&&attempt&&!active)cell.classList.add('flow-omitted');
+          cell.setAttribute('aria-label','Fila '+(i+1)+', posición '+(j+1)+': '+status);
+        }
+        container.append(cell);
+      }
+    });
+  }
+  if($('#sim-python-nested-grid')){
+    const r=$('#png-rows'),c=$('#png-cols'),mode=$('#png-mode');
+    installLoopFrames('png',()=>{c.disabled=mode.value==='variable';return pythonNestedGridModel(Number(r.value),Number(c.value),mode.value);},[r,c,mode],(s,m)=>{
+      loopMemory('png',s,['row','col','finished']);$('#png-count').textContent=s.pairs.length;
+      drawLoopGrid($('#png-grid'),m.widths,s);
+      const expected=m.widths.reduce((a,b)=>a+b,0);
+      loopVerdict('png',s.done?'Recorrido completado: '+s.pairs.length+' de '+expected+' posiciones y '+s.finished+' filas.':'Posiciones mostradas: '+s.pairs.length+' de '+expected+'.',s.done);
+    });
+  }
+  if($('#sim-python-group-totals')){
+    const fields=[1,2,3].map(i=>['n','a','b'].map(k=>$('#pgt-'+k+i))),mode=$('#pgt-mode');
+    installLoopFrames('pgt',()=>pythonGroupTotalsModel(fields.map(([n,a,b])=>{
+      const count=Number(n.value);a.disabled=count<1;b.disabled=count<2;return [Number(a.value),Number(b.value)].slice(0,count);
+    }),mode.value),[...fields.flat(),mode],(s,m)=>{
+      loopMemory('pgt',s,['turn','item','n','units','sub','total','count']);
+      const body=$('#pgt-table');body.replaceChildren();
+      m.expected.forEach((exp,i)=>{const closed=s.closed[i];appendLogicRow(body,[String(i+1),String(exp),closed?String(closed.sub):'—',closed?String(closed.total):'—'],!!closed&&i===s.closed.length-1);});
+      const expected=m.expected.reduce((a,b)=>a+b,0),ok=s.done&&s.total===expected&&s.closed.every((r,i)=>r.sub===m.expected[i]);
+      loopVerdict('pgt',s.done?(ok?'Resultados correctos para estas entradas.':'Se detectó arrastre del subtotal entre turnos.')+' Total esperado: '+expected+'. Total mostrado: '+s.total+'.':'Total esperado: '+expected+'. Los subtotales se verifican al cerrar cada turno.',ok,s.done&&!ok);
+    });
+  }
+  if($('#sim-python-flow-nested')){
+    const action=$('#pfn-action'),scope=$('#pfn-scope'),target=$('#pfn-target');
+    installLoopFrames('pfn',()=>pythonNestedFlowModel(action.value,scope.value,Number(target.value)),[action,scope,target],s=>{
+      loopMemory('pfn',s,['row','col','hits']);$('#pfn-count').textContent=s.pairs.length;
+      drawLoopGrid($('#pfn-grid'),[4,4],s,true);
+      loopVerdict('pfn',s.done?'Recorrido completado: '+s.pairs.length+' pares impresos, '+s.attempts.length+' posiciones alcanzadas y '+s.hits+' activaciones de '+action.value+'.':'Comprueba qué instrucciones se alcanzan después de cada selección.',s.done);
+    });
+  }
+  if($('#sim-python-continue-progress')){
+    const mode=$('#pcp-mode'),start=$('#pcp-start'),limit=$('#pcp-limit');
+    installLoopFrames('pcp',()=>pythonContinueProgressModel(Number(start.value),Number(limit.value),mode.value),[mode,start,limit],s=>{
+      loopMemory('pcp',s,['number','cond','count','updates']);
+      loopVerdict('pcp',s.stopped?'Detención de seguridad: el programa real no termina. El mensaje Fin no se ejecutó.':s.done?'Terminó normalmente: '+s.count+' iteraciones y '+s.updates+' actualizaciones.':'Comprueba el valor de numero al volver a la condición.',s.done,s.stopped);
+    });
+  }
   navigate();
 })();

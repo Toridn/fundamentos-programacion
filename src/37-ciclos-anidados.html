@@ -1,0 +1,162 @@
+<article class="view chapter" id="capitulo-37" data-view="capitulo-37" aria-labelledby="titulo-37">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 37</p><h1 id="titulo-37">Ciclos anidados</h1><p class="intro">Organizar recorridos que contienen otros recorridos, comprender cuándo avanza cada ciclo y construir resultados independientes por grupo y resultados generales.</p></header>
+
+<h2 id="c37-1">37.1. ¿Cuándo necesitamos repetir un proceso dentro de otro?</h2>
+<p>Hasta ahora hemos estudiado la repetición de instrucciones para procesar una secuencia de datos. Sin embargo, muchos problemas tienen más de una dimensión: una biblioteca registra varios préstamos por día, un almacén revisa varias posiciones por estante o un taller procesa varias mediciones por equipo. No basta con saber cuántas repeticiones hay; necesitamos reconocer cómo están organizadas.</p>
+<p>Supongamos que un sistema identifica cada uno de los asientos de tres filas, con dos asientos por fila. Hay dos preguntas diferentes: ¿qué fila estamos recorriendo? y ¿qué asiento estamos procesando dentro de esa fila? Primero recorremos todos los asientos de la fila 1; después los de la fila 2 y, finalmente, los de la fila 3.</p>
+<div class="example"><h3>Una repetición para cada nivel</h3><div class="nested-triangle"><div><strong>Fila 1</strong><span>1, 1</span><span>1, 2</span></div><div><strong>Fila 2</strong><span>2, 1</span><span>2, 2</span></div><div><strong>Fila 3</strong><span>3, 1</span><span>3, 2</span></div></div><p>Cada par identifica la fila y el asiento. El número de asiento puede repetirse porque corresponde a una fila distinta.</p></div>
+<p>Un <strong>ciclo anidado</strong> es una estructura repetitiva situada en el cuerpo de otra estructura repetitiva. El ciclo exterior organiza las repeticiones de un nivel; el interior organiza las repeticiones que deben realizarse para cada vuelta del exterior. El concepto ya apareció en PSeInt (<a href="#capitulo-20">capítulo 20</a>); ahora lo aplicaremos teniendo en cuenta la indentación y las reglas de ejecución de Python.</p>
+
+<h2 id="c37-2">37.2. Estructura, pertenencia y orden de ejecución</h2>
+<pre><code class="language-python">print("Inicio")
+
+for fila in range(1, 4):
+    print("Fila:", fila)
+    for asiento in range(1, 3):
+        print("Asiento:", fila, asiento)
+    print("Fila completada:", fila)
+
+print("Fin")</code></pre>
+<p>La indentación determina a qué ciclo pertenece una instrucción. En este ejemplo los dos <code>for</code> no tienen la misma indentación: el segundo forma parte del cuerpo del primero. Python llega a la instrucción <code>for asiento</code> cada vez que comienza el recorrido de una fila y crea una nueva secuencia para recorrer.</p>
+<div class="nested-indent-guide"><div class="nested-indent-line"><span>Sin sangría</span><code>for fila in range(1, 4):</code><b>Ciclo externo</b></div><div class="nested-indent-line depth-one"><span>4 espacios</span><code>    print("Fila:", fila)</code><b>Por fila</b></div><div class="nested-indent-line depth-one"><span>4 espacios</span><code>    for asiento in range(1, 3):</code><b>Ciclo interno</b></div><div class="nested-indent-line depth-two"><span>8 espacios</span><code>        print("Asiento:", fila, asiento)</code><b>Por asiento</b></div><div class="nested-indent-line depth-one"><span>4 espacios</span><code>    print("Fila completada:", fila)</code><b>Por fila</b></div><div class="nested-indent-line"><span>Sin sangría</span><code>print("Fin")</code><b>Una vez</b></div></div>
+<div class="terminal-output">Inicio
+Fila: 1
+Asiento: 1 1
+Asiento: 1 2
+Fila completada: 1
+Fila: 2
+Asiento: 2 1
+Asiento: 2 2
+Fila completada: 2
+Fila: 3
+Asiento: 3 1
+Asiento: 3 2
+Fila completada: 3
+Fin</div>
+<p>Observa que el valor de <code>fila</code> permanece igual mientras el ciclo interno recorre sus asientos. El valor de <code>asiento</code> vuelve a 1 al comenzar la próxima fila, porque se inicia un nuevo recorrido de <code>range(1, 3)</code>. La instrucción que anuncia la fila completada se ejecuta después de que termine el ciclo interno, pero todavía pertenece al externo.</p>
+<div class="callout"><strong>El ciclo exterior no avanza al mismo tiempo que el interior.</strong> Antes de pasar a la siguiente iteración externa, Python debe completar las instrucciones de su cuerpo, incluyendo el recorrido interno y las instrucciones que lo suceden.</div>
+
+<h2 id="c37-3">37.3. Comprender el recorrido mediante una tabla de seguimiento</h2>
+<p>Cuando leemos código anidado, es útil separar las variables de control y registrar cada ejecución del cuerpo más interno. La tabla siguiente corresponde únicamente a los seis mensajes de asiento; las instrucciones de comienzo y cierre de fila se ejecutan en los puntos correspondientes de la salida anterior.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Ejecución interna</th><th scope="col">fila</th><th scope="col">asiento</th><th scope="col">Siguiente acontecimiento</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>1</td><td>Avanzar asiento</td></tr><tr><td>2</td><td>1</td><td>2</td><td>Completar fila 1</td></tr><tr><td>3</td><td>2</td><td>1</td><td>Avanzar asiento</td></tr><tr><td>4</td><td>2</td><td>2</td><td>Completar fila 2</td></tr><tr><td>5</td><td>3</td><td>1</td><td>Avanzar asiento</td></tr><tr><td>6</td><td>3</td><td>2</td><td>Completar fila 3 y finalizar</td></tr></tbody></table></div>
+<p>En Python las variables de control no desaparecen al terminar el <code>for</code>. Si la secuencia tuvo elementos, conservan el último valor asignado (a menos que otra instrucción las modifique). Si una secuencia está vacía, el <code>for</code> no realiza ninguna asignación a su variable. Esta podría conservar un valor anterior o, si nunca fue asignada, no existir todavía. No conviene utilizar ese valor residual para determinar cuántos datos se procesaron.</p>
+<section class="simulator" id="sim-python-nested-grid" aria-labelledby="png-title-main"><p class="interactive-label">Recurso interactivo</p><h3 id="png-title-main">Recorrido de filas y posiciones</h3>
+<p>Selecciona el número de filas y el recorrido interior. Avanza una instrucción a la vez: observa la diferencia entre alcanzar el <code>for</code>, asignar su variable y ejecutar el <code>print</code>. Compara el recorrido fijo con el que depende de la fila.</p>
+<div class="loop-options"><div class="test-select"><label for="png-rows">Filas</label><select id="png-rows"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div><div class="test-select"><label for="png-mode">Recorrido interior</label><select id="png-mode"><option value="fixed">Cantidad fija</option><option value="variable">Una posición más por fila</option></select></div><div class="test-select"><label for="png-cols">Posiciones por fila (fijo)</label><select id="png-cols"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div></div>
+<div class="trace-controls"><button class="reset-button" type="button" id="png-prev">← Paso anterior</button><button class="primary-button trace-button" type="button" id="png-next">Siguiente paso →</button><button class="reset-button" type="button" id="png-complete">Ver recorrido completo</button><button class="reset-button" type="button" id="png-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="png-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="png-title">Preparado</strong><br><span id="png-detail">Todavía no se inicia el recorrido.</span></div></div><div><p class="label">Memoria y progreso</p><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">fila</span><span class="memory-value" id="png-row">—</span></div><div class="memory-cell"><span class="memory-label">asiento</span><span class="memory-value" id="png-col">—</span></div><div class="memory-cell"><span class="memory-label">Filas completadas</span><span class="memory-value" id="png-finished">0</span></div><div class="memory-cell"><span class="memory-label">Pares mostrados</span><span class="memory-value" id="png-count">0</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="png-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="nested-grid-caption"><span>Posiciones previstas y recorridas</span><span class="nested-grid-legend"><i class="nest-swatch visited"></i>Mostrada <i class="nest-swatch active"></i>Activa</span></div><div class="nest-grid python-nest-grid" id="png-grid" aria-label="Cuadrícula de posiciones"></div>
+<div class="status" role="status" id="png-verdict">Recorrido pendiente.</div>
+<p class="hint">Este recurso simula el fragmento en JavaScript; no ejecuta Python. El guion — indica una variable sin asignar. Las celdas muestran las posiciones que deben recorrerse, no una estructura de datos de Python. Cambiar una selección reinicia el recorrido.</p></section>
+
+<h2 id="c37-4">37.4. Determinar cuántas veces se ejecuta una instrucción</h2>
+<p>Si hay tres filas y dos asientos por fila, cada instrucción que se ejecuta incondicionalmente dentro de ambos ciclos se alcanza 3 × 2 = 6 veces. Esto es diferente de dos ciclos consecutivos, que realizarían 3 + 2 = 5 iteraciones en conjunto.</p>
+<div class="example"><h3>Frecuencia según la ubicación</h3><div class="nested-count-visual"><div><strong>3</strong><span>Iteraciones externas</span></div><b aria-hidden="true">×</b><div><strong>2</strong><span>Iteraciones internas por fila</span></div><b aria-hidden="true">=</b><div class="result"><strong>6</strong><span>Mensajes de asiento</span></div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Ubicación de print</th><th scope="col">Ejecuciones con 3 × 2</th><th scope="col">Ejecuciones con 3 × 0</th></tr></thead><tbody><tr><td>Antes de ambos ciclos</td><td>1</td><td>1</td></tr><tr><td>Dentro del externo, antes del interno</td><td>3</td><td>3</td></tr><tr><td>Dentro de ambos cuerpos</td><td>6</td><td>0</td></tr><tr><td>Después del interno, dentro del externo</td><td>3</td><td>3</td></tr><tr><td>Después de ambos ciclos</td><td>1</td><td>1</td></tr></tbody></table></div>
+<p>Si utilizamos <code>range(1, 1)</code> en el ciclo interior, su cuerpo no se ejecuta en ninguna fila, pero el ciclo externo continúa. Las instrucciones exteriores al interno siguen ejecutándose en todas las filas. Del mismo modo, si el recorrido exterior es vacío, ni siquiera se alcanza el interno.</p>
+<p>No se debe multiplicar de manera automática cualquier cantidad de repeticiones. La regla del producto sirve cuando cada vuelta externa tiene la misma cantidad de vueltas internas y la instrucción se alcanza en todas ellas. Si una condición impide ejecutarla en algunas vueltas, distinguimos cuántas iteraciones ocurrieron y cuántas veces se alcanzó esa instrucción.</p>
+
+<h2 id="c37-5">37.5. Recorridos internos que dependen del externo</h2>
+<p>El límite del ciclo interior puede cambiar en cada iteración externa. Por ejemplo, podemos querer mostrar las posiciones 1 a <code>fila</code> en cada fila:</p>
+<pre><code class="language-python">for fila in range(1, 5):
+    for posicion in range(1, fila + 1):
+        print(fila, posicion)</code></pre>
+<div class="example"><h3>Un límite distinto para cada fila</h3><div class="nested-triangle"><div><strong>Fila 1</strong><span>1, 1</span></div><div><strong>Fila 2</strong><span>2, 1</span><span>2, 2</span></div><div><strong>Fila 3</strong><span>3, 1</span><span>3, 2</span><span>3, 3</span></div><div><strong>Fila 4</strong><span>4, 1</span><span>4, 2</span><span>4, 3</span><span>4, 4</span></div></div><p>La última posición incluida es fila; el límite superior de range es fila + 1 porque ese límite se excluye. Se imprimen 1 + 2 + 3 + 4 = 10 pares.</p></div>
+<p>También es posible solicitar el número de elementos para cada grupo. Si se registra la cantidad de paquetes que trae cada vehículo, un vehículo puede traer tres, otro uno y otro ninguno. Debemos leer esa cantidad por cada vehículo antes de iniciar su recorrido interno. Un límite fijo no representaría la realidad del problema.</p>
+
+<h2 id="c37-6">37.6. Resultados por grupo y resultados generales</h2>
+<p>Con los contadores y acumuladores del <a href="#capitulo-36">capítulo 36</a> podemos conservar información de diferentes niveles. La pregunta que determina la inicialización es: ¿desde cuándo debe recordar información esta variable?</p>
+<p>Un centro de distribución registra las cantidades enteras no negativas de cada paquete recibido durante tres turnos. Cada turno tiene una cantidad conocida de paquetes, que puede ser cero. Se quiere informar unidades por turno, unidades en total y número total de paquetes.</p>
+<dl class="loop-role-list"><div><dt>Entradas</dt><dd>Cantidad de paquetes de cada turno y unidades de cada paquete.</dd></div><div><dt>Proceso</dt><dd>Acumular las unidades del turno, contar cada paquete y conectar el subtotal con el total general.</dd></div><div><dt>Salidas</dt><dd>Un subtotal por turno y un total general al finalizar los tres turnos.</dd></div></dl>
+<pre><code class="language-python">total = 0
+paquetes_total = 0
+
+for turno in range(1, 4):
+    subtotal = 0
+    paquetes = int(input("Cantidad de paquetes: "))
+
+    for paquete in range(1, paquetes + 1):
+        unidades = int(input("Unidades del paquete: "))
+        subtotal = subtotal + unidades
+        paquetes_total = paquetes_total + 1
+
+    print("Turno:", turno, "Unidades:", subtotal)
+    total = total + subtotal
+
+print("Paquetes recibidos:", paquetes_total)
+print("Unidades totales:", total)</code></pre>
+<div class="while-parts"><div><h3>Antes de ambos ciclos</h3><code>total = 0</code><p>Conserva información de todos los turnos.</p><code>paquetes_total = 0</code><p>Cuenta paquetes de todos los turnos.</p></div><div><h3>Dentro del externo</h3><code>subtotal = 0</code><p>Comienza una suma independiente para el nuevo turno.</p></div><div><h3>Dentro del interno</h3><code>subtotal = subtotal + unidades</code><p>Incorpora un paquete; al terminar se suma el subtotal UNA vez al total general.</p></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Turno</th><th scope="col">Unidades por paquete</th><th scope="col">Subtotal</th><th scope="col">Paquetes acumulados</th><th scope="col">Total al cerrar turno</th></tr></thead><tbody><tr><td>1</td><td>4, 6</td><td>10</td><td>2</td><td>10</td></tr><tr><td>2</td><td>Sin paquetes</td><td>0</td><td>2</td><td>10</td></tr><tr><td>3</td><td>3, 2</td><td>5</td><td>4</td><td>15</td></tr></tbody></table></div>
+<div class="terminal-output">Cantidad de paquetes: 2
+Unidades del paquete: 4
+Unidades del paquete: 6
+Turno: 1 Unidades: 10
+Cantidad de paquetes: 0
+Turno: 2 Unidades: 0
+Cantidad de paquetes: 2
+Unidades del paquete: 3
+Unidades del paquete: 2
+Turno: 3 Unidades: 5
+Paquetes recibidos: 4
+Unidades totales: 15</div>
+<p>El total general se actualiza al cerrar cada turno. También sería correcto sumar directamente cada paquete al total dentro del ciclo interno, pero en ese caso no debemos agregar nuevamente el subtotal al cerrar el turno. De lo contrario contaríamos las mismas unidades dos veces. El ejemplo presupone entradas enteras no negativas; aprenderemos a garantizar esas restricciones en los próximos capítulos.</p>
+<section class="simulator" id="sim-python-group-totals" aria-labelledby="pgt-title-main"><p class="interactive-label">Recurso interactivo</p><h3 id="pgt-title-main">Subtotales independientes y total general</h3><p>Configura de cero a dos paquetes por turno y sus cantidades. Cambia la ubicación de la inicialización de <code>subtotal</code> y compara el resultado con la suma esperada. Avanza paso a paso, especialmente al cerrar un turno vacío.</p>
+<div class="table-scroll"><table class="nested-data-table"><thead><tr><th scope="col">Turno</th><th scope="col">Paquetes</th><th scope="col">Unidades 1</th><th scope="col">Unidades 2</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td><select id="pgt-n1" aria-label="Turno 1: Cantidad de paquetes"><option>0</option><option>1</option><option selected>2</option></select></td><td><select id="pgt-a1" aria-label="Turno 1: Unidades del paquete 1"><option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></td><td><select id="pgt-b1" aria-label="Turno 1: Unidades del paquete 2"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option></select></td></tr>
+<tr><th scope="row">2</th><td><select id="pgt-n2" aria-label="Turno 2: Cantidad de paquetes"><option selected>0</option><option>1</option><option>2</option></select></td><td><select id="pgt-a2" aria-label="Turno 2: Unidades del paquete 1"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option></select></td><td><select id="pgt-b2" aria-label="Turno 2: Unidades del paquete 2"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></td></tr>
+<tr><th scope="row">3</th><td><select id="pgt-n3" aria-label="Turno 3: Cantidad de paquetes"><option>0</option><option>1</option><option selected>2</option></select></td><td><select id="pgt-a3" aria-label="Turno 3: Unidades del paquete 1"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></td><td><select id="pgt-b3" aria-label="Turno 3: Unidades del paquete 2"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></td></tr>
+</tbody></table></div><div class="test-select"><label for="pgt-mode">Inicialización de subtotal</label><select id="pgt-mode"><option value="group">Al iniciar cada turno</option><option value="global">Una sola vez antes de ambos ciclos</option></select></div>
+<div class="trace-controls"><button class="reset-button" type="button" id="pgt-prev">← Paso anterior</button><button class="primary-button trace-button" type="button" id="pgt-next">Siguiente paso →</button><button class="reset-button" type="button" id="pgt-complete">Ver recorrido completo</button><button class="reset-button" type="button" id="pgt-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pgt-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pgt-title">Preparado</strong><br><span id="pgt-detail">Todavía no se inicializa el programa.</span></div></div><div><p class="label">Memoria</p><div class="memory-grid nested-python-memory"><div class="memory-cell"><span class="memory-label">turno</span><span class="memory-value" id="pgt-turn">—</span></div><div class="memory-cell"><span class="memory-label">paquete</span><span class="memory-value" id="pgt-item">—</span></div><div class="memory-cell"><span class="memory-label">paquetes</span><span class="memory-value" id="pgt-n">—</span></div><div class="memory-cell"><span class="memory-label">unidades</span><span class="memory-value" id="pgt-units">—</span></div><div class="memory-cell"><span class="memory-label">subtotal</span><span class="memory-value" id="pgt-sub">—</span></div><div class="memory-cell"><span class="memory-label">total</span><span class="memory-value" id="pgt-total">—</span></div><div class="memory-cell"><span class="memory-label">paquetes_total</span><span class="memory-value" id="pgt-count">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pgt-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Turno</th><th scope="col">Subtotal esperado</th><th scope="col">Subtotal mostrado</th><th scope="col">Total al cierre</th></tr></thead><tbody id="pgt-table"></tbody></table></div><div class="status" role="status" id="pgt-verdict">Recorrido pendiente.</div>
+<p class="hint">Simulación en JavaScript del programa mostrado, con las lecturas preseleccionadas. Los paquetes no incluidos en la cantidad del turno no se leen. La consola muestra las salidas de print; las lecturas se representan en la memoria. La tabla de cierre solo incluye resultados de turnos completados. Que una inicialización incorrecta coincida en algún caso (por ejemplo, todos los turnos vacíos) no demuestra que el algoritmo sea correcto. La memoria muestra el último valor asignado incluso si el siguiente ciclo interno queda vacío.</p></section>
+
+<h2 id="c37-7">37.7. Combinar for y while: cantidad conocida y condición desconocida</h2>
+<p>Los ciclos anidados no tienen que ser del mismo tipo. Podemos conocer cuántos grupos debemos procesar y desconocer cuántas lecturas necesitaremos para cada grupo. El criterio para elegir el tipo de ciclo es independiente en cada nivel.</p>
+<p>Por ejemplo, se inspeccionarán tres equipos. Para cada equipo se solicitará una clasificación entera de 1 a 3, repitiendo la solicitud mientras no cumpla ese intervalo. Al finalizar se debe informar cuántos intentos se realizaron en total.</p>
+<pre><code class="language-python">intentos = 0
+
+for equipo in range(1, 4):
+    print("Equipo:", equipo)
+    nivel = 0
+
+    while nivel &lt; 1 or nivel &gt; 3:
+        nivel = int(input("Nivel de 1 a 3: "))
+        intentos = intentos + 1
+
+        if nivel &lt; 1 or nivel &gt; 3:
+            print("Nivel no válido")
+
+    print("Nivel registrado:", nivel)
+
+print("Intentos totales:", intentos)</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Equipo</th><th scope="col">Entradas</th><th scope="col">Vueltas del while</th><th scope="col">Intentos acumulados</th></tr></thead><tbody><tr><td>1</td><td>0, 2</td><td>2</td><td>2</td></tr><tr><td>2</td><td>3</td><td>1</td><td>3</td></tr><tr><td>3</td><td>4, 0, 1</td><td>3</td><td>6</td></tr></tbody></table></div>
+<p>El <code>for</code> garantiza un recorrido externo de tres equipos si las validaciones terminan. Cada <code>while</code> depende de las entradas del usuario. Reiniciar <code>nivel</code> a un dato fuera del intervalo al iniciar cada equipo permite solicitar al menos un valor nuevo; de lo contrario el nivel válido del equipo anterior podría impedir que el cuerpo del <code>while</code> vuelva a ejecutarse. Este es un caso donde la reinicialización interna es necesaria, no un error.</p>
+<p>Podemos invertir la combinación: un <code>while</code> exterior controla cuántos pedidos se registran hasta un centinela, y un <code>for</code> interior recorre la cantidad conocida de artículos de cada pedido. Lo importante es que cada ciclo tenga una responsabilidad y su propia regla de progreso.</p>
+
+<h2 id="c37-8">37.8. Dos while anidados y el estado de las condiciones</h2>
+<pre><code class="language-python">fila = 1
+
+while fila &lt;= 3:
+    asiento = 1
+
+    while asiento &lt;= 2:
+        print(fila, asiento)
+        asiento = asiento + 1
+
+    fila = fila + 1
+
+print("Fin")</code></pre>
+<p>En el ejemplo, <code>fila</code> comienza en 1 una sola vez, y <code>asiento</code> comienza en 1 cada vez que se entra a una fila. A diferencia del <code>for</code>, el <code>while</code> no realiza la asignación inicial ni avanza la variable automáticamente. El estado después de terminar el ciclo interno es <code>asiento = 3</code>; el siguiente turno del externo debe restablecerlo a 1 antes de evaluar de nuevo <code>asiento &lt;= 2</code>.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Ubicación incorrecta o cambio</th><th scope="col">Consecuencia en este ejemplo</th></tr></thead><tbody><tr><td>Inicializar asiento antes del primer while.</td><td>Solo se muestran los dos asientos de la primera fila; en las siguientes asiento vale 3.</td></tr><tr><td>Eliminar asiento = asiento + 1.</td><td>El interno no alcanza su condición de término; se repite el mismo par.</td></tr><tr><td>Omitir fila = fila + 1.</td><td>Se procesan reiteradamente los asientos de la primera fila.</td></tr><tr><td>Incrementar fila dentro del while interno, en lugar de hacerlo al cerrar la fila.</td><td>La fila cambia mientras se procesan sus asientos y se obtiene un recorrido distinto del requerido.</td></tr></tbody></table></div>
+<p>Los nombres de las variables deben identificar su papel. Usar <code>for i</code> en el exterior y también <code>for i</code> en el interior es sintácticamente posible, pero el segundo recorrido sobrescribe el valor de la misma variable. El iterador externo asignará el siguiente valor al volver a su cabecera, pero dentro de la iteración actual ya no podremos recuperar con ese nombre el valor externo original. Para evitar confusiones, utiliza nombres independientes y significativos.</p>
+
+<h2 id="c37-9">37.9. Diseñar, leer y comprobar recorridos anidados</h2>
+<p>Antes de escribir dos ciclos, identifica qué constituye un grupo y qué constituye un dato interior. Si los dos recorridos son independientes (por ejemplo, registrar todas las entradas y luego todas las salidas), pueden ser consecutivos, no anidados. Anida cuando la tarea interior debe ocurrir para cada elemento exterior.</p>
+<ol><li>Determina las entradas, procesos, salidas y unidades de trabajo de cada nivel.</li><li>Decide cuándo comienza y termina cada ciclo y qué variable permite recorrerlo.</li><li>Separa los resultados parciales de los globales, indicando dónde se inicializan y actualizan.</li><li>Lee el interior como un proceso completo que se repite para cada elemento externo.</li><li>Construye una tabla de seguimiento pequeña, comenzando por dos grupos con cantidades distintas.</li></ol>
+<div class="table-scroll"><table><thead><tr><th scope="col">Caso</th><th scope="col">Qué debemos comprobar</th></tr></thead><tbody><tr><td>Un grupo con un dato</td><td>Se procesó exactamente un dato y el subtotal coincide con el total.</td></tr><tr><td>Un grupo vacío entre otros dos</td><td>El subtotal del vacío es cero y no se procesan datos inexistentes.</td></tr><tr><td>Grupos de longitudes diferentes</td><td>Cada grupo realiza su propio número de lecturas.</td></tr><tr><td>Todos los grupos vacíos</td><td>Se informan los grupos, pero no se suma ni se cuenta ningún paquete.</td></tr><tr><td>Paquetes con cero unidades</td><td>Se cuenta cada paquete existente aunque su magnitud no altere la suma.</td></tr></tbody></table></div>
+<p>En el ejemplo de turnos, la suma de los subtotales correctos debe ser el total de unidades de todos los paquetes, y el total de paquetes debe coincidir con la suma de las cantidades solicitadas por turno. Estas propiedades no dependen del número de turnos y permiten descubrir errores incluso cuando una ejecución particular parece correcta.</p>
+<section class="summary" aria-labelledby="c37-resumen"><h2 id="c37-resumen">Síntesis del capítulo</h2><ul><li>Los ciclos anidados expresan repeticiones que pertenecen a otras repeticiones.</li><li>El recorrido interno se realiza dentro de una misma iteración exterior; la pertenencia de las instrucciones depende de la indentación.</li><li>La frecuencia de una instrucción depende de su posición, las cantidades de iteraciones y las condiciones de ejecución.</li><li>Si el límite interior cambia, se suman las iteraciones de cada grupo en vez de multiplicar por un límite fijo.</li><li>Los resultados por grupo requieren inicializaciones por grupo; los globales conservan su estado a través de todos los grupos.</li><li>Se pueden combinar for y while según el criterio de repetición de cada nivel. Un while necesita su propia inicialización, condición y progreso.</li><li>Prueba grupos vacíos, longitudes diferentes y estados intermedios, además del resultado final.</li></ul></section>
+<p>En el siguiente capítulo estudiaremos las instrucciones que permiten modificar el recorrido normal de un ciclo: <code>break</code> y <code>continue</code>.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-36">← Capítulo 36 · Contadores y acumuladores</a><a href="#capitulo-38">Capítulo 38 · Control del flujo de los ciclos →</a></nav>
+</article>

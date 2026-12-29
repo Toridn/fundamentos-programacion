@@ -65,5 +65,7 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 34: Estructura repetitiva for y uso de range() (explorador de progresiones enteras y seguimiento de decisiones y numeración dentro de un ciclo).
 - Capítulo 35: Estructura repetitiva while (explorador de condiciones y cambios de estado, con límite de seguridad, y simulador de validación de opciones).
 - Capítulo 36: Contadores y acumuladores (comparador de inicializaciones y seguimiento de conteo, suma y promedio de registros válidos).
+- Capítulo 37: Ciclos anidados (seguimiento de recorridos fijos y variables y laboratorio de subtotales por grupo).
+- Capítulo 38: Control del flujo de los ciclos (break y continue) (explorador del alcance de ambas instrucciones y simulador de progreso del while).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.
