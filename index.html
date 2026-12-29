@@ -5,8 +5,8 @@
 <meta name="description" content="Manual abierto de fundamentos de programación: pensamiento lógico, PSeInt y Python.">
 <meta name="color-scheme" content="light dark">
 <title>Fundamentos de Programación · Manual de aprendizaje</title>
-<link rel="stylesheet" href="assets/styles.css?v=2bee2780f42b">
-<script src="assets/app.js?v=777591845bc0" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=bb4eae514021">
+<script src="assets/app.js?v=fcefcffdfb1c" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
@@ -79,6 +79,8 @@
       <a href="#capitulo-48" class="nav-chapter"><span>48</span> Introducción a las funciones</a>
       <a href="#capitulo-49" class="nav-chapter"><span>49</span> Parámetros, argumentos y valores de retorno</a>
       <a href="#capitulo-50" class="nav-chapter"><span>50</span> Ámbito de las variables</a>
+      <a href="#capitulo-51" class="nav-chapter"><span>51</span> Descomposición de problemas y programación modular</a>
+      <a href="#capitulo-52" class="nav-chapter"><span>52</span> Módulos, importaciones y biblioteca estándar</a>
     </nav>
     <div class="sidebar-footer"><a href="https://github.com/Toridn/fundamentos-programacion">Ver código fuente en GitHub ↗</a></div>
   </aside>
@@ -146,6 +148,8 @@
       <a class="chapter-card" href="#capitulo-48"><div class="chapter-number">48</div><div><h3>Introducción a las funciones</h3><p>Definiciones, llamadas, regresos, reutilización y separación de responsabilidades.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-49"><div class="chapter-number">49</div><div><h3>Parámetros, argumentos y valores de retorno</h3><p>Asociación de datos, valores predeterminados, retorno explícito y diseño de entradas y salidas.</p></div><span aria-hidden="true">→</span></a>
       <a class="chapter-card" href="#capitulo-50"><div class="chapter-number">50</div><div><h3>Ámbito de las variables</h3><p>Nombres locales y globales, referencias, mutación de objetos y efectos de las llamadas.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-51"><div class="chapter-number">51</div><div><h3>Descomposición de problemas y programación modular</h3><p>Responsabilidades, contratos, coordinación, integración y comprobación de soluciones.</p></div><span aria-hidden="true">→</span></a>
+      <a class="chapter-card" href="#capitulo-52"><div class="chapter-number">52</div><div><h3>Módulos, importaciones y biblioteca estándar</h3><p>Organización por archivos, espacios de nombres, ejecución directa y reutilización de herramientas.</p></div><span aria-hidden="true">→</span></a>
       </section>
       <section class="roadmap"><h2>Ruta de aprendizaje</h2><ol><li><strong>Pensamiento lógico</strong><span>Comprender y resolver problemas.</span></li><li><strong>PSeInt</strong><span>Expresar soluciones en pseudocódigo.</span></li><li><strong>Python</strong><span>Implementar programas y nuevas estructuras.</span></li></ol></section>
     </section>
@@ -11064,7 +11068,500 @@ False
 <p>Al recorrer mentalmente un programa, dibuja los ámbitos y sus nombres, y separa los objetos cuando sea importante su identidad. Anota qué argumentos se evalúan, qué parámetros comienzan con un valor, qué nombres se asignan dentro de cada llamada, si una colección se modifica o se reemplaza una referencia y qué valor retorna. Al regresar, conserva solo los nombres disponibles en el ámbito que continúa y las modificaciones que realmente se realizaron.</p>
 <section class="summary" aria-labelledby="c50-resumen"><h2 id="c50-resumen">Síntesis del capítulo</h2><ul><li>Cada llamada a una función tiene un ámbito local propio, que contiene sus parámetros y otros nombres locales.</li><li>Los nombres globales pertenecen al módulo; se pueden leer desde funciones si no quedan ocultos por un nombre local.</li><li>Una asignación local no modifica automáticamente el nombre global del mismo nombre. Leer un local sin valor provoca UnboundLocalError.</li><li>Global permite reasignar un nombre global, pero los parámetros y retornos hacen más explícitas las dependencias.</li><li>Los bloques if, for, while y try no crean por sí mismos un ámbito local nuevo.</li><li>Los parámetros reciben referencias a objetos; mutar una colección compartida no equivale a reasignar el parámetro.</li><li>Una copia superficial conserva referencias a objetos interiores; un valor predeterminado mutable puede compartirse entre llamadas.</li><li>Los efectos sobre datos compartidos deben ser intencionales, claros y verificables.</li></ul></section>
 <p>En el próximo capítulo integraremos estas ideas para descomponer problemas y construir soluciones modulares con responsabilidades, entradas, resultados y efectos bien definidos.</p>
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-49">← Capítulo 49 · Parámetros, argumentos y valores de retorno</a><a href="#inicio">Volver al índice →</a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-49">← Capítulo 49 · Parámetros, argumentos y valores de retorno</a><a href="#capitulo-51">Capítulo 51 · Descomposición de problemas y programación modular →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-51" data-view="capitulo-51" aria-labelledby="titulo-51">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 51</p><h1 id="titulo-51">Descomposición de problemas y programación modular</h1><p class="intro">Transformar un enunciado en operaciones relacionadas, diseñar funciones con responsabilidades claras y organizar el programa principal para coordinar la resolución sin ocultar las reglas ni el estado.</p></header>
+<h2 id="c51-1">51.1. Descomponer no significa solamente escribir funciones</h2>
+<p>En la primera parte del manual estudiamos la descomposición como estrategia para enfrentar problemas complejos. En los capítulos 48 a 50 aprendimos a definir funciones, comunicar argumentos y resultados, y controlar los efectos sobre los datos. Ahora reuniremos estas herramientas para diseñar soluciones completas.</p>
+<p>Un problema no se vuelve más sencillo por el solo hecho de convertir cada grupo de instrucciones en una función. La descomposición útil se realiza antes de decidir la sintaxis: identifica las tareas necesarias, sus relaciones, las reglas que deben cumplirse y qué información debe pasar de una tarea a otra. La programación modular organiza el código en unidades con propósitos definidos, que pueden desarrollarse, comprenderse, comprobarse y modificarse de manera relativamente independiente.</p>
+<div class="callout"><strong>Idea central:</strong> piensa primero en qué debe hacer la solución y luego en cómo organizar sus partes. La función es una herramienta para representar una responsabilidad, no una meta en sí misma.</div>
+<h2 id="c51-2">51.2. Comprender el problema antes de separar responsabilidades</h2>
+<p>Resolveremos un caso integrador. Un centro comunitario necesita gestionar las reservas de cupos de sus talleres. Cada taller tiene un código único, una capacidad entera no negativa y una cantidad de cupos reservados comprendida entre cero y dicha capacidad. El sistema conoce un catálogo inicial; permitirá reservar más cupos, liberar reservas existentes, consultar la disponibilidad y salir. Los códigos se ingresan sin distinguir mayúsculas ni espacios en los extremos.</p>
+<p>Una reserva debe incrementar la cantidad reservada únicamente cuando la cantidad solicitada sea un entero positivo y no supere los cupos disponibles del taller. Liberar una reserva debe descontar una cantidad entera positiva sin superar las reservas existentes. Un código inexistente, un dato no convertible, una cantidad no positiva o un movimiento fuera de los límites debe rechazarse sin modificar los datos. No se administran nombres de participantes ni reservas individuales: únicamente cantidades por taller.</p>
+<pre><code class="language-python">talleres = [
+    {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2},
+    {&quot;codigo&quot;: &quot;T02&quot;, &quot;capacidad&quot;: 3, &quot;reservados&quot;: 0},
+    {&quot;codigo&quot;: &quot;T03&quot;, &quot;capacidad&quot;: 2, &quot;reservados&quot;: 2}
+]</code></pre>
+<p>Los datos iniciales ya cumplen las reglas. Los códigos son únicos y se encuentran normalizados. La disponibilidad se calcula como capacidad menos reservados: no la almacenaremos como un campo adicional, porque es un dato derivado que podría quedar incoherente si se olvidara actualizarlo.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Elemento</th><th scope="col">Descripción</th></tr></thead><tbody><tr><td>Entradas</td><td>Opción del menú, código y cantidad cuando corresponde.</td></tr><tr><td>Estado</td><td>Lista de diccionarios con código, capacidad y reservados.</td></tr><tr><td>Procesos</td><td>Normalizar, convertir, buscar, validar el movimiento, actualizar, calcular indicadores.</td></tr><tr><td>Salidas</td><td>Mensajes de aceptación o rechazo, disponibilidad por taller y resumen global.</td></tr><tr><td>Regla que debe conservarse</td><td>Para cada taller: 0 ≤ reservados ≤ capacidad.</td></tr><tr><td>Fin</td><td>Salir del menú de forma explícita, después del resumen final.</td></tr></tbody></table></div>
+<p>Una vez identificadas estas condiciones podemos dividir el problema sin decidir todavía todas las instrucciones. La dificultad no es escribir el if que valida la reserva, sino asegurar que se use el registro correcto, que solo se actualice después de las validaciones y que la modificación permanezca para futuras operaciones.</p>
+<h2 id="c51-3">51.3. Construir un mapa de responsabilidades</h2>
+<p>Un diseño descendente (de lo general a lo particular) comienza con el objetivo completo y lo descompone en tareas más pequeñas. Por ejemplo, la gestión de reservas incluye la interacción, la gestión de los datos y la presentación de resultados. Podemos seguir dividiendo cada tarea hasta encontrar operaciones suficientemente concretas para definir sus entradas y salidas.</p>
+<div class="module-map" aria-label="Descomposición por responsabilidades"><div class="module-main"><strong>ejecutar()</strong><span>Coordinar la sesión, conservar el catálogo, seleccionar operaciones</span></div><div class="module-connector" aria-hidden="true">↓</div><div class="module-branches"><div><strong>Interacción</strong><code>mostrar_menu()</code><code>leer_cantidad()</code><span>Leer y mostrar alternativas, convertir datos.</span></div><div><strong>Gestión de reservas</strong><code>actualizar_reserva(...)</code><code>buscar_taller(...)</code><code>calcular_disponibles(...)</code><span>Aplicar las reglas y modificar el registro correcto.</span></div><div><strong>Consulta</strong><code>mostrar_resumen(...)</code><code>resumir(...)</code><code>calcular_disponibles(...)</code><span>Calcular y presentar información, sin modificar reservas.</span></div></div></div>
+<p>Este mapa expresa responsabilidades, no el orden exacto de todas las llamadas. Por ejemplo, calcular_disponibles participa en la validación de una reserva y en la consulta. Existe una sola definición. La misma operación se puede utilizar desde distintas partes del programa; no debemos duplicar su implementación porque pertenece a más de una tarea.</p>
+<p>La separación no requiere que cada instrucción sea una función. Conviene mantener juntas las instrucciones que completan una misma operación y separar las que tienen propósitos diferentes. La calidad de un diseño no se mide por su cantidad de funciones, sino por la claridad de sus responsabilidades y relaciones.</p>
+<h2 id="c51-4">51.4. Establecer el contrato de cada función</h2>
+<p>Un contrato es una descripción del comportamiento que quien llama puede esperar: qué recibe la función, qué se supone de los datos, qué proceso realiza, qué devuelve y si modifica algo fuera de su espacio local. No es una nueva sintaxis, sino una herramienta de razonamiento que se puede escribir antes de programar. Sirve para decidir cómo se comunicarán las responsabilidades.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Función</th><th scope="col">Entrada y suposiciones</th><th scope="col">Salida</th><th scope="col">Efecto</th></tr></thead><tbody><tr><td>buscar_taller</td><td>Catálogo válido y código normalizado.</td><td>Diccionario encontrado o None.</td><td>No cambia nada.</td></tr><tr><td>calcular_disponibles</td><td>Un taller válido.</td><td>Entero: capacidad - reservados.</td><td>No cambia nada.</td></tr><tr><td>actualizar_reserva</td><td>Catálogo válido, código normalizado, cantidad entera y operación.</td><td>Tupla (aceptado, mensaje).</td><td>Cambia reservados solo si la operación es aceptada.</td></tr><tr><td>resumir</td><td>Catálogo válido, incluso vacío.</td><td>Tupla (capacidad, reservados) globales.</td><td>No cambia nada.</td></tr><tr><td>leer_cantidad</td><td>Lectura de teclado.</td><td>Entero convertido o None si falla.</td><td>Solicita una entrada.</td></tr><tr><td>mostrar_resumen</td><td>Catálogo válido.</td><td>None al terminar.</td><td>Muestra el resumen; no cambia el catálogo.</td></tr><tr><td>ejecutar</td><td>Sin parámetros.</td><td>None cuando termina la sesión.</td><td>Crea el catálogo una vez y coordina la interacción.</td></tr></tbody></table></div>
+<p>La conversión de tipos y la validación de las reglas son responsabilidades distintas. Leer_cantidad no decide si la cantidad cumple el límite de un taller; únicamente obtiene un entero o informa la ausencia de dato convertible mediante None. Actualizar_reserva comprueba las reglas, con la suposición de que recibe un entero. De esta forma podemos probar la operación sin teclado y reutilizarla aunque el dato provenga de otra fuente.</p>
+<p>Una función debe comunicar de forma consistente sus resultados. En este ejemplo, la tupla contiene un booleano y un mensaje para todas las rutas de actualizar_reserva, incluso cuando se produce un rechazo. Así el programa principal puede recibir ambas partes sin tener que adivinar el sentido del valor devuelto.</p>
+<h2 id="c51-5">51.5. Implementar primero las operaciones independientes</h2>
+<p>Después de diseñar de arriba hacia abajo, podemos implementar y comprobar de abajo hacia arriba: primero funciones pequeñas que no dependen de otras operaciones propias; después funciones que las utilizan. En este caso comenzamos por la búsqueda y el cálculo de disponibilidad. El siguiente ejemplo es autónomo.</p>
+<pre><code class="language-python">def buscar_taller(talleres, codigo):
+    for taller in talleres:
+        if taller[&quot;codigo&quot;] == codigo:
+            return taller
+    return None
+
+def calcular_disponibles(taller):
+    return taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+
+talleres = [
+    {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2},
+    {&quot;codigo&quot;: &quot;T02&quot;, &quot;capacidad&quot;: 3, &quot;reservados&quot;: 0},
+    {&quot;codigo&quot;: &quot;T03&quot;, &quot;capacidad&quot;: 2, &quot;reservados&quot;: 2}
+]
+
+taller = buscar_taller(talleres, &quot;T01&quot;)
+if taller is not None:
+    print(&quot;Disponibles:&quot;, calcular_disponibles(taller))
+print(buscar_taller(talleres, &quot;T99&quot;))</code></pre>
+<div class="terminal-output">Disponibles: 2
+None</div>
+<p>Buscar_taller devuelve el diccionario existente, no una copia. Si se obtiene None, no debemos intentar acceder a sus claves. Esta decisión permite que la búsqueda sirva tanto para consultar como para cambiar el registro encontrado. Calcular_disponibles trabaja directamente con un taller ya válido; no necesita saber cómo se encontró ni solicitar nuevamente el código.</p>
+<p>Comprobar una operación por separado reduce la cantidad de posibles causas cuando algo falla. Podemos verificar la búsqueda con el primer y último código, un código inexistente y una lista vacía. La disponibilidad se debe probar con un taller vacío, uno parcialmente reservado y uno completamente reservado.</p>
+<h2 id="c51-6">51.6. Combinar operaciones sin duplicar reglas</h2>
+<p>La siguiente función depende de buscar_taller y calcular_disponibles. Antes de modificar el registro, valida la búsqueda, después la cantidad positiva y finalmente las restricciones de la operación. La comparación con None evita acceder a un código inexistente. Los retornos tempranos impiden alcanzar cualquier modificación en los caminos inválidos.</p>
+<pre><code class="language-python">def actualizar_reserva(talleres, codigo, cantidad, operacion):
+    taller = buscar_taller(talleres, codigo)
+    if taller is None:
+        return False, &quot;Taller no encontrado&quot;
+    if cantidad &lt;= 0:
+        return False, &quot;Cantidad no positiva&quot;
+    if operacion == &quot;reservar&quot;:
+        if cantidad &gt; calcular_disponibles(taller):
+            return False, &quot;Cupos insuficientes&quot;
+        taller[&quot;reservados&quot;] += cantidad
+    elif operacion == &quot;liberar&quot;:
+        if cantidad &gt; taller[&quot;reservados&quot;]:
+            return False, &quot;Reservas insuficientes&quot;
+        taller[&quot;reservados&quot;] -= cantidad
+    else:
+        return False, &quot;Operación desconocida&quot;
+    return True, &quot;Movimiento aceptado&quot;</code></pre>
+<p>Este fragmento se incorpora después de las dos funciones anteriores. La modificación de taller["reservados"] afecta el diccionario de la lista porque se trata del mismo objeto, como estudiamos en el capítulo 50. La capacidad no se modifica. No utilizamos global: el catálogo se recibe explícitamente como argumento y el cambio está contemplado en el contrato.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Prueba independiente (catálogo inicial)</th><th scope="col">Aceptado</th><th scope="col">Reservados de T01 / T02 / T03</th></tr></thead><tbody><tr><td>T01, reservar 1</td><td>True</td><td>3 / 0 / 2</td></tr><tr><td>T01, reservar 2</td><td>True</td><td>4 / 0 / 2</td></tr><tr><td>T01, reservar 3</td><td>False</td><td>2 / 0 / 2</td></tr><tr><td>T03, reservar 1</td><td>False</td><td>2 / 0 / 2</td></tr><tr><td>T01, liberar 2</td><td>True</td><td>0 / 0 / 2</td></tr><tr><td>T02, liberar 1</td><td>False</td><td>2 / 0 / 2</td></tr><tr><td>T99, reservar 1</td><td>False</td><td>2 / 0 / 2</td></tr><tr><td>T01, liberar 0</td><td>False</td><td>2 / 0 / 2</td></tr></tbody></table></div>
+<section class="simulator" id="sim-python-modular-reservation" aria-labelledby="pmodtrace-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pmodtrace-main-title">Seguir una operación y sus funciones auxiliares</h3><p>Elige un taller, una cantidad y una operación. Avanza para observar la búsqueda, la llamada a calcular_disponibles cuando corresponde, la decisión y el retorno. Compara el estado del catálogo antes y después. El programa inicia cada recorrido con los datos iniciales.</p>
+<div class="loop-options"><div class="test-select"><label for="pmodtrace-operation">Operación</label><select id="pmodtrace-operation"><option value="reservar">Reservar</option><option value="liberar">Liberar</option><option value="otra">Otra (inválida)</option></select></div><div class="test-select"><label for="pmodtrace-code-input">Código</label><select id="pmodtrace-code-input"><option value="T01">T01</option><option value="T02">T02</option><option value="T03">T03</option><option value="T99">T99</option></select></div><div class="test-select"><label for="pmodtrace-qty">Cantidad entera</label><select id="pmodtrace-qty"><option value="2">2</option><option value="1">1</option><option value="3">3</option><option value="4">4</option><option value="0">0</option><option value="-1">-1</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pmodtrace-prev">Anterior</button><button type="button" class="primary-button" id="pmodtrace-next">Siguiente paso</button><button type="button" class="reset-button" id="pmodtrace-complete">Completar programa</button><button type="button" class="reset-button" id="pmodtrace-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pmodtrace-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pmodtrace-title">Preparado</strong><br><span id="pmodtrace-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><p class="label">Catálogo</p><div id="pmodtrace-records" class="nested-cards" aria-label="Catálogo de talleres"></div><p class="label">Pila de llamadas</p><div id="pmodtrace-stack" class="function-stack"></div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Taller encontrado</span><span class="memory-value" id="pmodtrace-selected">—</span></div><div class="memory-cell"><span class="memory-label">Disponibilidad calculada</span><span class="memory-value" id="pmodtrace-available">—</span></div><div class="memory-cell"><span class="memory-label">Tupla devuelta</span><span class="memory-value" id="pmodtrace-returned">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pmodtrace-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pmodtrace-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del fragmento mostrado; no ejecuta Python. Los retornos y regresos son eventos didácticos, y el catálogo se muestra por referencia. Esta prueba comprueba la lógica con cantidades ya convertidas a enteros; la validación de teclado queda en otra función. Cambiar una opción reinicia el recorrido.</p></section>
+<h2 id="c51-7">51.7. Separar el cálculo de la presentación</h2>
+<p>El resumen debe poder utilizarse sin mostrar información. Podemos calcular capacidad total y cantidad reservada mediante un recorrido y devolver una tupla. El cálculo global de los disponibles corresponde a la diferencia de ambos totales. El programa que recibe el resultado decide qué hacer con él.</p>
+<pre><code class="language-python">def resumir(talleres):
+    capacidad = 0
+    reservados = 0
+    for taller in talleres:
+        capacidad += taller[&quot;capacidad&quot;]
+        reservados += taller[&quot;reservados&quot;]
+    return capacidad, reservados
+
+talleres = [
+    {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2},
+    {&quot;codigo&quot;: &quot;T02&quot;, &quot;capacidad&quot;: 3, &quot;reservados&quot;: 0},
+    {&quot;codigo&quot;: &quot;T03&quot;, &quot;capacidad&quot;: 2, &quot;reservados&quot;: 2}
+]
+
+capacidad, reservados = resumir(talleres)
+print(&quot;Capacidad:&quot;, capacidad)
+print(&quot;Reservados:&quot;, reservados)
+print(&quot;Disponibles:&quot;, capacidad - reservados)</code></pre>
+<div class="terminal-output">Capacidad: 9
+Reservados: 4
+Disponibles: 5</div>
+<p>Resumir no llama a print ni solicita datos. Si se llama con una lista vacía, devuelve (0, 0). En el programa completo, mostrar_resumen utilizará tanto esta función como calcular_disponibles para imprimir resultados. Separar los cálculos de la interacción permite, en el futuro, presentar resultados en otra interfaz o almacenarlos sin tener que reescribir la lógica.</p>
+<h2 id="c51-8">51.8. El programa principal como coordinador</h2>
+<p>El programa principal debe definir el flujo de la sesión: inicializar una vez, repetir el menú, elegir una operación, validar las entradas de representación, llamar a la función responsable, informar el resultado y decidir si continúa. Podemos reunirlo en una función ejecutar. Su propósito es coordinar, no volver a implementar las reglas de las funciones auxiliares. Las definiciones se ubican antes de la llamada final.</p>
+<p>Observa el punto de inicialización. La lista talleres se crea al comienzo de ejecutar, antes del while. De esta manera cada vuelta del menú consulta y modifica la misma lista. Si se iniciara dentro del ciclo, se perdería el estado. No es necesario declarar la lista como global: ejecutar la conserva y la entrega a las funciones que la necesitan.</p>
+<div class="module-map"><div class="module-main"><strong>ejecutar()</strong><span>Inicializar catálogo → mostrar menú → leer opción</span></div><div class="module-connector" aria-hidden="true">↓</div><div class="module-branches"><div><strong>1 o 2 · Movimiento</strong><span>Leer código y cantidad → actualizar_reserva → informar</span></div><div><strong>3 · Consulta</strong><span>mostrar_resumen</span></div><div><strong>4 · Salida</strong><span>mostrar_resumen → break</span></div></div><div class="module-repeat">Las opciones 1, 2, 3 e inválidas vuelven al menú. La opción 4 finaliza.</div></div>
+<h2 id="c51-9">51.9. Integración: programa completo de reservas</h2>
+<p>El siguiente código reúne las operaciones anteriores y añade las funciones de interacción. Puede copiarse completo a un archivo Python y ejecutarse. Recorre primero las definiciones y después la llamada ejecutar(). Identifica dónde se solicita cada dato y dónde se toma cada decisión. Los mensajes de aceptación o rechazo se construyen a partir de la tupla recibida.</p>
+<pre><code class="language-python">def buscar_taller(talleres, codigo):
+    for taller in talleres:
+        if taller[&quot;codigo&quot;] == codigo:
+            return taller
+    return None
+
+
+def calcular_disponibles(taller):
+    return taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+
+
+def actualizar_reserva(talleres, codigo, cantidad, operacion):
+    taller = buscar_taller(talleres, codigo)
+    if taller is None:
+        return False, &quot;Taller no encontrado&quot;
+    if cantidad &lt;= 0:
+        return False, &quot;Cantidad no positiva&quot;
+    if operacion == &quot;reservar&quot;:
+        if cantidad &gt; calcular_disponibles(taller):
+            return False, &quot;Cupos insuficientes&quot;
+        taller[&quot;reservados&quot;] += cantidad
+    elif operacion == &quot;liberar&quot;:
+        if cantidad &gt; taller[&quot;reservados&quot;]:
+            return False, &quot;Reservas insuficientes&quot;
+        taller[&quot;reservados&quot;] -= cantidad
+    else:
+        return False, &quot;Operación desconocida&quot;
+    return True, &quot;Movimiento aceptado&quot;
+
+
+def resumir(talleres):
+    capacidad = 0
+    reservados = 0
+    for taller in talleres:
+        capacidad += taller[&quot;capacidad&quot;]
+        reservados += taller[&quot;reservados&quot;]
+    return capacidad, reservados
+
+
+def mostrar_menu():
+    print(&quot;1. Reservar&quot;)
+    print(&quot;2. Liberar reservas&quot;)
+    print(&quot;3. Consultar&quot;)
+    print(&quot;4. Salir&quot;)
+
+
+def leer_cantidad():
+    try:
+        return int(input(&quot;Cantidad: &quot;))
+    except ValueError:
+        return None
+
+
+def mostrar_resumen(talleres):
+    for taller in talleres:
+        print(taller[&quot;codigo&quot;], &quot;Disponibles:&quot;, calcular_disponibles(taller))
+    capacidad, reservados = resumir(talleres)
+    print(&quot;Capacidad:&quot;, capacidad)
+    print(&quot;Reservados:&quot;, reservados)
+    print(&quot;Disponibles:&quot;, capacidad - reservados)
+
+
+def ejecutar():
+    talleres = [
+        {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2},
+        {&quot;codigo&quot;: &quot;T02&quot;, &quot;capacidad&quot;: 3, &quot;reservados&quot;: 0},
+        {&quot;codigo&quot;: &quot;T03&quot;, &quot;capacidad&quot;: 2, &quot;reservados&quot;: 2}
+    ]
+
+    while True:
+        mostrar_menu()
+        opcion = input(&quot;Opción: &quot;).strip()
+
+        if opcion == &quot;1&quot; or opcion == &quot;2&quot;:
+            codigo = input(&quot;Código: &quot;).strip().upper()
+            cantidad = leer_cantidad()
+            if cantidad is None:
+                print(&quot;Ingresa una cantidad entera&quot;)
+                continue
+
+            if opcion == &quot;1&quot;:
+                operacion = &quot;reservar&quot;
+            else:
+                operacion = &quot;liberar&quot;
+
+            aceptado, mensaje = actualizar_reserva(
+                talleres, codigo, cantidad, operacion
+            )
+            if aceptado:
+                print(&quot;Aceptado:&quot;, mensaje)
+            else:
+                print(&quot;Rechazado:&quot;, mensaje)
+        elif opcion == &quot;3&quot;:
+            mostrar_resumen(talleres)
+        elif opcion == &quot;4&quot;:
+            mostrar_resumen(talleres)
+            print(&quot;Fin&quot;)
+            break
+        else:
+            print(&quot;Opción no válida&quot;)
+
+
+ejecutar()</code></pre>
+<p>En leer_cantidad, la conversión fallida produce None. En ese caso continue vuelve al inicio del menú sin llamar a actualizar_reserva. Cuando se recibe un entero, se elige la operación según la opción; la función de negocio determina si es válida. En una consulta o salida no se solicita código ni cantidad. Mostrar_resumen no modifica los datos. Un mensaje de rechazo no debe ir acompañado de un cambio de reservas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Secuencia en una misma sesión</th><th scope="col">Resultado</th><th scope="col">T01</th><th scope="col">T02</th><th scope="col">T03</th><th scope="col">Total reservado</th></tr></thead><tbody><tr><td>Inicio</td><td>Catálogo inicial</td><td>2</td><td>0</td><td>2</td><td>4</td></tr><tr><td>1, T01, 2</td><td>Aceptado (lleno)</td><td>4</td><td>0</td><td>2</td><td>6</td></tr><tr><td>1, T01, 1</td><td>Rechazado</td><td>4</td><td>0</td><td>2</td><td>6</td></tr><tr><td>2, T01, 3</td><td>Aceptado</td><td>1</td><td>0</td><td>2</td><td>3</td></tr><tr><td>1, T02, 3</td><td>Aceptado (lleno)</td><td>1</td><td>3</td><td>2</td><td>6</td></tr><tr><td>1, T03, hola</td><td>Error de conversión</td><td>1</td><td>3</td><td>2</td><td>6</td></tr><tr><td>3</td><td>Consulta</td><td>1</td><td>3</td><td>2</td><td>6</td></tr><tr><td>4</td><td>Salida; 9 - 6 = 3 disponibles</td><td>1</td><td>3</td><td>2</td><td>6</td></tr></tbody></table></div>
+<section class="simulator" id="sim-python-modular-session" aria-labelledby="pmodsession-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pmodsession-main-title">Coordinar una sesión modular</h3><p>Selecciona una opción del menú y, para las opciones 1 o 2, selecciona un código y texto de cantidad. Ejecuta una opción a la vez. Observa qué funciones intervienen y cómo se conserva el mismo catálogo durante la sesión. Prueba llenar un taller, rechazar otra reserva y liberar cupos para comprobar la regla.</p><div class="menu-session-grid"><div><div class="test-select"><label for="pmodsession-option">Opción</label><select id="pmodsession-option"><option value="1">1 · Reservar</option><option value="2">2 · Liberar reservas</option><option value="3">3 · Consultar</option><option value="4">4 · Salir</option><option value="9">9 · Opción inválida</option></select></div><div class="test-select"><label for="pmodsession-code-input">Código</label><select id="pmodsession-code-input"><option value="T01">T01</option><option value=" t02 "> t02 (normalizar)</option><option value="T03">T03</option><option value="T99">T99</option></select></div><div class="test-select"><label for="pmodsession-qty">Texto de cantidad</label><select id="pmodsession-qty"><option value="2">2</option><option value="1">1</option><option value="3">3</option><option value="4">4</option><option value="0">0</option><option value="-1">-1</option><option value="2.5">2.5</option><option value="hola">hola</option></select></div><button id="pmodsession-run" type="button" class="primary-button trace-button">Ejecutar opción</button><button id="pmodsession-reset" type="button" class="reset-button">Nueva sesión</button><p class="label">Funciones llamadas durante la última opción</p><div id="pmodsession-calls" class="module-calls"></div></div><div><p class="label">Estado del catálogo</p><div id="pmodsession-records" class="nested-cards"></div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Reservados globales</span><span class="memory-value" id="pmodsession-reserved">—</span></div><div class="memory-cell"><span class="memory-label">Disponibles globales</span><span class="memory-value" id="pmodsession-available">—</span></div></div><p class="label">Salida de la última opción</p><div id="pmodsession-output" class="terminal-output" aria-live="polite">Esperando opción.</div></div></div><div class="table-scroll"><table><thead><tr><th scope="col">Opción</th><th scope="col">Resultado</th><th scope="col">Reservados</th><th scope="col">Disponibles</th></tr></thead><tbody id="pmodsession-history"></tbody></table></div>
+<div id="pmodsession-verdict" class="status" role="status">Sesión activa.</div><p class="hint">Simulación en JavaScript de la coordinación del programa mostrado; no ejecuta Python. Agrupa las entradas de cada opción en un envío, sin reproducir los mensajes repetidos del menú ni los textos de input. La tabla conserva las últimas 20 opciones. El reinicio es un control del recurso, no una opción del menú de Python.</p></section>
+<h2 id="c51-10">51.10. Probar por responsabilidades y por integración</h2>
+<p>Podemos comprobar funciones de cálculo con entradas conocidas y comparar el retorno con lo que esperamos. Las que cambian datos requieren revisar el resultado y el estado posterior. Un True no demuestra por sí mismo que la actualización sea correcta: debemos comprobar que solo haya cambiado el registro adecuado, que la capacidad se mantenga y que se respete el intervalo de reservados.</p>
+<pre><code class="language-python">def buscar_taller(talleres, codigo):
+    for taller in talleres:
+        if taller[&quot;codigo&quot;] == codigo:
+            return taller
+    return None
+
+def calcular_disponibles(taller):
+    return taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+
+def actualizar_reserva(talleres, codigo, cantidad, operacion):
+    taller = buscar_taller(talleres, codigo)
+    if taller is None:
+        return False, &quot;Taller no encontrado&quot;
+    if cantidad &lt;= 0:
+        return False, &quot;Cantidad no positiva&quot;
+    if operacion == &quot;reservar&quot;:
+        if cantidad &gt; calcular_disponibles(taller):
+            return False, &quot;Cupos insuficientes&quot;
+        taller[&quot;reservados&quot;] += cantidad
+    elif operacion == &quot;liberar&quot;:
+        if cantidad &gt; taller[&quot;reservados&quot;]:
+            return False, &quot;Reservas insuficientes&quot;
+        taller[&quot;reservados&quot;] -= cantidad
+    else:
+        return False, &quot;Operación desconocida&quot;
+    return True, &quot;Movimiento aceptado&quot;
+
+talleres = [{&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 3, &quot;reservados&quot;: 1}]
+aceptado, mensaje = actualizar_reserva(talleres, &quot;T01&quot;, 2, &quot;reservar&quot;)
+print(aceptado, talleres[0][&quot;reservados&quot;])
+aceptado, mensaje = actualizar_reserva(talleres, &quot;T01&quot;, 1, &quot;reservar&quot;)
+print(aceptado, talleres[0][&quot;reservados&quot;])</code></pre>
+<div class="terminal-output">True 3
+False 3</div>
+<p>Esta pequeña comprobación usa dos llamadas consecutivas. La primera llena el taller; la segunda debe rechazar y conservar el estado anterior. Para comprobar casos independientes se debe crear un catálogo nuevo cada vez. En el capítulo 55 profundizaremos en las pruebas y la depuración; por ahora usamos ejemplos controlados y comparaciones explícitas.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Nivel de comprobación</th><th scope="col">Qué verificar</th></tr></thead><tbody><tr><td>Función aislada</td><td>Argumentos, resultado y efectos propios.</td></tr><tr><td>Funciones combinadas</td><td>El retorno de la búsqueda se interpreta correctamente; el cálculo de disponibilidad se utiliza antes de reservar.</td></tr><tr><td>Sesión completa</td><td>Los cambios persisten, se validan datos inválidos, se consulta sin modificar y se sale cuando corresponde.</td></tr><tr><td>Reglas invariantes</td><td>Después de cualquier opción, todos los reservados están entre cero y su capacidad.</td></tr></tbody></table></div>
+<h2 id="c51-11">51.11. Cómo reconocer una buena descomposición</h2>
+<p>Una función tiene <strong>alta cohesión</strong> cuando sus instrucciones contribuyen a un propósito común. El <strong>acoplamiento</strong> describe el grado de dependencia entre partes; conviene reducir dependencias innecesarias, por ejemplo, evitar que una función de cálculo dependa de input o de una variable global que no aparece en su contrato. No significa que las funciones deban estar totalmente aisladas: las operaciones colaboran mediante relaciones necesarias y claras.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Indicio de dificultad</th><th scope="col">Mejora posible</th></tr></thead><tbody><tr><td>Una función gigantesca concentra menú, lecturas, reglas y cálculo.</td><td>Separar interacción, operaciones del dominio y presentación.</td></tr><tr><td>Varias funciones implementan la misma fórmula o validación.</td><td>Identificar la responsabilidad común y reutilizar una definición.</td></tr><tr><td>Una función necesita conocer muchas variables globales.</td><td>Hacer explícitos los argumentos y los resultados o efectos.</td></tr><tr><td>Las funciones dependen de detalles irrelevantes de la interfaz.</td><td>Recibir datos ya interpretados y no producir salidas que no les corresponden.</td></tr><tr><td>La lógica de búsqueda y modificación se confunde.</td><td>Primero encontrar el registro, luego validar y modificar.</td></tr><tr><td>La descomposición incorpora funciones diminutas sin propósito identificable.</td><td>Agrupar instrucciones que formen una operación clara.</td></tr><tr><td>Un cambio obliga a editar numerosos bloques no relacionados.</td><td>Revisar dónde reside cada regla y reducir duplicación.</td></tr></tbody></table></div>
+<p>No hay una única estructura válida. Es posible separar reservar y liberar en funciones diferentes, siempre que cada responsabilidad y sus reglas sean claras. La organización utilizada en este capítulo comparte la búsqueda y controla ambos movimientos en una única función porque tienen datos y restricciones relacionados. Si las reglas de las operaciones crecieran de manera diferente, sería razonable separarlas. El diseño se revisa cuando el problema cambia; no se debe imponer una arquitectura más compleja de la que se necesita.</p>
+<section class="summary" aria-labelledby="c51-resumen"><h2 id="c51-resumen">Síntesis del capítulo</h2><ul><li>La descomposición parte de las necesidades y reglas del problema, no del número de funciones.</li><li>Cada responsabilidad debe contar con entradas, resultados, suposiciones y efectos definidos.</li><li>La interacción, las reglas de negocio y la presentación pueden separarse para facilitar la reutilización y las pruebas.</li><li>El flujo principal coordina operaciones y conserva el estado donde corresponde.</li><li>Un resultado de búsqueda debe verificarse antes de utilizar el registro y las modificaciones deben realizarse después de todas las validaciones.</li><li>Las pruebas aisladas y las integradas permiten comprobar comportamientos y reglas invariantes.</li><li>La cohesión y las dependencias explícitas ayudan a decidir cuándo dividir o agrupar responsabilidades.</li></ul></section>
+<p>En el próximo capítulo organizaremos código en archivos Python reutilizables y aprenderemos a utilizar las herramientas que ofrece la biblioteca estándar.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-50">← Capítulo 50 · Ámbito de las variables</a><a href="#capitulo-52">Capítulo 52 · Módulos, importaciones y biblioteca estándar →</a></nav>
+</article>
+
+
+<article class="view chapter" id="capitulo-52" data-view="capitulo-52" aria-labelledby="titulo-52">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 52</p><h1 id="titulo-52">Módulos, importaciones y biblioteca estándar</h1><p class="intro">Organizar programas en archivos reutilizables, comprender qué ocurre al importar un módulo y utilizar herramientas de la biblioteca estándar sin perder de vista la lógica que resuelve el problema.</p></header>
+<h2 id="c52-1">52.1. De las funciones a los módulos</h2>
+<p>En el capítulo anterior organizamos un programa completo separando responsabilidades en funciones. A medida que una solución crece, incluso un archivo bien organizado puede resultar extenso. Algunas funciones pueden ser útiles en más de un programa. Python proporciona un mecanismo para organizar y reutilizar código a nivel de archivos: los módulos.</p>
+<p>Un <strong>módulo</strong> es una unidad de código Python con su propio espacio de nombres, que puede contener definiciones de funciones, constantes, clases u otras instrucciones. En los programas de este manual, nuestros módulos propios serán archivos con extensión .py. Python también proporciona módulos incorporados y otros que forman parte de su biblioteca estándar. No todos los módulos disponibles están implementados como archivos .py.</p>
+<p>Usar módulos permite distribuir responsabilidades en archivos relacionados con su propósito. No reemplaza la descomposición y no exige tener un archivo por función. Un módulo con operaciones de reservas puede contener la búsqueda, los cálculos y la aplicación de sus reglas; el archivo principal puede coordinar la lectura y presentación.</p>
+<div class="callout"><strong>Idea central:</strong> primero identifica qué responsabilidad quieres reutilizar o separar. Luego decide qué funciones deben quedar juntas en un módulo y cómo otro archivo accederá a ellas.</div>
+<h2 id="c52-2">52.2. Crear un módulo propio e importarlo</h2>
+<p>Crea una carpeta de trabajo con dos archivos: conversiones.py y principal.py. Ambos estarán al mismo nivel. En conversiones.py definiremos una constante y una función para convertir minutos en segundos. En principal.py utilizaremos esa función.</p>
+<div class="module-tree" aria-label="Carpeta ejemplo con dos archivos"><strong>ejemplo/</strong><div><code>conversiones.py</code><span>Operaciones reutilizables</span></div><div><code>principal.py</code><span>Programa que realiza la llamada</span></div></div>
+<div class="module-file"><p class="label">Archivo: conversiones.py</p><pre><code class="language-python">FACTOR = 60
+
+def a_segundos(minutos):
+    return minutos * FACTOR</code></pre>
+</div><div class="module-file"><p class="label">Archivo: principal.py</p><pre><code class="language-python">import conversiones
+
+resultado = conversiones.a_segundos(5)
+print(&quot;Segundos:&quot;, resultado)</code></pre>
+</div><div class="terminal-output">Segundos: 300</div>
+<p>Guarda los archivos con esos nombres exactos y ejecuta principal.py desde la carpeta del ejemplo, según el entorno que configuraste en el capítulo 24. Por ejemplo, en una terminal donde se encuentre disponible el comando python, escribe:</p>
+<pre><code>python principal.py</code></pre>
+<p>Si tu instalación utiliza python3 o el lanzador py en Windows, utiliza el comando correspondiente. No escribas <code>import conversiones.py</code>: la sentencia import utiliza el nombre del módulo, sin extensión. Usar nombres de archivo en minúsculas, sin espacios ni guiones, simplifica su importación.</p>
+<p>Import conversiones hace que el nombre conversiones esté disponible en principal.py. La notación con punto permite acceder a los nombres del módulo, como conversiones.a_segundos y conversiones.FACTOR. Los parámetros y resultados siguen funcionando exactamente como en las llamadas a funciones que hemos utilizado hasta ahora.</p>
+<h2 id="c52-3">52.3. Qué ocurre cuando se ejecuta import</h2>
+<p>Al alcanzar una importación, Python busca el módulo siguiendo sus mecanismos de importación. En una primera importación normal de un módulo que todavía no está cargado, obtiene el módulo y ejecuta sus instrucciones de nivel superior para inicializarlo: las asignaciones y definiciones se ejecutan, y cualquier print exterior a una función también se ejecuta. El cuerpo de las funciones no se ejecuta simplemente por definirlas.</p>
+<div class="module-file"><p class="label">Archivo: conversiones.py (diagnóstico temporal)</p><pre><code class="language-python">print(&quot;Inicializando conversiones&quot;)
+FACTOR = 60
+
+def a_segundos(minutos):
+    return minutos * FACTOR</code></pre>
+</div><div class="module-file"><p class="label">Archivo: principal.py</p><pre><code class="language-python">print(&quot;Inicio&quot;)
+import conversiones
+print(conversiones.a_segundos(2))
+import conversiones
+print(conversiones.a_segundos(3))
+print(&quot;Fin&quot;)</code></pre>
+</div><div class="terminal-output">Inicio
+Inicializando conversiones
+120
+180
+Fin</div>
+<p>El mensaje de inicialización aparece una sola vez. En condiciones normales, Python mantiene los módulos importados en una caché durante ese proceso, y una importación posterior del mismo módulo reutiliza el módulo cargado. Esto no significa que una llamada a a_segundos se ejecute solo una vez: cada llamada ejecuta el cuerpo de la función. Si vuelves a iniciar el programa, normalmente se inicia otro proceso y el módulo se inicializa nuevamente.</p>
+<p>El print exterior se añadió exclusivamente como diagnóstico. Un módulo de operaciones reutilizables debería evitar iniciar automáticamente una sesión de teclado o mostrar mensajes irrelevantes en el momento de importarlo. Las constantes y las definiciones que necesita el módulo pueden permanecer en el nivel superior.</p>
+<h2 id="c52-4">52.4. Formas de importar y nombres disponibles</h2>
+<p>Python permite importar el módulo completo, asignarle un alias o importar un nombre concreto del módulo. Las tres alternativas del siguiente ejemplo utilizan el mismo archivo conversiones.py, sin el mensaje de diagnóstico. Cada archivo principal mostrado es una alternativa independiente.</p>
+<div class="module-file"><p class="label">Importar el módulo</p><pre><code class="language-python">import conversiones
+print(conversiones.a_segundos(5))</code></pre>
+</div><div class="module-file"><p class="label">Importar el módulo con alias</p><pre><code class="language-python">import conversiones as conv
+print(conv.a_segundos(5))</code></pre>
+</div><div class="module-file"><p class="label">Importar un nombre concreto</p><pre><code class="language-python">from conversiones import a_segundos
+print(a_segundos(5))</code></pre>
+</div><div class="terminal-output">300</div>
+<p>Las tres alternativas imprimen 300. En la primera el nombre conversiones permite acceder a sus componentes. En la segunda el alias conv es el nombre local del módulo; no se vincula automáticamente conversiones. En la tercera se vincula directamente a_segundos en el espacio de nombres del archivo principal; no se vincula el nombre conversiones por el hecho de realizar esa importación.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Sentencia</th><th scope="col">Nombre vinculado en principal.py</th><th scope="col">Forma habitual de llamar</th></tr></thead><tbody><tr><td>import conversiones</td><td>conversiones</td><td>conversiones.a_segundos(5)</td></tr><tr><td>import conversiones as conv</td><td>conv</td><td>conv.a_segundos(5)</td></tr><tr><td>from conversiones import a_segundos</td><td>a_segundos</td><td>a_segundos(5)</td></tr><tr><td>from conversiones import a_segundos as convertir</td><td>convertir</td><td>convertir(5)</td></tr></tbody></table></div>
+<p>Una importación no copia el código de la función al archivo principal. Crea vinculaciones con objetos disponibles en otro módulo. Conviene evitar <code>from conversiones import *</code> porque introduce varios nombres de forma poco explícita y puede ocultar nombres que ya existían. Cuando el origen de la operación ayuda a comprenderla, la forma módulo.función es especialmente clara.</p>
+<p>En Python se suelen colocar las importaciones al comienzo del archivo. Los alias breves son útiles cuando tienen un significado claro; cambiar un nombre sin una razón concreta puede dificultar su identificación.</p>
+<h2 id="c52-5">52.5. Ámbito global de cada módulo y colisiones de nombres</h2>
+<p>Como vimos en el capítulo 50, el ámbito global pertenece a un módulo, no a todo el proyecto. Si ambos archivos tienen un nombre FACTOR, la función a_segundos resolverá sus nombres globales en el módulo donde fue definida.</p>
+<div class="module-file"><p class="label">Archivo: conversiones.py</p><pre><code class="language-python">FACTOR = 60
+
+def a_segundos(minutos):
+    return minutos * FACTOR</code></pre>
+</div><div class="module-file"><p class="label">Archivo: principal.py</p><pre><code class="language-python">from conversiones import a_segundos
+
+FACTOR = 10
+print(a_segundos(2))
+print(FACTOR)</code></pre>
+</div><div class="terminal-output">120
+10</div>
+<p>El FACTOR de principal.py no cambia el FACTOR de conversiones.py. La función conserva su relación con el espacio global del módulo donde fue definida, aunque se invoque mediante un alias o se importe su nombre directamente. Reasignar un alias de una constante importada en el módulo principal tampoco reasigna el nombre original del otro módulo.</p>
+<p>En cambio, una asignación explícita como <code>conversiones.FACTOR = 10</code>, después de importar ese módulo, cambiaría un atributo del módulo y alteraría el comportamiento de la función. Evitaremos modificar configuraciones globales de otros módulos sin una razón clara; para operaciones configurables resulta más explícito usar parámetros.</p>
+<h2 id="c52-6">52.6. Distinguir ejecución directa de importación</h2>
+<p>Cuando un archivo se ejecuta como programa principal, Python vincula su nombre especial <code>__name__</code> a la cadena "__main__". Cuando el archivo se importa del modo habitual, __name__ identifica al módulo, por ejemplo "conversiones". Podemos comprobar ese valor para decidir si ejecutar una parte que solo corresponde a una ejecución directa.</p>
+<div class="module-file"><p class="label">Archivo: conversiones.py</p><pre><code class="language-python">FACTOR = 60
+
+def a_segundos(minutos):
+    return minutos * FACTOR
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;Prueba directa:&quot;, a_segundos(2))</code></pre>
+</div><div class="module-file"><p class="label">Archivo: principal.py</p><pre><code class="language-python">import conversiones
+
+print(&quot;Segundos:&quot;, conversiones.a_segundos(5))</code></pre>
+</div><div class="table-scroll"><table><thead><tr><th scope="col">Archivo que se ejecuta directamente</th><th scope="col">__name__ de conversiones.py</th><th scope="col">Salida</th></tr></thead><tbody><tr><td>conversiones.py</td><td>"__main__"</td><td>Prueba directa: 120</td></tr><tr><td>principal.py</td><td>"conversiones"</td><td>Segundos: 300</td></tr></tbody></table></div>
+<p>Las definiciones quedan disponibles al importar conversiones. La condición es falsa en la importación, por lo que se omite el print de prueba. Al ejecutar directamente conversiones.py, la condición es verdadera. Esta protección es útil cuando un archivo también puede actuar como programa autónomo. No es necesario añadirla a cada función ni a cada módulo que contiene únicamente definiciones.</p>
+<p>Una convención habitual es concentrar el flujo principal en una función como ejecutar o main y llamarla desde ese bloque. La expresión if comprueba el contexto de ejecución; no es una llamada a una función ni evita que el resto de las instrucciones exteriores se ejecuten al importar.</p>
+<section class="simulator" id="sim-python-module-imports" aria-labelledby="pmodimport-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pmodimport-main-title">Seguir la ejecución entre dos archivos</h3><p>Selecciona la forma de ejecutar o importar conversiones.py, y el número de minutos. Avanza paso a paso: el panel muestra los nombres disponibles de cada archivo, el valor de __name__ y el momento en que se ejecuta el cuerpo de la función. Elige también una importación con un nombre de llamada equivocado para reconocer el error.</p>
+<div class="loop-options"><div class="test-select"><label for="pmodimport-mode">Situación</label><select id="pmodimport-mode"><option value="module">import conversiones</option><option value="alias">import conversiones as conv</option><option value="from">from conversiones import a_segundos</option><option value="repeat">Importar dos veces</option><option value="wrong">Alias, pero llamar con conversiones</option><option value="direct">Ejecutar conversiones.py directamente</option></select></div><div class="test-select"><label for="pmodimport-minutes">Minutos</label><select id="pmodimport-minutes"><option value="2">2</option><option value="0">0</option><option value="5">5</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pmodimport-prev">Anterior</button><button type="button" class="primary-button" id="pmodimport-next">Siguiente paso</button><button type="button" class="reset-button" id="pmodimport-complete">Completar programa</button><button type="button" class="reset-button" id="pmodimport-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pmodimport-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pmodimport-title">Preparado</strong><br><span id="pmodimport-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><p class="label">Espacios de nombres de los archivos</p><div class="scope-frames" id="pmodimport-bindings" aria-label="Espacios de nombres de los archivos"></div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Inicializaciones del archivo</span><span class="memory-value" id="pmodimport-loads">—</span></div><div class="memory-cell"><span class="memory-label">Llamadas a a_segundos</span><span class="memory-value" id="pmodimport-calls">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pmodimport-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pmodimport-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del fragmento mostrado; no ejecuta Python. El panel de código presenta ambos archivos en una sola vista separada por comentarios; no son un único archivo. Cada recorrido representa un proceso nuevo. El contador de inicializaciones y llamadas es didáctico. El mensaje Diagnóstico es intencional para observar la ejecución del nivel superior; no se recomienda incorporarlo a módulos de cálculo. Cambiar una opción reinicia el recorrido.</p></section>
+<h2 id="c52-7">52.7. Biblioteca estándar, funciones incorporadas y paquetes externos</h2>
+<p>Python incluye una amplia biblioteca estándar con módulos para resolver tareas frecuentes, como cálculos matemáticos, selección aleatoria, fechas, estadísticas y trabajo con archivos. Estas herramientas se distribuyen con las instalaciones habituales de Python; no es necesario instalar por separado math, random o statistics en un entorno común de Python 3. No debemos confundirlas con todas las bibliotecas que pueden encontrarse en Internet.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Tipo de herramienta</th><th scope="col">Ejemplo</th><th scope="col">Cómo acceder</th></tr></thead><tbody><tr><td>Función incorporada</td><td>len, print, int, sum</td><td>Disponible directamente, sin importación.</td></tr><tr><td>Módulo propio</td><td>conversiones.py</td><td>Se crea y se importa mediante su nombre.</td></tr><tr><td>Módulo de la biblioteca estándar</td><td>math, random, statistics</td><td>Se utiliza mediante import o from ... import.</td></tr><tr><td>Biblioteca o paquete externo</td><td>Una biblioteca instalada para un proyecto específico</td><td>Debe estar disponible en el entorno; su instalación y gestión quedan fuera de esta ruta.</td></tr></tbody></table></div>
+<p>Un paquete es una forma de organizar módulos bajo un espacio de nombres común. En esta etapa usaremos módulos individuales, propios o incluidos en la biblioteca estándar, y no necesitaremos crear paquetes ni instalar herramientas adicionales. Aprender a utilizar una función de un módulo implica comprender qué argumentos acepta, qué valor devuelve, qué casos no admite y si modifica datos.</p>
+<h2 id="c52-8">52.8. Seleccionar números y elementos con random</h2>
+<p>El módulo random permite realizar selecciones pseudoaleatorias. Una aplicación educativa puede necesitar seleccionar un número para simular un sorteo o escoger un elemento de una colección. <code>randint(a, b)</code> devuelve un entero en el intervalo desde a hasta b, incluyendo ambos extremos; a y b deben ser enteros y a no debe superar b.</p>
+<pre><code class="language-python">from random import randint
+
+numero = randint(1, 6)
+print(&quot;Número obtenido:&quot;, numero)</code></pre>
+<p>Cada ejecución puede mostrar un entero entre 1 y 6, incluidos 1 y 6. No podemos predecir el valor concreto de una llamada sin más información sobre el generador. En cambio, sí podemos establecer el conjunto de resultados admisibles y probar las reglas del programa para cada uno. Si el límite inferior es igual al superior, el único resultado posible es ese entero.</p>
+<pre><code class="language-python">from random import randint
+
+numero = randint(4, 4)
+print(numero)</code></pre>
+<div class="terminal-output">4</div>
+<p>El hecho de que randint incluya el límite superior lo distingue de range, cuyo límite final queda excluido. Si escribiéramos randint(1, 0), se produciría ValueError. Una llamada a <code>random.choice(secuencia)</code> selecciona un elemento de una secuencia no vacía, como una lista o una cadena. Una secuencia vacía provoca IndexError.</p>
+<pre><code class="language-python">import random
+
+opciones = [&quot;T01&quot;, &quot;T02&quot;, &quot;T03&quot;]
+elegido = random.choice(opciones)
+print(elegido)</code></pre>
+<p>El posible resultado es uno de los tres códigos. Choice selecciona un elemento; no lo elimina de la lista. Si quisiéramos impedir seleccionarlo otra vez, necesitaríamos diseñar y aplicar esa regla de forma explícita. Estas funciones son útiles para simulaciones y actividades didácticas, pero random no es adecuado para generar contraseñas, tokens u otros datos de seguridad.</p>
+<p>Para programar una decisión que depende de un valor aleatorio, primero comprueba la lógica con valores controlados (por ejemplo, ambos límites). Después incorpora la llamada al módulo. No conviene verificar toda la lógica de un programa solamente esperando que el generador produzca al azar cada caso.</p>
+<h2 id="c52-9">52.9. Cálculos con math y statistics</h2>
+<p>El módulo math ofrece operaciones matemáticas. Por ejemplo, ceil devuelve el menor entero mayor o igual que un número, mientras que floor devuelve el mayor entero menor o igual. Son útiles cuando una cantidad calculada debe convertirse a un número de unidades completas con una regla de aproximación definida.</p>
+<pre><code class="language-python">import math
+
+personas = 17
+capacidad_bus = 6
+buses = math.ceil(personas / capacidad_bus)
+print(&quot;Buses necesarios:&quot;, buses)
+print(math.floor(2.8))
+print(math.floor(-2.8))
+print(math.ceil(-2.8))</code></pre>
+<div class="terminal-output">Buses necesarios: 3
+2
+-3
+-2</div>
+<p>En el cálculo de buses, necesitamos tres para transportar a 17 personas si cada bus admite 6. Usar int(17 / 6) o math.floor(17 / 6) daría 2, que no cubren la necesidad. La elección depende de la regla del problema, no de qué función parezca más sencilla. Observa también que floor no significa simplemente quitar los decimales: para -2.8 devuelve -3. Las cantidades del ejemplo son pequeñas; con enteros también se puede usar una fórmula entera como <code>(personas + capacidad_bus - 1) // capacidad_bus</code> cuando la capacidad es positiva.</p>
+<p>El módulo statistics dispone de operaciones para analizar datos numéricos, como mean (media aritmética) y median (mediana). Una media considera todos los valores; la mediana representa el valor central al ordenar los datos (o la media de los dos centrales cuando la cantidad es par).</p>
+<pre><code class="language-python">import statistics
+
+duraciones = [10, 20, 60]
+print(&quot;Media:&quot;, statistics.mean(duraciones))
+print(&quot;Mediana:&quot;, statistics.median(duraciones))</code></pre>
+<div class="terminal-output">Media: 30
+Mediana: 20</div>
+<p>El módulo no decide si las duraciones son válidas para nuestro problema. Esa validación debe realizarse antes de aplicar la operación estadística. Para mean y median necesitamos al menos un dato: una colección vacía produce StatisticsError. Si la ausencia de datos es una posibilidad esperada, se puede controlar antes de llamar a la función.</p>
+<pre><code class="language-python">from statistics import mean
+
+duraciones = []
+if len(duraciones) &gt; 0:
+    print(&quot;Media:&quot;, mean(duraciones))
+else:
+    print(&quot;No hay duraciones para calcular&quot;)</code></pre>
+<div class="terminal-output">No hay duraciones para calcular</div>
+<section class="simulator" id="sim-python-stdlib" aria-labelledby="pstdlib-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pstdlib-main-title">Explorar resultados y límites de la biblioteca estándar</h3><p>Selecciona una función y un conjunto de argumentos. Antes de probar, observa el tipo de operación y las condiciones que debe cumplir. En las funciones aleatorias puedes realizar varias selecciones de ejemplo; compara los valores posibles con el resultado obtenido.</p><div class="loop-options"><div class="test-select"><label for="pstdlib-function">Función</label><select id="pstdlib-function"><option value="randint">random.randint</option><option value="choice">random.choice</option><option value="ceil">math.ceil</option><option value="floor">math.floor</option><option value="mean">statistics.mean</option><option value="median">statistics.median</option></select></div><div class="test-select"><label for="pstdlib-case">Argumentos</label><select id="pstdlib-case"></select></div></div><div id="pstdlib-expression" class="terminal-output dict-expression">Selecciona una función.</div><div class="trace-controls"><button id="pstdlib-run" class="primary-button trace-button" type="button">Probar llamada</button><button id="pstdlib-reset" class="reset-button" type="button">Reiniciar</button></div><div class="scope-frames"><div class="scope-frame"><strong>Regla y casos válidos</strong><p id="pstdlib-rule"></p></div><div class="scope-frame"><strong>Resultados admisibles</strong><p id="pstdlib-possible"></p></div></div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Resultado o excepción</span><span class="memory-value" id="pstdlib-result">—</span></div><div class="memory-cell"><span class="memory-label">Tipo del resultado</span><span class="memory-value" id="pstdlib-type">—</span></div></div><div class="status" role="status" id="pstdlib-verdict">Llamada pendiente.</div><p class="hint">Simulación en JavaScript de las funciones mostradas con conjuntos de datos limitados, no ejecución real de Python. Los resultados matemáticos y estadísticos reproducen los ejemplos seleccionados; para randint y choice se usa una selección didáctica mediante el generador del navegador, que no reproduce la secuencia pseudoaleatoria de Python. Los errores se identifican por su tipo.</p></section>
+<h2 id="c52-10">52.10. Organizar el caso de reservas en módulos</h2>
+<p>Retomemos el caso del capítulo 51. Si quisiéramos reutilizar las reglas de reservas en otro programa, convendría reunir las funciones del dominio en reservas.py. El otro archivo puede crear el catálogo, llamar las operaciones y presentar resultados. Para demostrar la separación, haremos una secuencia de llamadas controladas sin teclado; más adelante se puede conservar el menú del capítulo anterior.</p>
+<div class="module-tree"><strong>gestion_talleres/</strong><div><code>reservas.py</code><span>Búsqueda, cálculo, actualización y resumen.</span></div><div><code>principal.py</code><span>Catálogo, coordinación y salida.</span></div></div>
+<div class="module-file"><p class="label">Archivo: reservas.py</p><pre><code class="language-python">def buscar_taller(talleres, codigo):
+    for taller in talleres:
+        if taller[&quot;codigo&quot;] == codigo:
+            return taller
+    return None
+
+
+def calcular_disponibles(taller):
+    return taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+
+
+def actualizar_reserva(talleres, codigo, cantidad, operacion):
+    taller = buscar_taller(talleres, codigo)
+    if taller is None:
+        return False, &quot;Taller no encontrado&quot;
+    if cantidad &lt;= 0:
+        return False, &quot;Cantidad no positiva&quot;
+    if operacion == &quot;reservar&quot;:
+        if cantidad &gt; calcular_disponibles(taller):
+            return False, &quot;Cupos insuficientes&quot;
+        taller[&quot;reservados&quot;] += cantidad
+    elif operacion == &quot;liberar&quot;:
+        if cantidad &gt; taller[&quot;reservados&quot;]:
+            return False, &quot;Reservas insuficientes&quot;
+        taller[&quot;reservados&quot;] -= cantidad
+    else:
+        return False, &quot;Operación desconocida&quot;
+    return True, &quot;Movimiento aceptado&quot;
+
+
+def resumir(talleres):
+    capacidad = 0
+    reservados = 0
+    for taller in talleres:
+        capacidad += taller[&quot;capacidad&quot;]
+        reservados += taller[&quot;reservados&quot;]
+    return capacidad, reservados</code></pre>
+</div><div class="module-file"><p class="label">Archivo: principal.py</p><pre><code class="language-python">import reservas
+
+
+def ejecutar():
+    talleres = [
+        {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2},
+        {&quot;codigo&quot;: &quot;T02&quot;, &quot;capacidad&quot;: 3, &quot;reservados&quot;: 0},
+        {&quot;codigo&quot;: &quot;T03&quot;, &quot;capacidad&quot;: 2, &quot;reservados&quot;: 2}
+    ]
+
+    aceptado, mensaje = reservas.actualizar_reserva(
+        talleres, &quot;T01&quot;, 2, &quot;reservar&quot;
+    )
+    print(aceptado, mensaje)
+    aceptado, mensaje = reservas.actualizar_reserva(
+        talleres, &quot;T01&quot;, 1, &quot;reservar&quot;
+    )
+    print(aceptado, mensaje)
+
+    capacidad, reservados = reservas.resumir(talleres)
+    print(&quot;Disponibles:&quot;, capacidad - reservados)
+
+
+if __name__ == &quot;__main__&quot;:
+    ejecutar()</code></pre>
+</div><div class="terminal-output">True Movimiento aceptado
+False Cupos insuficientes
+Disponibles: 3</div>
+<p>En reservas.py, actualizar_reserva llama directamente a buscar_taller y calcular_disponibles porque los nombres se definen en su propio módulo. Desde principal.py accedemos mediante reservas.actualizar_reserva y reservas.resumir. El catálogo se crea en ejecutar y pasa a las funciones como argumento. No existe una variable global que ambos archivos necesiten modificar.</p>
+<p>El programa principal puede evolucionar hacia un menú completo sin cambiar las reglas de reservas.py. Si trasladamos el menú original a principal.py, debemos conservar mostrar_menu, leer_cantidad, mostrar_resumen y ejecutar, añadir import reservas y usar el prefijo reservas. delante de las llamadas a las funciones del módulo (calcular_disponibles, resumir y actualizar_reserva). Colocaremos la llamada a ejecutar dentro de la condición __name__ == "__main__".</p>
+<p>La dependencia apunta desde principal hacia reservas. Reservas no necesita importar principal para calcular o modificar datos que se le proporcionan. Esta dirección única evita que cada archivo dependa del otro para inicializarse. En proyectos sencillos, si dos módulos se necesitan mutuamente para sus primeras instrucciones, conviene revisar cómo se repartieron las responsabilidades.</p>
+<h2 id="c52-11">52.11. Errores frecuentes al importar y criterios de organización</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Consecuencia</th><th scope="col">Qué revisar</th></tr></thead><tbody><tr><td>El módulo propio falta, tiene otro nombre o no está en una ubicación de búsqueda accesible.</td><td>ModuleNotFoundError.</td><td>Nombre exacto del archivo y carpeta del ejemplo. Ejecutar el archivo principal adecuado.</td></tr><tr><td>La sentencia intenta importar un nombre que el módulo no ofrece.</td><td>ImportError en una importación desde el módulo.</td><td>Verificar el nombre definido y la ortografía.</td></tr><tr><td>Se usa conversiones.a_segundos después de import conversiones as conv.</td><td>NameError si conversiones no está definido en ese ámbito.</td><td>Utilizar el alias vinculado.</td></tr><tr><td>Se usa un atributo que no existe en un módulo importado.</td><td>AttributeError.</td><td>Verificar el nombre de la función o atributo.</td></tr><tr><td>Un archivo propio se llama random.py, math.py o statistics.py.</td><td>Puede ocultar al módulo que se quería importar y producir errores o comportamientos inesperados.</td><td>Elegir nombres propios que no coincidan con módulos de Python; reiniciar el proceso tras corregir el nombre.</td></tr><tr><td>El módulo inicia una entrada por teclado al ser importado.</td><td>La importación ejecuta una interacción no prevista.</td><td>Separar definiciones y flujo principal mediante la condición de ejecución directa.</td></tr><tr><td>Se llama a una función de biblioteca con argumentos inválidos.</td><td>Excepción o resultado que incumple la regla de negocio.</td><td>Verificar sus condiciones de uso y aplicar las validaciones del problema.</td></tr><tr><td>Se espera que volver a importar reinicie todas las variables.</td><td>En una misma ejecución el módulo normalmente se reutiliza.</td><td>Gestionar el estado de forma explícita.</td></tr></tbody></table></div>
+<p>Cuando una importación falla, lee el mensaje y el archivo señalado en el traceback. Distingue un error al localizar el módulo, un error al acceder a un nombre y un error que ocurre durante su inicialización. Las funciones de la biblioteca estándar se pueden estudiar a partir de su documentación oficial cuando necesites conocer sus argumentos y comportamiento; no es necesario memorizar todos los módulos.</p>
+<p>La organización modular permite seguir utilizando la misma metodología que hemos desarrollado desde PSeInt: comprender reglas, diseñar operaciones, implementar y verificar. Un módulo es un medio para distribuir el código; la biblioteca estándar ofrece piezas listas para reutilizar, pero la selección de las piezas y la manera de combinarlas dependen del problema.</p>
+<section class="summary" aria-labelledby="c52-resumen"><h2 id="c52-resumen">Síntesis del capítulo</h2><ul><li>Un módulo organiza código en una unidad con su propio espacio de nombres; los módulos propios de esta etapa son archivos .py.</li><li>Import ejecuta la inicialización de un módulo en su primera carga normal y vincula los nombres correspondientes.</li><li>Import, alias y from ... import permiten formas distintas de acceso a las mismas operaciones.</li><li>El ámbito global de una función pertenece al módulo donde se define.</li><li>La condición __name__ == "__main__" distingue ejecución directa de importación y permite proteger el flujo principal.</li><li>La biblioteca estándar incluye random, math y statistics; conocer las restricciones de sus funciones es parte de utilizarlas correctamente.</li><li>Separar la lógica del dominio de la interacción favorece la reutilización y evita dependencias innecesarias.</li></ul></section>
+<p>En el próximo bloque aprenderemos a conservar información más allá de una sesión mediante lectura y escritura de archivos, comenzando con archivos de texto.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-51">← Capítulo 51 · Descomposición de problemas y programación modular</a><a href="#inicio">Volver al índice →</a></nav>
 </article>
 
     <footer class="page-footer">Fundamentos de Programación · Manual educativo en desarrollo</footer>

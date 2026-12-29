@@ -77,8 +77,9 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 46: Diccionarios (laboratorio de asociaciones y seguimiento de frecuencias por clave).
 - Capítulo 47: Estructuras de datos anidadas y combinadas (explorador de rutas y seguimiento de actualizaciones de registros).
 - Capítulo 48: Introducción a las funciones (seguimiento de la pila de llamadas y de llamadas independientes dentro de un ciclo).
-
 - Capítulo 49: Parámetros, argumentos y valores de retorno (seguimiento de asociaciones y caminos de retorno).
 - Capítulo 50: Ámbito de las variables (seguimiento de nombres locales y globales y de referencias a listas).
+- Capítulo 51: Descomposición de problemas y programación modular (seguimiento de funciones colaborativas y sesión de reservas).
+- Capítulo 52: Módulos, importaciones y biblioteca estándar (seguimiento de importaciones y explorador de funciones estándar).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

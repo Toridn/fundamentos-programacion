@@ -491,3 +491,25 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 .scope-memory .memory-cell{padding:10px 7px}
 .scope-memory .memory-value{font-size:.92rem}
 @media print{.scope-frame,.scope-memory .memory-cell{break-inside:avoid}}
+
+/* Decomposition maps and module/file organization (chapters 51–52). */
+.module-map{display:grid;gap:7px;margin:14px 0;min-width:0}
+.module-main,.module-branches>div,.module-repeat,.module-tree>div{display:grid;gap:5px;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:10px 12px;min-width:0}
+.module-main{border-color:var(--accent);background:var(--accent-soft);text-align:center}
+.module-main strong,.module-branches strong{font-size:.9rem;color:var(--accent);overflow-wrap:anywhere}
+.module-main span,.module-branches span,.module-repeat,.module-tree span{font-size:.81rem;color:var(--muted);line-height:1.45}
+.module-connector{text-align:center;font-size:1.25rem;color:var(--accent);line-height:1}
+.module-branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.module-branches code,.module-tree code{white-space:normal;overflow-wrap:anywhere;font-size:.78rem}
+.module-repeat{text-align:center;border-style:dashed}
+.module-tree{display:grid;gap:6px;border:1px solid var(--border);background:var(--soft);border-radius:9px;padding:12px;margin:12px 0}
+.module-tree>strong{font:700 .86rem ui-monospace,Consolas,monospace;color:var(--accent)}
+.module-tree>div{position:relative;margin-left:14px}
+.module-tree>div:before{content:"";position:absolute;left:-12px;top:0;height:50%;width:10px;border-left:1px solid var(--border);border-bottom:1px solid var(--border)}
+.module-file{border:1px solid var(--border);background:var(--surface);border-radius:9px;margin:12px 0;padding:10px 12px 5px;min-width:0}
+.module-file .label{margin:0 0 5px;overflow-wrap:anywhere}
+.module-file pre{margin:5px 0}
+.module-calls{display:grid;gap:5px;margin:8px 0}
+.module-calls div{padding:7px 9px;border-radius:6px;background:var(--soft);border:1px solid var(--border);font:.8rem/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:680px){.module-branches{grid-template-columns:1fr}}
+@media print{.module-map,.module-tree,.module-calls,.module-file{break-inside:avoid}.module-branches{grid-template-columns:repeat(3,minmax(0,1fr))}}

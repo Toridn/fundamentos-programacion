@@ -4106,5 +4106,257 @@
       loopVerdict('pscobj',s.done?'La llamada terminó. equipos sigue vinculado a A. '+(s.result==='None'?'resultado contiene None.':s.result==='A'?'resultado también se refiere a A.':'resultado se refiere a B.'):s.active?'La función está activa. Observa las referencias y los contenidos de cada objeto.':'Programa principal.',s.done);
     });
   }
+  const modularDefinitions=[["def buscar_taller(talleres, codigo):", "    for taller in talleres:", "        if taller[\"codigo\"] == codigo:", "            return taller", "    return None"], ["def calcular_disponibles(taller):", "    return taller[\"capacidad\"] - taller[\"reservados\"]"], ["def actualizar_reserva(talleres, codigo, cantidad, operacion):", "    taller = buscar_taller(talleres, codigo)", "    if taller is None:", "        return False, \"Taller no encontrado\"", "    if cantidad <= 0:", "        return False, \"Cantidad no positiva\"", "    if operacion == \"reservar\":", "        if cantidad > calcular_disponibles(taller):", "            return False, \"Cupos insuficientes\"", "        taller[\"reservados\"] += cantidad", "    elif operacion == \"liberar\":", "        if cantidad > taller[\"reservados\"]:", "            return False, \"Reservas insuficientes\"", "        taller[\"reservados\"] -= cantidad", "    else:", "        return False, \"Operación desconocida\"", "    return True, \"Movimiento aceptado\""]];
+  const modularBase=["talleres = [", "    {\"codigo\": \"T01\", \"capacidad\": 4, \"reservados\": 2},", "    {\"codigo\": \"T02\", \"capacidad\": 3, \"reservados\": 0},", "    {\"codigo\": \"T03\", \"capacidad\": 2, \"reservados\": 2}", "]"];
+  // Chapters 51–52: modular design, separate module namespaces, and selected stdlib operations.
+  function modularCatalog(){
+    return [{codigo:'T01',capacidad:4,reservados:2},{codigo:'T02',capacidad:3,reservados:0},{codigo:'T03',capacidad:2,reservados:2}];
+  }
+  function modularTotals(records){
+    const capacity=records.reduce((total,r)=>total+r.capacidad,0),reserved=records.reduce((total,r)=>total+r.reservados,0);
+    return {capacity,reserved,available:capacity-reserved};
+  }
+  function modularTransition(records,code,quantity,operation){
+    const index=records.findIndex(r=>r.codigo===code),calls=['actualizar_reserva','buscar_taller'];
+    const reject=reason=>({records,index,calls,accepted:false,reason,available:null});
+    if(index<0)return reject('Taller no encontrado');
+    const r=records[index];
+    if(quantity<=0)return reject('Cantidad no positiva');
+    let available=null;
+    if(operation==='reservar'){
+      calls.push('calcular_disponibles');available=r.capacidad-r.reservados;
+      if(quantity>available)return {...reject('Cupos insuficientes'),available};
+    }else if(operation==='liberar'){
+      if(quantity>r.reservados)return reject('Reservas insuficientes');
+    }else return reject('Operación desconocida');
+    const changed=records.map((record,i)=>i===index?{...record,reservados:record.reservados+(operation==='reservar'?quantity:-quantity)}:{...record});
+    return {records:changed,index,calls,accepted:true,reason:'Movimiento aceptado',available};
+  }
+  function modularTraceModel(code,quantity,operation){
+    const lines=[...modularDefinitions[0],'',...modularDefinitions[1],'',...modularDefinitions[2],'',...modularBase,'',
+      'aceptado, mensaje = actualizar_reserva(talleres, '+JSON.stringify(code)+', '+quantity+', '+JSON.stringify(operation)+')','print(aceptado, mensaje)'];
+    const line=text=>{const i=lines.indexOf(text);if(i<0)throw Error('Línea no encontrada: '+text);return i+1;};
+    const main={name:'Programa principal',caller:null},call=lines.length-1,opFrame={name:'actualizar_reserva',caller:call};
+    const findCall=line('    taller = buscar_taller(talleres, codigo)');
+    const m=loopFrames({records:[],stack:[main],selected:null,active:null,available:null,returned:null,accepted:null});
+    const start=modularCatalog(),result=modularTransition(start,code,quantity,operation);
+    m.add(line('def buscar_taller(talleres, codigo):'),'Definir búsqueda','El cuerpo no se ejecuta todavía.');
+    m.add(line('def calcular_disponibles(taller):'),'Definir cálculo','Se establece la función que calcula la diferencia.');
+    m.add(line('def actualizar_reserva(talleres, codigo, cantidad, operacion):'),'Definir operación','El contrato establece que la cantidad ya es entera.');
+    m.add(line('talleres = ['), 'Crear catálogo','El catálogo se inicializa antes de la llamada.',{records:start});
+    m.add(call,'Llamar actualizar_reserva','El catálogo se entrega como argumento; la función puede modificarlo si la operación se acepta.',{stack:[main,opFrame]});
+    const opStack=m.s.stack;
+    m.add(findCall,'Llamar buscar_taller','Se delega la búsqueda a una función auxiliar.',{stack:[...opStack,{name:'buscar_taller',caller:findCall}]});
+    for(let i=0;i<start.length;i++){
+      m.add(line('    for taller in talleres:'),'Recorrer taller '+start[i].codigo,'El nombre taller en buscar_taller referencia el registro actual.',{active:i},null,[],true);
+      const matched=i===result.index;
+      m.add(line('        if taller["codigo"] == codigo:'),'Comparar código',start[i].codigo+' == '+code+' → '+logicText(matched),{},null,matched?[]:[line('            return taller')]);
+      if(matched){
+        m.add(line('            return taller'),'Retornar registro','Se devuelve el propio diccionario de la lista, sin copiarlo.',{selected:start[i].codigo});
+        break;
+      }
+    }
+    if(result.index<0)m.add(line('    return None'),'Búsqueda agotada','Ningún código coincide. Se retorna None.',{selected:'None',active:null});
+    m.add(findCall,'Regresar de la búsqueda','La variable taller de actualizar_reserva recibe '+(result.index<0?'None':'la referencia al registro '+code)+'.',{stack:opStack,active:result.index<0?null:result.index});
+    function finish(row,why){
+      const value='('+logicText(result.accepted)+', '+nestedRepr(result.reason)+')';
+      m.add(row,'Retornar resultado',why,{returned:value,accepted:result.accepted});
+      m.add(call,'Recibir la tupla','El programa desempaqueta la tupla en aceptado y mensaje. El estado del catálogo '+(result.accepted?'ya fue actualizado.':'no fue modificado.'),{stack:[main],active:null});
+      m.add(lines.length,'Mostrar respuesta','Se imprime el booleano junto con el mensaje.',{stack:[],done:true},logicText(result.accepted)+' '+result.reason);
+      return {lines,frames:m.frames};
+    }
+    m.add(line('    if taller is None:'),'Comprobar búsqueda','taller is None → '+logicText(result.index<0));
+    if(result.index<0)return finish(line('        return False, "Taller no encontrado"'),'No existe un registro; no se accede a sus campos.');
+    m.add(line('    if cantidad <= 0:'),'Comprobar cantidad','cantidad <= 0 → '+logicText(quantity<=0));
+    if(quantity<=0)return finish(line('        return False, "Cantidad no positiva"'),'La cantidad no cumple la regla. No se modifica la lista.');
+    m.add(line('    if operacion == "reservar":'),'Seleccionar reserva','La condición es '+logicText(operation==='reservar')+'.');
+    if(operation==='reservar'){
+      const check=line('        if cantidad > calcular_disponibles(taller):');
+      m.add(check,'Llamar calcular_disponibles','La condición necesita primero el resultado del cálculo.',{stack:[...opStack,{name:'calcular_disponibles',caller:check}]});
+      m.add(line('    return taller["capacidad"] - taller["reservados"]'),'Devolver disponibilidad','El cálculo retorna '+result.available+'. No modifica el catálogo.',{available:result.available});
+      m.add(check,'Evaluar límite de reserva',quantity+' > '+result.available+' → '+logicText(quantity>result.available),{stack:opStack});
+      if(!result.accepted)return finish(line('            return False, "Cupos insuficientes"'),'La solicitud supera los cupos disponibles.');
+      m.add(line('        taller["reservados"] += cantidad'),'Actualizar reservas','La modificación afecta al registro original.',{records:result.records});
+    }else{
+      m.add(line('    elif operacion == "liberar":'),'Seleccionar liberación','La condición es '+logicText(operation==='liberar')+'.');
+      if(operation==='liberar'){
+        const r=start[result.index];
+        m.add(line('        if cantidad > taller["reservados"]:'),'Comprobar reservas existentes',quantity+' > '+r.reservados+' → '+logicText(quantity>r.reservados));
+        if(!result.accepted)return finish(line('            return False, "Reservas insuficientes"'),'No se pueden liberar más reservas de las que existen.');
+        m.add(line('        taller["reservados"] -= cantidad'),'Liberar reservas','La modificación afecta al diccionario original.',{records:result.records});
+      }else{
+        m.add(line('    else:'),'Seleccionar else','La operación no es reservar ni liberar.');
+        return finish(line('        return False, "Operación desconocida"'),'El movimiento no está contemplado en el contrato.');
+      }
+    }
+    return finish(line('    return True, "Movimiento aceptado"'),'Se devuelve la aceptación después de completar el cambio.');
+  }
+  function modularSessionStep(records,option,rawCode,rawQty){
+    const calls=['mostrar_menu'];let output=[],message='',accepted=null,finished=false,detail=option;
+    if(option==='1'||option==='2'){
+      const code=rawCode.trim().toUpperCase(),quantity=teachingInteger(rawQty);
+      detail=option+' · '+code+' · '+JSON.stringify(rawQty);
+      calls.push('leer_cantidad');
+      if(quantity===null){message='Ingresa una cantidad entera';output=[message];accepted=false;}
+      else{
+        const result=modularTransition(records,code,quantity,option==='1'?'reservar':'liberar');
+        calls.push(...result.calls);records=result.records;accepted=result.accepted;
+        message=(accepted?'Aceptado: ':'Rechazado: ')+result.reason;output=[message];
+      }
+    }else if(option==='3'||option==='4'){
+      calls.push('mostrar_resumen');
+      records.forEach(r=>{calls.push('calcular_disponibles');output.push(r.codigo+' Disponibles: '+(r.capacidad-r.reservados));});
+      calls.push('resumir');const t=modularTotals(records);
+      output.push('Capacidad: '+t.capacity,'Reservados: '+t.reserved,'Disponibles: '+t.available);
+      finished=option==='4';if(finished)output.push('Fin');
+      message=finished?'Salida':'Consulta';
+    }else{message='Opción no válida';output=[message];accepted=false;}
+    return {records,calls,output,message,accepted,finished,detail,...modularTotals(records)};
+  }
+  function modularImportModel(mode,minutes){
+    const direct=mode==='direct',alias=mode==='alias'||mode==='wrong',from=mode==='from',repeat=mode==='repeat';
+    const moduleCode=['print("Diagnóstico: inicializar")','FACTOR = 60','def a_segundos(minutos):','    return minutos * FACTOR','if __name__ == "__main__":','    print("Prueba directa:", a_segundos('+minutes+'))'];
+    const importText=alias?'import conversiones as conv':from?'from conversiones import a_segundos':'import conversiones';
+    const called=mode==='alias'?'conv.a_segundos':from?'a_segundos':'conversiones.a_segundos';
+    const principalCode=['print("Inicio")',importText,'print("Segundos:", '+called+'('+minutes+'))'];
+    if(repeat)principalCode.push('import conversiones','print("Segundos:", conversiones.a_segundos('+minutes+'))');
+    principalCode.push('print("Fin")');
+    const lines=['# conversiones.py',...moduleCode,'','# principal.py',...principalCode];
+    const m=loopFrames({moduleName:null,mainStarted:!direct,factor:null,defined:false,bound:null,loads:0,calls:0,active:direct?'conversiones.py':'principal.py',local:null,error:null});
+    function init(){
+      m.add(2,'Inicializar conversiones.py','Se ejecuta el print de diagnóstico del nivel superior.',{moduleName:direct?'__main__':'conversiones',active:'conversiones.py',loads:1},'Diagnóstico: inicializar');
+      m.add(3,'Asignar FACTOR','El nombre pertenece al ámbito global de este archivo.',{factor:60});
+      m.add(4,'Definir a_segundos','Solo se define la función; el cuerpo espera una llamada.',{defined:true});
+      m.add(6,'Comprobar __name__','La condición es '+logicText(direct)+'.',{},null,direct?[]:[7]);
+    }
+    function invoke(caller,message){
+      m.add(caller,'Llamar a_segundos','Se vincula minutos con '+minutes+'.',{active:'a_segundos',local:minutes,calls:m.s.calls+1});
+      m.add(5,'Evaluar return','FACTOR se resuelve en conversiones.py, con valor 60. Retorna '+minutes*60+'.');
+      m.add(caller,'Recibir resultado e imprimir','Regresa el flujo al archivo que llamó a la función.',{active:direct?'conversiones.py':'principal.py',local:null},message+': '+minutes*60);
+    }
+    if(direct){
+      init();invoke(7,'Prueba directa');
+      m.add(7,'Fin de ejecución directa','principal.py no se ha ejecutado.',{done:true});
+      return {lines,frames:m.frames,moduleCode,principalCode};
+    }
+    m.add(10,'Mostrar inicio','Comienza la ejecución de principal.py.',{},'Inicio');
+    m.add(11,'Importar por primera vez','El módulo aún no está cargado; Python ejecuta sus instrucciones de nivel superior.');
+    init();
+    const bound=alias?'conv':from?'a_segundos':'conversiones';
+    m.add(11,'Vincular nombre en principal.py','El módulo se inicializó. La sentencia vincula '+bound+' en el ámbito de principal.py.',{bound,active:'principal.py',mainStarted:true});
+    if(mode==='wrong'){
+      m.add(12,'Nombre no disponible','La importación vinculó conv, pero la llamada intenta utilizar conversiones, que no está definido en principal.py.',{done:true,error:'NameError'},null,[13]);
+      return {lines,frames:m.frames,moduleCode,principalCode};
+    }
+    invoke(12,'Segundos');
+    if(repeat){
+      m.add(13,'Importar nuevamente','Python reutiliza el módulo ya cargado. No vuelve a imprimir el diagnóstico.');
+      invoke(14,'Segundos');
+    }
+    m.add(lines.length,'Mostrar fin','La última instrucción de principal.py se ejecuta.',{done:true},'Fin');
+    return {lines,frames:m.frames,moduleCode,principalCode};
+  }
+  const stdlibExamples={
+    randint:{module:'random',name:'randint',rule:'Enteros a y b con a <= b. Los dos límites son inclusivos.',cases:[{label:'1, 6',args:'1, 6',kind:'range',values:[1,6]},{label:'4, 4',args:'4, 4',kind:'range',values:[4,4]},{label:'-2, 2',args:'-2, 2',kind:'range',values:[-2,2]},{label:'6, 1',args:'6, 1',error:'ValueError',possible:'Ningún entero cumple el intervalo.'}]},
+    choice:{module:'random',name:'choice',rule:'La secuencia debe contener al menos un elemento. La selección no elimina elementos.',cases:[{label:'Tres códigos',args:'["T01", "T02", "T03"]',kind:'choice',values:['T01','T02','T03']},{label:'Un código',args:'["T01"]',kind:'choice',values:['T01']},{label:'Lista vacía',args:'[]',error:'IndexError',possible:'No hay elementos para seleccionar.'}]},
+    ceil:{module:'math',name:'ceil',rule:'Devuelve el menor entero mayor o igual que el argumento numérico.',cases:[{label:'17 / 6',args:'17 / 6',number:17/6},{label:'2.8',args:'2.8',number:2.8},{label:'-2.8',args:'-2.8',number:-2.8},{label:'0',args:'0',number:0}]},
+    floor:{module:'math',name:'floor',rule:'Devuelve el mayor entero menor o igual que el argumento numérico.',cases:[{label:'17 / 6',args:'17 / 6',number:17/6},{label:'2.8',args:'2.8',number:2.8},{label:'-2.8',args:'-2.8',number:-2.8},{label:'0',args:'0',number:0}]},
+    mean:{module:'statistics',name:'mean',rule:'Calcula la media aritmética de datos numéricos. La colección no debe estar vacía.',cases:[{label:'[10, 20, 60]',args:'[10, 20, 60]',values:[10,20,60]},{label:'[1, 2]',args:'[1, 2]',values:[1,2]},{label:'[0]',args:'[0]',values:[0]},{label:'[]',args:'[]',error:'StatisticsError',possible:'No existe una media para estos datos vacíos.'}]},
+    median:{module:'statistics',name:'median',rule:'Ordena conceptualmente los datos y toma el valor central (impar) o la media de los dos centrales (par). Requiere datos.',cases:[{label:'[60, 10, 20]',args:'[60, 10, 20]',values:[60,10,20]},{label:'[1, 3]',args:'[1, 3]',values:[1,3]},{label:'[2, 3]',args:'[2, 3]',values:[2,3]},{label:'[]',args:'[]',error:'StatisticsError',possible:'No existe una mediana para estos datos vacíos.'}]}
+  };
+  function stdlibModel(key,index,draw=null){
+    const d=stdlibExamples[key],c=d.cases[index],expression='import '+d.module+'\nresultado = '+d.module+'.'+d.name+'('+c.args+')';
+    let value=null,type=null,possible=c.possible||'';
+    if(c.error)return {expression,rule:d.rule,possible,value:c.error,type:'—',error:c.error};
+    if(c.kind==='range'){
+      const [lo,hi]=c.values;possible='Enteros desde '+lo+' hasta '+hi+(', ambos inclusive.');
+      if(draw!==null){value=String(lo+Math.floor(draw*(hi-lo+1)));type='int';}
+    }else if(c.kind==='choice'){
+      possible=c.values.map(nestedRepr).join(', ');
+      if(draw!==null){value=nestedRepr(c.values[Math.floor(draw*c.values.length)]);type='str';}
+    }else{
+      let n,forceFloat=false;
+      if(key==='ceil'||key==='floor')n=key==='ceil'?Math.ceil(c.number):Math.floor(c.number);
+      else if(key==='mean')n=c.values.reduce((x,y)=>x+y,0)/c.values.length;
+      else{
+        const sorted=[...c.values].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);
+        forceFloat=sorted.length%2===0;n=forceFloat?(sorted[mid-1]+sorted[mid])/2:sorted[mid];
+      }
+      type=forceFloat||!Number.isInteger(n)?'float':'int';value=type==='float'&&Number.isInteger(n)?n.toFixed(1):String(n);
+      possible='Resultado determinado por los datos y la regla de la función.';
+    }
+    return {expression,rule:d.rule,possible,value,type,error:null};
+  }
+  function drawModularRecords(container,records,active){
+    container.replaceChildren();
+    records.forEach((r,i)=>{
+      const card=document.createElement('div'),title=document.createElement('strong'),dl=document.createElement('dl');
+      card.className='nested-card'+(active===i?' nested-card-current':'');title.className='nested-card-title';title.textContent=r.codigo+(active===i?' · registro activo':'');
+      Object.entries({capacidad:r.capacidad,reservados:r.reservados,disponibles:r.capacidad-r.reservados}).forEach(([k,v])=>{
+        const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);
+      });
+      card.append(title,dl);container.append(card);
+    });
+  }
+  if($('#sim-python-modular-reservation')){
+    const code=$('#pmodtrace-code-input'),qty=$('#pmodtrace-qty'),op=$('#pmodtrace-operation');
+    installLoopFrames('pmodtrace',()=>modularTraceModel(code.value,Number(qty.value),op.value),[code,qty,op],s=>{
+      drawModularRecords($('#pmodtrace-records'),s.records,s.active);
+      drawFunctionStack($('#pmodtrace-stack'),s.stack);loopMemory('pmodtrace',s,['selected','available','returned']);
+      loopVerdict('pmodtrace',s.done?(s.accepted?'Operación aceptada: se actualizó solo el registro encontrado.':'Operación rechazada: catálogo sin cambios.'):'Observa qué función está activa y cuándo se modifica el catálogo.',s.done&&s.accepted,s.done&&!s.accepted);
+    });
+  }
+  if($('#sim-python-modular-session')){
+    const option=$('#pmodsession-option'),code=$('#pmodsession-code-input'),qty=$('#pmodsession-qty'),run=$('#pmodsession-run');
+    let records,history,finished,last;
+    function render(){
+      code.disabled=qty.disabled=finished||!['1','2'].includes(option.value);
+      option.disabled=run.disabled=finished;
+      drawModularRecords($('#pmodsession-records'),records,null);
+      const t=modularTotals(records);loopMemory('pmodsession',t,['reserved','available']);
+      $('#pmodsession-output').textContent=last?last.output.join('\n'):'Esperando opción.';
+      const calls=$('#pmodsession-calls');calls.replaceChildren();
+      (last?last.calls:['mostrar_menu']).forEach((name,i)=>{const el=document.createElement('div');el.textContent=(i+1)+'. '+name+'()';calls.append(el);});
+      const body=$('#pmodsession-history');body.replaceChildren();history.forEach((r,i)=>appendLogicRow(body,[r.detail,r.message,r.reserved,r.available],i===history.length-1,r.accepted===false));
+      const invariant=records.every(r=>r.reservados>=0&&r.reservados<=r.capacidad);
+      loopVerdict('pmodsession',(finished?'Sesión finalizada. ':last?'Opción completada. Puedes volver al menú. ':'Sesión activa. ')+(invariant?'Todos los talleres mantienen 0 ≤ reservados ≤ capacidad.':'Regla incumplida.'),invariant,!invariant);
+    }
+    function reset(){records=modularCatalog();history=[];finished=false;last=null;option.value='1';code.value='T01';qty.value='2';render();}
+    option.addEventListener('change',()=>{code.disabled=qty.disabled=finished||!['1','2'].includes(option.value);});
+    run.addEventListener('click',()=>{if(finished)return;last=modularSessionStep(records,option.value,code.value,qty.value);records=last.records;finished=last.finished;history=[...history,last].slice(-20);render();});
+    $('#pmodsession-reset').addEventListener('click',reset);reset();
+  }
+  if($('#sim-python-module-imports')){
+    const mode=$('#pmodimport-mode'),minutes=$('#pmodimport-minutes');
+    installLoopFrames('pmodimport',()=>modularImportModel(mode.value,Number(minutes.value)),[mode,minutes],s=>{
+      const boxes=[];
+      if(s.mainStarted){
+        const names={__name__:'"__main__"'};if(s.bound)names[s.bound]=s.bound==='a_segundos'?'Función de conversiones':'Módulo conversiones';
+        boxes.push({title:'principal.py',active:s.active==='principal.py',names});
+      }
+      if(s.moduleName!==null){
+        const names={__name__:nestedRepr(s.moduleName)};if(s.factor!==null)names.FACTOR=s.factor;if(s.defined)names.a_segundos='Función definida';
+        boxes.push({title:'conversiones.py',active:s.active==='conversiones.py',names});
+      }
+      if(s.local!==null)boxes.push({title:'Ámbito local · a_segundos',active:true,names:{minutos:s.local}});
+      if(!boxes.length)boxes.push({title:'Ejecución directa',names:{},note:'Todavía no se ha inicializado conversiones.py.'});
+      scopeBoxes($('#pmodimport-bindings'),boxes);loopMemory('pmodimport',s,['loads','calls']);
+      loopVerdict('pmodimport',s.error?'NameError: se intentó utilizar un nombre no vinculado en principal.py.':s.done?'Ejecución finalizada. '+s.loads+' inicialización(es) y '+s.calls+' llamada(s).':'Archivo o función activa: '+s.active+'.',s.done&&!s.error,!!s.error);
+    });
+  }
+  if($('#sim-python-stdlib')){
+    const fn=$('#pstdlib-function'),cases=$('#pstdlib-case');
+    function show(applied=false){
+      const data=stdlibModel(fn.value,Number(cases.value),applied?Math.random():null);
+      $('#pstdlib-expression').textContent=data.expression;$('#pstdlib-rule').textContent=data.rule;$('#pstdlib-possible').textContent=data.possible;
+      $('#pstdlib-result').textContent=applied?data.value:'—';$('#pstdlib-type').textContent=applied?data.type:'—';
+      loopVerdict('pstdlib',!applied?'Llamada pendiente.':data.error?'La llamada no devuelve un valor: '+data.error+'.':'La llamada de ejemplo devuelve '+data.value+'.',applied&&!data.error,applied&&!!data.error);
+    }
+    function setCases(){
+      cases.replaceChildren();stdlibExamples[fn.value].cases.forEach((c,i)=>{const el=document.createElement('option');el.value=String(i);el.textContent=c.label;cases.append(el);});show();
+    }
+    fn.addEventListener('change',setCases);cases.addEventListener('change',()=>show());$('#pstdlib-run').addEventListener('click',()=>show(true));
+    $('#pstdlib-reset').addEventListener('click',()=>{fn.value='randint';setCases();});setCases();
+  }
   navigate();
 })();
