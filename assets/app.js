@@ -3496,5 +3496,208 @@
       loopVerdict('plp',s.done?(s.valid.length?'Análisis completo: '+s.valid.length+' válidos, '+s.rejected+' rechazados. Promedio y máximo calculados.':'Análisis completo: no hay datos válidos; no se calcula promedio ni máximo.'):s.active!==null&&s.records.some(r=>r.i===s.active)?'Registro procesado. Válidos + rechazados: '+(s.valid.length+s.rejected)+'.':'La tabla registra el estado una vez completada cada iteración.',s.done);
     });
   }
+  // Chapters 45–46: tuples, sets, dictionary operations and grouped counting.
+  const tupleRepr=values=>'('+values.join(', ')+(values.length===1?',':'')+')';
+  const pySimpleQuote=value=>"'"+value.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n').replace(/\r/g,'\\r').replace(/\t/g,'\\t')+"'";
+  const setRepr=values=>values.length?'{'+values.map(pySimpleQuote).join(', ')+'}':'set()';
+  const dictRepr=entries=>'{'+entries.map(([key,value])=>pySimpleQuote(key)+': '+value).join(', ')+'}';
+  const tupleOptions={pair:[12,8],triple:[120,80,40],single:[12],duplicate:[12,8,12],empty:[]};
+  function tupleOperationModel(data,operation,index){
+    let after=[...data],result=null,type=null,error=null,selected=[],detail='',instruction,outputLine;
+    const size=data.length,i=index<0?index+size:index,valid=i>=0&&i<size;
+    switch(operation){
+      case 'read':
+        instruction='resultado = datos['+index+']';outputLine='print(resultado)';
+        if(!valid){error='IndexError';detail='La posición solicitada no existe.';}
+        else{result=String(data[i]);type='int';selected=[i];detail='Se obtiene un elemento de la tupla sin modificarla.';}
+        break;
+      case 'slice':
+        instruction='resultado = datos[0:2]';outputLine='print(resultado)';
+        result=tupleRepr(data.slice(0,2));type='tuple';selected=data.slice(0,2).map((_,i)=>i);detail='El corte obtiene una tupla, incluso cuando contiene cero o un elemento.';break;
+      case 'assign':
+        instruction='datos['+index+'] = 25';outputLine='print(datos)';
+        error='TypeError';detail='Una tupla no permite asignar en una posición. Los datos originales permanecen intactos.';break;
+      case 'unpack2':
+      case 'unpack3':{
+        const n=operation==='unpack2'?2:3,names=n===2?'x, y':'x, y, z';
+        instruction=names+' = datos';outputLine='print('+names+')';
+        if(size!==n){error='ValueError';detail='El número de elementos ('+size+') no coincide con el número de variables ('+n+').';}
+        else{result=data.join(' ');type=Array(n).fill('int').join(', ');selected=data.map((_,j)=>j);detail='Cada variable recibe el elemento de su posición. La tupla no cambia.';}
+        break;
+      }
+      case 'concat':
+        instruction='datos = datos + (25,)';outputLine='print(datos)';
+        after=[...data,25];result=tupleRepr(after);type='tuple';selected=[after.length-1];detail='datos se reasigna a una nueva tupla; anterior conserva la tupla original.';break;
+      case 'count':
+        instruction='resultado = datos.count(12)';outputLine='print(resultado)';
+        selected=data.map((v,j)=>v===12?j:-1).filter(j=>j>=0);result=String(selected.length);type='int';detail='Se cuentan las apariciones de 12. No se modifica ninguna posición.';break;
+    }
+    return {before:[...data],after,selected,result:error||result,type,error,detail,lines:['datos = '+tupleRepr(data),'anterior = datos',instruction,outputLine]};
+  }
+  const setCodes=['E01','E02','E03','E04','E05'];
+  function setOperationModel(a,b,operation){
+    a=[...new Set(a)].sort();b=[...new Set(b)].sort();
+    const onlyA=a.filter(x=>!b.includes(x)),common=a.filter(x=>b.includes(x)),onlyB=b.filter(x=>!a.includes(x));
+    const expression={union:'A | B',intersect:'A & B',difference:'A - B',reverse:'B - A',symmetric:'A ^ B',subset:'A <= B',proper:'A < B',superset:'A >= B',equal:'A == B',disjoint:'A.isdisjoint(B)'}[operation];
+    let result,detail;
+    switch(operation){
+      case 'union':result=[...onlyA,...common,...onlyB];detail='Miembros que pertenecen al menos a uno de los dos conjuntos.';break;
+      case 'intersect':result=common;detail='Miembros que pertenecen a ambos conjuntos.';break;
+      case 'difference':result=onlyA;detail='Miembros de A que no pertenecen a B.';break;
+      case 'reverse':result=onlyB;detail='Miembros de B que no pertenecen a A.';break;
+      case 'symmetric':result=[...onlyA,...onlyB];detail='Miembros que pertenecen exactamente a uno de los conjuntos.';break;
+      case 'subset':result=onlyA.length===0;detail=result?'Todos los miembros de A están en B. Incluye el caso A = B.':'Existen miembros de A ausentes de B: '+onlyA.join(', ')+'.';break;
+      case 'proper':result=onlyA.length===0&&onlyB.length>0;detail=result?'A está contenido en B y B tiene al menos un miembro adicional.':'A no está contenido en B o ambos conjuntos son iguales.';break;
+      case 'superset':result=onlyB.length===0;detail=result?'Todos los miembros de B están en A.':'Existen miembros de B ausentes de A: '+onlyB.join(', ')+'.';break;
+      case 'equal':result=onlyA.length===0&&onlyB.length===0;detail=result?'Los dos conjuntos contienen exactamente los mismos miembros.':'Hay miembros exclusivos de al menos uno de los grupos.';break;
+      case 'disjoint':result=common.length===0;detail=result?'No comparten ningún miembro.':'Comparten '+common.length+' miembro(s): '+common.join(', ')+'.';break;
+    }
+    if(Array.isArray(result))result=[...result].sort();
+    return {a,b,onlyA,common,onlyB,expression,result,detail};
+  }
+  function dictOperationExpression(operation,key,value){
+    const k=pySimpleQuote(key);
+    return ({read:'stock['+k+']',in:k+' in stock',get:'stock.get('+k+')',getDefault:'stock.get('+k+', 0)',assign:'stock['+k+'] = '+value,increment:'stock['+k+'] += '+value,
+      setdefault:'stock.setdefault('+k+', '+value+')',pop:'stock.pop('+k+')',popDefault:'stock.pop('+k+', 0)',delete:'del stock['+k+']',last:'stock.popitem()',clear:'stock.clear()'})[operation];
+  }
+  const initialDict=()=>[['E01',6],['E02',0],['E03',3]];
+  function dictOperationModel(previous,operation,key,value){
+    const entries=previous.map(([k,v])=>[k,v]),i=entries.findIndex(([k])=>k===key),exists=i!==-1;
+    let result='—',error=null,detail='',selected=null;
+    if(['read','increment','pop','delete'].includes(operation)&&!exists){error='KeyError';detail='La clave no existe. No se modificó el diccionario.';}
+    else if(operation==='last'&&!entries.length){error='KeyError';detail='No hay asociaciones que retirar.';}
+    else switch(operation){
+      case 'read':result=String(entries[i][1]);detail='Se consultó el valor de la clave existente.';selected=key;break;
+      case 'in':result=logicText(exists);detail=exists?'La clave está registrada, independientemente de su valor.':'La clave está ausente.';selected=exists?key:null;break;
+      case 'get':case 'getDefault': result=exists?String(entries[i][1]):operation==='get'?'None':'0';detail=exists?'get devolvió el valor asociado.':'get devolvió el predeterminado sin crear la clave.';selected=exists?key:null;break;
+      case 'assign':if(exists)entries[i][1]=value;else entries.push([key,value]);selected=key;detail=exists?'Se reemplazó el valor de una clave existente.':'Se agregó una asociación nueva al final.';break;
+      case 'increment':entries[i][1]+=value;selected=key;detail='Se sumó el valor indicado a la cantidad anterior.';break;
+      case 'setdefault':if(!exists)entries.push([key,value]);selected=key;result=String(exists?entries[i][1]:value);detail=exists?'Se devolvió el valor existente sin modificarlo.':'Se creó la asociación y se devolvió su valor inicial.';break;
+      case 'pop':case 'popDefault':if(exists){result=String(entries.splice(i,1)[0][1]);detail='Se eliminó la asociación y se devolvió su valor.';}else{result='0';detail='Se devolvió el predeterminado sin modificar el diccionario.';}break;
+      case 'delete':entries.splice(i,1);detail='Se eliminó la asociación de esa clave.';break;
+      case 'last':{const [k,v]=entries.pop();result='('+pySimpleQuote(k)+', '+v+')';detail='Se retiró la última asociación en orden de inserción.';break;}
+      case 'clear':entries.length=0;result='None';detail='Se eliminaron todas las asociaciones.';break;
+    }
+    return {entries,result:error||result,error,detail,selected,exists,expression:dictOperationExpression(operation,key,value)};
+  }
+  const frequencyOptions={mixed:[' e01 ','E02','E01',' ','e02','E03'],same:['E01',' e01 ','e01'],distinct:['E03','E01','E02'],invalid:['',' ','  '],zero:['0',' 0 ',''],empty:[]};
+  function dictFrequencyModel(data,mode){
+    const explicit=mode==='explicit';
+    const lines=['entradas = ['+data.map(pySimpleQuote).join(', ')+']','frecuencias = {}','rechazados = 0','for entrada in entradas:',
+      '    codigo = entrada.strip().upper()','    if codigo == "":','        rechazados = rechazados + 1','    else:'];
+    if(explicit)lines.push('        if codigo not in frecuencias:','            frecuencias[codigo] = 0','        frecuencias[codigo] = frecuencias[codigo] + 1');
+    else lines.push('        frecuencias[codigo] = frecuencias.get(codigo, 0) + 1');
+    const printStart=lines.length+1;
+    lines.push('print("Frecuencias:", frecuencias)','print("Rechazados:", rechazados)','print("Válidos:", sum(frecuencias.values()))','print("Códigos distintos:", len(frecuencias))');
+    const bodyLines=Array.from({length:printStart-5},(_,i)=>i+5);
+    const m=loopFrames({raw:null,key:null,exists:null,entries:null,rejected:null,records:[],active:null});
+    m.add(1,'Cargar entradas','Se conserva la lista original en orden de llegada.');
+    m.add(2,'Inicializar frecuencias','Todavía no hay códigos registrados.',{entries:[]});
+    m.add(3,'Inicializar rechazos','El contador comienza en cero.',{rejected:0});
+    data.forEach((raw,i)=>{
+      m.add(4,'Asignar entrada '+(i+1),'El for obtiene el siguiente texto sin transformarlo.',{raw,exists:null,active:i},null,[],true);
+      const key=raw.trim().toUpperCase(),empty=key==='';
+      m.add(5,'Normalizar código','Se eliminan espacios exteriores y se aplican mayúsculas.',{key});
+      m.add(6,'Comprobar código vacío','La condición de rechazo es '+logicText(empty)+'.',{},null,empty?bodyLines.filter(n=>n>=8):[7]);
+      if(empty){
+        const rejected=m.s.rejected+1;
+        m.add(7,'Contar rechazo','No se crea una clave vacía.',{rejected,records:[...m.s.records,{i,raw,key,accepted:false,entries:m.s.entries,rejected}]});
+      }else{
+        m.add(8,'Seleccionar else','El código vuelve a representar una solicitud válida.');
+        let entries=m.s.entries.map(([k,v])=>[k,v]);const index=entries.findIndex(([k])=>k===key),exists=index!==-1,previous=exists?entries[index][1]:0;
+        if(explicit){
+          m.add(9,'Comprobar pertenencia',exists?'La clave existe; se conserva su contador.':'La clave no existe; se inicializa su contador.',{exists},null,exists?[10]:[]);
+          if(!exists){entries.push([key,0]);m.add(10,'Crear contador inicial','Se crea '+pySimpleQuote(key)+' con valor 0.',{entries:entries.map(([k,v])=>[k,v])});}
+        }
+        if(exists)entries[index][1]=previous+1;
+        else if(explicit)entries[entries.length-1][1]=1;
+        else entries.push([key,1]);
+        m.add(explicit?11:9,'Incrementar frecuencia','El contador anterior es '+previous+'; se asigna '+(previous+1)+'.'+(!exists&&!explicit?' La asignación crea la clave.':''),
+          {entries,exists,records:[...m.s.records,{i,raw,key,accepted:true,entries,rejected:m.s.rejected}]});
+      }
+    });
+    m.add(4,'Recorrido agotado','No quedan entradas por procesar.',{active:null,exists:null},null,data.length?[]:bodyLines);
+    m.add(printStart,'Mostrar frecuencias','Se muestra el diccionario agrupado.',{},'Frecuencias: '+dictRepr(m.s.entries));
+    m.add(printStart+1,'Mostrar rechazos','Se muestra la cantidad de entradas vacías.',{},'Rechazados: '+m.s.rejected);
+    const valid=m.s.entries.reduce((sum,[,v])=>sum+v,0);
+    m.add(printStart+2,'Mostrar cantidad válida','Se suman los valores de todas las asociaciones.',{},'Válidos: '+valid);
+    m.add(printStart+3,'Mostrar códigos distintos','Se cuentan las claves del diccionario.',{done:true},'Códigos distintos: '+m.s.entries.length);
+    return {lines,frames:m.frames,data};
+  }
+  function drawDictRelations(container,entries,active=null,unassigned=false){
+    container.replaceChildren();
+    if(unassigned||!entries.length){const p=document.createElement('p');p.textContent=unassigned?'Diccionario aún no creado.':'Diccionario vacío: no hay claves.';container.append(p);return;}
+    entries.forEach(([key,value])=>{
+      const row=document.createElement('div'),k=document.createElement('strong'),arrow=document.createElement('span'),v=document.createElement('strong');
+      k.textContent=pySimpleQuote(key);arrow.textContent='→';arrow.setAttribute('aria-hidden','true');v.textContent=value;
+      row.className=key===active?'dict-current':'';row.setAttribute('aria-label','Clave '+key+', valor '+value+(key===active?', clave seleccionada':''));
+      row.append(k,arrow,v);container.append(row);
+    });
+  }
+  if($('#sim-python-tuple-operations')){
+    const data=$('#pto-data'),operation=$('#pto-operation'),index=$('#pto-index');let model,applied=false;
+    function draw(){
+      const m=model=tupleOperationModel(tupleOptions[data.value],operation.value,Number(index.value));
+      index.disabled=!['read','assign'].includes(operation.value);
+      renderNestedCode($('#pto-code'),m.lines,applied?(m.error?[1,2,3]:[1,2,3,4]):[],applied&&m.error?[4]:[],applied?(m.error?3:4):null);
+      $('#pto-before').textContent=tupleRepr(m.before);$('#pto-after').textContent=tupleRepr(applied?m.after:m.before);
+      drawListPositions($('#pto-grid'),applied?m.after:m.before,i=>({label:applied&&m.selected.includes(i)?'Posición elegida':'Elemento',style:applied&&m.selected.includes(i)?'text-selected':''}));
+      $('#pto-output').textContent=applied?m.result:'Todavía no hay salida.';
+      $('#pto-type').textContent='Tipo: '+(applied&&!m.error?m.type:'—');
+      loopVerdict('pto',applied?(m.error?m.error+': ':'')+m.detail:'Operación pendiente.',applied&&!m.error,applied&&!!m.error);
+    }
+    [data,operation,index].forEach(el=>el.addEventListener('change',()=>{applied=false;draw();}));
+    $('#pto-apply').addEventListener('click',()=>{applied=true;draw();});
+    $('#pto-reset').addEventListener('click',()=>{data.value='pair';operation.value='read';index.value='0';applied=false;draw();});draw();
+  }
+  if($('#sim-python-set-operations')){
+    const operation=$('#pso-operation'),a=setCodes.map((_,i)=>$('#pso-a'+(i+1))),b=setCodes.map((_,i)=>$('#pso-b'+(i+1)));
+    function draw(){
+      const m=setOperationModel(setCodes.filter((_,i)=>a[i].checked),setCodes.filter((_,i)=>b[i].checked),operation.value),isSet=Array.isArray(m.result);
+      $('#pso-a').textContent=setRepr(m.a);$('#pso-b').textContent=setRepr(m.b);$('#pso-expression').textContent=m.expression;
+      $('#pso-result').textContent=isSet?setRepr(m.result):logicText(m.result);
+      for(const [id,values] of [['only-a',m.onlyA],['common',m.common],['only-b',m.onlyB]]){
+        const container=$('#pso-'+id+'-members');container.replaceChildren();
+        if(!values.length){const p=document.createElement('span');p.className='set-empty';p.textContent='Sin miembros';container.append(p);}
+        values.forEach(code=>{const chip=document.createElement('span'),included=isSet&&m.result.includes(code);chip.className='set-chip'+(included?' set-included':'');
+          chip.textContent=code+(included?' ✓':'');chip.setAttribute('aria-label',code+(included?', en resultado':''));container.append(chip);});
+      }
+      const tbody=$('#pso-table');tbody.replaceChildren();
+      setCodes.forEach(code=>appendLogicRow(tbody,[code,logicText(m.a.includes(code)),logicText(m.b.includes(code)),isSet?logicText(m.result.includes(code)):'—'],isSet&&m.result.includes(code)));
+      loopVerdict('pso',(isSet?'Resultado de '+m.result.length+' miembro(s). ':logicText(m.result)+'. ')+m.detail,isSet||m.result===true,!isSet&&m.result===false);
+    }
+    [...a,...b,operation].forEach(el=>el.addEventListener('change',draw));
+    $('#pso-reset').addEventListener('click',()=>{a.forEach((el,i)=>el.checked=i<4);b.forEach((el,i)=>el.checked=i>=2);operation.value='union';draw();});draw();
+  }
+  if($('#sim-python-dict-operations')){
+    const operation=$('#pdo-operation'),key=$('#pdo-key'),value=$('#pdo-value');let entries=initialDict(),last=null,history=[];
+    function preview(){
+      key.disabled=['last','clear'].includes(operation.value);value.disabled=!['assign','increment','setdefault'].includes(operation.value);
+      $('#pdo-expression').textContent=dictOperationExpression(operation.value,key.value,Number(value.value));
+      $('#pdo-presence').textContent=key.disabled?'—':logicText(entries.some(([k])=>k===key.value));
+    }
+    function draw(){
+      drawDictRelations($('#pdo-grid'),entries,last?.selected??null);
+      $('#pdo-length').textContent=entries.length;$('#pdo-stock').textContent=dictRepr(entries);
+      $('#pdo-output').textContent=last?last.result:'—';
+      const tbody=$('#pdo-history');tbody.replaceChildren();
+      history.forEach((h,i)=>appendLogicRow(tbody,[h.expression,dictRepr(h.before),h.result,dictRepr(h.entries)],i===history.length-1,!!h.error));
+      loopVerdict('pdo',last?(last.error?last.error+': ':'')+last.detail:'Todavía no se ha aplicado una operación.',!!last&&!last.error,!!last&&!!last.error);preview();
+    }
+    [operation,key,value].forEach(el=>el.addEventListener('change',preview));
+    $('#pdo-apply').addEventListener('click',()=>{const before=entries;last=dictOperationModel(entries,operation.value,key.value,Number(value.value));entries=last.entries;history=[...history,{...last,before}].slice(-10);draw();});
+    $('#pdo-reset').addEventListener('click',()=>{entries=initialDict();last=null;history=[];operation.value='read';key.value='E02';value.value='2';draw();});draw();
+  }
+  if($('#sim-python-dict-frequency')){
+    const data=$('#pdf-data'),mode=$('#pdf-mode');
+    installLoopFrames('pdf',()=>dictFrequencyModel(frequencyOptions[data.value],mode.value),[data,mode],s=>{
+      $('#pdf-raw').textContent=s.raw===null?'—':JSON.stringify(s.raw);$('#pdf-key').textContent=s.key===null?'—':JSON.stringify(s.key);
+      $('#pdf-exists').textContent=s.exists===null?'—':logicText(s.exists);$('#pdf-rejected').textContent=s.rejected===null?'—':s.rejected;
+      drawDictRelations($('#pdf-grid'),s.entries||[],s.active===null?null:s.key,s.entries===null);
+      const tbody=$('#pdf-table');tbody.replaceChildren();s.records.forEach(r=>appendLogicRow(tbody,[JSON.stringify(r.raw),JSON.stringify(r.key),r.accepted?'Contar':'Rechazar',dictRepr(r.entries),r.rejected],s.active===r.i));
+      const valid=s.entries?.reduce((sum,[,v])=>sum+v,0)??null;
+      loopVerdict('pdf',s.done?'Análisis completo: '+valid+' válidos, '+s.rejected+' rechazados y '+s.entries.length+' códigos distintos.':s.active!==null&&s.records.some(r=>r.i===s.active)?'Registro procesado. Válidos + rechazados: '+(valid+s.rejected)+'.':'Observa cuándo se crea o se incrementa una asociación.',s.done);
+    });
+  }
   navigate();
 })();

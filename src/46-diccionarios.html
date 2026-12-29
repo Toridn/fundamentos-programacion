@@ -1,0 +1,451 @@
+<article class="view chapter" id="capitulo-46" data-view="capitulo-46" aria-labelledby="titulo-46">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 46</p><h1 id="titulo-46">Diccionarios</h1><p class="intro">Representar información mediante asociaciones de clave y valor, consultar y modificar datos identificados por su significado, y construir soluciones que conservan y analizan el estado de esas asociaciones.</p></header>
+
+<h2 id="c46-1">46.1. Cuando el identificador es más importante que la posición</h2>
+<p>Una lista permite guardar cantidades disponibles de distintos tipos de equipo. Pero si cada equipo se identifica mediante un código, necesitamos establecer alguna relación entre ambos datos. Con dos listas paralelas podrían existir los siguientes valores:</p>
+<div class="example"><h3>Dos listas relacionadas por posición</h3><div class="table-scroll"><table><thead><tr><th scope="col">Índice</th><th scope="col">codigos</th><th scope="col">stock</th></tr></thead><tbody><tr><td>0</td><td>"E01"</td><td>6</td></tr><tr><td>1</td><td>"E02"</td><td>0</td></tr><tr><td>2</td><td>"E03"</td><td>3</td></tr></tbody></table></div><p>Para saber cuántas unidades tiene E03, primero hay que encontrar su índice en codigos y luego utilizar esa misma posición en stock. Si se inserta, elimina o reordena un elemento de una lista sin actualizar la otra de manera coherente, se rompe la relación.</p></div>
+<p>Una estructura apropiada cuando existe un identificador único y necesitamos asociarlo con un dato es un <strong>diccionario</strong> (tipo <code>dict</code>). Podemos pensar en él como un conjunto de asociaciones: cada clave identifica un valor, y la consulta se realiza mediante la clave, no por una posición.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3}
+
+print(stock["E03"])
+print(stock["E02"])</code></pre>
+<div class="terminal-output">3
+0</div>
+<div class="example"><h3>Relaciones de clave y valor</h3><div class="dict-relations" aria-label="E01 corresponde a 6, E02 corresponde a 0, E03 corresponde a 3"><div><strong>"E01"</strong><span aria-hidden="true">→</span><strong>6</strong></div><div><strong>"E02"</strong><span aria-hidden="true">→</span><strong>0</strong></div><div><strong>"E03"</strong><span aria-hidden="true">→</span><strong>3</strong></div></div><p>Cada código identifica directamente su cantidad. E02 existe aunque su valor sea cero; no debe confundirse con un código inexistente.</p></div>
+<p>Un diccionario es mutable: podemos agregar asociaciones, modificar valores y eliminar claves. Cada clave es única dentro del mismo diccionario. Los valores, en cambio, pueden repetirse. Si dos códigos tienen seis unidades, ambas asociaciones son diferentes porque sus claves son distintas.</p>
+<p>Las listas, tuplas y conjuntos siguen siendo útiles. La elección depende de qué debemos representar: una secuencia de datos, un grupo fijo de componentes, pertenencia a un grupo o asociaciones entre claves y valores. Un diccionario no sustituye automáticamente a todas las demás estructuras.</p>
+
+<h2 id="c46-2">46.2. Creación, claves, valores y tamaño</h2>
+<p>Un diccionario literal se escribe entre llaves. Cada asociación tiene una clave, dos puntos y un valor; las comas separan las asociaciones. Un diccionario vacío puede escribirse <code>{}</code> o <code>dict()</code>, a diferencia del conjunto vacío que se crea con set().</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3}
+equipo = {"codigo": "E01", "nombre": "Proyector", "disponible": True}
+registro = {}
+
+print(stock)
+print(equipo)
+print(registro)
+print(type(registro))
+print(len(stock))
+print(len(registro))</code></pre>
+<div class="terminal-output">{'E01': 6, 'E02': 0, 'E03': 3}
+{'codigo': 'E01', 'nombre': 'Proyector', 'disponible': True}
+{}
+&lt;class 'dict'&gt;
+3
+0</div>
+<p>La función len devuelve el número de asociaciones, es decir, la cantidad de claves distintas. No devuelve la suma de los valores ni la longitud de sus nombres. En stock hay tres asociaciones y nueve unidades en total; son resultados diferentes.</p>
+<p>Los diccionarios admiten valores de distintos tipos. Podemos representar un registro con campos nombrados, como equipo, o una colección de datos del mismo tipo, como stock, donde cada clave es un identificador y cada valor es una cantidad. Es recomendable definir una representación consistente: si los valores de stock representan cantidades, todos deben ser números compatibles con esa regla. Cuando un identificador necesita asociarse con varios campos, utilizaremos estructuras anidadas en el capítulo siguiente.</p>
+<p>Las claves deben ser <strong>hashables</strong>, tal como los miembros de un conjunto. Cadenas, números y tuplas cuyos componentes sean hashables pueden actuar como claves. Las listas, los conjuntos mutables y los propios diccionarios no pueden utilizarse directamente como claves. Los valores no tienen esa restricción. Utilizar códigos de texto o números de forma consistente facilita la interpretación del dato.</p>
+<pre><code class="language-python">votos = {1: "Opción A", 2: "Opción B"}
+zonas = {(1, 2): "Sala A", (2, 1): "Sala B"}
+
+print(votos[1])
+print(zonas[(1, 2)])
+print(zonas[(2, 1)])</code></pre>
+<div class="terminal-output">Opción A
+Sala A
+Sala B</div>
+<p>Una clave entera no se interpreta como una posición. En el ejemplo, <code>votos[1]</code> consulta la clave numérica 1, no el segundo elemento. La expresión <code>votos[0]</code> produciría KeyError porque no existe una clave igual a 0. De igual modo, "1" y 1 son claves distintas; en cambio, algunos tipos numéricos comparan como iguales, por ejemplo 1 y 1.0. Mantener un mismo tipo de clave evita confusiones.</p>
+<p>Si se escriben asociaciones repetidas con la misma clave, la última asignación de valor prevalece. No se conserva un historial de valores automáticamente.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E01": 4}
+
+print(stock)
+print(len(stock))</code></pre>
+<div class="terminal-output">{'E01': 4, 'E02': 0}
+2</div>
+<p>Si era necesario conservar los dos registros de E01, un diccionario de código a cantidad individual no representa esa necesidad. Podríamos guardar una cantidad total acumulándola, o conservar los registros separados en una lista. La estructura de datos debe reflejar la regla real.</p>
+<p>También se puede construir un diccionario a partir de una secuencia de pares clave-valor, aprovechando las tuplas del capítulo anterior.</p>
+<pre><code class="language-python">pares = [("E01", 6), ("E02", 0), ("E03", 3)]
+stock = dict(pares)
+
+print(stock)</code></pre>
+<div class="terminal-output">{'E01': 6, 'E02': 0, 'E03': 3}</div>
+<p>Cada elemento de pares aporta una clave y un valor. Si hay claves repetidas, continúa aplicándose la regla de que la última asociación escrita para esa clave reemplaza el valor anterior. El capítulo 47 profundizará en la composición de colecciones.</p>
+
+<h2 id="c46-3">46.3. Consultar una clave: acceso directo, pertenencia y get</h2>
+<p>El acceso mediante corchetes <code>diccionario[clave]</code> devuelve el valor asociado a una clave existente. Si la clave no existe, Python produce <code>KeyError</code>. La sintaxis es parecida al acceso por índice de una lista, pero el significado es distinto: consultamos una asociación, no una posición.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3}
+codigo = "E04"
+
+if codigo in stock:
+    print("Unidades disponibles:", stock[codigo])
+else:
+    print("Equipo no registrado")</code></pre>
+<div class="terminal-output">Equipo no registrado</div>
+<p>El operador <code>in</code> sobre un diccionario comprueba la pertenencia de una <strong>clave</strong>; no examina los valores. <code>not in</code> comprueba la ausencia de la clave. Para buscar si existe un valor podemos utilizar in sobre los valores mediante values(), que estudiaremos al recorrer diccionarios.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3}
+
+print("E02" in stock)
+print(0 in stock)
+print(0 in stock.values())
+print("E04" not in stock)</code></pre>
+<div class="terminal-output">True
+False
+True
+True</div>
+<p>El método <code>get(clave)</code> obtiene el valor si existe la clave. Si está ausente, devuelve None salvo que le indiquemos un valor predeterminado mediante <code>get(clave, predeterminado)</code>. Get no agrega la clave al diccionario.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0}
+
+print(stock.get("E01"))
+print(stock.get("E02"))
+print(stock.get("E04"))
+print(stock.get("E04", "No registrado"))
+print(stock)</code></pre>
+<div class="terminal-output">6
+0
+None
+No registrado
+{'E01': 6, 'E02': 0}</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Consulta</th><th scope="col">Si existe</th><th scope="col">Si no existe</th><th scope="col">¿Modifica el diccionario?</th></tr></thead><tbody><tr><td><code>stock[codigo]</code></td><td>Devuelve su valor</td><td>KeyError</td><td>No</td></tr><tr><td><code>codigo in stock</code></td><td>True</td><td>False</td><td>No</td></tr><tr><td><code>stock.get(codigo)</code></td><td>Devuelve su valor</td><td>None</td><td>No</td></tr><tr><td><code>stock.get(codigo, 0)</code></td><td>Devuelve su valor</td><td>0</td><td>No</td></tr></tbody></table></div>
+<p>La elección del valor predeterminado debe basarse en el enunciado. Si una clave ausente puede tratarse como un contador que comienza en cero, get con predeterminado 0 resulta adecuado. Si necesitamos distinguir un producto que existe pero se agotó de un producto que nunca fue registrado, utilizar cero como único resultado de la consulta pierde esa información.</p>
+<div class="contrast"><div><h3>Decisión incorrecta</h3><pre><code class="language-python">stock = {"E02": 0}
+cantidad = stock.get("E02", 0)
+
+if cantidad == 0:
+    print("Equipo no registrado")</code></pre><div class="terminal-output">Equipo no registrado</div><p>El equipo sí está registrado, pero no tiene unidades disponibles.</p></div><div><h3>Separar existencia y disponibilidad</h3><pre><code class="language-python">stock = {"E02": 0}
+codigo = "E02"
+
+if codigo not in stock:
+    print("Equipo no registrado")
+elif stock[codigo] == 0:
+    print("Equipo agotado")
+else:
+    print("Equipo disponible")</code></pre><div class="terminal-output">Equipo agotado</div></div></div>
+<p>Un problema similar ocurre si escribimos <code>if stock.get(codigo):</code> para comprobar existencia: valores como 0, False, la cadena vacía y None se evalúan como falsos en una condición, aunque su clave esté presente. Incluso <code>get(codigo) is None</code> no distingue una clave ausente de una clave cuyo valor es None. Cuando la pregunta es si la clave está registrada, utiliza in.</p>
+
+<h2 id="c46-4">46.4. Agregar y modificar asociaciones</h2>
+<p>Para asignar un valor utilizamos el acceso por clave en el lado izquierdo de una asignación. Si la clave no existe, se agrega una asociación; si ya existe, se reemplaza su valor. A diferencia de la asignación por índice de una lista, no es necesario que exista una posición previa.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0}
+
+stock["E03"] = 3
+print(stock)
+
+stock["E01"] = 4
+print(stock)
+
+stock["E02"] = stock["E02"] + 5
+print(stock)</code></pre>
+<div class="terminal-output">{'E01': 6, 'E02': 0, 'E03': 3}
+{'E01': 4, 'E02': 0, 'E03': 3}
+{'E01': 4, 'E02': 5, 'E03': 3}</div>
+<p>La tercera asignación utiliza el valor actual para calcular otro. Hay que distinguir esa operación de una sustitución por un dato nuevo. Si la clave no existe, el acceso del lado derecho produce KeyError antes de que pueda asignarse nada en el lado izquierdo.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Instrucción</th><th scope="col">Efecto</th></tr></thead><tbody><tr><td>Registrar E03 si aún no existe</td><td><code>stock["E03"] = 3</code></td><td>Agrega la asociación (si no existe).</td></tr><tr><td>Corregir el valor existente</td><td><code>stock["E03"] = 7</code></td><td>Reemplaza el valor; no agrega otra clave igual.</td></tr><tr><td>Recibir cuatro unidades adicionales</td><td><code>stock["E03"] += 4</code></td><td>Suma al valor existente; exige que la clave exista y el dato sea compatible.</td></tr></tbody></table></div>
+<p>La misma sintaxis permite altas y modificaciones, pero esto no significa que el programa deba permitir ambas sin restricciones. Si el usuario elige «registrar equipo», quizá se deba rechazar un código repetido en lugar de sobrescribir la cantidad. Si elige «modificar stock», quizá se requiera que el código ya esté registrado. Estas son reglas del problema, no restricciones automáticas de Python.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0}
+codigo = "E02"
+cantidad = 4
+
+if codigo in stock:
+    print("El código ya está registrado")
+elif cantidad &lt; 0:
+    print("Cantidad no válida")
+else:
+    stock[codigo] = cantidad
+    print("Equipo registrado")
+
+print(stock)</code></pre>
+<div class="terminal-output">El código ya está registrado
+{'E01': 6, 'E02': 0}</div>
+<p>El método <code>update()</code> incorpora varias asociaciones de otra colección de pares o de otro diccionario; las claves repetidas reciben el valor del contenido nuevo. Modifica el diccionario y devuelve None. No suma valores ni crea varios registros para la misma clave.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0}
+stock.update({"E01": 8, "E03": 3})
+print(stock)</code></pre>
+<div class="terminal-output">{'E01': 8, 'E02': 0, 'E03': 3}</div>
+<p>Python también dispone de <code>setdefault(clave, valor)</code>, que devuelve el valor existente si la clave está registrada; si no existe, agrega la asociación con el valor indicado y lo devuelve. Sin segundo argumento, utiliza None. No es una consulta inocua como get: puede introducir una clave nueva. Utilízalo solo cuando la creación automática sea coherente con la regla.</p>
+<pre><code class="language-python">stock = {"E01": 6}
+
+print(stock.get("E02", 0))
+print(stock)
+print(stock.setdefault("E02", 0))
+print(stock)
+print(stock.setdefault("E01", 0))
+print(stock)</code></pre>
+<div class="terminal-output">0
+{'E01': 6}
+0
+{'E01': 6, 'E02': 0}
+6
+{'E01': 6, 'E02': 0}</div>
+
+<h2 id="c46-5">46.5. Eliminar asociaciones y conservar la información necesaria</h2>
+<p>Una asociación puede eliminarse mediante la instrucción <code>del diccionario[clave]</code> o el método <code>pop(clave)</code>. Ambos eliminan una clave existente; pop además devuelve el valor que estaba asociado a ella. Si no se encuentra la clave, ambos producen KeyError, salvo que indiquemos un valor predeterminado a pop.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3}
+
+retirado = stock.pop("E03")
+print(retirado)
+print(stock)
+
+del stock["E02"]
+print(stock)
+
+print(stock.pop("E04", "No registrado"))
+print(stock)</code></pre>
+<div class="terminal-output">3
+{'E01': 6, 'E02': 0}
+{'E01': 6}
+No registrado
+{'E01': 6}</div>
+<p>El método <code>clear()</code> deja el mismo diccionario vacío y devuelve None. El método <code>popitem()</code> retira y devuelve un par (clave, valor): en las versiones modernas de Python 3 (desde 3.7) retira la última asociación en el orden de inserción. Produce KeyError cuando el diccionario está vacío. No debe utilizarse como sustituto de pop cuando queremos eliminar un código concreto.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3}
+codigo, cantidad = stock.popitem()
+
+print(codigo, cantidad)
+print(stock)
+
+stock.clear()
+print(stock)</code></pre>
+<div class="terminal-output">E03 3
+{'E01': 6, 'E02': 0}
+{}</div>
+<p>Eliminar una clave no equivale a modificar su valor a cero. Si un equipo queda sin unidades disponibles pero permanece registrado y podría recibir reposición, mantenerlo con cantidad cero conserva su identidad. Eliminarlo significaría que ya no pertenece al catálogo. De nuevo, antes de elegir el método debemos entender qué debe representar la operación del sistema.</p>
+<p>Como en las listas, asignar <code>copia = stock</code> no crea otro diccionario: ambos nombres se refieren al mismo objeto mutable. <code>stock.copy()</code> crea una copia superficial; con valores simples, reemplazar asociaciones en la copia no altera las asociaciones del original. Si los valores contienen objetos mutables, esos objetos pueden seguir compartidos, cuestión que estudiaremos en el capítulo 47.</p>
+<section class="simulator" id="sim-python-dict-operations" aria-labelledby="pdo-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pdo-main-title">Laboratorio de consultas y modificaciones de diccionarios</h3><p>El diccionario inicial contiene E01 con 6 unidades, E02 con 0 y E03 con 3. Elige una operación, una clave y los argumentos necesarios. Observa si la clave existe antes de actuar, qué se devuelve y cómo cambia la colección. Las operaciones se acumulan: comparar una consulta de E02 con una consulta de E04, y después asignar o eliminar claves, permite distinguir ausencia, cero y creación de asociaciones.</p>
+<div class="loop-options"><div class="test-select"><label for="pdo-operation">Operación</label><select id="pdo-operation"><option value="read">Consultar stock[clave]</option><option value="in">Comprobar clave in stock</option><option value="get">get(clave)</option><option value="getDefault">get(clave, 0)</option><option value="assign">Asignar valor a la clave</option><option value="increment">Incrementar valor actual</option><option value="setdefault">setdefault(clave, valor)</option><option value="pop">pop(clave)</option><option value="popDefault">pop(clave, 0)</option><option value="delete">del stock[clave]</option><option value="last">popitem()</option><option value="clear">clear()</option></select></div><div class="test-select"><label for="pdo-key">Clave</label><select id="pdo-key"><option>E01</option><option selected>E02</option><option>E03</option><option>E04</option><option>E05</option></select></div><div class="test-select"><label for="pdo-value">Valor</label><select id="pdo-value"><option>0</option><option selected>2</option><option>4</option><option>7</option></select></div></div>
+<div class="trace-controls"><button type="button" class="primary-button" id="pdo-apply">Aplicar operación</button><button type="button" class="reset-button" id="pdo-reset">Restaurar diccionario inicial</button></div>
+<div class="trace-grid"><div><p class="label">Expresión que se aplicará</p><div class="for-code dict-expression" id="pdo-expression"></div><div class="status" id="pdo-verdict" role="status">Todavía no se ha aplicado una operación.</div><p class="label">Último resultado o excepción</p><div class="terminal-output trace-output" id="pdo-output" aria-live="polite">—</div></div><div><p class="label">Diccionario actual: clave → valor</p><div id="pdo-grid" class="dict-relations" aria-label="Asociaciones actuales"></div><div class="memory-grid acc-memory"><div class="memory-cell"><span class="memory-label">len(stock)</span><span class="memory-value" id="pdo-length">3</span></div><div class="memory-cell"><span class="memory-label">Clave seleccionada presente</span><span class="memory-value" id="pdo-presence">True</span></div></div><p class="label">Representación de stock</p><div class="terminal-output trace-output" id="pdo-stock" aria-live="polite">—</div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Instrucción</th><th scope="col">Antes</th><th scope="col">Resultado</th><th scope="col">Después</th></tr></thead><tbody id="pdo-history"></tbody></table></div>
+<p class="hint">Simulación en JavaScript de los fragmentos sobre claves textuales y valores enteros no negativos; no ejecuta Python. Los errores se informan sin detener el laboratorio y las operaciones posteriores conservan el estado anterior. None indica que la operación devuelve la ausencia de valor; — indica que una instrucción no tiene retorno o que todavía no se ha ejecutado. El recurso muestra las últimas diez operaciones. Los códigos y cantidades seleccionables son límites didácticos, no de Python.</p></section>
+
+<h2 id="c46-6">46.6. Recorrer claves, valores o asociaciones</h2>
+<p>Un diccionario puede recorrerse con for. A diferencia de una lista, el recorrido directo de un diccionario obtiene sus claves, no sus valores. La forma más conveniente depende de qué información se necesita en cada vuelta.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3}
+
+for codigo in stock:
+    print("Código:", codigo)
+
+for cantidad in stock.values():
+    print("Cantidad:", cantidad)
+
+for codigo, cantidad in stock.items():
+    print(codigo, ":", cantidad)</code></pre>
+<div class="terminal-output">Código: E01
+Código: E02
+Código: E03
+Cantidad: 6
+Cantidad: 0
+Cantidad: 3
+E01 : 6
+E02 : 0
+E03 : 3</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Recorrido</th><th scope="col">Variable recibe</th><th scope="col">Cuándo utilizarlo</th></tr></thead><tbody><tr><td><code>for codigo in stock:</code></td><td>Clave</td><td>Cuando interesa identificar los elementos; también permite consultar stock[codigo].</td></tr><tr><td><code>for codigo in stock.keys():</code></td><td>Clave</td><td>Para expresar explícitamente que recorremos claves.</td></tr><tr><td><code>for cantidad in stock.values():</code></td><td>Valor</td><td>Para sumar o analizar cantidades sin requerir sus códigos.</td></tr><tr><td><code>for codigo, cantidad in stock.items():</code></td><td>Clave y valor</td><td>Cuando ambos datos son necesarios en el procesamiento.</td></tr></tbody></table></div>
+<p>Items proporciona pares de clave y valor. Cada vuelta desempaqueta un par en los nombres codigo y cantidad, como vimos con tuplas y enumerate. Si no utilizamos dos nombres, podemos recibir ese par en una sola variable. El recorrido directo y keys recorren las claves, no sus índices numéricos.</p>
+<p>Los métodos keys, values e items devuelven <strong>vistas</strong> recorribles, no listas independientes. Una vista refleja modificaciones posteriores del diccionario; si necesitamos una lista de las claves que existían en un momento, utilizamos list para crearla.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0}
+
+vista = stock.keys()
+claves_iniciales = list(stock.keys())
+
+stock["E03"] = 3
+print(list(vista))
+print(claves_iniciales)
+print(list(stock.items()))</code></pre>
+<div class="terminal-output">['E01', 'E02', 'E03']
+['E01', 'E02']
+[('E01', 6), ('E02', 0), ('E03', 3)]</div>
+<p>Desde Python 3.7, los diccionarios conservan como garantía del lenguaje el orden de inserción de las claves. Actualizar el valor de una clave no cambia su posición en ese orden; eliminarla y luego agregarla de nuevo la ubica al final. Esto no significa que el diccionario se indexe por posición ni que sus claves se ordenen automáticamente. Para recorrer claves en orden ascendente podemos utilizar <code>sorted(stock)</code> cuando las claves sean comparables.</p>
+<pre><code class="language-python">stock = {"E03": 3, "E01": 6, "E02": 0}
+stock["E01"] = 9
+
+print(list(stock))
+print(sorted(stock))
+
+del stock["E01"]
+stock["E01"] = 9
+print(list(stock))</code></pre>
+<div class="terminal-output">['E03', 'E01', 'E02']
+['E01', 'E02', 'E03']
+['E03', 'E02', 'E01']</div>
+
+<h2 id="c46-7">46.7. Buscar, contar, acumular y filtrar asociaciones</h2>
+<p>Aprendimos a buscar datos en listas recorriendo sus elementos. Con un diccionario, si conocemos la clave podemos consultar directamente su asociación mediante in, corchetes o get, sin implementar una búsqueda secuencial de índices. Sin embargo, no todas las preguntas se refieren a una clave: si necesitamos saber qué códigos tienen poco stock, debemos recorrer y examinar sus valores.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3, "E04": 0}
+
+total = 0
+agotados = []
+for codigo, cantidad in stock.items():
+    total = total + cantidad
+    if cantidad == 0:
+        agotados.append(codigo)
+
+print("Unidades totales:", total)
+print("Equipos agotados:", agotados)
+print("Cantidad de tipos agotados:", len(agotados))</code></pre>
+<div class="terminal-output">Unidades totales: 9
+Equipos agotados: ['E02', 'E04']
+Cantidad de tipos agotados: 2</div>
+<p>La expresión <code>sum(stock.values())</code> permite obtener la suma directamente cuando todos los valores son números compatibles. <code>sum(stock)</code>, en cambio, intentaría sumar las claves (y produciría TypeError en el ejemplo, porque son textos). El número de tipos de equipo es len(stock); la cantidad de unidades es la suma de sus valores.</p>
+<p>Para obtener un diccionario con las asociaciones que cumplen una condición, construimos otro diccionario de salida. De esta forma se conservan los códigos junto con su información asociada y el diccionario de origen no se modifica.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3, "E04": 0}
+disponibles = {}
+
+for codigo, cantidad in stock.items():
+    if cantidad &gt; 0:
+        disponibles[codigo] = cantidad
+
+print(disponibles)
+print(stock)</code></pre>
+<div class="terminal-output">{'E01': 6, 'E03': 3}
+{'E01': 6, 'E02': 0, 'E03': 3, 'E04': 0}</div>
+<p>Para actualizar los valores de las claves existentes durante un recorrido, modificamos la asociación mediante la clave. Una asignación a la variable cantidad no sustituye un entero almacenado dentro del diccionario.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3}
+
+for codigo, cantidad in stock.items():
+    if cantidad &gt; 0:
+        stock[codigo] = cantidad - 1
+
+print(stock)</code></pre>
+<div class="terminal-output">{'E01': 5, 'E02': 0, 'E03': 2}</div>
+<p>Modificar los valores sin alterar las claves mantiene el tamaño y las asociaciones del recorrido. Sin embargo, insertar o eliminar claves del diccionario mientras se recorre puede producir RuntimeError o impedir que el recorrido represente correctamente todas las asociaciones. Para eliminar según una condición, podemos recopilar primero las claves, y luego eliminar sobre la lista independiente de claves reunidas.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3, "E04": 0}
+por_eliminar = []
+
+for codigo, cantidad in stock.items():
+    if cantidad == 0:
+        por_eliminar.append(codigo)
+
+for codigo in por_eliminar:
+    del stock[codigo]
+
+print(stock)</code></pre>
+<div class="terminal-output">{'E01': 6, 'E03': 3}</div>
+<p>Esta eliminación sería adecuada si la regla exige retirar del catálogo todos los códigos agotados. Si deben permanecer registrados, sería incorrecta aunque el código se ejecute sin errores. No debemos incorporar operaciones solo porque estén disponibles.</p>
+
+<h2 id="c46-8">46.8. Diccionarios de frecuencias: acumular por clave</h2>
+<p>Un diccionario permite construir resultados agrupados. Si tenemos una lista de códigos de solicitudes, no basta contar la cantidad total: queremos saber cuántas solicitudes corresponden a cada código. La clave representará un código y el valor será un contador independiente para él.</p>
+<p>El algoritmo recorre los registros. Cuando encuentra una clave por primera vez, crea su contador; cuando la vuelve a encontrar, incrementa el contador que ya existe. No debe reiniciar el diccionario ni el contador del código en cada vuelta.</p>
+<pre><code class="language-python">solicitudes = ["A", "B", "A", "C", "B"]
+frecuencias = {}
+
+for codigo in solicitudes:
+    if codigo not in frecuencias:
+        frecuencias[codigo] = 0
+
+    frecuencias[codigo] = frecuencias[codigo] + 1
+
+print(frecuencias)</code></pre>
+<div class="terminal-output">{'A': 2, 'B': 2, 'C': 1}</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Registro</th><th scope="col">codigo</th><th scope="col">¿Existe antes de procesarlo?</th><th scope="col">Frecuencias después</th></tr></thead><tbody><tr><td>Antes</td><td>—</td><td>—</td><td>{}</td></tr><tr><td>1</td><td>A</td><td>No</td><td>{'A': 1}</td></tr><tr><td>2</td><td>B</td><td>No</td><td>{'A': 1, 'B': 1}</td></tr><tr><td>3</td><td>A</td><td>Sí</td><td>{'A': 2, 'B': 1}</td></tr><tr><td>4</td><td>C</td><td>No</td><td>{'A': 2, 'B': 1, 'C': 1}</td></tr><tr><td>5</td><td>B</td><td>Sí</td><td>{'A': 2, 'B': 2, 'C': 1}</td></tr></tbody></table></div>
+<p>El mismo patrón puede expresarse con get y un valor predeterminado cero. Primero se obtiene el contador anterior (o cero, si no existe); se suma uno y se asigna el resultado. La asignación, no get, crea la clave en la primera aparición.</p>
+<pre><code class="language-python">solicitudes = ["A", "B", "A", "C", "B"]
+frecuencias = {}
+
+for codigo in solicitudes:
+    frecuencias[codigo] = frecuencias.get(codigo, 0) + 1
+
+print(frecuencias)
+print("Total de solicitudes:", sum(frecuencias.values()))
+print("Tipos distintos:", len(frecuencias))</code></pre>
+<div class="terminal-output">{'A': 2, 'B': 2, 'C': 1}
+Total de solicitudes: 5
+Tipos distintos: 3</div>
+<p>En este problema sí es correcto usar cero si la clave no existe, porque representa cero apariciones previas. Sin embargo, if y get no son intercambiables sin considerar las reglas de un caso: en la consulta de stock, un registro inexistente y uno agotado no son lo mismo. El patrón sirve también para sumar valores por categoría (sumar la cantidad correspondiente en lugar de uno) siempre que la representación de entrada permita relacionar cada categoría con su cantidad.</p>
+<p>Si necesitamos identificar el código de mayor frecuencia, es necesario definir qué hacer en caso de empate. En el siguiente ejemplo se informa la frecuencia máxima y todos los códigos que la alcanzan. El análisis de una colección vacía se trata por separado.</p>
+<pre><code class="language-python">frecuencias = {"A": 2, "B": 2, "C": 1}
+
+if len(frecuencias) &gt; 0:
+    maximo = max(frecuencias.values())
+    mas_solicitados = []
+
+    for codigo, cantidad in frecuencias.items():
+        if cantidad == maximo:
+            mas_solicitados.append(codigo)
+
+    print("Frecuencia máxima:", maximo)
+    print("Códigos:", mas_solicitados)
+else:
+    print("No hay solicitudes")</code></pre>
+<div class="terminal-output">Frecuencia máxima: 2
+Códigos: ['A', 'B']</div>
+
+<h2 id="c46-9">46.9. Integración: resumir solicitudes con datos válidos</h2>
+<p>Un registro contiene códigos de tipos de equipo solicitados. Debido a la captura manual, algunos incluyen espacios exteriores, minúsculas o están vacíos. Se requiere estandarizar los códigos en mayúsculas, eliminar espacios exteriores y rechazar códigos que queden vacíos. Las apariciones repetidas son datos válidos: representan solicitudes distintas. Se debe informar la frecuencia de cada código, los rechazos y el total de solicitudes válidas.</p>
+<div class="example"><h3>Diseño de los datos y del recorrido</h3><dl><dt>Entrada</dt><dd>Lista de códigos recibidos como texto, en orden de registro.</dd><dt>Reglas</dt><dd>Normalizar antes de comprobar el vacío y agrupar; no eliminar repeticiones.</dd><dt>Proceso</dt><dd>Crear un diccionario vacío y un contador de rechazos; recorrer entradas, normalizar, rechazar si corresponde o actualizar la frecuencia de la clave.</dd><dt>Salida</dt><dd>Diccionario de frecuencias, número de rechazados, suma de las frecuencias y cantidad de códigos distintos.</dd></dl></div>
+<pre><code class="language-python">entradas = [" e01 ", "E02", "E01", " ", "e02", "E03"]
+frecuencias = {}
+rechazados = 0
+
+for entrada in entradas:
+    codigo = entrada.strip().upper()
+
+    if codigo == "":
+        rechazados = rechazados + 1
+    else:
+        frecuencias[codigo] = frecuencias.get(codigo, 0) + 1
+
+print("Frecuencias:", frecuencias)
+print("Rechazados:", rechazados)
+print("Válidos:", sum(frecuencias.values()))
+print("Códigos distintos:", len(frecuencias))</code></pre>
+<div class="terminal-output">Frecuencias: {'E01': 2, 'E02': 2, 'E03': 1}
+Rechazados: 1
+Válidos: 5
+Códigos distintos: 3</div>
+<p>El problema solo exige que los códigos normalizados no sean vacíos. No se exige que empiecen con E ni una longitud específica, aunque los ejemplos tienen ese formato. Si el catálogo permitiera solo determinados códigos, habría que comprobar también su pertenencia antes de incrementar. La normalización es una decisión del problema, no una regla obligatoria para todas las claves textuales.</p>
+<p>La expresión de asignación contiene una lectura y una escritura. Si el código existe, get obtiene su contador actual; si no, obtiene cero. Después se suma uno y se actualiza el diccionario. En cada registro válido aumenta exactamente una frecuencia. En un registro vacío aumenta únicamente el contador de rechazos, sin crear una clave "".</p>
+<section class="simulator" id="sim-python-dict-frequency" aria-labelledby="pdf-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pdf-main-title">Seguir la construcción de un diccionario de frecuencias</h3><p>Selecciona una lista de entradas y una forma de actualizar el contador. Avanza instrucción por instrucción: observa la entrada original, el código normalizado, el estado de la clave y la frecuencia que se conserva. Compara la versión que utiliza get con la versión que comprueba la clave e inicializa su contador antes de sumar. Ambas deben producir la misma clasificación final.</p>
+<div class="loop-options"><div class="test-select"><label for="pdf-data">Entradas recibidas</label><select id="pdf-data"><option value="mixed">[" e01 ", "E02", "E01", " ", "e02", "E03"]</option><option value="same">["E01", " e01 ", "e01"]</option><option value="distinct">["E03", "E01", "E02"]</option><option value="invalid">["", " ", "  "]</option><option value="zero">["0", " 0 ", ""]</option><option value="empty">[]</option></select></div><div class="test-select"><label for="pdf-mode">Estrategia de actualización</label><select id="pdf-mode"><option value="get">get(clave, 0) + 1</option><option value="explicit">Comprobar clave, inicializar e incrementar</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pdf-prev">Anterior</button><button type="button" class="primary-button" id="pdf-next">Siguiente instrucción</button><button type="button" class="reset-button" id="pdf-complete">Completar análisis</button><button type="button" class="reset-button" id="pdf-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pdf-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pdf-title">Preparado</strong><br><span id="pdf-detail">Todavía no se han procesado registros.</span></div></div><div><p class="label">Memoria del recorrido</p><div class="memory-grid acc-memory"><div class="memory-cell"><span class="memory-label">entrada</span><span class="memory-value code-text-value" id="pdf-raw">—</span></div><div class="memory-cell"><span class="memory-label">codigo</span><span class="memory-value code-text-value" id="pdf-key">—</span></div><div class="memory-cell"><span class="memory-label">Existía antes de incrementar</span><span class="memory-value" id="pdf-exists">—</span></div><div class="memory-cell"><span class="memory-label">Rechazados</span><span class="memory-value" id="pdf-rejected">—</span></div></div><p class="label">frecuencias</p><div id="pdf-grid" class="dict-relations" aria-label="Diccionario de frecuencias"></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pdf-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entrada</th><th scope="col">Código</th><th scope="col">Decisión</th><th scope="col">Frecuencias después</th><th scope="col">Rechazados</th></tr></thead><tbody id="pdf-table"></tbody></table></div>
+<div class="status" id="pdf-verdict" role="status">Procesamiento pendiente.</div><p class="hint">Simulación en JavaScript de los fragmentos predefinidos, no ejecuta Python. Las entradas se muestran entre comillas para distinguir espacios y cadena vacía. La tabla registra el estado tras completar cada iteración, no los estados intermedios. El guion — indica que todavía no se ha asignado un valor o alcanzado una comprobación. Cambiar una opción reinicia el recorrido.</p></section>
+
+<h3>Revisar los resultados y la conservación de información</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Entradas</th><th scope="col">frecuencias</th><th scope="col">Válidos</th><th scope="col">Rechazados</th><th scope="col">Distintos</th></tr></thead><tbody><tr><td>[]</td><td>{}</td><td>0</td><td>0</td><td>0</td></tr><tr><td>["", " "]</td><td>{}</td><td>0</td><td>2</td><td>0</td></tr><tr><td>["E01", " e01 ", "e01"]</td><td>{"E01": 3}</td><td>3</td><td>0</td><td>1</td></tr><tr><td>["E03", "E01", "E02"]</td><td>{"E03": 1, "E01": 1, "E02": 1}</td><td>3</td><td>0</td><td>3</td></tr><tr><td>["0", " 0 ", ""]</td><td>{"0": 2}</td><td>2</td><td>1</td><td>1</td></tr></tbody></table></div>
+<p>La suma de las frecuencias más los rechazos debe ser igual a la cantidad de entradas procesadas al finalizar cada vuelta. El número de claves puede ser menor que la cantidad de solicitudes válidas cuando hay repeticiones. El código textual "0" es válido en este problema porque no está vacío; no debe convertirse a número ni descartarse por parecer un valor cero.</p>
+
+<h2 id="c46-10">46.10. Integración con decisiones, validación y menú: retirar unidades de un catálogo</h2>
+<p>Consideremos un catálogo de tres equipos representado mediante un diccionario de código a cantidad disponible. Se necesita un menú repetitivo que permita consultar el stock de un código, retirar una cantidad positiva de un equipo existente o salir. Los códigos deben normalizarse. Un retiro es posible solo si existe el código y hay suficientes unidades. Cuando la cantidad llega a cero, el equipo permanece registrado.</p>
+<p>Observa que, a diferencia de una lista de registros con posiciones, cada consulta puede identificar la asociación por su código. El menú exterior conserva el diccionario durante toda la sesión; no lo inicializa nuevamente al presentar las opciones.</p>
+<pre><code class="language-python">stock = {"E01": 6, "E02": 0, "E03": 3}
+
+while True:
+    print("1. Consultar equipo")
+    print("2. Retirar unidades")
+    print("3. Salir")
+    opcion = input("Opción: ")
+
+    if opcion == "1":
+        codigo = input("Código: ").strip().upper()
+
+        if codigo in stock:
+            print("Disponibles:", stock[codigo])
+        else:
+            print("Equipo no registrado")
+
+    elif opcion == "2":
+        codigo = input("Código: ").strip().upper()
+
+        if codigo not in stock:
+            print("Equipo no registrado")
+        else:
+            try:
+                cantidad = int(input("Cantidad a retirar: "))
+            except ValueError:
+                print("Ingresa un número entero")
+            else:
+                if cantidad &lt;= 0:
+                    print("La cantidad debe ser positiva")
+                elif cantidad &gt; stock[codigo]:
+                    print("Stock insuficiente")
+                else:
+                    stock[codigo] = stock[codigo] - cantidad
+                    print("Retiro aceptado")
+                    print("Disponibles:", stock[codigo])
+
+    elif opcion == "3":
+        print("Stock final:", stock)
+        break
+    else:
+        print("Opción no válida")</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operación</th><th scope="col">Resultado</th><th scope="col">Stock de E01</th><th scope="col">Stock de E02</th><th scope="col">Stock de E03</th></tr></thead><tbody><tr><td>Estado inicial</td><td>—</td><td>6</td><td>0</td><td>3</td></tr><tr><td>Retirar E01, 4</td><td>Aceptar</td><td>2</td><td>0</td><td>3</td></tr><tr><td>Retirar E01, 3</td><td>Stock insuficiente</td><td>2</td><td>0</td><td>3</td></tr><tr><td>Retirar E01, 2</td><td>Aceptar</td><td>0</td><td>0</td><td>3</td></tr><tr><td>Consultar E01</td><td>Disponibles: 0</td><td>0</td><td>0</td><td>3</td></tr><tr><td>Retirar E04</td><td>Equipo no registrado</td><td>0</td><td>0</td><td>3</td></tr><tr><td>Retirar E03, texto no entero</td><td>Conversión inválida</td><td>0</td><td>0</td><td>3</td></tr><tr><td>Salir</td><td>Muestra stock final</td><td>0</td><td>0</td><td>3</td></tr></tbody></table></div>
+<p>La comprobación de existencia se realiza antes de acceder a stock[codigo]. La cantidad solo se solicita cuando existe la clave, y no se modifica ninguna asociación hasta cumplir las restricciones. El diccionario conserva todas sus claves durante la sesión, pues el retiro no elimina equipos del catálogo. Un intento inválido no altera el estado. La combinación de estos conceptos es una aplicación directa de los ciclos, las decisiones, las excepciones y las reglas de validación que estudiamos previamente.</p>
+
+<h2 id="c46-11">46.11. Errores frecuentes y elección de la estructura</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">Consecuencia</th><th scope="col">Estrategia</th></tr></thead><tbody><tr><td>Consultar una clave inexistente con corchetes.</td><td>KeyError.</td><td>Verificar su existencia o utilizar get con un valor predeterminado adecuado.</td></tr><tr><td>Buscar valores mediante <code>valor in datos</code>.</td><td>Comprueba claves, no valores.</td><td>Consultar values o recorrer items según el objetivo.</td></tr><tr><td>Confundir ausencia con valor cero.</td><td>Se rechaza una clave válida o se pierde información.</td><td>Separar la pertenencia de las reglas del valor.</td></tr><tr><td>Registrar sobre una clave ya existente.</td><td>Se sobrescribe su valor.</td><td>Validar la unicidad cuando el registro no permite reemplazos.</td></tr><tr><td>Asignar <code>datos = datos.update(...)</code>.</td><td>La variable pasa a contener None.</td><td>Invocar update sin reasignar su retorno.</td></tr><tr><td>Sumar valores con <code>sum(datos)</code>.</td><td>Intenta sumar claves, no valores.</td><td>Utilizar values o un recorrido explícito.</td></tr><tr><td>Eliminar claves mientras se recorren.</td><td>Puede generar RuntimeError o afectar el recorrido.</td><td>Recopilar antes las claves o construir otro diccionario.</td></tr><tr><td>Tratar una copia por asignación como independiente.</td><td>Las mutaciones se observan desde ambas variables.</td><td>Utilizar copy y reconocer sus límites con datos internos mutables.</td></tr></tbody></table></div>
+<p>Para revisar una solución con diccionarios, prueba el diccionario vacío, claves presentes y ausentes, valores repetidos, cero, posibles datos inválidos, altas duplicadas y eliminaciones. Comprueba el efecto sobre las claves y los valores, además de la cantidad de asociaciones. Cuando una actualización depende de una regla de negocio, verifica que un rechazo conserve exactamente los datos anteriores.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Necesidad principal</th><th scope="col">Estructura</th><th scope="col">Identificación de datos</th></tr></thead><tbody><tr><td>Secuencia modificable de registros</td><td>list</td><td>Posición</td></tr><tr><td>Secuencia de posiciones inmutables</td><td>tuple</td><td>Posición</td></tr><tr><td>Elementos únicos sin orden posicional</td><td>set</td><td>Pertenencia</td></tr><tr><td>Identificador único asociado a un dato</td><td>dict</td><td>Clave</td></tr></tbody></table></div>
+<p>No siempre necesitamos exactamente una estructura. A menudo conviene conservar una lista de registros, construir un diccionario que los resuma o representar los identificadores únicos en un conjunto. En los problemas más completos, una misma clave puede necesitar relacionarse con varios datos; para representar esos casos utilizaremos estructuras combinadas.</p>
+<section class="summary" aria-labelledby="c46-resumen"><h2 id="c46-resumen">Síntesis del capítulo</h2><ul><li>Un diccionario mutable asocia claves únicas y hashables a valores; los valores pueden repetirse.</li><li>El acceso por clave no es acceso posicional. In comprueba claves y get consulta con un valor predeterminado sin crear otra asociación.</li><li>Asignar una clave inexistente la crea; asignar una clave existente reemplaza su valor.</li><li>Eliminar una asociación no equivale a conservarla con valor cero. Pop devuelve el valor retirado.</li><li>Keys, values e items permiten recorrer distintas perspectivas de las asociaciones; los diccionarios conservan el orden de inserción, no un orden automático de las claves.</li><li>Es posible construir resultados agrupados acumulando por clave, filtrar asociaciones y procesar estados sin perder registros originales.</li><li>Las reglas del problema determinan cuándo consultar, agregar, modificar o eliminar y qué debe mantenerse cuando una operación se rechaza.</li></ul></section>
+<p>En el próximo capítulo combinaremos las estructuras que estudiamos: listas de diccionarios, diccionarios con colecciones internas y otros modelos que permiten representar relaciones entre varios datos. Después abordaremos las funciones para organizar esas soluciones en operaciones independientes.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-45">← Capítulo 45 · Tuplas y conjuntos</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

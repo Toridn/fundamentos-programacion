@@ -413,3 +413,31 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 #plm-list,#plp-valid,#pls-result{overflow-wrap:anywhere;font-size:clamp(.85rem,2vw,1rem)}
 @media(max-width:480px){.text-selection-grid.list-dynamic{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}}
 @media print{.list-reference-grid,.list-dynamic{break-inside:avoid}}
+
+/* Tuple, set and dictionary representations (chapters 45–46). */
+.tuple-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.set-regions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+.set-regions>div{border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:10px 8px;text-align:center;min-width:0}
+.set-regions>div.set-common{background:var(--accent-soft);border-color:var(--accent)}
+.set-regions h4{font-size:.84rem;margin:0 0 7px;color:var(--ink)}
+.set-regions strong{font:650 .85rem/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.set-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.set-inputs fieldset{border:1px solid var(--border);border-radius:8px;min-width:0;padding:10px 12px}
+.set-inputs legend{font-weight:700;color:var(--ink);padding:0 4px}
+.set-checkboxes,.set-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.set-checkboxes label{display:flex;align-items:center;gap:4px;padding:4px 5px;font-size:.85rem;cursor:pointer}
+.set-checkboxes input{accent-color:var(--accent)}
+.set-chips{justify-content:center}
+.set-chip,.set-empty{border-radius:6px;padding:4px 6px;font-size:.79rem;line-height:1.4;overflow-wrap:anywhere}
+.set-chip{border:1px solid var(--border);background:var(--surface);font-family:ui-monospace,Consolas,monospace}
+.set-chip.set-included{border-color:var(--good);background:var(--good-soft);color:var(--good);font-weight:750}
+.set-empty{color:var(--muted)}
+.dict-relations{display:grid;gap:6px;min-width:0;margin:10px 0}
+.dict-relations>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:7px;text-align:center;min-width:0}
+.dict-relations strong{background:var(--soft);color:var(--ink);padding:6px 4px;border-radius:5px;font:650 .9rem/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.dict-relations>div.dict-current{border-color:var(--accent);background:var(--accent-soft)}
+.dict-relations span{font-weight:700;color:var(--muted)}
+.dict-relations>p{font-size:.9rem;color:var(--muted);margin:0;padding:7px}
+.dict-expression{white-space:pre-wrap;padding:10px;overflow-wrap:anywhere}
+@media(max-width:480px){.set-inputs{grid-template-columns:1fr}.set-regions{gap:4px}.set-regions>div{padding:8px 3px}.set-regions h4{font-size:.75rem}.set-chip{padding:3px 4px}}
+@media print{.set-inputs{display:none}.set-regions,.dict-relations{break-inside:avoid}}
