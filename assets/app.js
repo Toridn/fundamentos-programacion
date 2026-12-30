@@ -4358,5 +4358,279 @@
     fn.addEventListener('change',setCases);cases.addEventListener('change',()=>show());$('#pstdlib-run').addEventListener('click',()=>show(true));
     $('#pstdlib-reset').addEventListener('click',()=>{fn.value='randint';setCases();});setCases();
   }
+  const fileRecordCode=["def resumir_duraciones(ruta):", "    validas = 0", "    rechazadas = 0", "    omitidas = 0", "    total = 0", "    numero = 0", "", "    with open(ruta, \"r\", encoding=\"utf-8\") as archivo:", "        for linea in archivo:", "            numero += 1", "            texto = linea.strip()", "            if texto == \"\":", "                omitidas += 1", "                continue", "", "            partes = texto.split(\";\")", "            if len(partes) != 2:", "                rechazadas += 1", "                print(\"Línea\", numero, \"Formato inválido\")", "                continue", "", "            codigo = partes[0].strip().upper()", "            try:", "                minutos = int(partes[1].strip())", "            except ValueError:", "                rechazadas += 1", "                print(\"Línea\", numero, \"Duración no entera\")", "                continue", "", "            if codigo not in (\"T01\", \"T02\", \"T03\") or not 0 <= minutos <= 60:", "                rechazadas += 1", "                print(\"Línea\", numero, \"Datos fuera de regla\")", "                continue", "", "            validas += 1", "            total += minutos", "", "    return validas, rechazadas, omitidas, total", "", "", "try:", "    validas, rechazadas, omitidas, total = resumir_duraciones(\"duraciones.txt\")", "except FileNotFoundError:", "    print(\"El archivo de duraciones no existe\")", "except UnicodeError:", "    print(\"No fue posible interpretar el texto\")", "except OSError:", "    print(\"No fue posible leer el archivo\")", "else:", "    print(\"Válidas:\", validas)", "    print(\"Rechazadas:\", rechazadas)", "    print(\"Omitidas:\", omitidas)", "    print(\"Total de minutos:\", total)", "    if validas > 0:", "        print(\"Promedio:\", total / validas)", "    else:", "        print(\"Sin duraciones válidas\")"];
+  const fileRecordMixed="T01;12\n t02 ;0\nT03;61\nT02;hola\n\nT01;10;extra\nT99;20\nT03;60\n";
+  const jsonPersistenceDefinition=["def ejecutar(ruta, operacion, codigo, cantidad):", "    estado, talleres = cargar_catalogo(ruta)", "", "    if operacion == \"crear\":", "        if estado != \"ausente\":", "            print(\"No se reemplaza un archivo existente o inaccesible\")", "            return", "        talleres = [", "            {\"codigo\": \"T01\", \"capacidad\": 4, \"reservados\": 2},", "            {\"codigo\": \"T02\", \"capacidad\": 3, \"reservados\": 0},", "            {\"codigo\": \"T03\", \"capacidad\": 2, \"reservados\": 2}", "        ]", "        if guardar_catalogo(ruta, talleres, \"x\"):", "            print(\"Catálogo inicial guardado\")", "        else:", "            print(\"No se pudo crear el catálogo\")", "        return", "", "    if estado != \"ok\":", "        print(\"Carga rechazada:\", estado)", "        return", "", "    candidato = []", "    for taller in talleres:", "        candidato.append(taller.copy())", "", "    aceptado, mensaje = reservas.actualizar_reserva(", "        candidato, codigo, cantidad, operacion", "    )", "    if not aceptado:", "        print(\"Movimiento rechazado:\", mensaje)", "        return", "", "    if guardar_catalogo(ruta, candidato):", "        talleres = candidato", "        print(\"Guardado confirmado\")", "    else:", "        print(\"Guardado fallido: revisar el archivo\")", "        return", "", "    estado, recuperados = cargar_catalogo(ruta)", "    if estado == \"ok\":", "        capacidad, reservados = reservas.resumir(recuperados)", "        print(\"Disponibles recuperados:\", capacidad - reservados)", "    else:", "        print(\"No se pudo comprobar la recuperación\")"];
+  // Chapters 53–54: virtual files, record validation, JSON conversion and persistent state.
+  const fileModeSources={lines:'T01\nT02\n',noend:'T01\nT02',empty:'',absent:null};
+  function fileModeModel(source,mode,operation){
+    const original=fileModeSources[source];
+    const lines=['with open("talleres.txt", '+JSON.stringify(mode)+', encoding="utf-8") as archivo:'];
+    if(operation==='write')lines.push('    print(archivo.write("T03\\n"))');
+    else for(let i=0;i<(operation==='read'?2:3);i++)lines.push('    print(repr(archivo.'+operation+'()))');
+    lines.push('print("Bloque terminado")');
+    const m=loopFrames({original,file:original,handle:'No abierto',result:null,error:null});
+    const absent=original===null;
+    if(mode==='r'&&absent||mode==='x'&&!absent){
+      const error=mode==='r'?'FileNotFoundError':'FileExistsError';
+      m.add(1,'No se pudo abrir',mode==='r'?'El modo r exige que el archivo exista.':'El modo x impide reemplazar un archivo existente.',{error,done:true},null,lines.slice(1).map((_,i)=>i+2));
+      return {lines,frames:m.frames};
+    }
+    let current=mode==='w'||mode==='x'||absent?'':original;
+    m.add(1,'Abrir en modo '+mode,mode==='w'?'Se trunca el archivo al abrir, antes de ejecutar el cuerpo.':mode==='x'?'Se crea un archivo nuevo.':mode==='a'?(absent?'Se crea un archivo vacío para añadir.':'Se conserva todo el texto para añadir al final.'):'Se conserva el archivo y la lectura comienza al inicio.',{file:current,handle:'Abierto'});
+    if((operation==='write'&&mode==='r')||(operation!=='write'&&mode!=='r')){
+      m.add(2,'Operación no permitida','El modo de apertura no permite '+(operation==='write'?'escritura.':'lectura.'),{error:'UnsupportedOperation',result:'UnsupportedOperation'});
+      m.add(1,'Salir de with por excepción','El objeto se cierra. Si w truncó el archivo al abrir, su contenido anterior no se recupera.',{handle:'Cerrado',done:true},null,lines.slice(2).map((_,i)=>i+3));
+      return {lines,frames:m.frames};
+    }
+    if(operation==='write'){
+      current+='T03\n';
+      m.add(2,'Escribir cuatro caracteres','La escritura agrega T03 y un salto de línea; no agrega otro separador de manera automática.',{file:current,result:'4 caracteres'},'4');
+    }else{
+      let cursor=0;
+      for(let i=2;i<lines.length;i++){
+        let result;
+        if(operation==='read'){result=current.slice(cursor);cursor=current.length;}
+        else{const end=current.indexOf('\n',cursor);result=end<0?current.slice(cursor):current.slice(cursor,end+1);cursor+=result.length;}
+        m.add(i,'Leer contenido restante',result===''?'Se alcanzó el final: se recibe una cadena vacía.':'Se obtiene el texto '+nestedRepr(result)+'. La posición de lectura avanza.',{result:nestedRepr(result)},nestedRepr(result));
+      }
+    }
+    m.add(1,'Cerrar al salir de with','El bloque termina; se cierra el objeto archivo.',{handle:'Cerrado'});
+    m.add(lines.length,'Terminar programa','La última instrucción exterior se ejecuta después del cierre.',{done:true},'Bloque terminado');
+    return {lines,frames:m.frames};
+  }
+  const fileRecordSources={mixed:fileRecordMixed,valid:'T01;0\nT02;30\nT03;60',invalid:'\nT01;-1\nT99;10\nT03;dos\nT02;3;4',empty:'',absent:null};
+  function fileRecordModel(source){
+    const file=fileRecordSources[source],lines=fileRecordCode;
+    function line(text){const i=lines.indexOf(text);if(i<0)throw Error('Línea no encontrada: '+text);return i+1;}
+    const m=loopFrames({source:file,number:null,text:null,fields:null,minutes:null,valid:null,rejected:null,omitted:null,total:null,rows:[],error:null,summary:false});
+    m.add(1,'Definir resumir_duraciones','Se establece la función de procesamiento.');
+    m.add(line('try:'),'Iniciar try','El bloque principal llama a la función y controlará errores del archivo.');
+    m.add(line('    validas, rechazadas, omitidas, total = resumir_duraciones("duraciones.txt")'),'Llamar a la función','Se abre un espacio local para procesar este archivo.');
+    for(const [name,key] of [['validas','valid'],['rechazadas','rejected'],['omitidas','omitted'],['total','total'],['numero','number']])
+      m.add(line('    '+name+' = 0'),'Inicializar '+name,'Cada recorrido comienza con el contador en cero.',{[key]:0});
+    const open=line('    with open(ruta, "r", encoding="utf-8") as archivo:');
+    if(file===null){
+      m.add(open,'Archivo inexistente','La apertura en r produce FileNotFoundError.',{error:'FileNotFoundError'});
+      m.add(line('except FileNotFoundError:'),'Manejar error','La función no completa el resumen; el flujo principal ejecuta el except.');
+      m.add(line('    print("El archivo de duraciones no existe")'),'Informar ausencia','No se confunde con una colección vacía.',{done:true},'El archivo de duraciones no existe');
+      return {lines,frames:m.frames};
+    }
+    m.add(open,'Abrir archivo','El archivo existe y puede leerse como texto UTF-8.');
+    const rawLines=file.match(/[^\n]*\n|[^\n]+$/g)||[];
+    for(let i=0;i<rawLines.length;i++){
+      const raw=rawLines[i],number=i+1,text=raw.trim();
+      m.add(line('        for linea in archivo:'),'Leer línea '+number,'Se obtiene '+nestedRepr(raw)+'.',{text:nestedRepr(raw),fields:null,minutes:null},null,[],true);
+      m.add(line('            numero += 1'),'Actualizar número de línea','Se cuenta toda línea del archivo, incluso la vacía.',{number});
+      m.add(line('            texto = linea.strip()'),'Limpiar extremos','texto queda como '+nestedRepr(text)+'.');
+      m.add(line('            if texto == "":'),'Comprobar línea vacía','La condición es '+logicText(text==='')+'.');
+      function row(result){
+        return [...m.s.rows,{number,result,valid:m.s.valid,rejected:m.s.rejected,omitted:m.s.omitted,total:m.s.total}];
+      }
+      if(!text){
+        m.add(line('                omitidas += 1'),'Contar línea omitida','No se valida como registro de datos.',{omitted:m.s.omitted+1});
+        m.add(line('                omitidas += 1')+1,'Continuar al siguiente registro','La línea vacía no contribuye al total.',{rows:row('Omitida')});
+        continue;
+      }
+      const fields=text.split(';');
+      m.add(line('            partes = texto.split(";")'),'Separar campos','Se obtienen '+fields.length+' campos.',{fields:nestedRepr(fields)});
+      m.add(line('            if len(partes) != 2:'),'Comprobar cantidad de campos','La condición es '+logicText(fields.length!==2)+'.');
+      function reject(message){
+        const n=line('                print("Línea", numero, "'+message+'")');
+        m.add(n-1,'Contar rechazo','El registro no actualiza válidas ni el total.',{rejected:m.s.rejected+1});
+        m.add(n,'Mostrar motivo','Se informa el número de línea y el problema.',{},'Línea '+number+' '+message);
+        m.add(n+1,'Continuar recorrido','No se ejecuta el bloque de aceptación.',{rows:row(message)});
+      }
+      if(fields.length!==2){reject('Formato inválido');continue;}
+      const code=fields[0].trim().toUpperCase(),minutes=teachingInteger(fields[1].trim());
+      m.add(line('            codigo = partes[0].strip().upper()'),'Normalizar código','El código de esta línea es '+nestedRepr(code)+'.');
+      m.add(line('            try:'),'Intentar convertir','La conversión se controla con try/except.');
+      m.add(line('                minutos = int(partes[1].strip())'),'Convertir duración',minutes===null?'Se produce ValueError.':'La cadena se convierte en '+minutes+'.',{minutes});
+      if(minutes===null){m.add(line('            except ValueError:'),'Manejar ValueError','Se rechaza el dato no convertible.');reject('Duración no entera');continue;}
+      const accepted=['T01','T02','T03'].includes(code)&&minutes>=0&&minutes<=60;
+      m.add(line('            if codigo not in ("T01", "T02", "T03") or not 0 <= minutos <= 60:'),'Validar datos','El código y la duración '+(accepted?'cumplen':'no cumplen')+' las reglas.');
+      if(!accepted){reject('Datos fuera de regla');continue;}
+      m.add(line('            validas += 1'),'Contar registro válido','Se acepta la línea.',{valid:m.s.valid+1});
+      m.add(line('            total += minutos'),'Acumular duración','Solo se suma una duración válida.',{total:m.s.total+minutes});
+      m.add(line('        for linea in archivo:'),'Registro completado','Se prepara la siguiente iteración.',{rows:row('Aceptada')});
+    }
+    m.add(line('        for linea in archivo:'),'Fin del recorrido','No quedan más líneas por leer; el bloque with se cierra.',{text:null,fields:null,minutes:null});
+    m.add(line('    return validas, rechazadas, omitidas, total'),'Devolver indicadores','La lectura completa retorna los cuatro indicadores.',{summary:true});
+    m.add(line('    validas, rechazadas, omitidas, total = resumir_duraciones("duraciones.txt")'),'Recibir resumen','Se asignan los valores devueltos en el programa principal.');
+    m.add(line('else:'),'Ejecutar else del try','La lectura y el procesamiento se completaron.');
+    for(const [label,key] of [['Válidas:','valid'],['Rechazadas:','rejected'],['Omitidas:','omitted'],['Total de minutos:','total']]){
+      const varName={valid:'validas',rejected:'rechazadas',omitted:'omitidas',total:'total'}[key];
+      m.add(line('    print("'+label+'", '+varName+')'),'Mostrar indicador','Se utiliza el resultado de la función.',{},label+' '+m.s[key]);
+    }
+    m.add(line('    if validas > 0:'),'Comprobar si existen válidos','Evita dividir entre cero.');
+    if(m.s.valid>0){
+      const average=m.s.total/m.s.valid,txt=Number.isInteger(average)?average.toFixed(1):String(average);
+      m.add(line('        print("Promedio:", total / validas)'),'Mostrar promedio','Solo se divide entre los registros aceptados.',{done:true},'Promedio: '+txt);
+    }else m.add(line('        print("Sin duraciones válidas")'),'Informar ausencia de válidos','No se calcula un promedio sin datos válidos.',{done:true},'Sin duraciones válidas');
+    return {lines,frames:m.frames};
+  }
+  const jsonRoundSources={
+    record:{expression:'{"nombre": "Fotografía", "activo": True, "observacion": None}',value:{nombre:'Fotografía',activo:true,observacion:null},type:'dict'},
+    list:{expression:'[{"codigo": "T01", "reservados": 2}, {"codigo": "T02", "reservados": 0}]',value:[{codigo:'T01',reservados:2},{codigo:'T02',reservados:0}],type:'list'},
+    tuple:{expression:'("T01", "T02")',value:['T01','T02'],type:'tuple'},
+    keys:{expression:'{3: "tercero"}',value:{'3':'tercero'},type:'dict'},
+    set:{expression:'{"T01", "T02"}',value:null,type:'set'}
+  };
+  function pythonJsonText(value,indent,ascii){
+    function compact(x){
+      if(Array.isArray(x))return '['+x.map(compact).join(', ')+']';
+      if(x!==null&&typeof x==='object')return '{'+Object.entries(x).map(([k,v])=>JSON.stringify(k)+': '+compact(v)).join(', ')+'}';
+      return JSON.stringify(x);
+    }
+    let text=indent===2?JSON.stringify(value,null,2):compact(value);
+    if(ascii)text=text.replace(/[\u0080-\uffff]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0'));
+    return text;
+  }
+  function jsonRoundModel(source,indent,ascii){
+    const d=jsonRoundSources[source],original=source==='tuple'?"('T01', 'T02')":source==='keys'?"{3: 'tercero'}":source==='set'?"{'T01', 'T02'}":nestedRepr(d.value);
+    const lines=['import json','datos = '+d.expression,'texto = json.dumps(datos, ensure_ascii='+logicText(ascii)+(indent===2?', indent=2':'')+')','print(texto)','recuperado = json.loads(texto)','print(repr(recuperado))','print(type(recuperado).__name__)'];
+    const m=loopFrames({object:null,json:null,recovered:null,beforeType:null,afterType:null,error:null});
+    m.add(1,'Importar json','El módulo permite serializar e interpretar documentos JSON.');
+    m.add(2,'Crear objeto en Python','Se establece el valor y su tipo original.',{object:original,beforeType:d.type});
+    if(source==='set'){
+      m.add(3,'Tipo no serializable','Un conjunto no tiene una representación JSON directa. Se produce TypeError; no se asigna texto.',{error:'TypeError',done:true},null,[4,5,6,7]);
+      return {lines,frames:m.frames};
+    }
+    const text=pythonJsonText(d.value,indent,ascii);
+    m.add(3,'Serializar con dumps','Se construye una cadena de texto JSON. '+(source==='tuple'?'La tupla se representa como arreglo.':source==='keys'?'La clave entera se representa como texto.':'La estructura contiene tipos compatibles.'),{json:text});
+    m.add(4,'Mostrar texto JSON','La cadena se imprime, pero todavía no se ha interpretado.',{},text);
+    const recovered=JSON.parse(text),type=Array.isArray(recovered)?'list':'dict',repr=nestedRepr(recovered);
+    m.add(5,'Deserializar con loads','Se crea un valor Python a partir del documento. No se recupera automáticamente la tupla ni la clave entera.',{recovered:repr,afterType:type});
+    m.add(6,'Mostrar valor recuperado','La representación vuelve a utilizar las convenciones de Python.',{},repr);
+    m.add(7,'Mostrar tipo recuperado','El tipo del valor reconstruido es '+type+'.',{done:true},type);
+    return {lines,frames:m.frames};
+  }
+  function jsonCatalogFixture(source){
+    let data=modularCatalog();
+    if(source==='absent')return null;
+    if(source==='emptydoc')return '';
+    if(source==='syntax')return '[{"codigo": "T01",}]';
+    if(source==='emptylist')data=[];
+    if(source==='root')data={codigo:'T01',capacidad:4,reservados:2};
+    if(source==='full')data[0].reservados=4;
+    if(source==='bool')data[0].capacidad=true;
+    if(source==='over')data[0].reservados=5;
+    if(source==='duplicate')data[1].codigo='T01';
+    return pythonJsonText(data,2,false)+'\n';
+  }
+  function validateJsonCatalog(data){
+    if(!Array.isArray(data))return false;
+    const seen=new Set();
+    for(const r of data){
+      if(r===null||Array.isArray(r)||typeof r!=='object'||Object.keys(r).sort().join(',')!=='capacidad,codigo,reservados')return false;
+      const {codigo,capacidad,reservados}=r;
+      if(typeof codigo!=='string'||!/^T[0-9]{2}$/.test(codigo)||seen.has(codigo))return false;
+      if(!Number.isInteger(capacidad)||!Number.isInteger(reservados)||capacidad<0||reservados<0||reservados>capacidad)return false;
+      seen.add(codigo);
+    }
+    return true;
+  }
+  function jsonVirtualLoad(file){
+    if(file===null)return {status:'ausente',data:null};
+    let data;
+    try{data=JSON.parse(file);}catch(e){return {status:'formato_invalido',data:null};}
+    if(!validateJsonCatalog(data))return {status:'datos_invalidos',data:null};
+    return {status:'ok',data};
+  }
+  function jsonPersistenceModel(source,operation,code,qty){
+    const original=jsonCatalogFixture(source),loaded=jsonVirtualLoad(original);
+    const lines=[...jsonPersistenceDefinition,'','ejecutar("talleres.json", '+JSON.stringify(operation)+', '+JSON.stringify(code)+', '+qty+')'];
+    const line=text=>{const i=lines.indexOf(text);if(i<0)throw Error('Línea no encontrada: '+text);return i+1;};
+    const m=loopFrames({original,file:original,loadStatus:null,candidate:null,saved:null,availability:null,changed:false,accepted:null});
+    function ret(n,detail){m.add(n,'Regresar de ejecutar',detail,{done:true});return {lines,frames:m.frames};}
+    m.add(1,'Definir coordinador','Las funciones de reservas y almacenamiento se suponen ya importadas.');
+    m.add(lines.length,'Llamar ejecutar','Se proporciona la ruta y la operación seleccionada.');
+    m.add(line('    estado, talleres = cargar_catalogo(ruta)'),'Cargar catálogo',loaded.status==='ok'?'El documento se interpreta y supera todas las reglas.':loaded.status==='ausente'?'El archivo no existe.':loaded.status==='formato_invalido'?'El documento no se puede interpretar como JSON.':'El JSON se interpreta, pero no cumple el esquema.',{loadStatus:loaded.status});
+    m.add(line('    if operacion == "crear":'),'Comprobar creación','La condición es '+logicText(operation==='crear')+'.');
+    if(operation==='crear'){
+      m.add(line('        if estado != "ausente":'),'Comprobar ausencia','Solo se permite crear cuando el estado es ausente.');
+      if(loaded.status!=='ausente'){
+        const n=line('            print("No se reemplaza un archivo existente o inaccesible")');
+        m.add(n,'Rechazar creación','El archivo no se abre para escritura.',{saved:'No intentado'},'No se reemplaza un archivo existente o inaccesible');
+        return ret(n+1,'No se altera el documento inicial.');
+      }
+      const records=modularCatalog();
+      m.add(line('        talleres = ['),'Preparar catálogo inicial','Se construye el catálogo nuevo.',{candidate:records});
+      m.add(line('        if guardar_catalogo(ruta, talleres, "x"):'),'Crear sin reemplazar','La validación y serialización se completan; x crea el archivo nuevo.',{file:pythonJsonText(records,2,false)+'\n',saved:'Confirmado',changed:true});
+      m.add(line('            print("Catálogo inicial guardado")'),'Confirmar creación','La escritura y su cierre terminaron correctamente.',{},'Catálogo inicial guardado');
+      return ret(line('            print("No se pudo crear el catálogo")')+1,'El catálogo nuevo permanece en el archivo.');
+    }
+    m.add(line('    if estado != "ok":'),'Comprobar carga','Solo un catálogo con estado ok puede recibir movimientos.');
+    if(loaded.status!=='ok'){
+      const n=line('        print("Carga rechazada:", estado)');
+      m.add(n,'Detener movimiento','No se usa un catálogo vacío de reemplazo ni se abre el archivo en w.',{saved:'No intentado'},'Carga rechazada: '+loaded.status);
+      return ret(n+1,'El contenido inicial permanece intacto.');
+    }
+    m.add(line('    candidato = []'),'Preparar candidato','Se construirá una colección independiente de registros planos.',{candidate:[]});
+    loaded.data.forEach((r,i)=>{
+      m.add(line('    for taller in talleres:'),'Recorrer catálogo','Se considera el registro '+r.codigo+'.',{},null,[],true);
+      m.add(line('        candidato.append(taller.copy())'),'Copiar registro','El diccionario copiado puede modificarse sin alterar el original.',{candidate:[...m.s.candidate,{...r}]});
+    });
+    const result=modularTransition(m.s.candidate,code,qty,operation);
+    m.add(line('    aceptado, mensaje = reservas.actualizar_reserva('),'Aplicar regla de negocio','La función '+(result.accepted?'acepta el movimiento y actualiza el candidato.':'rechaza la solicitud sin modificarlo.'),{candidate:result.records,accepted:result.accepted});
+    m.add(line('    if not aceptado:'),'Comprobar resultado','El retorno aceptado es '+logicText(result.accepted)+'.');
+    if(!result.accepted){
+      const n=line('        print("Movimiento rechazado:", mensaje)');
+      m.add(n,'Informar rechazo','No se realiza un guardado.',{saved:'No intentado'},'Movimiento rechazado: '+result.reason);
+      return ret(n+1,'Se conserva el documento inicial.');
+    }
+    m.add(line('    if guardar_catalogo(ruta, candidato):'),'Guardar candidato','Se valida el esquema, se serializa el documento completo y se escribe en w. La simulación supone que el cierre es exitoso.',{file:pythonJsonText(result.records,2,false)+'\n',saved:'Confirmado',changed:true});
+    m.add(line('        talleres = candidato'),'Adoptar nuevo estado','El candidato se reconoce como la versión guardada.');
+    m.add(line('        print("Guardado confirmado")'),'Confirmar guardado','La confirmación ocurre después del cierre.',{},'Guardado confirmado');
+    const recovered=jsonVirtualLoad(m.s.file);
+    m.add(line('    estado, recuperados = cargar_catalogo(ruta)'),'Recuperar de nuevo','Se abre e interpreta el archivo escrito. Se vuelve a validar.',{loadStatus:recovered.status});
+    m.add(line('    if estado == "ok":'),'Comprobar recuperación','La segunda carga se completó correctamente.');
+    const totals=modularTotals(recovered.data);
+    m.add(line('        capacidad, reservados = reservas.resumir(recuperados)'),'Calcular disponibilidad','El resumen se calcula a partir de los datos recuperados.',{availability:totals.available});
+    m.add(line('        print("Disponibles recuperados:", capacidad - reservados)'),'Mostrar resultado recuperado','La comprobación del archivo usa la versión persistida.',{done:true},'Disponibles recuperados: '+totals.available);
+    return {lines,frames:m.frames};
+  }
+  function displayVirtualFile(value,repr=false){
+    return value===null?'No existe':repr?nestedRepr(value):value===''?'Archivo vacío (0 caracteres)':value;
+  }
+  if($('#sim-python-file-modes')){
+    const source=$('#pfilemode-initial'),mode=$('#pfilemode-mode'),op=$('#pfilemode-operation');
+    installLoopFrames('pfilemode',()=>fileModeModel(source.value,mode.value,op.value),[source,mode,op],s=>{
+      $('#pfilemode-initial-view').textContent=displayVirtualFile(s.original,true);
+      $('#pfilemode-file-view').textContent=displayVirtualFile(s.file,true);
+      loopMemory('pfilemode',s,['handle','result']);
+      loopVerdict('pfilemode',s.error?s.error+(s.done?': recorrido terminado.':' : se saldrá del bloque with.'):s.done?'Programa terminado; el contenido final permanece en el archivo virtual.':'Observa el estado del archivo y el modo de apertura.',s.done&&!s.error,!!s.error);
+    });
+  }
+  if($('#sim-python-file-records')){
+    const source=$('#pfilerec-source');
+    installLoopFrames('pfilerec',()=>fileRecordModel(source.value),[source],s=>{
+      $('#pfilerec-source-view').textContent=displayVirtualFile(s.source,true);
+      loopMemory('pfilerec',s,['number','text','fields','minutes','valid','rejected','omitted','total']);
+      const body=$('#pfilerec-table');body.replaceChildren();
+      s.rows.forEach((r,i)=>appendLogicRow(body,[r.number,r.result,r.valid,r.rejected,r.omitted,r.total],i===s.rows.length-1,r.result!=='Aceptada'&&r.result!=='Omitida'));
+      loopVerdict('pfilerec',s.error?'FileNotFoundError: no se obtuvo un resumen.':s.done?'Resumen completo: '+s.valid+' válidas, '+s.rejected+' rechazadas y '+s.omitted+' omitidas.':'Los campos y la duración mostrados corresponden únicamente a la línea actual.',s.done&&!s.error,!!s.error);
+    });
+  }
+  if($('#sim-python-json-roundtrip')){
+    const source=$('#pjsonround-source'),indent=$('#pjsonround-indent'),ascii=$('#pjsonround-ascii');
+    installLoopFrames('pjsonround',()=>jsonRoundModel(source.value,Number(indent.value),ascii.value==='true'),[source,indent,ascii],s=>{
+      for(const key of ['object','json','recovered'])$('#pjsonround-'+key).textContent=s[key]===null?'—':s[key];
+      $('#pjsonround-before-type').textContent=s.beforeType===null?'—':s.beforeType;
+      $('#pjsonround-after-type').textContent=s.afterType===null?'—':s.afterType;
+      loopVerdict('pjsonround',s.error?'TypeError: el conjunto no es directamente serializable.':s.done?(source.value==='tuple'?'La tupla se recuperó como lista.':source.value==='keys'?'La clave entera se recuperó como cadena.':'Los tipos y valores de los datos compatibles se recuperaron.'):'Compara el objeto Python con el documento de texto.',s.done&&!s.error,!!s.error);
+    });
+  }
+  if($('#sim-python-json-persistence')){
+    const source=$('#pjsonpersist-source'),op=$('#pjsonpersist-operation'),code=$('#pjsonpersist-code-input'),qty=$('#pjsonpersist-qty');
+    installLoopFrames('pjsonpersist',()=>jsonPersistenceModel(source.value,op.value,code.value,Number(qty.value)),[source,op,code,qty],s=>{
+      $('#pjsonpersist-initial-view').textContent=displayVirtualFile(s.original);
+      $('#pjsonpersist-current-view').textContent=displayVirtualFile(s.file);
+      $('#pjsonpersist-load-status').textContent=s.loadStatus===null?'—':s.loadStatus;
+      $('#pjsonpersist-candidate').textContent=s.candidate===null?'—':s.candidate.length?s.candidate.map(r=>r.codigo+': '+r.reservados).join(' · '):'[]';
+      loopMemory('pjsonpersist',s,['saved','availability']);
+      loopVerdict('pjsonpersist',s.done?(s.changed?'Guardado confirmado en el archivo virtual.':'No se intentó escribir: el archivo inicial se conserva.'):s.saved==='Confirmado'?'Guardado confirmado.':'Observa cuándo se permite y cuándo se evita la escritura.',s.done&&s.changed,s.done&&!s.changed);
+    });
+  }
   navigate();
 })();

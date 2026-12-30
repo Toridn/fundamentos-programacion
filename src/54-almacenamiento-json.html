@@ -1,0 +1,328 @@
+<article class="view chapter" id="capitulo-54" data-view="capitulo-54" aria-labelledby="titulo-54">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 54</p><h1 id="titulo-54">Almacenamiento y recuperación de información con JSON</h1><p class="intro">Representar estructuras de datos en archivos JSON, recuperar sus tipos mediante la biblioteca estándar y diseñar una carga y un guardado que respeten las reglas del programa.</p></header>
+<h2 id="c54-1">54.1. Por qué necesitamos un formato estructurado</h2>
+<p>En el capítulo anterior guardamos registros de texto con un separador. Para datos sencillos como un código y una duración, ese formato es suficiente si los campos tienen restricciones claras. Sin embargo, si un programa conserva listas de diccionarios, listas interiores, indicadores booleanos y cadenas que pueden contener separadores, escribir e interpretar manualmente cada representación se vuelve más difícil.</p>
+<p><strong>JSON</strong> (JavaScript Object Notation) es un formato de texto que representa información estructurada. Su nombre tiene un origen relacionado con JavaScript, pero se utiliza para intercambiar y almacenar datos entre lenguajes y sistemas distintos. No es un programa Python ni una base de datos: contiene valores y estructuras que se interpretan siguiendo reglas de representación.</p>
+<div class="persistence-flow"><div><strong>Python</strong><span>Objetos en memoria</span><code>lista de diccionarios</code></div><div class="persist-arrow"><strong>Serializar →</strong><span>convertir a texto</span></div><div><strong>JSON</strong><span>Documento de texto</span><code>talleres.json</code></div><div class="persist-arrow"><strong>Deserializar →</strong><span>interpretar el texto</span></div><div><strong>Python</strong><span>Objetos reconstruidos</span><code>lista de diccionarios</code></div></div>
+<div class="callout"><strong>Idea central:</strong> JSON permite representar muchos de los tipos que ya conocemos, pero no decide si los valores recuperados cumplen las reglas de nuestro problema. La serialización y la validación de negocio son responsabilidades distintas.</div>
+<h2 id="c54-2">54.2. Representación de datos y diferencias con Python</h2>
+<p>Un documento JSON contiene un valor: puede ser una lista, un objeto (asociaciones clave-valor), un número, una cadena, un booleano o null. Cuando representa un catálogo, usaremos una lista de objetos. Observa que se parece a una lista de diccionarios Python, pero no utiliza exactamente la misma sintaxis.</p>
+<div class="contrast"><div><h3>Objeto en Python</h3><pre><code class="language-python">taller = {
+    &quot;codigo&quot;: &quot;T01&quot;,
+    &quot;capacidad&quot;: 4,
+    &quot;reservados&quot;: 2,
+    &quot;activo&quot;: True,
+    &quot;observacion&quot;: None
+}</code></pre>
+</div><div><h3>Documento JSON</h3><pre><code class="language-json">{
+  "codigo": "T01",
+  "capacidad": 4,
+  "reservados": 2,
+  "activo": true,
+  "observacion": null
+}</code></pre></div></div>
+<p>En JSON los nombres de las propiedades de un objeto y las cadenas se escriben con comillas dobles. Las palabras true, false y null se escriben en minúsculas. No se admiten comentarios ni comas finales como parte de la sintaxis estándar. Los corchetes representan arreglos (secuencias de valores) y las llaves representan objetos. No se puede copiar directamente cualquier expresión Python a un documento JSON.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Tipo en Python</th><th scope="col">Representación JSON</th><th scope="col">Tipo al recuperar con json.load/loads</th></tr></thead><tbody><tr><td>dict con claves de texto</td><td>Objeto { }</td><td>dict</td></tr><tr><td>list</td><td>Arreglo [ ]</td><td>list</td></tr><tr><td>tuple</td><td>Arreglo [ ]</td><td>list (no tuple)</td></tr><tr><td>str</td><td>Cadena con comillas dobles</td><td>str</td></tr><tr><td>int</td><td>Número entero</td><td>int</td></tr><tr><td>float finito</td><td>Número con parte decimal o exponente</td><td>float si aparece con esa representación</td></tr><tr><td>bool</td><td>true o false</td><td>bool</td></tr><tr><td>None</td><td>null</td><td>None</td></tr><tr><td>set</td><td>No tiene representación directa</td><td>TypeError al intentar serializar un set sin convertirlo.</td></tr></tbody></table></div>
+<p>Las claves de los objetos JSON siempre son textos. Python puede convertir ciertas claves no textuales de un diccionario a cadenas durante la serialización, por lo que la recuperación no necesariamente conserva el tipo de esas claves; evita esa ambigüedad en datos persistentes. Una tupla se serializa como arreglo y vuelve como lista. De modo que dos estructuras pueden representar la misma información en JSON aunque no conserven exactamente sus tipos originales.</p>
+<p>Los números JSON estándar no incluyen valores especiales como NaN o infinito. Python permite ciertas extensiones por defecto en el módulo json; al generar un documento que deba ajustarse al formato estándar, podemos usar <code>allow_nan=False</code> para rechazar esos valores. En nuestros catálogos utilizaremos enteros y cadenas.</p>
+<h2 id="c54-3">54.3. Convertir entre objetos y texto: dumps y loads</h2>
+<p>La biblioteca estándar incluye el módulo json. La función <code>json.dumps(datos)</code> crea una cadena que representa los datos en JSON. La función <code>json.loads(texto)</code> interpreta una cadena JSON y devuelve el valor Python correspondiente. Ninguna de las dos necesita abrir un archivo. La s final está asociada a trabajar con una cadena de texto.</p>
+<pre><code class="language-python">import json
+
+datos = {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;activo&quot;: True}
+texto = json.dumps(datos)
+print(texto)
+print(type(texto).__name__)
+
+recuperado = json.loads(texto)
+print(recuperado)
+print(type(recuperado).__name__)
+print(recuperado[&quot;activo&quot;])</code></pre>
+<div class="terminal-output">{&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;activo&quot;: true}
+str
+{&#x27;codigo&#x27;: &#x27;T01&#x27;, &#x27;capacidad&#x27;: 4, &#x27;activo&#x27;: True}
+dict
+True</div>
+<p>El texto es una cadena, aunque su aspecto sea parecido al de un diccionario. No debemos utilizar índices o claves como si ya fuera una colección de registros. Primero hay que deserializarlo. Tampoco es necesario ni adecuado usar eval para interpretar JSON: eval ejecuta expresiones Python en vez de interpretar exclusivamente datos JSON y puede ejecutar instrucciones ajenas al problema.</p>
+<pre><code class="language-python">import json
+
+datos = {&quot;codigos&quot;: (&quot;T01&quot;, &quot;T02&quot;), 3: &quot;tercero&quot;}
+texto = json.dumps(datos)
+recuperado = json.loads(texto)
+print(texto)
+print(recuperado)
+print(type(recuperado[&quot;codigos&quot;]).__name__)</code></pre>
+<div class="terminal-output">{&quot;codigos&quot;: [&quot;T01&quot;, &quot;T02&quot;], &quot;3&quot;: &quot;tercero&quot;}
+{&#x27;codigos&#x27;: [&#x27;T01&#x27;, &#x27;T02&#x27;], &#x27;3&#x27;: &#x27;tercero&#x27;}
+list</div>
+<p>La tupla se recupera como lista y la clave 3 se recupera como cadena "3". Si el contrato de los datos exigiera una tupla o claves enteras, habría que reconstruirlas de forma explícita y validar la conversión. En un esquema nuevo suele ser más sencillo utilizar tipos compatibles con JSON desde el inicio.</p>
+<h2 id="c54-4">54.4. Formato legible y codificación de los caracteres</h2>
+<p>La opción indent permite añadir saltos de línea y sangría para que un documento con varias propiedades sea más fácil de leer. Por defecto, ensure_ascii es True y los caracteres no ASCII se representan mediante secuencias de escape. Con ensure_ascii=False las tildes y otros caracteres pueden aparecer directamente en el texto. Ambas representaciones expresan el mismo valor al recuperarse.</p>
+<pre><code class="language-python">import json
+
+datos = {&quot;nombre&quot;: &quot;Taller de fotografía&quot;, &quot;cupos&quot;: 4}
+print(json.dumps(datos))
+print(json.dumps(datos, ensure_ascii=False, indent=2))</code></pre>
+<div class="terminal-output">{&quot;nombre&quot;: &quot;Taller de fotograf\u00eda&quot;, &quot;cupos&quot;: 4}
+{
+  &quot;nombre&quot;: &quot;Taller de fotografía&quot;,
+  &quot;cupos&quot;: 4
+}</div>
+<p>La sangría y la elección de secuencias de escape no cambian el significado de los datos. Podemos generar una representación legible para revisión humana o una representación más compacta para otros usos. Al escribir texto sin escapes en un archivo es especialmente importante utilizar UTF-8 de forma coherente.</p>
+<section class="simulator" id="sim-python-json-roundtrip" aria-labelledby="pjsonround-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pjsonround-main-title">Comparar representación y tipos antes y después de JSON</h3><p>Selecciona los datos y las opciones de serialización. Avanza para observar el objeto original, el texto producido por dumps y el valor obtenido por loads. Prueba una tupla, una clave entera y un conjunto para distinguir los datos que conservan su tipo de aquellos que se transforman o no se pueden serializar directamente.</p>
+<div class="loop-options"><div class="test-select"><label for="pjsonround-source">Datos de Python</label><select id="pjsonround-source"><option value="record">Diccionario con booleano y None</option><option value="list">Lista de diccionarios</option><option value="tuple">Tupla de códigos</option><option value="keys">Diccionario con clave entera</option><option value="set">Conjunto de códigos</option></select></div><div class="test-select"><label for="pjsonround-indent">Sangría</label><select id="pjsonround-indent"><option value="none">Sin indentación</option><option value="2">indent=2</option></select></div><div class="test-select"><label for="pjsonround-ascii">Caracteres</label><select id="pjsonround-ascii"><option value="false">ensure_ascii=False</option><option value="true">ensure_ascii=True</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pjsonround-prev">Anterior</button><button type="button" class="primary-button" id="pjsonround-next">Siguiente paso</button><button type="button" class="reset-button" id="pjsonround-complete">Completar programa</button><button type="button" class="reset-button" id="pjsonround-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pjsonround-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pjsonround-title">Preparado</strong><br><span id="pjsonround-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><div class="file-preview"><p class="label">Valor Python original</p><div class="terminal-output file-content" id="pjsonround-object" aria-label="Valor Python original">—</div></div><div class="file-preview"><p class="label">Texto JSON producido</p><div class="terminal-output file-content" id="pjsonround-json" aria-label="Texto JSON producido">—</div></div><div class="file-preview"><p class="label">Valor recuperado en Python</p><div class="terminal-output file-content" id="pjsonround-recovered" aria-label="Valor recuperado en Python">—</div></div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Tipo original</span><span class="memory-value" id="pjsonround-before-type">—</span></div><div class="memory-cell"><span class="memory-label">Tipo recuperado</span><span class="memory-value" id="pjsonround-after-type">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pjsonround-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pjsonround-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del fragmento mostrado; no ejecuta Python. Las representaciones reproducen los ejemplos seleccionados; no ejecuta Python ni un parser general de código Python. En este laboratorio set no es serializable directamente y produce TypeError. Las cadenas originales incluyen una tilde para apreciar la opción ensure_ascii. Cambiar una opción reinicia el recorrido.</p></section>
+<h2 id="c54-5">54.5. Guardar y leer documentos JSON: dump y load</h2>
+<p>Para persistir datos en un archivo, utilizamos json.dump y json.load, que trabajan con un objeto archivo abierto. Dump escribe una representación JSON y load lee e interpreta un documento JSON. Los combinaremos con with y encoding="utf-8", tal como aprendimos en el capítulo anterior.</p>
+<pre><code class="language-python">import json
+
+talleres = [
+    {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2},
+    {&quot;codigo&quot;: &quot;T02&quot;, &quot;capacidad&quot;: 3, &quot;reservados&quot;: 0}
+]
+
+with open(&quot;talleres_prueba.json&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as archivo:
+    json.dump(talleres, archivo, ensure_ascii=False, indent=2)</code></pre>
+<div class="file-preview"><p class="label">Contenido de talleres_prueba.json</p><pre class="terminal-output file-content">[
+  {
+    "codigo": "T01",
+    "capacidad": 4,
+    "reservados": 2
+  },
+  {
+    "codigo": "T02",
+    "capacidad": 3,
+    "reservados": 0
+  }
+]</pre></div>
+<p>El modo w solo se utiliza aquí con un archivo de prueba que queremos reemplazar. No es necesario convertir previamente la lista a str ni construir el texto con concatenaciones. Después de cerrar correctamente, el archivo puede leerse en otra ejecución.</p>
+<pre><code class="language-python">import json
+
+with open(&quot;talleres_prueba.json&quot;, &quot;r&quot;, encoding=&quot;utf-8&quot;) as archivo:
+    talleres = json.load(archivo)
+
+for taller in talleres:
+    disponibles = taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+    print(taller[&quot;codigo&quot;], &quot;Disponibles:&quot;, disponibles)</code></pre>
+<div class="terminal-output">T01 Disponibles: 2
+T02 Disponibles: 3</div>
+<p>Este ejemplo de lectura supone que el archivo de prueba anterior existe y que su contenido es exactamente el esperado. Más adelante eliminaremos esa suposición. La carga reconstruye una lista con diccionarios y los números son enteros, por lo que podemos aplicar operaciones aritméticas sin separar campos manualmente.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Función</th><th scope="col">Entrada</th><th scope="col">Salida o efecto</th></tr></thead><tbody><tr><td>json.dumps(datos)</td><td>Objeto Python compatible.</td><td>Cadena JSON.</td></tr><tr><td>json.loads(texto)</td><td>Cadena con JSON válido.</td><td>Objeto Python.</td></tr><tr><td>json.dump(datos, archivo)</td><td>Objeto Python y archivo de texto abierto.</td><td>Escribe JSON en el archivo; devuelve None.</td></tr><tr><td>json.load(archivo)</td><td>Archivo abierto para lectura con JSON válido.</td><td>Objeto Python.</td></tr></tbody></table></div>
+<h2 id="c54-6">54.6. Guardar el estado completo, no concatenar documentos</h2>
+<p>En una representación de catálogo, normalmente el archivo contiene un documento JSON completo que expresa el estado actual. Si modificamos un taller, debemos aplicar la operación sobre la colección recuperada y guardar una nueva representación completa. No conviene abrir en a y ejecutar dump para anexar otra lista al final: dos documentos consecutivos no forman automáticamente un único documento JSON válido.</p>
+<div class="contrast"><div><h3>Documento válido</h3><pre><code class="language-json">[
+  {"codigo": "T01"},
+  {"codigo": "T02"}
+]</code></pre><p>Un solo arreglo contiene dos objetos.</p>
+</div><div><h3>Concatenación incorrecta</h3><pre><code class="language-json">[{"codigo": "T01"}][{"codigo": "T02"}]</code></pre><p>Hay dos valores completos uno detrás del otro; load no los interpreta como un único documento.</p>
+</div></div><p>Existen formatos especiales que guardan un objeto JSON por línea, pero tienen otras reglas de escritura y recuperación; no se utilizan en este capítulo. Para nuestro catálogo, load → validar → modificar → guardar el catálogo completo es la estrategia acordada.</p>
+<p>Un guardado directo con w trunca al abrir. Incluso si utilizamos json.dump, un error de serialización o escritura podría dejar contenido incompleto. Cuando necesitamos guardar datos válidos, conviene comprobar sus reglas y preparar la cadena completa con dumps antes de abrir en w. Esto evita truncar por un error de serialización previo, pero no elimina el riesgo de una escritura interrumpida. Para datos importantes se requieren respaldos y técnicas de reemplazo seguro; no afirmaremos que este guardado sencillo es atómico.</p>
+<h2 id="c54-7">54.7. Diferenciar ausencia, sintaxis inválida y datos inválidos</h2>
+<p>Un archivo puede ser inexistente, contener un JSON sintácticamente inválido, contener un JSON válido que no representa el tipo de datos esperado o contener un catálogo válido. También es posible que no tengamos permiso de lectura. No conviene recuperar una lista vacía para todos estos casos, porque se perdería la diferencia entre una colección realmente vacía y una carga que falló.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Contenido o situación</th><th scope="col">Qué sucede</th><th scope="col">Decisión de nuestro programa</th></tr></thead><tbody><tr><td>No existe el archivo.</td><td>FileNotFoundError.</td><td>Permitir creación inicial explícita con x.</td></tr><tr><td>Archivo vacío de cero caracteres.</td><td>JSONDecodeError.</td><td>No es el JSON []; informar y no sobrescribir automáticamente.</td></tr><tr><td><code>[{"codigo": "T01",}]</code></td><td>JSONDecodeError.</td><td>Formato inválido: detener carga.</td></tr><tr><td><code>{"codigo": "T01"}</code></td><td>JSON válido: dict.</td><td>Se esperaba una lista: rechazar datos.</td></tr><tr><td><code>[{"codigo": "T01", "capacidad": 2, "reservados": 3}]</code></td><td>JSON válido: lista.</td><td>No cumple la regla de cupos: rechazar datos.</td></tr><tr><td><code>[]</code></td><td>JSON válido: lista vacía.</td><td>Catálogo vacío válido.</td></tr><tr><td>No se puede abrir o leer.</td><td>OSError u otra excepción específica.</td><td>Informar; no iniciar una versión vacía automáticamente.</td></tr></tbody></table></div>
+<p>Json.JSONDecodeError indica que el texto no se pudo interpretar como documento JSON. Si se encuentra un dato con tipo o valor incorrecto después de una carga sintáctica correcta, el error corresponde a la lógica del formato de nuestro sistema, no al parser. Vamos a validar el documento completo antes de permitir movimientos.</p>
+<h2 id="c54-8">54.8. Establecer y validar el esquema del catálogo</h2>
+<p>Retomemos el catálogo del capítulo 51. Cada registro tendrá exactamente las claves codigo, capacidad y reservados. Para este archivo acordaremos que un código se escribe como T y dos dígitos ASCII (T01, T02, etc.), sin repeticiones. Capacidad y reservados son enteros; no se admiten booleanos ni números decimales como cantidades. Se preserva la regla 0 ≤ reservados ≤ capacidad. Una lista vacía es un catálogo válido.</p>
+<pre><code class="language-python">def validar_catalogo(datos):
+    if type(datos) is not list:
+        return False
+
+    codigos = set()
+    for taller in datos:
+        if type(taller) is not dict:
+            return False
+        if set(taller) != {&quot;codigo&quot;, &quot;capacidad&quot;, &quot;reservados&quot;}:
+            return False
+
+        codigo = taller[&quot;codigo&quot;]
+        capacidad = taller[&quot;capacidad&quot;]
+        reservados = taller[&quot;reservados&quot;]
+
+        if type(codigo) is not str or len(codigo) != 3:
+            return False
+        if codigo[0] != &quot;T&quot; or codigo[1] not in &quot;0123456789&quot; or codigo[2] not in &quot;0123456789&quot;:
+            return False
+        if codigo in codigos:
+            return False
+        if type(capacidad) is not int or type(reservados) is not int:
+            return False
+        if capacidad &lt; 0 or not 0 &lt;= reservados &lt;= capacidad:
+            return False
+
+        codigos.add(codigo)
+    return True</code></pre>
+<p>Primero comprobamos el tipo de la colección, después el tipo de cada elemento y la presencia exacta de sus claves, antes de acceder a los campos. Comprobamos el código, su unicidad mediante un conjunto y los tipos de las cantidades antes de comparar valores. Las condiciones con or se evalúan de izquierda a derecha con cortocircuito: por ejemplo, si codigo no es str, no se intenta obtener su longitud.</p>
+<p>Usamos <code>type(capacidad) is int</code> para exigir exactamente un entero. En Python bool es un subtipo de int, de modo que una comprobación de pertenencia más amplia podría aceptar True como 1. Aunque True sea útil como dato booleano, no lo admitimos como número de cupos. Json.load por sí solo no conoce esa regla.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Datos recuperados</th><th scope="col">Validación</th></tr></thead><tbody><tr><td>[]</td><td>True: catálogo vacío válido.</td></tr><tr><td>[{"codigo": "T01", "capacidad": 0, "reservados": 0}]</td><td>True: ambos límites son coherentes.</td></tr><tr><td>[{"codigo": "T01", "capacidad": 4, "reservados": 4}]</td><td>True: taller completo.</td></tr><tr><td>[{"codigo": "T01", "capacidad": true, "reservados": 0}]</td><td>False: booleano en vez de entero.</td></tr><tr><td>[{"codigo": "T01", "capacidad": 4, "reservados": 5}]</td><td>False: reservas superiores a capacidad.</td></tr><tr><td>Dos registros con código T01</td><td>False: código repetido.</td></tr><tr><td>Registro con claves que faltan o no se esperan</td><td>False: estructura incorrecta.</td></tr></tbody></table></div>
+<p>Esta validación corresponde al esquema elegido para la actividad. Un sistema real puede definir otros campos, permitir versiones distintas o aplicar reglas de recuperación más detalladas. En este ejemplo, un documento sintácticamente válido que contiene un solo registro inválido se rechaza por completo; cargarlo parcialmente podría modificar el significado del estado original.</p>
+<h2 id="c54-9">54.9. Diseñar funciones de carga y guardado independientes</h2>
+<p>La función cargar_catalogo debe informar si pudo recuperar un catálogo válido. Establecemos un contrato con dos valores: un estado de la carga y el catálogo solo cuando el estado es ok. En los demás casos devuelve None como segundo valor. La responsabilidad de decidir si se permite crear un nuevo archivo o detener la sesión corresponde al programa principal.</p>
+<pre><code class="language-python">import json
+
+def cargar_catalogo(ruta):
+    try:
+        with open(ruta, &quot;r&quot;, encoding=&quot;utf-8&quot;) as archivo:
+            datos = json.load(archivo)
+    except FileNotFoundError:
+        return &quot;ausente&quot;, None
+    except (json.JSONDecodeError, UnicodeError):
+        return &quot;formato_invalido&quot;, None
+    except OSError:
+        return &quot;lectura_fallida&quot;, None
+
+    if not validar_catalogo(datos):
+        return &quot;datos_invalidos&quot;, None
+    return &quot;ok&quot;, datos</code></pre>
+<p>El fragmento utiliza validar_catalogo de la sección anterior. Si el archivo se abrió pero no se pudo interpretar, la función devuelve formato_invalido; si el JSON se interpretó correctamente pero sus datos no cumplen el esquema, devuelve datos_invalidos. Cuando recibe [] correctamente, devuelve ("ok", []) y no "ausente". En este ejemplo tomamos FileNotFoundError como la condición de ausencia para una ruta de archivo de trabajo; si falta la carpeta, al intentar crear también se informará el error de escritura.</p>
+<p>Guardar_catalogo recibe la ruta y el catálogo que se desea almacenar. Valida antes de escribir y serializa antes de abrir el archivo. Utilizamos w al reemplazar una versión conocida y x para la creación inicial. Devuelve True solo después de finalizar correctamente el bloque de escritura.</p>
+<pre><code class="language-python">def guardar_catalogo(ruta, datos, modo=&quot;w&quot;):
+    if modo not in (&quot;w&quot;, &quot;x&quot;) or not validar_catalogo(datos):
+        return False
+    try:
+        texto = json.dumps(datos, ensure_ascii=False, indent=2, allow_nan=False)
+        with open(ruta, modo, encoding=&quot;utf-8&quot;) as archivo:
+            archivo.write(texto + &quot;\n&quot;)
+    except (TypeError, ValueError, OSError):
+        return False
+    return True</code></pre>
+<p>Un False indica que la operación no fue confirmada. Si falla después de abrir en w, es necesario revisar el contenido del archivo, no asumir que los bytes originales se conservaron. El valor devuelto no garantiza protección frente a cortes eléctricos, modificaciones por otro proceso ni otros problemas que quedan fuera del alcance de esta solución inicial.</p>
+<h2 id="c54-10">54.10. Integración: recuperar, modificar y guardar un catálogo de talleres</h2>
+<p>El módulo reservas.py del capítulo 52 ya resuelve búsqueda, actualización y resumen de talleres. Utilizaremos esas funciones sin repetir sus reglas. En una carpeta de práctica, conserva reservas.py tal como aparece en el capítulo 52. Crea almacenamiento.py con el siguiente contenido, que reúne la validación, carga y escritura estudiadas.</p>
+<div class="module-file"><p class="label">Archivo: almacenamiento.py</p><pre><code class="language-python">import json
+
+
+def validar_catalogo(datos):
+    if type(datos) is not list:
+        return False
+
+    codigos = set()
+    for taller in datos:
+        if type(taller) is not dict:
+            return False
+        if set(taller) != {&quot;codigo&quot;, &quot;capacidad&quot;, &quot;reservados&quot;}:
+            return False
+
+        codigo = taller[&quot;codigo&quot;]
+        capacidad = taller[&quot;capacidad&quot;]
+        reservados = taller[&quot;reservados&quot;]
+
+        if type(codigo) is not str or len(codigo) != 3:
+            return False
+        if codigo[0] != &quot;T&quot; or codigo[1] not in &quot;0123456789&quot; or codigo[2] not in &quot;0123456789&quot;:
+            return False
+        if codigo in codigos:
+            return False
+        if type(capacidad) is not int or type(reservados) is not int:
+            return False
+        if capacidad &lt; 0 or not 0 &lt;= reservados &lt;= capacidad:
+            return False
+
+        codigos.add(codigo)
+    return True
+
+
+def cargar_catalogo(ruta):
+    try:
+        with open(ruta, &quot;r&quot;, encoding=&quot;utf-8&quot;) as archivo:
+            datos = json.load(archivo)
+    except FileNotFoundError:
+        return &quot;ausente&quot;, None
+    except (json.JSONDecodeError, UnicodeError):
+        return &quot;formato_invalido&quot;, None
+    except OSError:
+        return &quot;lectura_fallida&quot;, None
+
+    if not validar_catalogo(datos):
+        return &quot;datos_invalidos&quot;, None
+    return &quot;ok&quot;, datos
+
+
+def guardar_catalogo(ruta, datos, modo=&quot;w&quot;):
+    if modo not in (&quot;w&quot;, &quot;x&quot;) or not validar_catalogo(datos):
+        return False
+    try:
+        texto = json.dumps(datos, ensure_ascii=False, indent=2, allow_nan=False)
+        with open(ruta, modo, encoding=&quot;utf-8&quot;) as archivo:
+            archivo.write(texto + &quot;\n&quot;)
+    except (TypeError, ValueError, OSError):
+        return False
+    return True</code></pre>
+</div><p>En principal.py coordinaremos una operación por ejecución. El argumento operacion puede ser "crear", "reservar" o "liberar"; para crear debe existir una ausencia confirmada, no un archivo con datos inválidos. Los códigos y las cantidades de movimientos ya llegan normalizados y convertidos a enteros, como en los capítulos anteriores. Una copia de cada diccionario permite construir un candidato antes de cambiar el catálogo cargado; funciona porque los valores interiores de este esquema son inmutables.</p>
+<div class="module-file"><p class="label">Archivo: principal.py</p><pre><code class="language-python">import reservas
+from almacenamiento import cargar_catalogo, guardar_catalogo
+
+
+def ejecutar(ruta, operacion, codigo, cantidad):
+    estado, talleres = cargar_catalogo(ruta)
+
+    if operacion == &quot;crear&quot;:
+        if estado != &quot;ausente&quot;:
+            print(&quot;No se reemplaza un archivo existente o inaccesible&quot;)
+            return
+        talleres = [
+            {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2},
+            {&quot;codigo&quot;: &quot;T02&quot;, &quot;capacidad&quot;: 3, &quot;reservados&quot;: 0},
+            {&quot;codigo&quot;: &quot;T03&quot;, &quot;capacidad&quot;: 2, &quot;reservados&quot;: 2}
+        ]
+        if guardar_catalogo(ruta, talleres, &quot;x&quot;):
+            print(&quot;Catálogo inicial guardado&quot;)
+        else:
+            print(&quot;No se pudo crear el catálogo&quot;)
+        return
+
+    if estado != &quot;ok&quot;:
+        print(&quot;Carga rechazada:&quot;, estado)
+        return
+
+    candidato = []
+    for taller in talleres:
+        candidato.append(taller.copy())
+
+    aceptado, mensaje = reservas.actualizar_reserva(
+        candidato, codigo, cantidad, operacion
+    )
+    if not aceptado:
+        print(&quot;Movimiento rechazado:&quot;, mensaje)
+        return
+
+    if guardar_catalogo(ruta, candidato):
+        talleres = candidato
+        print(&quot;Guardado confirmado&quot;)
+    else:
+        print(&quot;Guardado fallido: revisar el archivo&quot;)
+        return
+
+    estado, recuperados = cargar_catalogo(ruta)
+    if estado == &quot;ok&quot;:
+        capacidad, reservados = reservas.resumir(recuperados)
+        print(&quot;Disponibles recuperados:&quot;, capacidad - reservados)
+    else:
+        print(&quot;No se pudo comprobar la recuperación&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    ejecutar(&quot;talleres.json&quot;, &quot;crear&quot;, &quot;T01&quot;, 2)</code></pre>
+</div><p>El argumento codigo y cantidad no se emplean durante la creación. La primera vez, ejecuta principal.py con "crear" en una carpeta de prueba sin talleres.json. Si se crea correctamente, el mensaje será:</p>
+<div class="terminal-output">Catálogo inicial guardado</div>
+<p>Para una segunda ejecución, cambia únicamente la llamada final a <code>ejecutar("talleres.json", "reservar", "T01", 2)</code>. El archivo se carga, se valida, se modifica un candidato y, si se confirma el guardado, se relee para comprobar el resultado. El código de taller T01 queda con cuatro reservados. La salida será:</p>
+<div class="terminal-output">Guardado confirmado
+Disponibles recuperados: 3</div>
+<p>Si ejecutas nuevamente con la misma reserva, el archivo ya contiene ese cambio y la operación de negocio la rechazará. No se abrirá en w ni se reescribirá el archivo. Si quisieras reiniciar la demostración, usa otra carpeta de práctica; no borres un archivo de datos importante.</p>
+<div class="terminal-output">Movimiento rechazado: Cupos insuficientes</div>
+<p>El guardado se realiza solo cuando la operación fue aceptada. Si se rechaza una carga, no se reemplaza el archivo. Si falla la escritura, el programa no adopta el nuevo catálogo como guardado ni pretende continuar con una versión confirmada; informa el error y termina para revisar el archivo. Después de un guardado confirmado, la recuperación vuelve a interpretar y validar el documento persistente; comprobar la igualdad completa del estado esperado sería otra prueba útil.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Situación inicial y operación</th><th scope="col">Resultado esperado</th><th scope="col">Estado del archivo</th></tr></thead><tbody><tr><td>Ausente; crear</td><td>Creación inicial explícita.</td><td>Nuevo catálogo con los tres talleres.</td></tr><tr><td>Ausente; reservar</td><td>Carga rechazada: ausente.</td><td>No se crea automáticamente.</td></tr><tr><td>Válido; reservar 2 en T01</td><td>Guardado confirmado.</td><td>T01 pasa de 2 a 4 reservas.</td></tr><tr><td>T01 completo; reservar 1</td><td>Movimiento rechazado.</td><td>Sin reescritura.</td></tr><tr><td>Válido; liberar 2 en T01</td><td>Guardado confirmado.</td><td>T01 disminuye sus reservas si existe disponibilidad para liberar.</td></tr><tr><td>JSON mal formado o datos incoherentes; reservar</td><td>Carga rechazada.</td><td>Se conserva el archivo para revisar.</td></tr><tr><td>Catálogo válido vacío; reservar</td><td>Taller no encontrado.</td><td>Sigue siendo [].</td></tr><tr><td>Existe un archivo; crear</td><td>No se reemplaza.</td><td>Sin cambios.</td></tr></tbody></table></div>
+<section class="simulator" id="sim-python-json-persistence" aria-labelledby="pjsonpersist-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pjsonpersist-main-title">Seguir una carga, una operación y un guardado</h3><p>Elige el archivo virtual inicial y una operación. Avanza para observar el estado de carga, la validación del catálogo, el candidato y el archivo final. Prueba crear explícitamente cuando no existe, rechazar un movimiento de un taller completo y evitar sustituir un documento con datos inválidos. El recorrido utiliza las funciones del ejemplo, con código y cantidad ya convertidos.</p>
+<div class="loop-options"><div class="test-select"><label for="pjsonpersist-source">Archivo inicial</label><select id="pjsonpersist-source"><option value="valid">Catálogo inicial válido</option><option value="full">T01 completo</option><option value="absent">No existe</option><option value="emptydoc">Archivo sin contenido</option><option value="emptylist">Catálogo válido vacío []</option><option value="syntax">JSON mal formado</option><option value="root">Objeto en vez de lista</option><option value="bool">Capacidad booleana</option><option value="over">Reservas mayores que capacidad</option><option value="duplicate">Códigos duplicados</option></select></div><div class="test-select"><label for="pjsonpersist-operation">Operación</label><select id="pjsonpersist-operation"><option value="reservar">Reservar</option><option value="liberar">Liberar</option><option value="crear">Crear catálogo inicial</option></select></div><div class="test-select"><label for="pjsonpersist-code-input">Código</label><select id="pjsonpersist-code-input"><option value="T01">T01</option><option value="T02">T02</option><option value="T03">T03</option><option value="T99">T99</option></select></div><div class="test-select"><label for="pjsonpersist-qty">Cantidad</label><select id="pjsonpersist-qty"><option value="2">2</option><option value="1">1</option><option value="3">3</option><option value="0">0</option><option value="-1">-1</option></select></div></div>
+<div class="trace-controls"><button type="button" class="reset-button" id="pjsonpersist-prev">Anterior</button><button type="button" class="primary-button" id="pjsonpersist-next">Siguiente paso</button><button type="button" class="reset-button" id="pjsonpersist-complete">Completar programa</button><button type="button" class="reset-button" id="pjsonpersist-reset">Reiniciar</button></div>
+<div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pjsonpersist-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pjsonpersist-title">Preparado</strong><br><span id="pjsonpersist-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><div class="file-preview"><p class="label">Archivo inicial</p><div class="terminal-output file-content" id="pjsonpersist-initial-view" aria-label="Archivo inicial">—</div></div><div class="file-preview"><p class="label">Archivo actual</p><div class="terminal-output file-content" id="pjsonpersist-current-view" aria-label="Archivo actual">—</div></div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Estado de carga</span><span class="memory-value" id="pjsonpersist-load-status">—</span></div><div class="memory-cell"><span class="memory-label">Candidato (reservas por código)</span><span class="memory-value" id="pjsonpersist-candidate">—</span></div><div class="memory-cell"><span class="memory-label">Guardado</span><span class="memory-value" id="pjsonpersist-saved">—</span></div><div class="memory-cell"><span class="memory-label">Disponibles recuperados</span><span class="memory-value" id="pjsonpersist-availability">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pjsonpersist-output" aria-live="polite">Todavía no hay salida.</div></div></div>
+<div class="status" id="pjsonpersist-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del fragmento mostrado; no ejecuta Python. El archivo es virtual y nunca se modifica un archivo del dispositivo. El código de la vista es la coordinación de ejecutar con sus funciones auxiliares ya definidas; las operaciones de apertura, lectura y guardado se representan como pasos. Los casos de escritura simulados aceptados suponen que el entorno permite completar el guardado; no se simulan fallos parciales de disco. Cambiar una opción reinicia el recorrido.</p></section>
+<h2 id="c54-11">54.11. Comprobar una solución persistente y reconocer errores frecuentes</h2>
+<p>La prueba de una función de negocio no basta para comprobar un sistema que guarda datos. Además de verificar los resultados en memoria, necesitamos comprobar si una nueva ejecución puede recuperar exactamente lo que se ha guardado y si las operaciones inválidas dejan intacta la representación anterior. Conviene practicar con copias de datos y crear casos independientes para no confundir una prueba con el estado restante de otra.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error frecuente</th><th scope="col">Consecuencia</th><th scope="col">Estrategia</th></tr></thead><tbody><tr><td>Confundir dumps con dump.</td><td>Se espera escritura en archivo cuando solo se obtuvo una cadena, o se entrega un tipo incorrecto de argumento.</td><td>Elegir la función según se trabaje con texto o un objeto archivo.</td></tr><tr><td>Expresar objetos JSON con True, None o comillas simples.</td><td>Formato inválido si se escribe manualmente.</td><td>Utilizar json para generar representaciones.</td></tr><tr><td>Usar a para guardar sucesivas listas completas.</td><td>Un documento puede quedar seguido de otro y no se podrá interpretar con load.</td><td>Guardar un documento completo o elegir otro formato explícito.</td></tr><tr><td>Abrir en w antes de validar o preparar la serialización.</td><td>Puede truncar aunque luego falle la operación.</td><td>Validar y serializar previamente; conservar respaldos.</td></tr><tr><td>Tomar un error de carga como una lista vacía.</td><td>Puede sobrescribirse información existente.</td><td>Distinguir ausencia, formato inválido, lectura fallida y datos inválidos.</td></tr><tr><td>Aceptar los datos recuperados sin verificar tipos y reglas.</td><td>Un JSON legible puede representar un estado incoherente.</td><td>Validar el esquema antes de usar o modificar los datos.</td></tr><tr><td>Confundir cambio en memoria con guardado confirmado.</td><td>El usuario cree que se persistieron datos que no se escribieron correctamente.</td><td>Confirmar luego del cierre exitoso y comprobar recuperación.</td></tr></tbody></table></div>
+<p>JSON facilita la representación de estructuras, pero no reemplaza el razonamiento para resolver el problema. En nuestro diseño, las reglas siguen en reservas, la persistencia en almacenamiento y la coordinación en principal. Esta separación permite comprobar cada parte de manera aislada y verificar también su colaboración. Para aplicaciones con muchos usuarios, concurrencia, grandes volúmenes o requisitos de transacción serían necesarias otras técnicas de almacenamiento; no forman parte de esta ruta inicial.</p>
+<section class="summary" aria-labelledby="c54-resumen"><h2 id="c54-resumen">Síntesis del capítulo</h2><ul><li>JSON es un formato de texto estructurado, no código Python ni una base de datos.</li><li>Dumps y loads trabajan con cadenas; dump y load trabajan con objetos archivo.</li><li>Los tipos compatibles se convierten según reglas: una tupla vuelve como lista y las claves JSON son cadenas.</li><li>Un documento JSON completo no equivale a varias representaciones concatenadas.</li><li>Un archivo legible y un JSON válido no garantizan que el catálogo cumpla sus reglas.</li><li>Distinguir carga válida, ausente y fallida evita reemplazar información por error.</li><li>El guardado requiere validar, serializar, escribir y comprobar el resultado; una escritura directa no garantiza atomicidad.</li><li>Separar persistencia, operaciones de negocio y coordinación conserva la lógica modular.</li></ul></section>
+<p>En los siguientes capítulos profundizaremos en la depuración, las pruebas y las buenas prácticas para comprobar y mantener las soluciones desarrolladas.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-53">← Capítulo 53 · Lectura y escritura de archivos</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

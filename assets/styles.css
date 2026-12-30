@@ -513,3 +513,17 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 .module-calls div{padding:7px 9px;border-radius:6px;background:var(--soft);border:1px solid var(--border);font:.8rem/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 @media(max-width:680px){.module-branches{grid-template-columns:1fr}}
 @media print{.module-map,.module-tree,.module-calls,.module-file{break-inside:avoid}.module-branches{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* File persistence and structured text representations (chapters 53–54). */
+.persistence-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;margin:16px 0}
+.persistence-flow>div:not(.persist-arrow){display:grid;gap:6px;min-width:0;padding:12px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);text-align:center}
+.persistence-flow>div:nth-child(3){border-color:var(--accent);background:var(--accent-soft)}
+.persistence-flow strong{font-size:.84rem;color:var(--accent);overflow-wrap:anywhere}
+.persistence-flow span{font-size:.76rem;color:var(--muted);line-height:1.35}
+.persistence-flow code{font-size:.76rem;white-space:normal;overflow-wrap:anywhere}
+.persist-arrow{display:grid;gap:4px;text-align:center;max-width:92px}
+.file-preview{border:1px solid var(--border);background:var(--surface);border-radius:8px;margin:9px 0;padding:9px;min-width:0}
+.file-preview .label{margin:0 0 7px}
+.file-preview .file-content{margin:0;font-size:.83rem;max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:680px){.persistence-flow{grid-template-columns:1fr;gap:6px}.persist-arrow{justify-self:center;max-width:none}.persist-arrow strong{font-size:.8rem}}
+@media print{.persistence-flow,.file-preview{break-inside:avoid}.file-preview .file-content{max-height:none;overflow:visible}}

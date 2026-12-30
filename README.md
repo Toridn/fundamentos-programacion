@@ -81,5 +81,7 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 50: Ámbito de las variables (seguimiento de nombres locales y globales y de referencias a listas).
 - Capítulo 51: Descomposición de problemas y programación modular (seguimiento de funciones colaborativas y sesión de reservas).
 - Capítulo 52: Módulos, importaciones y biblioteca estándar (seguimiento de importaciones y explorador de funciones estándar).
+- Capítulo 53: Lectura y escritura de archivos (laboratorio de modos y recorrido de registros de texto).
+- Capítulo 54: Almacenamiento y recuperación de información con JSON (seguimiento de conversiones y catálogo persistente).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.
