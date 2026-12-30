@@ -85,5 +85,6 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 54: Almacenamiento y recuperación de información con JSON (seguimiento de conversiones y catálogo persistente).
 - Capítulo 55: Depuración y pruebas de programas en Python (seguimiento de errores de reserva y laboratorio de casos de prueba).
 - Capítulo 56: Buenas prácticas, legibilidad y mantenibilidad del código (comparador de refactorización y laboratorio de cambios de reglas).
+- Capítulo 57: Diseño y desarrollo de una solución integradora (arranque y recuperación, y sesión completa de catálogo persistente).
 
-Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.
+La ruta de 57 capítulos queda completa. La bibliografía y los enlaces de interés, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

@@ -1,0 +1,535 @@
+<article class="view chapter" id="capitulo-57" data-view="capitulo-57" aria-labelledby="titulo-57">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 57</p><h1 id="titulo-57">Diseño y desarrollo de una solución integradora</h1><p class="intro">Resolver un problema completo desde su análisis hasta la ejecución y comprobación de un programa Python, integrando los contenidos del manual sin perder de vista las reglas que la solución debe respetar.</p></header>
+<h2 id="c57-1">57.1. Del problema a la solución</h2>
+<p>Al comenzar este manual distinguimos entre programar y resolver un problema. Aprendimos que antes de escribir instrucciones debemos identificar qué información conocemos, qué resultados necesitamos y qué restricciones relacionan los datos. PSeInt nos permitió practicar ese razonamiento mediante algoritmos. Python nos entregó herramientas para convertirlos en programas con datos, estructuras de control, funciones, módulos y archivos.</p>
+<p>Este capítulo reúne esos aprendizajes mediante un caso desarrollado de principio a fin. No se trata de memorizar un programa ni de copiarlo sin entenderlo; el objetivo es reconocer las decisiones que conducen desde el enunciado hasta una solución verificable y reutilizar esa metodología en situaciones diferentes.</p>
+<div class="debug-process"><div><b>1. Comprender</b><p>Identificar el propósito, las operaciones, los datos y las reglas.</p></div><div><b>2. Modelar</b><p>Representar la información y establecer condiciones que siempre deben conservarse.</p></div><div><b>3. Diseñar</b><p>Separar responsabilidades, definir caminos de ejecución y contratos entre funciones.</p></div><div><b>4. Implementar</b><p>Construir y comprobar partes pequeñas antes de integrarlas.</p></div><div><b>5. Integrar y comprobar</b><p>Conectar las operaciones con el menú y el almacenamiento; ensayar casos normales, límites y fallos.</p></div><div><b>6. Revisar</b><p>Leer el programa, evaluar los cambios de estado, documentar y conservar las pruebas.</p></div></div>
+<p>Retomaremos el catálogo de talleres porque conocemos su representación y algunas de sus operaciones. Lo convertiremos en una aplicación de consola que puede funcionar durante varias sesiones, incorporar nuevos talleres y conservar los datos en un archivo JSON. Las reglas que agreguemos aquí quedarán explícitas: no debemos asumir que todo ejemplo anterior exigía exactamente las mismas condiciones.</p><h2 id="c57-2">57.2. Enunciado y alcance del problema</h2>
+<p>Una organización ofrece talleres que cuentan con un número determinado de cupos. Necesita un programa sencillo que permita administrar la disponibilidad de esos talleres. Cada taller se identifica por un código único, registra su capacidad y mantiene la cantidad de cupos reservados. La persona encargada puede incorporar nuevos talleres, consultar la información, registrar reservas, liberar reservas y obtener un resumen del catálogo.</p>
+<p>El programa funciona mediante un menú repetitivo. Al iniciar, recupera un catálogo previamente guardado si existe y es válido. Si el archivo no existe, permite crear un catálogo vacío mediante una decisión explícita. Si el documento no puede leerse o incumple el formato o las reglas de datos, el programa debe informar la situación y finalizar sin reemplazarlo. Toda operación de modificación aceptada debe confirmarse guardando el catálogo antes de continuar.</p>
+<h3>Operaciones requeridas</h3><div class="table-scroll"><table><thead><tr><th scope="col">Opción</th><th scope="col">Entradas adicionales</th><th scope="col">Comportamiento</th></tr></thead><tbody><tr><td>1</td><td>Ninguna</td><td>Listar códigos, capacidad, reservados y disponibles; indicar si no hay talleres.</td></tr><tr><td>2</td><td>Código y capacidad</td><td>Registrar un taller nuevo con cero reservas; no admitir códigos duplicados ni capacidad negativa.</td></tr><tr><td>3</td><td>Código y cantidad</td><td>Aceptar una reserva válida solo si hay suficientes cupos y no supera el máximo por solicitud.</td></tr><tr><td>4</td><td>Código y cantidad</td><td>Liberar una cantidad positiva que no supere las reservas existentes.</td></tr><tr><td>5</td><td>Ninguna</td><td>Mostrar número de talleres, capacidad total, reservas, disponibles y talleres completos.</td></tr><tr><td>6</td><td>Ninguna</td><td>Salir de la sesión; las modificaciones aceptadas ya fueron guardadas.</td></tr></tbody></table></div>
+<h3>Reglas y restricciones</h3><ul>
+<li>Los códigos siguen el formato T seguido exactamente de dos dígitos ASCII (0–9), por ejemplo T01. Se normalizan las entradas de texto eliminando espacios exteriores y convirtiendo letras a mayúsculas; un código no puede repetirse.</li>
+<li>La capacidad y las cantidades son enteras. La capacidad puede ser cero. Un taller registrado comienza con cero reservas.</li>
+<li>Una reserva requiere una cantidad entre 1 y 3 inclusive y no puede superar los cupos disponibles. El máximo se aplica por solicitud, no al total de reservas del taller.</li>
+<li>La liberación requiere una cantidad mayor que cero y no puede superar la cantidad reservada. No tiene el máximo de tres que se aplica a una reserva.</li>
+<li>La disponibilidad se calcula como capacidad menos reservados; un taller se considera completo cuando no tiene cupos disponibles, incluso si su capacidad es cero.</li>
+<li>Las consultas no modifican ni reescriben el archivo. Una entrada no convertible o un código con formato inválido se vuelve a solicitar. Una opción desconocida o una operación rechazada por la regla de negocio no modifica el catálogo y vuelve al menú.</li>
+<li>Se trabaja con un único archivo <code>talleres.json</code> en la carpeta de ejecución. No se reemplazará automáticamente un archivo inválido. Si falla el guardado de un cambio, se detiene la sesión para revisar el archivo antes de intentar nuevas modificaciones.</li>
+</ul>
+<p>Este programa no administra identidades de participantes, horarios, pagos ni cancelaciones individuales. Una reserva solo representa un número de cupos. Tampoco intenta resolver accesos simultáneos de varios usuarios: trabaja con una sesión a la vez. Establecer este alcance es parte del análisis, porque evita incorporar características no requeridas y permite definir pruebas concretas.</p>
+<div class="callout"><strong>Una diferencia importante:</strong> validar una entrada de texto no equivale a comprobar una regla de negocio. El texto "0" se puede convertir correctamente a un entero; sin embargo, cero no es una cantidad válida para reservar. Una capacidad cero, en cambio, sí está permitida.</div><h2 id="c57-3">57.3. Identificar las entradas, procesos y salidas</h2>
+<p>Descomponer el enunciado en entradas, procesos y salidas permite entender qué resultado necesita cada operación y determinar qué información debe conservarse entre ellas. No todos los datos provienen de input: en una sesión, el archivo recuperado es una entrada que aporta el estado actual del problema.</p><div class="table-scroll"><table><thead><tr><th scope="col">Proceso</th><th scope="col">Información de entrada</th><th scope="col">Acción o decisión</th><th scope="col">Resultado / efecto</th></tr></thead><tbody><tr><td>Inicio</td><td>Archivo y decisión de creación si falta</td><td>Distinguir ausencia, documento válido, error de lectura o datos inválidos</td><td>Catálogo disponible o sesión terminada sin reemplazar el documento</td></tr><tr><td>Registro</td><td>Código, capacidad, catálogo actual</td><td>Validar código único y capacidad no negativa</td><td>Agregar un registro si se aprueba</td></tr><tr><td>Reserva</td><td>Código, cantidad, catálogo actual</td><td>Buscar taller, comprobar cantidad y disponibilidad</td><td>Aumentar reservados si se aprueba</td></tr><tr><td>Liberación</td><td>Código, cantidad, catálogo actual</td><td>Buscar taller, comprobar cantidad y reservas existentes</td><td>Disminuir reservados si se aprueba</td></tr><tr><td>Listado</td><td>Catálogo actual</td><td>Recorrer los talleres y calcular disponibilidad</td><td>Mostrar información por taller</td></tr><tr><td>Resumen</td><td>Catálogo actual</td><td>Acumular capacidad y reservas; contar completos</td><td>Mostrar indicadores totales</td></tr><tr><td>Persistencia</td><td>Catálogo candidato</td><td>Validar y escribir el documento JSON</td><td>Confirmar guardado o detener sesión</td></tr></tbody></table></div>
+<p>Una operación de registro, reserva o liberación necesita modificar el estado después de comprobar las reglas. Una consulta no necesita modificarlo. Esta distinción es importante al decidir qué funciones se encargarán de cada tarea, cómo se realizará el guardado y qué se debe verificar en las pruebas.</p><h2 id="c57-4">57.4. Diseñar la representación de los datos</h2>
+<p>En los capítulos anteriores utilizamos listas, diccionarios y combinaciones de ambos. El catálogo contiene una cantidad variable de talleres, por lo que utilizaremos una lista de diccionarios. Cada registro posee la misma estructura. El código es texto porque conserva un prefijo y ceros iniciales; la capacidad y los reservados son números enteros.</p><pre><code class="language-python">talleres = [
+  {
+    &quot;codigo&quot;: &quot;T01&quot;,
+    &quot;capacidad&quot;: 4,
+    &quot;reservados&quot;: 2
+  },
+  {
+    &quot;codigo&quot;: &quot;T02&quot;,
+    &quot;capacidad&quot;: 3,
+    &quot;reservados&quot;: 0
+  },
+  {
+    &quot;codigo&quot;: &quot;T03&quot;,
+    &quot;capacidad&quot;: 2,
+    &quot;reservados&quot;: 2
+  }
+]</code></pre>
+<div class="table-scroll"><table><thead><tr><th scope="col">Clave</th><th scope="col">Tipo requerido</th><th scope="col">Representación</th><th scope="col">Invariante</th></tr></thead><tbody><tr><td>codigo</td><td>str</td><td>T01, T02, T03</td><td>T + dos dígitos ASCII; único en el catálogo</td></tr><tr><td>capacidad</td><td>int</td><td>4, 3, 2</td><td>Mayor o igual que cero</td></tr><tr><td>reservados</td><td>int</td><td>2, 0, 2</td><td>0 ≤ reservados ≤ capacidad</td></tr></tbody></table></div>
+<p>Una <strong>invariante</strong> es una condición que debe cumplirse para todo estado válido del programa. Si el taller tiene una capacidad de 4, nunca debe quedar con −1 o 5 reservas. Si un listado ya contiene T01, un nuevo registro con el mismo código no puede agregarse. La validez inicial no es suficiente: cada operación posterior debe conservar estas propiedades.</p>
+<p>No almacenaremos una clave disponibles, pues su valor se puede calcular a partir de las otras dos. Si guardáramos capacidad, reservados y disponibles, tendríamos que actualizar las tres asociaciones de forma coherente ante cada modificación. Evitar datos redundantes reduce las formas en que el estado se puede volver inconsistente.</p><div class="table-scroll"><table><thead><tr><th scope="col">Taller</th><th scope="col">Capacidad</th><th scope="col">Reservados</th><th scope="col">Disponibles (calculado)</th><th scope="col">Completo</th></tr></thead><tbody><tr><td>T01</td><td>4</td><td>2</td><td>2</td><td>No</td></tr><tr><td>T02</td><td>3</td><td>0</td><td>3</td><td>No</td></tr><tr><td>T03</td><td>2</td><td>2</td><td>0</td><td>Sí</td></tr><tr><td>Totales</td><td>9</td><td>4</td><td>5</td><td>1 taller</td></tr></tbody></table></div>
+<p>La lista vacía <code>[]</code> es un catálogo válido que contiene cero registros. No debemos confundirla con None, que utilizaremos para representar que no se ha obtenido un catálogo con el que sea posible trabajar. El archivo JSON tendrá la misma estructura de lista y objetos que utilizamos en el capítulo 54.</p><h2 id="c57-5">57.5. Diseñar las decisiones antes de escribir el código</h2>
+<p>Para planificar las operaciones de modificación, vamos a seguir la metodología aplicada a algoritmos en esta guía: identificar las condiciones que impiden continuar, comprobarlas en orden y actualizar el estado únicamente si se cumplen las reglas. Usaremos una tabla de decisiones para la reserva, cuyo resultado podrá comunicarse al programa principal mediante un booleano acompañado de un mensaje.</p><div class="table-scroll"><table><thead><tr><th scope="col">Paso</th><th scope="col">Condición</th><th scope="col">Si se cumple</th><th scope="col">Si no se cumple</th></tr></thead><tbody><tr><td>1</td><td>¿El taller existe?</td><td>Continuar</td><td>Rechazar: taller inexistente</td></tr><tr><td>2</td><td>¿1 ≤ cantidad ≤ 3?</td><td>Continuar</td><td>Rechazar: cantidad fuera del intervalo</td></tr><tr><td>3</td><td>¿cantidad ≤ cupos libres?</td><td>Continuar</td><td>Rechazar: cupos insuficientes</td></tr><tr><td>4</td><td>Todas las anteriores</td><td>Actualizar reservados y aceptar</td><td>No se alcanza este paso</td></tr></tbody></table></div>
+<p>Podemos recorrer mentalmente los caminos de esa tabla sin depender de la sintaxis de Python. Supongamos que T01 tiene capacidad 4 y dos cupos reservados. Se presentan dos solicitudes independientes, una de 2 y otra de 3 cupos, cada una iniciando desde el mismo estado.</p><div class="table-scroll"><table><thead><tr><th scope="col">Comprobación</th><th scope="col">Caso A: solicitar 2</th><th scope="col">Caso B: solicitar 3</th></tr></thead><tbody><tr><td>T01 existe</td><td>True</td><td>True</td></tr><tr><td>Cantidad entre 1 y 3</td><td>True</td><td>True</td></tr><tr><td>Cupos libres: 4 − 2 = 2</td><td>2 ≤ 2 → True</td><td>3 ≤ 2 → False</td></tr><tr><td>Estado candidato</td><td>Reservados 4</td><td>Reservados 2 (sin cambios)</td></tr><tr><td>Retorno</td><td>True, Reserva realizada</td><td>False, Cupos insuficientes</td></tr></tbody></table></div>
+<p>La liberación aplica una lógica semejante, pero compara la cantidad con las reservas existentes. Al registrar, el código debe cumplir el formato y no existir todavía; la capacidad no puede ser negativa. Cuando alguna condición falla, la función termina sin agregar o modificar un registro.</p>
+<h3>La decisión de guardar es diferente de la decisión de negocio</h3><p>Una operación puede ser válida según las reglas y, aun así, no poder guardarse debido a un error de escritura. El programa distingue ambas comprobaciones. Construimos una copia del catálogo y aplicamos la operación sobre esa copia. Si la regla rechaza la solicitud, descartamos el candidato. Si la regla acepta pero el guardado falla, no lo adoptamos como estado confirmado y terminamos la sesión.</p>
+<div class="module-map"><div class="module-main"><strong>Estado recuperado o confirmado</strong><span>Catálogo actual en memoria</span></div><div class="module-connector" aria-hidden="true">↓</div><div class="module-main"><strong>Candidato independiente</strong><span>Copiar los registros y aplicar reglas de negocio</span></div><div class="module-connector" aria-hidden="true">↓</div><div class="module-branches"><div><strong>Regla rechazada</strong><span>Descartar candidato. Conservar catálogo. Volver al menú.</span></div><div><strong>Regla aceptada y guardado correcto</strong><span>Adoptar candidato como estado confirmado. Volver al menú.</span></div><div><strong>Regla aceptada y guardado fallido</strong><span>No confirmar candidato. Terminar para revisar el archivo.</span></div></div></div>
+<p>Copiar únicamente la lista exterior no bastaría, porque sus elementos son diccionarios mutables. Crearemos una copia de cada registro. Como todas las claves contienen enteros o cadenas, no tenemos que copiar colecciones interiores adicionales. Si el esquema incluyera listas dentro de los registros, tendríamos que revisar esta decisión.</p><h2 id="c57-6">57.6. Distribuir responsabilidades y establecer contratos</h2>
+<p>Vamos a implementar una solución modular, pero sin incorporar clases, bases de datos ni dependencias externas. Al distribuir responsabilidades, el programa principal no necesita repetir las reglas del catálogo o los mecanismos de lectura y escritura. Cada módulo tiene un propósito que puede probarse por separado.</p>
+<div class="module-tree" aria-label="Organización de archivos del caso integrador"><strong>talleres/</strong><div><code>catalogo.py</code><span>Representación, validación del esquema, búsqueda, registro, reservas, liberación, resumen.</span></div><div><code>almacenamiento.py</code><span>Recuperación y guardado de datos JSON.</span></div><div><code>principal.py</code><span>Entrada, presentación, inicio y coordinación del menú.</span></div><div><code>pruebas.py</code><span>Comprobaciones repetibles de operaciones y archivos.</span></div><div><code>talleres.json</code><span>Datos generados al crear el catálogo; no es código Python.</span></div></div>
+<p>El módulo almacenamiento utiliza validar_catalogo del módulo catalogo. El módulo principal utiliza ambos. El módulo catalogo no necesita importar principal ni almacenamiento, lo que evita una dependencia circular. Las pruebas importan funciones que se pueden llamar sin activar el menú.</p><div class="table-scroll"><table><thead><tr><th scope="col">Función</th><th scope="col">Recibe</th><th scope="col">Retorna o realiza</th><th scope="col">Responsabilidad</th></tr></thead><tbody><tr><td>codigo_valido</td><td>Código</td><td>bool</td><td>Comprobar representación</td></tr><tr><td>validar_catalogo</td><td>Cualquier dato recuperado</td><td>bool</td><td>Comprobar esquema e invariantes</td></tr><tr><td>buscar_taller</td><td>Catálogo válido, código</td><td>Diccionario existente o None</td><td>Buscar sin modificar</td></tr><tr><td>copiar_catalogo</td><td>Catálogo válido</td><td>Nueva lista con diccionarios copiados</td><td>Aislar candidato</td></tr><tr><td>registrar_taller</td><td>Candidato válido, código, capacidad entera</td><td>(bool, mensaje)</td><td>Agregar un registro si corresponde</td></tr><tr><td>reservar / liberar</td><td>Candidato válido, código, cantidad entera</td><td>(bool, mensaje)</td><td>Modificar reservas si corresponde</td></tr><tr><td>cupos_disponibles</td><td>Registro válido</td><td>int</td><td>Calcular disponibilidad sin modificar</td></tr><tr><td>resumir</td><td>Catálogo válido</td><td>(capacidad, reservados, completos)</td><td>Calcular indicadores sin modificar</td></tr><tr><td>cargar_catalogo</td><td>Ruta</td><td>(estado, datos o None)</td><td>Recuperar y comprobar</td></tr><tr><td>guardar_catalogo</td><td>Ruta, datos, modo</td><td>bool</td><td>Validar y guardar</td></tr><tr><td>iniciar_catalogo</td><td>Ruta</td><td>Catálogo válido o None</td><td>Coordinar apertura o creación</td></tr><tr><td>procesar_movimiento</td><td>Catálogo, ruta, operación conocida, código, entero</td><td>(catálogo retornado, continuar)</td><td>Coordinar regla, guardado y estado</td></tr><tr><td>ejecutar</td><td>Ruta</td><td>Controla sesión</td><td>Coordinar el menú</td></tr></tbody></table></div>
+<p>Los contratos de registrar, reservar y liberar requieren que los argumentos numéricos estén convertidos a enteros y que el catálogo inicial sea válido. La función codigo_valido centraliza el formato del código tanto para las entradas como para el catálogo recuperado. La validación del esquema rechaza booleanos en lugar de aceptarlos como enteros, de modo que el documento no pueda representar una cantidad mediante true o false.</p>
+<p>Las funciones de negocio modificarán el catálogo candidato cuando corresponda. No leerán input ni escribirán archivos. Si una regla impide una operación, retornarán False con un mensaje sin cambiar el candidato. Las funciones de presentación y coordinación estarán en principal.py. Estas responsabilidades nos permitirán probar la lógica independientemente de la consola.</p><h2 id="c57-7">57.7. Implementar las operaciones del catálogo</h2>
+<p>Crea una nueva carpeta para la demostración y guarda los cuatro archivos Python que iremos construyendo en ella. Comienza por catalogo.py. En este módulo definimos el máximo por solicitud y las funciones que representan el problema. Observa que no se requiere leer datos desde el teclado para comprobar las operaciones.</p><div class="module-file"><p class="label">Archivo: catalogo.py</p><pre><code class="language-python">MAXIMO_POR_SOLICITUD = 3
+
+
+def codigo_valido(codigo):
+    if type(codigo) is not str or len(codigo) != 3:
+        return False
+    return (codigo[0] == &quot;T&quot;
+            and codigo[1] in &quot;0123456789&quot;
+            and codigo[2] in &quot;0123456789&quot;)
+
+
+def validar_catalogo(datos):
+    if type(datos) is not list:
+        return False
+
+    codigos = set()
+    for taller in datos:
+        if type(taller) is not dict:
+            return False
+        if set(taller) != {&quot;codigo&quot;, &quot;capacidad&quot;, &quot;reservados&quot;}:
+            return False
+
+        codigo = taller[&quot;codigo&quot;]
+        capacidad = taller[&quot;capacidad&quot;]
+        reservados = taller[&quot;reservados&quot;]
+
+        if not codigo_valido(codigo) or codigo in codigos:
+            return False
+        if type(capacidad) is not int or type(reservados) is not int:
+            return False
+        if not 0 &lt;= reservados &lt;= capacidad:
+            return False
+
+        codigos.add(codigo)
+    return True
+
+
+def buscar_taller(talleres, codigo):
+    for taller in talleres:
+        if taller[&quot;codigo&quot;] == codigo:
+            return taller
+    return None
+
+
+def copiar_catalogo(talleres):
+    copia = []
+    for taller in talleres:
+        copia.append(taller.copy())
+    return copia
+
+
+def registrar_taller(talleres, codigo, capacidad):
+    if not codigo_valido(codigo):
+        return False, &quot;Código inválido&quot;
+    if buscar_taller(talleres, codigo) is not None:
+        return False, &quot;El código ya existe&quot;
+    if capacidad &lt; 0:
+        return False, &quot;La capacidad no puede ser negativa&quot;
+
+    talleres.append({
+        &quot;codigo&quot;: codigo,
+        &quot;capacidad&quot;: capacidad,
+        &quot;reservados&quot;: 0
+    })
+    return True, &quot;Taller registrado&quot;
+
+
+def cupos_disponibles(taller):
+    return taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+
+
+def reservar(talleres, codigo, cantidad):
+    taller = buscar_taller(talleres, codigo)
+    if taller is None:
+        return False, &quot;Taller inexistente&quot;
+    if not 1 &lt;= cantidad &lt;= MAXIMO_POR_SOLICITUD:
+        return False, f&quot;La cantidad debe estar entre 1 y {MAXIMO_POR_SOLICITUD}&quot;
+    if cantidad &gt; cupos_disponibles(taller):
+        return False, &quot;Cupos insuficientes&quot;
+
+    taller[&quot;reservados&quot;] += cantidad
+    return True, &quot;Reserva realizada&quot;
+
+
+def liberar(talleres, codigo, cantidad):
+    taller = buscar_taller(talleres, codigo)
+    if taller is None:
+        return False, &quot;Taller inexistente&quot;
+    if cantidad &lt;= 0:
+        return False, &quot;La cantidad debe ser positiva&quot;
+    if cantidad &gt; taller[&quot;reservados&quot;]:
+        return False, &quot;No hay tantas reservas para liberar&quot;
+
+    taller[&quot;reservados&quot;] -= cantidad
+    return True, &quot;Reservas liberadas&quot;
+
+
+def resumir(talleres):
+    capacidad = 0
+    reservados = 0
+    completos = 0
+
+    for taller in talleres:
+        capacidad += taller[&quot;capacidad&quot;]
+        reservados += taller[&quot;reservados&quot;]
+        if cupos_disponibles(taller) == 0:
+            completos += 1
+
+    return capacidad, reservados, completos</code></pre>
+</div><h3>Comprender el orden de las verificaciones</h3><p>codigo_valido revisa el tipo de dato y su longitud antes de acceder a las posiciones individuales de la cadena. En validar_catalogo se comprueba la estructura exterior antes de recorrerla; cada registro debe tener las claves requeridas antes de acceder a sus asociaciones. Se usa un conjunto para registrar códigos encontrados y detectar repetidos.</p>
+<p>buscar_taller retorna una referencia al diccionario del taller encontrado. Por lo tanto, reservar y liberar pueden modificar el registro del catálogo que reciben. Como el programa principal les entregará una copia de cada registro, esa modificación se produce inicialmente en el candidato. Las funciones conservan los registros si una solicitud no es válida, según sus contratos.</p>
+<p>En reservar la constante MAXIMO_POR_SOLICITUD determina el rango, y el mensaje usa la misma constante mediante una f-string, recurso que conocimos al manipular texto en el capítulo 42. Si cambia el máximo, la condición y el mensaje se mantienen coherentes. La liberación utiliza una regla distinta, por lo que no comparte esa constante.</p>
+<h3>Primera comprobación independiente</h3><p>Antes de construir el menú, podemos abrir un intérprete desde la carpeta de trabajo o crear un pequeño archivo temporal para comprobar las funciones por separado.</p><pre><code class="language-python">import catalogo
+
+talleres = []
+print(catalogo.registrar_taller(talleres, &quot;T01&quot;, 4))
+print(catalogo.reservar(talleres, &quot;T01&quot;, 2))
+print(catalogo.reservar(talleres, &quot;T01&quot;, 3))
+print(talleres)
+print(catalogo.resumir(talleres))</code></pre>
+<div class="terminal-output">(True, &#x27;Taller registrado&#x27;)
+(True, &#x27;Reserva realizada&#x27;)
+(False, &#x27;Cupos insuficientes&#x27;)
+[{&#x27;codigo&#x27;: &#x27;T01&#x27;, &#x27;capacidad&#x27;: 4, &#x27;reservados&#x27;: 2}]
+(4, 2, 0)</div>
+<p>La primera operación crea T01. La segunda consume dos cupos. La tercera solicita tres cuando quedan dos, por lo cual se rechaza y el estado no se altera. El resumen retorna capacidad total 4, reservados 2 y cero talleres completos; la disponibilidad global se obtiene mediante la resta de los dos primeros indicadores.</p><h2 id="c57-8">57.8. Implementar la persistencia del catálogo</h2>
+<p>Reutilizaremos el diseño del capítulo 54. Separar las funciones de archivo del menú permite comprobar de manera independiente qué ocurre cuando el documento es válido, vacío, inexistente o tiene datos incorrectos. Ahora validar_catalogo pertenece a catalogo.py para que el módulo de almacenamiento use el mismo esquema que el resto del programa.</p><div class="module-file"><p class="label">Archivo: almacenamiento.py</p><pre><code class="language-python">import json
+
+from catalogo import validar_catalogo
+
+
+def cargar_catalogo(ruta):
+    try:
+        with open(ruta, &quot;r&quot;, encoding=&quot;utf-8&quot;) as archivo:
+            datos = json.load(archivo)
+    except FileNotFoundError:
+        return &quot;ausente&quot;, None
+    except (json.JSONDecodeError, UnicodeError):
+        return &quot;formato_invalido&quot;, None
+    except OSError:
+        return &quot;lectura_fallida&quot;, None
+
+    if not validar_catalogo(datos):
+        return &quot;datos_invalidos&quot;, None
+    return &quot;ok&quot;, datos
+
+
+def guardar_catalogo(ruta, datos, modo=&quot;w&quot;):
+    if modo not in (&quot;w&quot;, &quot;x&quot;) or not validar_catalogo(datos):
+        return False
+    try:
+        texto = json.dumps(
+            datos, ensure_ascii=False, indent=2, allow_nan=False
+        )
+        with open(ruta, modo, encoding=&quot;utf-8&quot;) as archivo:
+            archivo.write(texto + &quot;\n&quot;)
+    except (TypeError, ValueError, OSError):
+        return False
+    return True</code></pre>
+</div><div class="table-scroll"><table><thead><tr><th scope="col">Estado de la carga</th><th scope="col">Qué significa</th><th scope="col">Dato retornado</th><th scope="col">Decisión del programa</th></tr></thead><tbody><tr><td>ok</td><td>Documento interpretable y catálogo válido</td><td>Lista, posiblemente []</td><td>Iniciar sesión con esos datos</td></tr><tr><td>ausente</td><td>FileNotFoundError al abrir</td><td>None</td><td>Ofrecer creación explícita</td></tr><tr><td>formato_invalido</td><td>JSON corrupto, archivo vacío de caracteres o texto no decodificable</td><td>None</td><td>Informar y no reemplazar</td></tr><tr><td>datos_invalidos</td><td>JSON interpretable que no cumple el esquema</td><td>None</td><td>Informar y no reemplazar</td></tr><tr><td>lectura_fallida</td><td>Error de acceso o lectura</td><td>None</td><td>Informar y no reemplazar</td></tr></tbody></table></div>
+<p>El modo x se utiliza para crear un archivo sin sobrescribir uno existente. El modo w se utiliza al confirmar un candidato que se quiere guardar. Validamos y serializamos antes de abrir para escritura, pero esta implementación sigue siendo una escritura directa: si una falla ocurre después de abrir el archivo, el contenido anterior podría verse afectado. Por eso no seguimos realizando modificaciones tras un guardado fallido ni afirmamos que el archivo sigue intacto. Una estrategia más robusta de guardado atómico podría incorporarse en un proyecto posterior.</p>
+<p>Para comprobar una creación sin modificar datos importantes, trabajaremos en la carpeta de proyecto recién creada. La ruta relativa talleres.json se resuelve desde el directorio de ejecución del programa. Al iniciar desde la terminal procura estar en esa carpeta. No es necesario escribir o preparar el archivo manualmente: la primera ejecución ofrecerá crearlo.</p><h2 id="c57-9">57.9. Integrar las operaciones en el programa principal</h2>
+<p>El programa principal reconoce los estados de carga, coordina los pasos de cada opción del menú, lee la entrada y presenta los resultados. Las funciones de lectura aplican validaciones de representación: convertir cantidades a int y normalizar códigos. Las funciones de negocio decidirán posteriormente si la cantidad o capacidad son admisibles y si existe el taller.</p>
+<p>La entrada de la opción del menú se conserva como una cadena. No necesitamos convertirla a entero, pues solamente la comparamos con los textos "1" a "6". Utilizamos while True como ciclo principal y retornamos de ejecutar al escoger salir o ante una situación de guardado fallido. Si una opción finaliza normalmente, el flujo alcanza la siguiente iteración; no volvemos a cargar el catálogo en cada vuelta.</p>
+<p>Las funciones iniciar_catalogo y procesar_movimiento distinguen las dos etapas que diseñamos antes. El primer retorno de iniciar_catalogo puede ser una lista vacía, por lo que la condición de detención debe ser <code>talleres is None</code> y no <code>if not talleres</code>. El retorno de procesar_movimiento contiene dos datos: el catálogo con el que continuaremos y un indicador de si es posible seguir ejecutando la sesión.</p><div class="module-file"><p class="label">Archivo: principal.py</p><pre><code class="language-python">import catalogo
+from almacenamiento import cargar_catalogo, guardar_catalogo
+
+RUTA = &quot;talleres.json&quot;
+
+
+def leer_codigo():
+    while True:
+        codigo = input(&quot;Código (T y dos dígitos): &quot;).strip().upper()
+        if catalogo.codigo_valido(codigo):
+            return codigo
+        print(&quot;Código inválido. Ejemplo: T01&quot;)
+
+
+def leer_entero(mensaje):
+    while True:
+        try:
+            return int(input(mensaje))
+        except ValueError:
+            print(&quot;Ingrese un número entero&quot;)
+
+
+def mostrar_talleres(talleres):
+    if not talleres:
+        print(&quot;No hay talleres&quot;)
+        return
+    for taller in talleres:
+        print(taller[&quot;codigo&quot;],
+              &quot;| Capacidad:&quot;, taller[&quot;capacidad&quot;],
+              &quot;| Reservados:&quot;, taller[&quot;reservados&quot;],
+              &quot;| Disponibles:&quot;, catalogo.cupos_disponibles(taller))
+
+
+def mostrar_resumen(talleres):
+    capacidad, reservados, completos = catalogo.resumir(talleres)
+    print(&quot;Talleres:&quot;, len(talleres))
+    print(&quot;Capacidad total:&quot;, capacidad)
+    print(&quot;Reservados:&quot;, reservados)
+    print(&quot;Disponibles:&quot;, capacidad - reservados)
+    print(&quot;Completos:&quot;, completos)
+
+
+def mostrar_menu():
+    print(&quot;1. Listar talleres&quot;)
+    print(&quot;2. Registrar taller&quot;)
+    print(&quot;3. Reservar cupos&quot;)
+    print(&quot;4. Liberar reservas&quot;)
+    print(&quot;5. Mostrar resumen&quot;)
+    print(&quot;6. Salir&quot;)
+
+
+def iniciar_catalogo(ruta):
+    estado, talleres = cargar_catalogo(ruta)
+
+    if estado == &quot;ok&quot;:
+        print(&quot;Catálogo recuperado&quot;)
+        return talleres
+
+    if estado != &quot;ausente&quot;:
+        print(&quot;Carga rechazada:&quot;, estado)
+        print(&quot;Revise el archivo; no se reemplazará&quot;)
+        return None
+
+    print(&quot;No existe el archivo&quot;)
+    decision = input(&quot;¿Crear catálogo vacío? (s/n): &quot;).strip().lower()
+    while decision not in (&quot;s&quot;, &quot;n&quot;):
+        decision = input(&quot;Escriba s o n: &quot;).strip().lower()
+
+    if decision == &quot;n&quot;:
+        print(&quot;Inicio cancelado&quot;)
+        return None
+
+    talleres = []
+    if guardar_catalogo(ruta, talleres, &quot;x&quot;):
+        print(&quot;Catálogo vacío creado&quot;)
+        return talleres
+
+    print(&quot;No se pudo crear el catálogo; revise el archivo&quot;)
+    return None
+
+def procesar_movimiento(talleres, ruta, operacion, codigo, cantidad):
+    candidato = catalogo.copiar_catalogo(talleres)
+
+    if operacion == &quot;registrar&quot;:
+        aceptado, mensaje = catalogo.registrar_taller(
+            candidato, codigo, cantidad
+        )
+    elif operacion == &quot;reservar&quot;:
+        aceptado, mensaje = catalogo.reservar(candidato, codigo, cantidad)
+    else:
+        aceptado, mensaje = catalogo.liberar(candidato, codigo, cantidad)
+
+    if not aceptado:
+        print(&quot;Operación rechazada:&quot;, mensaje)
+        return talleres, True
+
+    if not guardar_catalogo(ruta, candidato):
+        print(&quot;Guardado fallido; revise el archivo antes de continuar&quot;)
+        return talleres, False
+
+    print(mensaje)
+    print(&quot;Guardado confirmado&quot;)
+    return candidato, True
+
+
+def ejecutar(ruta=RUTA):
+    talleres = iniciar_catalogo(ruta)
+    if talleres is None:
+        return
+
+    while True:
+        mostrar_menu()
+        opcion = input(&quot;Opción: &quot;).strip()
+
+        if opcion == &quot;1&quot;:
+            mostrar_talleres(talleres)
+        elif opcion in (&quot;2&quot;, &quot;3&quot;, &quot;4&quot;):
+            codigo = leer_codigo()
+            if opcion == &quot;2&quot;:
+                operacion = &quot;registrar&quot;
+                cantidad = leer_entero(&quot;Capacidad: &quot;)
+            elif opcion == &quot;3&quot;:
+                operacion = &quot;reservar&quot;
+                cantidad = leer_entero(&quot;Cantidad a reservar: &quot;)
+            else:
+                operacion = &quot;liberar&quot;
+                cantidad = leer_entero(&quot;Cantidad a liberar: &quot;)
+
+            talleres, continuar = procesar_movimiento(
+                talleres, ruta, operacion, codigo, cantidad
+            )
+            if not continuar:
+                return
+        elif opcion == &quot;5&quot;:
+            mostrar_resumen(talleres)
+        elif opcion == &quot;6&quot;:
+            print(&quot;Fin de la sesión&quot;)
+            return
+        else:
+            print(&quot;Opción inválida&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    ejecutar()</code></pre>
+</div><h3>Cómo se relacionan las funciones en una operación de reserva</h3><p>La secuencia comienza al elegir la opción 3. leer_codigo solicita y normaliza el código; leer_entero convierte la cantidad. procesar_movimiento construye una copia, llama a catalogo.reservar y examina el resultado. Si se acepta, llama a guardar_catalogo. Solo después del retorno True de guardar_catalogo se adopta el candidato.</p>
+<div class="persistence-flow"><div><strong>Entrada válida</strong><span>3 · T01 · 2</span><code>leer_codigo / leer_entero</code></div><div class="persist-arrow"><strong>→</strong><span>aplicar regla</span></div><div><strong>Candidato</strong><span>Reservados: 4</span><code>catalogo.reservar</code></div><div class="persist-arrow"><strong>→</strong><span>guardar</span></div><div><strong>Estado confirmado</strong><span>Solo si el guardado retorna True</span><code>talleres = candidato</code></div></div>
+<p>El valor continuar es True aun cuando una regla de negocio rechaza una operación, porque se puede volver al menú con el catálogo anterior. Es False si falla el guardado. De esta manera una falla de almacenamiento no se trata como si fuera solamente una entrada incorrecta.</p>
+<p>La cláusula <code>if __name__ == "__main__"</code> hace que ejecutar se llame al ejecutar principal.py directamente, pero no cuando se importa el archivo para comprobar alguna de sus funciones. No se debe agregar un segundo ciclo de menú en el módulo catalogo o en almacenamiento.</p><section class="simulator" id="sim-python-final-startup" aria-labelledby="pstartfinal-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pstartfinal-main-title">Seguir el inicio de una sesión con diferentes archivos</h3><p>Selecciona el estado del archivo virtual. Si está ausente, elige una decisión de creación y un resultado para la apertura en modo x. Avanza por iniciar_catalogo y observa qué estado devuelve cargar_catalogo, qué retorna la función y cuándo puede iniciarse el menú. Compara un JSON que contiene [] con un archivo sin caracteres.</p>
+<div class="loop-options"><div class="test-select" id="pstartfinal-source-control"><label for="pstartfinal-source">Estado inicial</label><select id="pstartfinal-source"><option value="valid">Catálogo válido con tres registros</option><option value="empty">Catálogo válido []</option><option value="absent">Archivo inexistente</option><option value="zerochars">Archivo vacío (0 caracteres)</option><option value="syntax">JSON mal formado</option><option value="schema">JSON válido con reservas excesivas</option><option value="duplicate">JSON con códigos duplicados</option><option value="unreadable">Error de lectura simulado</option></select></div><div class="test-select" id="pstartfinal-decision-control"><label for="pstartfinal-decision">Decisión si no existe</label><select id="pstartfinal-decision"><option value="s">s · crear</option><option value="n">n · no crear</option><option value="retry">Entrada inválida → s</option></select></div><div class="test-select" id="pstartfinal-save-control"><label for="pstartfinal-save">Si se intenta crear</label><select id="pstartfinal-save"><option value="ok">Creación exitosa</option><option value="fail">Falla de apertura (antes de crear)</option></select></div></div><div class="trace-controls"><button type="button" class="reset-button" id="pstartfinal-prev">Anterior</button><button type="button" class="primary-button" id="pstartfinal-next">Siguiente paso</button><button type="button" class="reset-button" id="pstartfinal-complete">Completar recorrido</button><button type="button" class="reset-button" id="pstartfinal-reset">Reiniciar</button></div><div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pstartfinal-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pstartfinal-title">Preparado</strong><br><span id="pstartfinal-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><div class="file-preview"><p class="label">Archivo inicial</p><div id="pstartfinal-initial" class="terminal-output file-content" aria-label="Archivo inicial">—</div></div><div class="file-preview"><p class="label">Archivo actual</p><div id="pstartfinal-file" class="terminal-output file-content" aria-label="Archivo actual">—</div></div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Estado de carga</span><span class="memory-value" id="pstartfinal-load">—</span></div><div class="memory-cell"><span class="memory-label">Decisión leída</span><span class="memory-value" id="pstartfinal-choice">—</span></div><div class="memory-cell"><span class="memory-label">Retorno de iniciar_catalogo</span><span class="memory-value" id="pstartfinal-returned">—</span></div><div class="memory-cell"><span class="memory-label">¿Se inicia el menú?</span><span class="memory-value" id="pstartfinal-menu">—</span></div></div><p class="label">Salida de consola</p><pre class="terminal-output menu-session-console" id="pstartfinal-output" aria-live="polite">Todavía no hay salida.</pre></div></div><div class="status" id="pstartfinal-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript de iniciar_catalogo; no ejecuta Python. Los archivos son representaciones virtuales, no archivos de tu dispositivo. La opción de error de lectura no proporciona contenido observable. La falla de creación seleccionable representa una falla antes de crear el archivo; no representa todos los modos de fallo posibles. La vista de código incluye una llamada demostrativa y destaca la instrucción representada.</p></section>
+<h2 id="c57-10">57.10. Ejecutar el programa y comprobar una sesión</h2>
+<p>Abre la terminal en la carpeta que contiene los archivos catalogo.py, almacenamiento.py y principal.py. Ejecuta el programa con el comando habitual de tu instalación:</p><pre><code class="language-bash">python principal.py</code></pre>
+<p>Si tu entorno utiliza python3, ejecuta <code>python3 principal.py</code> en su lugar. En una carpeta nueva, sin talleres.json, la primera ejecución mostrará:</p><div class="terminal-output">No existe el archivo
+¿Crear catálogo vacío? (s/n): s
+Catálogo vacío creado
+1. Listar talleres
+2. Registrar taller
+3. Reservar cupos
+4. Liberar reservas
+5. Mostrar resumen
+6. Salir
+Opción:</div>
+<p>Al responder s, el programa crea un archivo que contiene <code>[]</code>. A partir de este momento, podemos realizar varias operaciones sin reiniciar los datos. Vamos a seguir una sesión que comienza con ese catálogo vacío. En la tabla se indica la entrada y el resultado previsto. El menú vuelve a mostrarse después de cada opción, salvo al salir.</p><div class="table-scroll"><table><thead><tr><th scope="col">Opción</th><th scope="col">Datos ingresados</th><th scope="col">Resultado esperado</th><th scope="col">Estado confirmado después</th></tr></thead><tbody><tr><td>1 · Listar</td><td>—</td><td>No hay talleres</td><td>[]</td></tr><tr><td>2 · Registrar</td><td>&quot; t01 &quot;, 4</td><td>Taller registrado; guardado confirmado</td><td>T01: 0 de 4</td></tr><tr><td>2 · Registrar</td><td>T01, 7</td><td>El código ya existe; no se guarda</td><td>T01: 0 de 4</td></tr><tr><td>3 · Reservar</td><td>T01, 4</td><td>La cantidad debe estar entre 1 y 3</td><td>T01: 0 de 4</td></tr><tr><td>3 · Reservar</td><td>T01, 3</td><td>Reserva realizada; guardado confirmado</td><td>T01: 3 de 4</td></tr><tr><td>3 · Reservar</td><td>T01, 2</td><td>Cupos insuficientes; no se guarda</td><td>T01: 3 de 4</td></tr><tr><td>3 · Reservar</td><td>T01, 1</td><td>Reserva realizada; guardado confirmado</td><td>T01: 4 de 4</td></tr><tr><td>4 · Liberar</td><td>T01, 2</td><td>Reservas liberadas; guardado confirmado</td><td>T01: 2 de 4</td></tr><tr><td>2 · Registrar</td><td>T02, 3</td><td>Taller registrado; guardado confirmado</td><td>T01: 2 de 4; T02: 0 de 3</td></tr><tr><td>5 · Resumen</td><td>—</td><td>2 talleres, 7 capacidad, 2 reservados, 5 disponibles, 0 completos</td><td>Sin cambios</td></tr><tr><td>6 · Salir</td><td>—</td><td>Fin de la sesión</td><td>Sin cambios</td></tr></tbody></table></div>
+<p>Si durante una operación se escribe "dos" en lugar de un número entero, el programa muestra Ingrese un número entero y vuelve a solicitar el mismo dato. Si se escribe un código con formato inválido, se solicita el código nuevamente. Los rechazos de negocio, como un código duplicado o cupos insuficientes, regresan al menú porque la entrada ya fue interpretada correctamente pero la operación no está permitida.</p>
+<p>Después de las operaciones aceptadas, el archivo talleres.json tendrá este contenido:</p><pre><code class="language-json">[
+  {
+    &quot;codigo&quot;: &quot;T01&quot;,
+    &quot;capacidad&quot;: 4,
+    &quot;reservados&quot;: 2
+  },
+  {
+    &quot;codigo&quot;: &quot;T02&quot;,
+    &quot;capacidad&quot;: 3,
+    &quot;reservados&quot;: 0
+  }
+]</code></pre>
+<p>Elige salir y ejecuta nuevamente principal.py desde la misma carpeta. El programa debe recuperar el contenido guardado sin preguntarte si deseas crear el catálogo. Si escoges la opción 1 y luego la opción 5, las secciones correspondientes de la salida serán:</p><div class="terminal-output">Catálogo recuperado
+T01 | Capacidad: 4 | Reservados: 2 | Disponibles: 2
+T02 | Capacidad: 3 | Reservados: 0 | Disponibles: 3
+Talleres: 2
+Capacidad total: 7
+Reservados: 2
+Disponibles: 5
+Completos: 0</div>
+<p>La segunda ejecución permite comprobar que la sesión anterior no solo produjo mensajes correctos, sino que guardó los cambios en un formato que se puede recuperar. Si elimináramos la llamada de guardado, la memoria podría mostrar resultados correctos durante la primera sesión, pero el archivo no reflejaría los cambios. Si cargáramos los datos dentro del while antes de cada opción, estaríamos mezclando la inicialización de la sesión con una iteración del menú.</p><section class="simulator" id="sim-python-final-session" aria-labelledby="pfinalsession-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pfinalsession-main-title">Experimentar una sesión completa y recuperar los datos</h3><p>La demostración comienza con un archivo virtual válido. Elige el catálogo inicial y restablécelo si quieres partir de cero. Envía una opción, luego un código y una cantidad cuando el programa los pida. Observa la diferencia entre una entrada inválida, una operación rechazada, una operación guardada y una falla de guardado. Termina la sesión y simula una nueva ejecución para comprobar la recuperación.</p>
+<div class="loop-options"><div class="test-select" id="pfinalsession-preset-control"><label for="pfinalsession-preset">Archivo de demostración</label><select id="pfinalsession-preset"><option value="valid">Tres talleres (T01, T02, T03)</option><option value="empty">Catálogo vacío []</option></select></div></div><div class="trace-controls"><button type="button" class="reset-button" id="pfinalsession-reset">Restablecer demostración</button><button type="button" class="reset-button" id="pfinalsession-restart">Simular otra ejecución</button></div><div class="trace-grid"><div><p class="label">Lectura actual del programa</p><div class="status" role="status"><strong id="pfinalsession-prompt">Opción:</strong><span id="pfinalsession-detail"></span></div><div class="test-select" id="pfinalsession-option-control"><label for="pfinalsession-option">Opción</label><select id="pfinalsession-option"><option value="1">1 · Listar</option><option value="2">2 · Registrar</option><option value="3">3 · Reservar</option><option value="4">4 · Liberar</option><option value="5">5 · Resumen</option><option value="6">6 · Salir</option><option value="7">7 · Inválida</option><option value="texto">texto · Inválida</option></select></div><div class="test-select" id="pfinalsession-code-input-control"><label for="pfinalsession-code-input">Código</label><select id="pfinalsession-code-input"><option value=" t01 ">« t01 » (normalizar)</option><option value="T01">T01</option><option value="T02">T02</option><option value="T03">T03</option><option value="T04">T04</option><option value="T99">T99</option><option value="T0">T0 · Inválido</option><option value="T 1">T 1 · Inválido</option><option value="">Cadena vacía · Inválida</option></select></div><div class="test-select" id="pfinalsession-qty-control"><label for="pfinalsession-qty">Valor numérico</label><select id="pfinalsession-qty"><option value="2">2</option><option value="1">1</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="0">0</option><option value="-1">-1</option><option value="dos">dos · Conversión fallida</option><option value="2.0">2.0 · Conversión fallida</option><option value=" +02 ">« +02 » (entero 2)</option></select></div><div class="test-select" id="pfinalsession-save-control"><label for="pfinalsession-save">Si se acepta la operación</label><select id="pfinalsession-save"><option value="ok">Guardado exitoso</option><option value="fail">Falla de guardado (archivo incierto)</option></select></div><button type="button" class="primary-button" id="pfinalsession-send">Enviar entrada</button><p class="label">Salida de consola</p><pre class="terminal-output menu-session-console" id="pfinalsession-output" aria-live="polite">Todavía no hay salida.</pre></div><div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Talleres en memoria</span><span class="memory-value" id="pfinalsession-records">—</span></div><div class="memory-cell"><span class="memory-label">Cupos libres totales</span><span class="memory-value" id="pfinalsession-available">—</span></div><div class="memory-cell"><span class="memory-label">Reservados totales</span><span class="memory-value" id="pfinalsession-reserved">—</span></div><div class="memory-cell"><span class="memory-label">Último resultado</span><span class="memory-value" id="pfinalsession-last">—</span></div></div><div class="file-preview"><p class="label">Último candidato de modificación</p><div id="pfinalsession-candidate" class="terminal-output file-content" aria-label="Último candidato de modificación">—</div></div><div class="file-preview"><p class="label">Contenido del archivo virtual</p><div id="pfinalsession-file" class="terminal-output file-content" aria-label="Contenido del archivo virtual">—</div></div></div></div><p class="label">Catálogo en memoria</p><div class="table-scroll"><table aria-label="Catálogo de la sesión"><thead><tr><th scope="col">Código</th><th scope="col">Capacidad</th><th scope="col">Reservados</th><th scope="col">Disponibles</th></tr></thead><tbody id="pfinalsession-catalog-table"></tbody></table></div><p class="label">Historial de opciones completadas</p><div class="table-scroll"><table aria-label="Historial de operaciones"><thead><tr><th scope="col">Opción</th><th scope="col">Datos</th><th scope="col">Resultado</th><th scope="col">Talleres</th><th scope="col">Reservados</th><th scope="col">Archivo</th></tr></thead><tbody id="pfinalsession-history-table"></tbody></table></div><div class="status" id="pfinalsession-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript del programa, no ejecución de Python. Las selecciones representan entradas concretas que pueden convertirse con int() y normalizarse; no son un intérprete de entradas arbitrarias. El archivo es virtual. Al salir, «Simular otra ejecución» recupera el documento virtual actual. Si simulas una falla de guardado, el archivo se considera incierto y no se permite reiniciar desde él; utiliza «Restablecer demostración» para trabajar con un nuevo archivo virtual de prueba. Los controles de la demostración no son opciones del programa. El historial conserva las últimas 20 opciones completadas y la consola las últimas 120 líneas.</p></section>
+<h2 id="c57-11">57.11. Diseñar pruebas que comprueben el problema completo</h2>
+<p>En el capítulo 55 aprendimos a construir expectativas antes de ejecutar. En nuestro caso podemos comprobar cada regla separadamente y, después, la integración de las operaciones con la persistencia. Las pruebas deben considerar estados iniciales, valores límite, entradas inválidas, modificaciones aceptadas y rechazadas, tanto en memoria como al recuperar un archivo.</p><div class="table-scroll"><table><thead><tr><th scope="col">Caso</th><th scope="col">Estado inicial</th><th scope="col">Operación</th><th scope="col">Resultado esperado</th></tr></thead><tbody><tr><td>Registro normal</td><td>[]</td><td>T01, capacidad 4</td><td>Aceptada; T01 aparece con 0 reservas</td></tr><tr><td>Registro duplicado</td><td>T01 existe (capacidad 4)</td><td>Registrar T01, capacidad 7</td><td>Rechazada; registro original intacto</td></tr><tr><td>Capacidad negativa</td><td>[]</td><td>Registrar T02, capacidad -1</td><td>Rechazada; no se agrega</td></tr><tr><td>Capacidad cero</td><td>[]</td><td>Registrar T02, capacidad 0</td><td>Aceptada; T02 completo; reservas 0</td></tr><tr><td>Reserva fuera de máximo</td><td>T01 capacidad 4, reservas 0</td><td>Reservar 4</td><td>Rechazada aunque existan cupos</td></tr><tr><td>Completar taller</td><td>T01 capacidad 4, reservas 3</td><td>Reservar 1</td><td>Aceptada; reservas 4</td></tr><tr><td>Taller completo</td><td>T01 capacidad 4, reservas 4</td><td>Reservar 1</td><td>Rechazada; reservas 4</td></tr><tr><td>Liberar todas</td><td>T01 capacidad 4, reservas 4</td><td>Liberar 4</td><td>Aceptada; reservas 0</td></tr><tr><td>Liberación excesiva</td><td>T01 capacidad 4, reservas 4</td><td>Liberar 5</td><td>Rechazada; reservas 4</td></tr><tr><td>Cantidad cero</td><td>T01 capacidad 4, reservas 2</td><td>Reservar o liberar 0</td><td>Rechazada; reservas 2</td></tr><tr><td>Código inexistente</td><td>Solo T01 existe</td><td>Reservar T99, cantidad 1</td><td>Rechazada; catálogo intacto</td></tr><tr><td>Resumen vacío</td><td>[]</td><td>Mostrar resumen</td><td>Todos los indicadores en 0</td></tr><tr><td>Archivo inexistente</td><td>No existe talleres.json</td><td>Responder n</td><td>No se crea archivo; sesión cancelada</td></tr><tr><td>Archivo vacío válido</td><td>Archivo contiene []</td><td>Iniciar</td><td>Catálogo válido; se muestra menú</td></tr><tr><td>Archivo inválido</td><td>Documento JSON con reservas excesivas</td><td>Iniciar</td><td>Carga rechazada; documento intacto</td></tr><tr><td>Recuperar cambios</td><td>Catálogo guardado con T01 reservados 2</td><td>Iniciar otra sesión</td><td>T01 conserva las 2 reservas</td></tr><tr><td>Guardado fallido</td><td>Operación válida; escritura falla</td><td>Procesar candidato</td><td>No confirmar cambios; detener sesión y revisar archivo</td></tr></tbody></table></div>
+<p>La tabla es un diseño de comprobaciones, no una lista de resultados obtenidos automáticamente por el hecho de escribirla. Las pruebas de entrada y sesión se pueden realizar con la consola siguiendo las secuencias definidas. Para algunas reglas y para el archivo, podemos automatizar comprobaciones con funciones y aserciones, como en el capítulo 55.</p>
+<h3>Archivo de comprobación repetible</h3><p>Guarda el siguiente archivo pruebas.py junto a los demás. Se realizan verificaciones de las funciones de catálogo y de la comunicación con el archivo. La segunda prueba usa TemporaryDirectory, por lo que no modifica talleres.json de la aplicación.</p><div class="module-file"><p class="label">Archivo: pruebas.py</p><pre><code class="language-python">from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import catalogo
+from almacenamiento import cargar_catalogo, guardar_catalogo
+
+
+def probar_operaciones():
+    talleres = []
+    aceptado, mensaje = catalogo.registrar_taller(talleres, &quot;T01&quot;, 4)
+    assert aceptado is True
+    assert talleres == [
+        {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 0}
+    ]
+
+    antes = catalogo.copiar_catalogo(talleres)
+    aceptado, mensaje = catalogo.registrar_taller(talleres, &quot;T01&quot;, 7)
+    assert aceptado is False
+    assert talleres == antes
+
+    aceptado, mensaje = catalogo.registrar_taller(talleres, &quot;T02&quot;, -1)
+    assert aceptado is False
+    assert talleres == antes
+
+    aceptado, mensaje = catalogo.reservar(talleres, &quot;T01&quot;, 4)
+    assert aceptado is False
+    assert talleres == antes
+
+    aceptado, mensaje = catalogo.reservar(talleres, &quot;T01&quot;, 3)
+    assert aceptado is True
+    assert talleres[0][&quot;reservados&quot;] == 3
+
+    aceptado, mensaje = catalogo.reservar(talleres, &quot;T01&quot;, 1)
+    assert aceptado is True
+    assert talleres[0][&quot;reservados&quot;] == 4
+    assert catalogo.resumir(talleres) == (4, 4, 1)
+
+    antes = catalogo.copiar_catalogo(talleres)
+    aceptado, mensaje = catalogo.reservar(talleres, &quot;T01&quot;, 1)
+    assert aceptado is False
+    assert talleres == antes
+
+    aceptado, mensaje = catalogo.liberar(talleres, &quot;T01&quot;, 5)
+    assert aceptado is False
+    assert talleres == antes
+
+    aceptado, mensaje = catalogo.liberar(talleres, &quot;T01&quot;, 4)
+    assert aceptado is True
+    assert talleres[0][&quot;reservados&quot;] == 0
+    assert catalogo.resumir(talleres) == (4, 0, 0)
+
+    aceptado, mensaje = catalogo.reservar(talleres, &quot;T99&quot;, 1)
+    assert aceptado is False
+    assert talleres == [
+        {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 0}
+    ]
+    assert catalogo.validar_catalogo(talleres)
+    assert catalogo.resumir([]) == (0, 0, 0)
+
+
+def probar_archivo():
+    with TemporaryDirectory() as carpeta:
+        ruta = str(Path(carpeta) / &quot;talleres.json&quot;)
+        estado, datos = cargar_catalogo(ruta)
+        assert estado == &quot;ausente&quot;
+        assert datos is None
+
+        guardado = guardar_catalogo(ruta, [], &quot;x&quot;)
+        assert guardado is True
+        estado, datos = cargar_catalogo(ruta)
+        assert estado == &quot;ok&quot;
+        assert datos == []
+
+        aceptado, mensaje = catalogo.registrar_taller(datos, &quot;T01&quot;, 4)
+        assert aceptado is True
+        aceptado, mensaje = catalogo.reservar(datos, &quot;T01&quot;, 2)
+        assert aceptado is True
+        guardado = guardar_catalogo(ruta, datos)
+        assert guardado is True
+
+        estado, recuperados = cargar_catalogo(ruta)
+        assert estado == &quot;ok&quot;
+        assert recuperados == [
+            {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2}
+        ]
+
+        archivo = Path(ruta)
+        original = archivo.read_text(encoding=&quot;utf-8&quot;)
+        guardado = guardar_catalogo(ruta, [], &quot;x&quot;)
+        assert guardado is False
+        assert archivo.read_text(encoding=&quot;utf-8&quot;) == original
+
+        archivo.write_text(&#x27;[{&quot;codigo&quot;: &quot;T01&quot;}]&#x27;, encoding=&quot;utf-8&quot;)
+        estado, recuperados = cargar_catalogo(ruta)
+        assert estado == &quot;datos_invalidos&quot;
+        assert recuperados is None
+
+        original = archivo.read_text(encoding=&quot;utf-8&quot;)
+        guardado = guardar_catalogo(ruta, [{}])
+        assert guardado is False
+        assert archivo.read_text(encoding=&quot;utf-8&quot;) == original
+
+
+if __name__ == &quot;__main__&quot;:
+    probar_operaciones()
+    probar_archivo()
+    print(&quot;Pruebas correctas&quot;)</code></pre>
+</div><p>Ejecuta el archivo de pruebas de forma normal, sin la opción de optimización -O:</p><pre><code class="language-bash">python pruebas.py</code></pre>
+<div class="terminal-output">Pruebas correctas</div>
+<p>Las aserciones se cumplen para estas operaciones. Si una falla, examina su traceback y reproduce el caso con datos más pequeños para identificar la diferencia. Las acciones con efectos, como registrar y guardar, se ejecutan antes de la aserción: así el contrato del programa no depende de que assert esté habilitado.</p>
+<p>Las pruebas de archivo comprueban ausencia, creación, recuperación de lista vacía, guardado de datos válidos, protección ante el modo x sobre un archivo existente y rechazo de datos incorrectos. Para completar la verificación de la aplicación, repite además los recorridos de la tabla anterior y prueba el menú con entradas no convertibles. No provoques fallas destructivas en un archivo que contenga información real: utiliza siempre una carpeta propia de pruebas.</p><h2 id="c57-12">57.12. Relacionar los contenidos del manual con la solución</h2>
+<p>El programa final no incorpora un concepto de manera aislada por cumplir una lista de temas. Cada herramienta aparece porque ayuda a expresar una necesidad del problema. La tabla permite reconocer cómo transferimos los conocimientos anteriores al proyecto.</p><div class="table-scroll"><table><thead><tr><th scope="col">Aprendizaje</th><th scope="col">Aplicación</th><th scope="col">Para qué sirve</th></tr></thead><tbody><tr><td>Análisis y pensamiento computacional</td><td>Identificar reglas, estados y responsabilidades antes del código</td><td>Reducir el problema a partes comprensibles</td></tr><tr><td>Variables y tipos</td><td>Código str, capacidades y cantidades int, confirmaciones bool</td><td>Representar la información según su significado</td></tr><tr><td>Entrada, salida y conversión</td><td>input, print, int, normalización de cadenas</td><td>Interactuar y convertir datos</td></tr><tr><td>Operadores y decisiones</td><td>0 ≤ reservados ≤ capacidad, intervalo de cantidad, pertenencia</td><td>Conservar las restricciones</td></tr><tr><td>Ciclos</td><td>while del menú y validación; for en búsqueda y resumen</td><td>Repetir y recorrer colecciones</td></tr><tr><td>Contadores y acumuladores</td><td>Acumular capacidad y reservas; contar completos</td><td>Obtener indicadores</td></tr><tr><td>Excepciones</td><td>ValueError en lectura; FileNotFoundError, JSONDecodeError y OSError al cargar</td><td>Distinguir fallos previstos</td></tr><tr><td>Colecciones</td><td>Lista de diccionarios, conjunto de códigos, tuplas de retorno</td><td>Organizar registros, detectar duplicados, comunicar resultados</td></tr><tr><td>Funciones y módulos</td><td>catalogo, almacenamiento y principal</td><td>Separar reglas, entrada y persistencia</td></tr><tr><td>Ámbito y referencias</td><td>Candidato con copias de registros planos</td><td>Controlar cuándo se modifican los objetos</td></tr><tr><td>Archivos y JSON</td><td>Carga previa y guardado explícito</td><td>Conservar el estado entre ejecuciones</td></tr><tr><td>Depuración y pruebas</td><td>Casos normales, límites, inválidos, secuencias</td><td>Encontrar fallos y comprobar reglas</td></tr><tr><td>Buenas prácticas</td><td>Nombres claros, constante de máximo compartida, contratos</td><td>Mantener y modificar con menor riesgo</td></tr></tbody></table></div>
+<p>En otra situación podríamos representar productos en inventario, préstamos de equipos o inscripciones en actividades. Los nombres y las reglas particulares cambiarían, pero conservaríamos la estrategia de identificar el estado, comprobar restricciones, diseñar funciones, coordinar las opciones y comprobar los resultados.</p>
+<h3>Revisar la solución y reconocer sus límites</h3><p>La aplicación administra cantidades por taller, no personas; el archivo JSON se trabaja desde una única sesión y el guardado directo no es una operación atómica. Si se requiriera registro de identidad, seguridad, concurrencia o recuperación ante una interrupción de escritura, sería necesario ampliar el diseño. Esas necesidades pertenecen a etapas posteriores de aprendizaje. No debemos confundir haber implementado un catálogo funcional de consola con haber desarrollado un sistema de producción completo.</p>
+<p>Al revisar una solución, es útil preguntarse si cada operación conserva las invariantes, si las consultas carecen de efectos sobre los datos, si la carga puede distinguir ausencia de invalidez, si los cambios se confirman después de guardar y si las pruebas pueden repetirse con datos controlados. El propósito es comprender y justificar las decisiones, no simplemente disponer de un programa que se pueda ejecutar.</p><section class="summary" aria-labelledby="c57-resumen"><h2 id="c57-resumen">Síntesis del capítulo</h2><ul>
+<li>Un caso integrador comienza con la comprensión del problema, la definición de reglas y el diseño del estado, no con la escritura del menú.</li>
+<li>Los tipos de datos y las estructuras se eligen de acuerdo con lo que representan; las invariantes deben mantenerse durante todas las operaciones.</li>
+<li>La representación de una entrada, la regla de negocio y el guardado son comprobaciones distintas.</li>
+<li>Las funciones y los módulos permiten implementar, probar y mantener responsabilidades de manera independiente.</li>
+<li>Copiar los registros antes de aplicar modificaciones y confirmar el guardado hace explícito el cambio de estado; una falla de escritura directa requiere revisión del archivo.</li>
+<li>Las pruebas deben comprobar retornos, cambios de estado, persistencia y límites de las decisiones, no solo mensajes correctos.</li>
+<li>Los conocimientos y la metodología desarrollados se pueden transferir a otros problemas y lenguajes de programación.</li>
+</ul></section>
+<h2 id="c57-cierre">Cierre del recorrido de fundamentos</h2>
+<p>Con este caso hemos llegado al final de la ruta conceptual del manual. Al avanzar desde algoritmos y pseudocódigo hasta Python, incorporamos nuevas herramientas sin cambiar nuestra manera de resolver problemas. La capacidad de interpretar un requerimiento, organizar datos, prever caminos de ejecución y comprobar los resultados será útil al aprender nuevos lenguajes y paradigmas.</p>
+<p>Cuando enfrentes una situación diferente, vuelve al principio de este recorrido: comprende el problema, identifica las reglas, diseña una solución que puedas explicar y comprueba que realmente funciona. El lenguaje es una herramienta para expresar esa solución.</p>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-56">← Capítulo 56 · Buenas prácticas, legibilidad y mantenibilidad del código</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

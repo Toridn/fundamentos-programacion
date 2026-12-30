@@ -535,3 +535,11 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 .quality-compare .file-content{max-height:420px;font-size:.8rem}
 #sim-python-refactoring .quality-compare .memory-grid{margin-bottom:4px}
 @media print{.quality-compare .file-content{max-height:none;overflow:visible}}
+
+/* Integrated catalog case (chapter 57). */
+#sim-python-final-session .trace-grid>div{min-width:0}
+#sim-python-final-session .test-select[hidden]{display:none!important}
+#pfinalsession-last{font-size:.85rem;overflow-wrap:anywhere}
+#pfinalsession-output{white-space:pre-wrap;overflow-wrap:anywhere}
+#sim-python-final-session .file-content{max-height:280px}
+@media print{#pfinalsession-send{display:none!important}#sim-python-final-session .file-content{max-height:none;overflow:visible}}

@@ -4794,5 +4794,207 @@
     $('#prulechange-run').addEventListener('click',()=>render(true));$('#prulechange-reset').addEventListener('click',()=>render());render();
   }
 
+  const finalStartupDefinition="def iniciar_catalogo(ruta):\n    estado, talleres = cargar_catalogo(ruta)\n\n    if estado == \"ok\":\n        print(\"Catálogo recuperado\")\n        return talleres\n\n    if estado != \"ausente\":\n        print(\"Carga rechazada:\", estado)\n        print(\"Revise el archivo; no se reemplazará\")\n        return None\n\n    print(\"No existe el archivo\")\n    decision = input(\"¿Crear catálogo vacío? (s/n): \").strip().lower()\n    while decision not in (\"s\", \"n\"):\n        decision = input(\"Escriba s o n: \").strip().lower()\n\n    if decision == \"n\":\n        print(\"Inicio cancelado\")\n        return None\n\n    talleres = []\n    if guardar_catalogo(ruta, talleres, \"x\"):\n        print(\"Catálogo vacío creado\")\n        return talleres\n\n    print(\"No se pudo crear el catálogo; revise el archivo\")\n    return None";
+  const finalStartupFixtures={"valid":"[\n  {\n    \"codigo\": \"T01\",\n    \"capacidad\": 4,\n    \"reservados\": 2\n  },\n  {\n    \"codigo\": \"T02\",\n    \"capacidad\": 3,\n    \"reservados\": 0\n  },\n  {\n    \"codigo\": \"T03\",\n    \"capacidad\": 2,\n    \"reservados\": 2\n  }\n]\n","empty":"[]\n","absent":null,"zerochars":"","syntax":"[{\"codigo\": \"T01\",]","schema":"[{\"codigo\": \"T01\", \"capacidad\": 4, \"reservados\": 5}]\n","duplicate":"[{\"codigo\": \"T01\", \"capacidad\": 4, \"reservados\": 1}, {\"codigo\": \"T01\", \"capacidad\": 2, \"reservados\": 0}]\n","unreadable":null};
+  const finalMenuLines=["1. Listar talleres","2. Registrar taller","3. Reservar cupos","4. Liberar reservas","5. Mostrar resumen","6. Salir"];
+  // Chapter 57: bounded startup paths and a persistent educational session.
+  function finalStartupModel(source,decision,save){
+    const original=finalStartupFixtures[source],unreadable=source==='unreadable';
+    const loaded=unreadable?{status:'lectura_fallida',data:null}:jsonVirtualLoad(original);
+    const lines=(finalStartupDefinition+'\n\nresultado = iniciar_catalogo("talleres.json")').split('\n');
+    const line=(text,after=0)=>{const i=lines.indexOf(text,after);if(i<0)throw Error('Línea no encontrada: '+text);return i+1;};
+    const m=loopFrames({source,original,file:original,unreadable,load:null,choice:null,returned:null,returnedData:null,menu:null,changed:false});
+    m.add(1,'Definir iniciar_catalogo','La definición queda disponible, sin abrir todavía ningún archivo.');
+    m.add(lines.length,'Llamar a la función','Se entrega la ruta talleres.json.');
+    m.add(line('    estado, talleres = cargar_catalogo(ruta)'),'Cargar y validar','La carga retorna '+loaded.status+'.',{load:loaded.status});
+    m.add(line('    if estado == "ok":'),'Comprobar carga válida','La condición es '+logicText(loaded.status==='ok')+'.');
+    function finish(n,data,detail){
+      m.add(n,'Retornar a la llamada',detail,{returned:data===null?'None':data.length===0?'[]':'Lista de '+data.length+' talleres',returnedData:data});
+      m.add(lines.length,'Comprobar el resultado','El programa principal '+(data===null?'se detendría: no hay catálogo disponible.':'podría iniciar el menú incluso si la lista está vacía.'),{menu:data!==null,done:true});
+      return {lines,frames:m.frames};
+    }
+    if(loaded.status==='ok'){
+      m.add(line('        print("Catálogo recuperado")'),'Informar recuperación','No es necesario crear ni reemplazar el archivo.',{},'Catálogo recuperado');
+      return finish(line('        return talleres'),loaded.data,'La función retorna la lista recuperada.');
+    }
+    m.add(line('    if estado != "ausente":'),'Distinguir otros fallos','La condición es '+logicText(loaded.status!=='ausente')+'.');
+    if(loaded.status!=='ausente'){
+      m.add(line('        print("Carga rechazada:", estado)'),'Informar el estado','No se intenta crear ni escribir un archivo.',{},'Carga rechazada: '+loaded.status);
+      m.add(line('        print("Revise el archivo; no se reemplazará")'),'Informar revisión','Se conserva el documento inicial si existe.',{},'Revise el archivo; no se reemplazará');
+      return finish(line('        return None'),null,'Retorno None: no es posible iniciar el menú.');
+    }
+    m.add(line('    print("No existe el archivo")'),'Informar ausencia','Solo en este caso se ofrece una creación explícita.',{},'No existe el archivo');
+    const first=decision==='retry'?'tal vez':decision;
+    m.add(line('    decision = input("¿Crear catálogo vacío? (s/n): ").strip().lower()'),'Solicitar decisión','Se lee y normaliza la respuesta.',{choice:first},'¿Crear catálogo vacío? (s/n): '+first);
+    m.add(line('    while decision not in ("s", "n"):'),'Comprobar respuesta','La condición es '+logicText(decision==='retry')+'.');
+    if(decision==='retry'){
+      m.add(line('        decision = input("Escriba s o n: ").strip().lower()'),'Volver a pedir decisión','La primera respuesta no es válida; se representa una segunda entrada s.',{choice:'s'},'Escriba s o n: s');
+      m.add(line('    while decision not in ("s", "n"):'),'Comprobar nueva entrada','Ahora la condición es False.');
+    }
+    m.add(line('    if decision == "n":'),'Comprobar cancelación','La condición es '+logicText(decision==='n')+'.');
+    if(decision==='n'){
+      const n=line('        print("Inicio cancelado")');
+      m.add(n,'Cancelar inicio','El archivo no se crea.',{},'Inicio cancelado');
+      return finish(n+1,null,'El catálogo no se inicializa.');
+    }
+    m.add(line('    talleres = []'),'Preparar colección inicial','La lista vacía cumple el esquema.');
+    const ok=save==='ok';
+    m.add(line('    if guardar_catalogo(ruta, talleres, "x"):'),'Intentar crear archivo','El guardado en x '+(ok?'se completa y crea un documento que contiene [].':'falla antes de crear un documento.'),{file:ok?'[]\n':original,changed:ok});
+    if(ok){
+      const n=line('        print("Catálogo vacío creado")');
+      m.add(n,'Confirmar creación','Se informa el guardado exitoso.',{},'Catálogo vacío creado');
+      return finish(n+1,[],'El catálogo vacío es válido.');
+    }
+    const n=line('    print("No se pudo crear el catálogo; revise el archivo")');
+    m.add(n,'Informar falla de creación','No se adopta un catálogo como confirmado.',{},'No se pudo crear el catálogo; revise el archivo');
+    return finish(n+1,null,'Se termina sin iniciar la sesión.');
+  }
+  function finalCatalogTransition(records,operation,code,qty){
+    const candidate=records.map(record=>({...record})),taller=candidate.find(r=>r.codigo===code);
+    let accepted=false,reason;
+    if(operation==='registrar'){
+      if(!/^T[0-9]{2}$/.test(code))reason='Código inválido';
+      else if(taller)reason='El código ya existe';
+      else if(qty<0)reason='La capacidad no puede ser negativa';
+      else{
+        candidate.push({codigo:code,capacidad:qty,reservados:0});
+        accepted=true;reason='Taller registrado';
+      }
+    }else if(operation==='reservar'){
+      if(!taller)reason='Taller inexistente';
+      else if(qty<1||qty>3)reason='La cantidad debe estar entre 1 y 3';
+      else if(qty>taller.capacidad-taller.reservados)reason='Cupos insuficientes';
+      else{taller.reservados+=qty;accepted=true;reason='Reserva realizada';}
+    }else if(operation==='liberar'){
+      if(!taller)reason='Taller inexistente';
+      else if(qty<=0)reason='La cantidad debe ser positiva';
+      else if(qty>taller.reservados)reason='No hay tantas reservas para liberar';
+      else{taller.reservados-=qty;accepted=true;reason='Reservas liberadas';}
+    }else reason='Operación no reconocida';
+    return {candidate,accepted,reason};
+  }
+  function finalCatalogTotals(records){
+    let capacity=0,reserved=0,full=0;
+    for(const taller of records){
+      capacity+=taller.capacidad;reserved+=taller.reservados;
+      if(taller.capacidad-taller.reservados===0)full++;
+    }
+    return {capacity,reserved,available:capacity-reserved,full};
+  }
+  const finalSessionPrompt={
+    option:'Opción: ',code:'Código (T y dos dígitos): ',
+    registrar:'Capacidad: ',reservar:'Cantidad a reservar: ',liberar:'Cantidad a liberar: '
+  };
+  function finalSessionStart(file){
+    const loaded=jsonVirtualLoad(file);
+    if(loaded.status!=='ok')throw Error('El simulador de sesión necesita un catálogo válido.');
+    return {records:loaded.data,file,uncertain:false,phase:'option',option:null,operation:null,code:null,last:'Catálogo recuperado',candidate:null,log:['Catálogo recuperado',...finalMenuLines],history:[]};
+  }
+  function finalSessionInput(previous,raw,save='ok'){
+    if(previous.phase==='done'||previous.phase==='halt')return previous;
+    const s={...previous,log:[...previous.log],history:[...previous.history]};
+    function msg(...items){s.log.push(...items);}
+    function entry(prompt){msg(prompt+raw);}
+    function finish(result,fileState,data='—',phase='option'){
+      s.last=result;s.phase=phase;
+      const t=finalCatalogTotals(s.records);
+      s.history.push({option:s.option,data,result,records:s.records.length,reserved:t.reserved,fileState});
+      s.history=s.history.slice(-20);
+      if(phase==='option')msg(...finalMenuLines);
+      s.log=s.log.slice(-120);return s;
+    }
+    function boundLog(){s.log=s.log.slice(-120);return s;}
+    if(s.phase==='option'){
+      entry(finalSessionPrompt.option);
+      s.option=raw.trim();s.operation=null;s.code=null;
+      if(s.option==='1'){
+        if(!s.records.length)msg('No hay talleres');
+        for(const r of s.records)msg(r.codigo+' | Capacidad: '+r.capacidad+' | Reservados: '+r.reservados+' | Disponibles: '+(r.capacidad-r.reservados));
+        return finish('Listado','Sin reescritura');
+      }
+      if(['2','3','4'].includes(s.option)){
+        s.operation={'2':'registrar','3':'reservar','4':'liberar'}[s.option];s.phase='code';return boundLog();
+      }
+      if(s.option==='5'){
+        const t=finalCatalogTotals(s.records);
+        msg('Talleres: '+s.records.length,'Capacidad total: '+t.capacity,'Reservados: '+t.reserved,'Disponibles: '+t.available,'Completos: '+t.full);
+        return finish('Resumen','Sin reescritura');
+      }
+      if(s.option==='6'){msg('Fin de la sesión');return finish('Fin de la sesión','Sin reescritura','—','done');}
+      msg('Opción inválida');return finish('Opción inválida','Sin reescritura');
+    }
+    if(s.phase==='code'){
+      entry(finalSessionPrompt.code);
+      const value=raw.trim().toUpperCase();
+      if(!/^T[0-9]{2}$/.test(value)){msg('Código inválido. Ejemplo: T01');return boundLog();}
+      s.code=value;s.phase='qty';return boundLog();
+    }
+    entry(finalSessionPrompt[s.operation]);
+    const quantity=teachingInteger(raw);
+    if(quantity===null){msg('Ingrese un número entero');return boundLog();}
+    const result=finalCatalogTransition(s.records,s.operation,s.code,quantity),data=s.code+' · '+quantity;
+    s.candidate={records:result.candidate,status:result.accepted?'Regla aceptada':'Regla rechazada'};
+    if(!result.accepted){
+      msg('Operación rechazada: '+result.reason);
+      return finish(result.reason,'Sin reescritura',data);
+    }
+    if(save==='fail'){
+      s.uncertain=true;s.file=null;s.candidate.status='No confirmado por guardado';
+      msg('Guardado fallido; revise el archivo antes de continuar');
+      return finish('Guardado fallido','Estado incierto',data,'halt');
+    }
+    s.records=result.candidate;s.file=pythonJsonText(s.records,2,false)+'\n';s.candidate.status='Guardado confirmado';
+    msg(result.reason,'Guardado confirmado');
+    return finish(result.reason,'Guardado confirmado',data);
+  }
+  if($('#sim-python-final-startup')){
+    const source=$('#pstartfinal-source'),decision=$('#pstartfinal-decision'),save=$('#pstartfinal-save');
+    installLoopFrames('pstartfinal',()=>finalStartupModel(source.value,decision.value,save.value),[source,decision,save],s=>{
+      const show=value=>s.unreadable?'No se puede leer el contenido':displayVirtualFile(value);
+      $('#pstartfinal-initial').textContent=show(s.original);
+      $('#pstartfinal-file').textContent=show(s.file);
+      loopMemory('pstartfinal',s,['load','choice','returned']);
+      $('#pstartfinal-menu').textContent=s.menu===null?'—':s.menu?'Sí':'No';
+      loopVerdict('pstartfinal',s.done?(s.menu?'Catálogo válido: la sesión puede iniciarse.':'No se inicia la sesión; revisa el resultado de la carga o creación.'):'Observa la decisión de recuperación y el retorno.',s.done&&s.menu,s.done&&!s.menu);
+    });
+  }
+  if($('#sim-python-final-session')){
+    const preset=$('#pfinalsession-preset'),option=$('#pfinalsession-option'),code=$('#pfinalsession-code-input'),qty=$('#pfinalsession-qty'),save=$('#pfinalsession-save'),send=$('#pfinalsession-send'),restart=$('#pfinalsession-restart');
+    let state;
+    function draw(){
+      const s=state,t=finalCatalogTotals(s.records),stopped=s.phase==='done'||s.phase==='halt';
+      const prompt=stopped?(s.phase==='halt'?'Sesión detenida por falla de guardado':'Sesión terminada'):s.phase==='qty'?finalSessionPrompt[s.operation]:finalSessionPrompt[s.phase];
+      $('#pfinalsession-prompt').textContent=prompt;
+      $('#pfinalsession-detail').textContent=stopped?(s.phase==='halt'?' · No se conoce el estado del archivo. Restablece la demostración.':' · Puedes simular una nueva ejecución que recupere el archivo.'):'';
+      const pairs=[[option,s.phase==='option'],[code,s.phase==='code'],[qty,s.phase==='qty'],[save,s.phase==='qty']];
+      for(const [el,visible] of pairs){el.disabled=!visible;$('#'+el.id+'-control').hidden=!visible;}
+      send.disabled=stopped;restart.disabled=s.phase!=='done'||s.uncertain;
+      const output=$('#pfinalsession-output');output.textContent=s.log.join('\n')+(stopped?'':'\n'+prompt);output.scrollTop=output.scrollHeight;
+      loopMemory('pfinalsession',{records:s.records.length,available:t.available,reserved:t.reserved,last:s.last},['records','available','reserved','last']);
+      $('#pfinalsession-candidate').textContent=s.candidate===null?'Todavía no se ha intentado modificar':s.candidate.status+'\n'+pythonJsonText(s.candidate.records,2,false);
+      $('#pfinalsession-file').textContent=s.uncertain?'Estado incierto tras falla de guardado':displayVirtualFile(s.file);
+      const records=$('#pfinalsession-catalog-table');records.replaceChildren();
+      if(!s.records.length)appendLogicRow(records,['Sin talleres','—','—','—'],false);
+      else s.records.forEach(r=>appendLogicRow(records,[r.codigo,r.capacidad,r.reservados,r.capacidad-r.reservados],false));
+      const history=$('#pfinalsession-history-table');history.replaceChildren();
+      if(!s.history.length)appendLogicRow(history,['Sin opciones completadas','—','—','—','—','—'],false);
+      else s.history.forEach((r,i)=>appendLogicRow(history,[r.option,r.data,r.result,r.records,r.reserved,r.fileState],i===s.history.length-1,r.fileState==='Estado incierto'));
+      loopVerdict('pfinalsession',s.phase==='halt'?'La operación fue válida, pero el guardado falló. El candidato no se confirma; el archivo podría estar incompleto.':s.phase==='done'?'Sesión finalizada. Puedes recuperarla desde el archivo virtual.':'Sesión en curso. La memoria contiene el catálogo recuperado o confirmado.',s.phase==='done',s.phase==='halt');
+    }
+    function reset(){
+      state=finalSessionStart(finalStartupFixtures[preset.value]);option.value='1';code.value=' t01 ';qty.value='2';save.value='ok';draw();
+    }
+    $('#pfinalsession-reset').addEventListener('click',reset);
+    restart.addEventListener('click',()=>{if(state.phase==='done'&&!state.uncertain){state=finalSessionStart(state.file);draw();option.focus();}});
+    send.addEventListener('click',()=>{
+      if(state.phase==='done'||state.phase==='halt')return;
+      const raw=state.phase==='option'?option.value:state.phase==='code'?code.value:qty.value;
+      state=finalSessionInput(state,raw,save.value);draw();
+      if(state.phase==='option')option.focus();else if(state.phase==='code')code.focus();else if(state.phase==='qty')qty.focus();
+    });
+    // The preset applies only when the demonstration is explicitly reset.
+    reset();
+  }
+
   navigate();
 })();
