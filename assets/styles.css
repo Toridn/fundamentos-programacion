@@ -527,3 +527,11 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
 .file-preview .file-content{margin:0;font-size:.83rem;max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:680px){.persistence-flow{grid-template-columns:1fr;gap:6px}.persist-arrow{justify-self:center;max-width:none}.persist-arrow strong{font-size:.8rem}}
 @media print{.persistence-flow,.file-preview{break-inside:avoid}.file-preview .file-content{max-height:none;overflow:visible}}
+
+/* Debugging, tests and refactoring comparisons (chapters 55–56). */
+.quality-compare{align-items:start;min-width:0}
+.quality-compare>div{min-width:0}
+.quality-compare .file-preview{margin:4px 0 10px}
+.quality-compare .file-content{max-height:420px;font-size:.8rem}
+#sim-python-refactoring .quality-compare .memory-grid{margin-bottom:4px}
+@media print{.quality-compare .file-content{max-height:none;overflow:visible}}

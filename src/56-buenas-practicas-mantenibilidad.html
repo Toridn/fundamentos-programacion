@@ -1,0 +1,258 @@
+<article class="view chapter" id="capitulo-56" data-view="capitulo-56" aria-labelledby="titulo-56">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 56</p><h1 id="titulo-56">Buenas prácticas, legibilidad y mantenibilidad del código</h1><p class="intro">Escribir soluciones claras y coherentes, reconocer oportunidades de mejora y reorganizar programas de manera controlada sin perder el comportamiento comprobado.</p></header>
+<h2 id="c56-1">56.1. Un programa se escribe para funcionar y para ser comprendido</h2>
+<p>En los capítulos anteriores aprendimos a resolver problemas, representar datos, tomar decisiones, repetir instrucciones, organizar funciones y conservar información. En el capítulo 55 comprobamos que una solución correcta exige verificar tanto sus resultados como sus efectos sobre el estado. Ahora abordaremos otra dimensión de la calidad: qué tan fácil resulta comprender, cambiar y volver a comprobar ese programa.</p>
+<p>El código fuente será leído por otras personas y también por quien lo escribió, cuando regrese al programa después de un tiempo. Una instrucción que entendemos mientras la estamos escribiendo puede resultar difícil de interpretar una semana después. Si un programa necesita una regla nueva o una corrección, su organización debería permitir identificar dónde realizar el cambio y qué otras partes podrían verse afectadas.</p><div class="table-scroll"><table><thead><tr><th scope="col">Característica</th><th scope="col">Pregunta que orienta el diseño</th><th scope="col">Ejemplo en el catálogo</th></tr></thead><tbody><tr><td>Corrección</td><td>¿Cumple el problema y conserva sus reglas?</td><td>Una solicitud no puede superar la capacidad.</td></tr><tr><td>Legibilidad</td><td>¿Se entiende el propósito al leer el código?</td><td>cantidad_reservada describe mejor el dato que x.</td></tr><tr><td>Mantenibilidad</td><td>¿Se puede cambiar una regla sin afectar otras por accidente?</td><td>La restricción de cantidad debe estar en un único lugar.</td></tr><tr><td>Comprobabilidad</td><td>¿Es fácil observar si una modificación funciona?</td><td>La función retorna un resultado y permite revisar el estado.</td></tr><tr><td>Coherencia</td><td>¿Las distintas partes siguen convenciones y contratos compatibles?</td><td>Todos los módulos usan la clave reservados.</td></tr></tbody></table></div>
+<p>Las buenas prácticas no son reglas mágicas que garantizan corrección. Un programa muy bien formateado puede ser lógicamente incorrecto; uno poco ordenado puede producir el resultado correcto y, aun así, ser difícil de mantener. Buscamos ambas cosas: una solución correcta y una implementación que facilite explicar, probar y evolucionar esa solución.</p>
+<div class="callout"><strong>Idea central:</strong> una buena solución no busca escribir la menor cantidad posible de líneas. Busca expresar con claridad las reglas, los cambios de estado y las responsabilidades del programa.</div><h2 id="c56-2">56.2. Elegir nombres que expresen el significado de los datos</h2>
+<p>En el capítulo 25 vimos convenciones iniciales de escritura. Los identificadores permiten nombrar datos y operaciones. A medida que el programa crece, elegir el nombre adecuado se vuelve parte de la resolución del problema. No basta con saber que una variable contiene un entero; también importa saber qué representa.</p><pre><code class="language-python">x = 4
+y = 2
+z = x - y
+print(z)</code></pre>
+<p>Podemos deducir qué operaciones realiza ese fragmento, pero no cuál es el problema que resuelve. Cambiar los nombres permite comprender el propósito sin agregar comentarios a cada línea.</p><pre><code class="language-python">capacidad = 4
+reservados = 2
+disponibles = capacidad - reservados
+print(disponibles)</code></pre>
+<div class="terminal-output">2</div>
+<p>Ambos fragmentos producen el mismo resultado. La segunda versión expresa qué valores se relacionan y por qué la resta representa los cupos disponibles. Además, permite detectar con mayor facilidad una operación incorrecta, como restar capacidad a reservados.</p><div class="table-scroll"><table><thead><tr><th scope="col">Nombre ambiguo</th><th scope="col">Nombre más informativo</th><th scope="col">Qué representa</th></tr></thead><tbody><tr><td>n</td><td>cantidad_solicitada</td><td>Número de cupos que se solicita.</td></tr><tr><td>r</td><td>reservados</td><td>Cupos que ya están reservados.</td></tr><tr><td>ban</td><td>reserva_aceptada</td><td>Resultado booleano de una operación.</td></tr><tr><td>lista1</td><td>talleres</td><td>Colección de talleres.</td></tr><tr><td>hacer()</td><td>actualizar_reserva()</td><td>Operación que modifica una reserva.</td></tr><tr><td>aux</td><td>nuevo_total</td><td>Valor candidato antes de confirmar un cambio.</td></tr></tbody></table></div>
+<p>La elección debe ajustarse al contexto. Un índice i dentro de un recorrido corto puede ser claro; un nombre i que se mantiene durante decenas de instrucciones y representa una cantidad de cupos no lo es. Tampoco se necesitan nombres excesivamente largos si una función y su contexto ya establecen el significado. El nombre debe ayudar a comprender, no duplicar toda la explicación.</p>
+<h3>Convenciones y consistencia</h3><p>En este manual utilizamos las convenciones habituales de Python: nombres de variables y funciones en minúsculas con palabras separadas por guion bajo (snake_case), nombres de constantes en mayúsculas, e identificadores que evitan confundir palabras reservadas o funciones incorporadas.</p><pre><code class="language-python">MAXIMO_POR_SOLICITUD = 3
+cantidad_solicitada = 2
+solicitud_positiva = cantidad_solicitada &gt; 0
+
+
+def calcular_disponibles(capacidad, reservados):
+    return capacidad - reservados</code></pre>
+<p>Un nombre como MAXIMO_POR_SOLICITUD comunica que el valor representa una regla que no debería reasignarse durante el funcionamiento del programa. En Python escribir un identificador con mayúsculas es una convención; no impide que alguien modifique su valor. También evitamos utilizar nombres como list, dict, sum, input o print para variables, pues podríamos ocultar el nombre incorporado que queremos seguir utilizando.</p>
+<p>La <a href="https://peps.python.org/pep-0008/" target="_blank" rel="noopener noreferrer">PEP 8 (guía de estilo para código Python, en inglés)</a> recoge convenciones de nombres, espacios, indentación, importaciones y organización. Fue escrita para el código de la biblioteca estándar y también sirve como referencia general. Un proyecto puede definir sus propias convenciones; en ese caso importa mantenerlas de manera coherente. No todas las recomendaciones son restricciones de sintaxis.</p><h2 id="c56-3">56.3. Organizar visualmente las instrucciones</h2>
+<p>La indentación define bloques en Python; su efecto no es únicamente visual. Otros elementos, como espacios alrededor de operadores, líneas en blanco y la distribución de expresiones largas, ayudan a reconocer las partes de una solución. Las convenciones deben facilitar la lectura sin modificar accidentalmente el flujo de ejecución.</p>
+<div class="contrast"><div><h3>Difícil de examinar</h3><pre><code class="language-python">def obtener_cupos(taller):
+    a=taller[&quot;capacidad&quot;];b=taller[&quot;reservados&quot;]
+    return a-b</code></pre>
+</div><div><h3>Propósito visible</h3><pre><code class="language-python">def obtener_cupos(taller):
+    capacidad = taller[&quot;capacidad&quot;]
+    reservados = taller[&quot;reservados&quot;]
+    return capacidad - reservados</code></pre>
+</div></div>
+<p>La primera versión es sintácticamente posible, aunque reúne instrucciones y utiliza nombres poco informativos. La segunda separa las entradas conceptuales y el cálculo. Para un cálculo simple como este, también puede ser adecuado retornar directamente la resta de las dos claves, siempre que el significado quede claro.</p>
+<h3>Separar bloques por su propósito</h3><pre><code class="language-python">def mostrar_disponibilidad(taller):
+    capacidad = taller[&quot;capacidad&quot;]
+    reservados = taller[&quot;reservados&quot;]
+
+    disponibles = capacidad - reservados
+
+    print(&quot;Disponibles:&quot;, disponibles)</code></pre>
+<p>En este caso las líneas en blanco separan la obtención de datos, el cálculo y la presentación. No es necesario poner una línea vacía entre cada instrucción. En el nivel principal del programa, conviene agrupar las importaciones al comienzo, dejar espacio entre funciones e identificar la llamada principal.</p>
+<p>Cuando una expresión ocupa demasiado ancho para leerse con comodidad, podemos agruparla entre paréntesis y distribuirla en varias líneas. Los paréntesis deben conservar el significado de la expresión y evitar una agrupación lógica accidental.</p><pre><code class="language-python">cantidad = 2
+capacidad = 4
+reservados = 2
+
+solicitud_valida = (
+    cantidad &gt; 0
+    and cantidad &lt;= capacidad - reservados
+)
+print(solicitud_valida)</code></pre>
+<div class="terminal-output">True</div>
+<p>La expresión conserva los dos requisitos: la cantidad debe ser positiva y no puede superar los cupos libres. El valor booleano puede ser utilizado como condición o almacenado para documentar una decisión. No es obligatorio crear una variable intermedia para cada expresión; resulta útil cuando su nombre aporta significado o cuando el resultado se reutiliza.</p><h2 id="c56-4">56.4. Expresar las condiciones y los caminos de forma clara</h2>
+<p>El orden de las condiciones debe surgir del problema, como aprendimos en los capítulos 31 a 33. A veces, una condición es correcta pero resulta más difícil de razonar de lo necesario. Por ejemplo, estas dos funciones deciden si una solicitud positiva cabe dentro de la disponibilidad, suponiendo que ambas entradas son enteras.</p><div class="contrast"><div><h3>Condiciones anidadas y negadas</h3><pre><code class="language-python">def puede_reservar(cantidad, disponibles):
+    if not cantidad &lt;= 0:
+        if not cantidad &gt; disponibles:
+            return True
+        else:
+            return False
+    else:
+        return False</code></pre>
+</div><div><h3>Regla expresada directamente</h3><pre><code class="language-python">def puede_reservar(cantidad, disponibles):
+    return 0 &lt; cantidad &lt;= disponibles</code></pre>
+</div></div><p>La segunda versión funciona porque Python permite encadenar comparaciones. Expresa directamente la relación: cantidad es mayor que cero y no supera disponibles. No estamos eliminando una validación; estamos expresando los mismos requisitos de una forma más fácil de leer.</p>
+<p>Cuando cada condición de rechazo necesita una acción distinta, conservar caminos explícitos puede facilitar el diagnóstico. En ese caso no debemos unir todas las condiciones a costa de perder información. Un estilo útil para funciones con validaciones previas consiste en retornar temprano cuando se detecta una condición que impide continuar.</p><pre><code class="language-python">def revisar_reserva(taller, cantidad):
+    if cantidad &lt;= 0:
+        return False, &quot;La cantidad debe ser positiva&quot;
+
+    disponibles = taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+    if cantidad &gt; disponibles:
+        return False, &quot;Cupos insuficientes&quot;
+
+    return True, &quot;Solicitud válida&quot;</code></pre>
+<p>Esta función solo revisa la solicitud; no modifica el registro. Las dos validaciones tienen mensajes distintos. Si falla la primera, no necesitamos evaluar la segunda. Cuando ambas se cumplen, se retorna el resultado favorable. Esto reduce la cantidad de bloques anidados sin perder información.</p><div class="table-scroll"><table><thead><tr><th scope="col">Situación</th><th scope="col">cantidad</th><th scope="col">disponibles</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td>Cantidad cero</td><td>0</td><td>2</td><td>False, La cantidad debe ser positiva</td></tr><tr><td>Exceso</td><td>3</td><td>2</td><td>False, Cupos insuficientes</td></tr><tr><td>Último cupo</td><td>2</td><td>2</td><td>True, Solicitud válida</td></tr></tbody></table></div>
+<div class="callout"><strong>Precaución:</strong> no conviertas todas las cadenas de if en retornos tempranos de manera mecánica. Si una instrucción posterior debe ejecutarse siempre, un return anticipado podría impedirlo. Las pruebas del capítulo anterior permiten comprobar si los caminos siguen respetando el contrato.</div><h2 id="c56-5">56.5. Refactorizar sin cambiar el comportamiento esperado</h2>
+<p>La <strong>refactorización</strong> consiste en modificar la estructura interna del código para mejorar su comprensión o facilitar cambios futuros, manteniendo el comportamiento observable que se quiere conservar. No es lo mismo que corregir un defecto o incorporar un requerimiento. Una corrección cambia un comportamiento incorrecto; un nuevo requerimiento cambia lo que debe hacer el programa.</p>
+<p>Utilizaremos una consulta del catálogo. La función debe recibir una lista de talleres válidos (también puede estar vacía), devolver una tupla con el total de cupos disponibles y el número de talleres completos, en ese orden, y no modificar ningún registro. Consideraremos completo a un taller con cero cupos disponibles, incluso si su capacidad es cero.</p>
+<p>Veamos una implementación correcta pero mejorable. Recorre todos los talleres una vez para sumar los cupos y una segunda vez para contar los completos. Utiliza nombres cuyo significado no es visible en la declaración.</p><pre><code class="language-python">def resumir_disponibilidad(talleres):
+    a = 0
+    b = 0
+    for t in talleres:
+        a = a + t[&quot;capacidad&quot;] - t[&quot;reservados&quot;]
+    for t in talleres:
+        if t[&quot;capacidad&quot;] - t[&quot;reservados&quot;] == 0:
+            b = b + 1
+    return a, b</code></pre>
+<pre><code class="language-python">talleres = [
+    {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2},
+    {&quot;codigo&quot;: &quot;T02&quot;, &quot;capacidad&quot;: 3, &quot;reservados&quot;: 0},
+    {&quot;codigo&quot;: &quot;T03&quot;, &quot;capacidad&quot;: 2, &quot;reservados&quot;: 2}
+]
+print(resumir_disponibilidad(talleres))</code></pre>
+<div class="terminal-output">(5, 1)</div>
+<p>En esta colección, T01 tiene 2 cupos libres, T02 tiene 3 y T03 ninguno. El resultado esperado es (5, 1). Vamos a conservar el nombre público de la función, el argumento, el orden y los tipos del retorno. No modificaremos los datos ingresados.</p>
+<h3>Una versión reorganizada</h3><pre><code class="language-python">def resumir_disponibilidad(talleres):
+    disponibles = 0
+    completos = 0
+
+    for taller in talleres:
+        cupos_libres = taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+        disponibles += cupos_libres
+
+        if cupos_libres == 0:
+            completos += 1
+
+    return disponibles, completos</code></pre>
+<p>En la nueva versión los nombres disponibles y completos permiten reconocer los dos acumuladores. En cada vuelta calculamos los cupos del taller una sola vez y utilizamos ese valor en dos operaciones. La función conserva su propósito y retorno. Si la lista contiene tres registros, la primera versión visita seis registros en total (dos recorridos de tres); la segunda realiza tres visitas. No necesitamos anticipar optimizaciones complejas: la mejora surge de eliminar un recorrido y un cálculo repetidos que no aportan información adicional.</p>
+<p>La tabla muestra el estado de la versión reorganizada en el mismo catálogo.</p><div class="table-scroll"><table><thead><tr><th scope="col">Taller</th><th scope="col">Cupos libres</th><th scope="col">disponibles</th><th scope="col">completos</th></tr></thead><tbody><tr><td>Antes del ciclo</td><td>—</td><td>0</td><td>0</td></tr><tr><td>T01</td><td>2</td><td>2</td><td>0</td></tr><tr><td>T02</td><td>3</td><td>5</td><td>0</td></tr><tr><td>T03</td><td>0</td><td>5</td><td>1</td></tr></tbody></table></div>
+<p>Las dos implementaciones recorren una cantidad de elementos proporcional al tamaño de la lista. La segunda realiza menos visitas para este cálculo, pero eso no permite afirmar que sea el doble de rápida en todos los entornos. La prioridad de esta refactorización es expresar con claridad qué se acumula y reutilizar un cálculo común.</p>
+<h3>Comprobaciones que deben conservarse</h3><div class="table-scroll"><table><thead><tr><th scope="col">Catálogo</th><th scope="col">Retorno esperado</th><th scope="col">Estado del catálogo al terminar</th></tr></thead><tbody><tr><td>T01: 2 libres; T02: 3; T03: 0</td><td>(5, 1)</td><td>Sin cambios</td></tr><tr><td>Sin talleres</td><td>(0, 0)</td><td>Sin cambios</td></tr><tr><td>Dos talleres completos</td><td>(0, 2)</td><td>Sin cambios</td></tr><tr><td>Dos talleres con cupos (4 y 2 libres)</td><td>(6, 0)</td><td>Sin cambios</td></tr><tr><td>Un taller con capacidad cero</td><td>(0, 1)</td><td>Sin cambios</td></tr></tbody></table></div>
+<section class="simulator" id="sim-python-refactoring" aria-labelledby="prefactor-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="prefactor-main-title">Comparar dos implementaciones con los mismos datos</h3><p>Selecciona un catálogo y ejecuta la comparación. Observa cuántas veces cada versión visita un registro, el estado de los acumuladores después de cada visita y qué retorna la función. Prueba también una lista vacía y un taller de capacidad cero.</p>
+<div class="loop-options"><div class="test-select"><label for="prefactor-dataset">Catálogo inicial</label><select id="prefactor-dataset"><option value="mixed">Tres talleres · cupos mixtos</option><option value="empty">Lista vacía</option><option value="full">Dos talleres completos</option><option value="available">Dos talleres con cupos</option><option value="zero">Taller de capacidad cero</option></select></div></div><div class="file-preview"><p class="label">Datos de entrada</p><div id="prefactor-dataset-view" class="terminal-output file-content" aria-label="Datos de entrada">—</div></div><div class="contrast quality-compare"><div><div class="file-preview"><p class="label">Versión inicial</p><div id="prefactor-original-code" class="terminal-output file-content" aria-label="Versión inicial">—</div></div></div><div><div class="file-preview"><p class="label">Versión reorganizada</p><div id="prefactor-refactor-code" class="terminal-output file-content" aria-label="Versión reorganizada">—</div></div></div></div><div class="trace-controls"><button class="primary-button" type="button" id="prefactor-run">Comparar implementaciones</button><button class="reset-button" type="button" id="prefactor-reset">Reiniciar</button></div><p class="label">Recorrido de la versión inicial</p><div class="table-scroll"><table aria-label="Seguimiento de la versión inicial" class="test-cases"><thead><tr><th scope="col">Recorrido</th><th scope="col">Taller</th><th scope="col">Cupos libres</th><th scope="col">Acumulador a</th><th scope="col">Contador b</th></tr></thead><tbody id="prefactor-original-table"></tbody></table></div><p class="label">Recorrido de la versión reorganizada</p><div class="table-scroll"><table aria-label="Seguimiento de la versión reorganizada" class="test-cases"><thead><tr><th scope="col">Recorrido</th><th scope="col">Taller</th><th scope="col">Cupos libres</th><th scope="col">Disponibles</th><th scope="col">Completos</th></tr></thead><tbody id="prefactor-refactor-table"></tbody></table></div><div class="contrast quality-compare"><div><h3>Versión inicial</h3><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Visitas a registros</span><span class="memory-value" id="prefactor-original-visits">—</span></div><div class="memory-cell"><span class="memory-label">Tupla retornada</span><span class="memory-value" id="prefactor-original-result">—</span></div></div></div><div><h3>Versión reorganizada</h3><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Visitas a registros</span><span class="memory-value" id="prefactor-refactor-visits">—</span></div><div class="memory-cell"><span class="memory-label">Tupla retornada</span><span class="memory-value" id="prefactor-refactor-result">—</span></div></div></div></div><div class="test-result" id="prefactor-expected">Resultado esperado: —</div><div class="status" id="prefactor-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript de las dos funciones del ejemplo, con conjuntos de datos concretos y resultados esperados independientes. No ejecuta Python ni mide tiempos de ejecución; compara visitas a registros, retorno y conservación de los datos. Al elegir otro catálogo se reinicia la comparación.</p></section>
+<h2 id="c56-6">56.6. Evitar duplicar una regla en componentes diferentes</h2>
+<p>Podemos repetir una instrucción en varios lugares sin que el programa falle inmediatamente. El riesgo aparece cuando esas instrucciones expresan una misma regla que posteriormente cambia. Si olvidamos actualizar una de ellas, el programa comienza a aplicar criterios incompatibles en distintas operaciones.</p>
+<p>Supongamos que el sistema incorpora una regla nueva: una persona puede solicitar como máximo tres cupos en una misma operación, aunque el taller tenga más cupos disponibles. Esta regla es distinta de la capacidad del taller. Una consulta de disponibilidad para una solicitud concreta y la operación de reserva deben aplicar los mismos requisitos: 1 ≤ cantidad ≤ máximo por solicitud, y cantidad no supera los cupos libres.</p>
+<h3>Implementación con la restricción repetida</h3><pre><code class="language-python">def consultar(taller, cantidad):
+    libres = taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+    return 1 &lt;= cantidad &lt;= 3 and cantidad &lt;= libres
+
+
+def reservar(taller, cantidad):
+    libres = taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+    if 1 &lt;= cantidad &lt;= 3 and cantidad &lt;= libres:
+        taller[&quot;reservados&quot;] += cantidad
+        return True
+    return False</code></pre>
+<p>consultar recibe un taller válido y una cantidad entera, y responde si se puede realizar la reserva sin modificar el catálogo. reservar recibe los mismos datos y aplica la operación cuando es válida. Ambas funciones calculan la disponibilidad y escriben directamente el máximo 3.</p>
+<p>Si el requerimiento cambia de tres a cinco cupos por solicitud, debemos modificar las dos condiciones. Supón que solo se actualiza consultar a cinco. En un taller con capacidad 8, reservados 2 y una solicitud de 4 cupos, la consulta informaría que es posible reservar, pero la operación se rechazaría. La capacidad no cambió; las dos funciones están aplicando máximos distintos.</p><div class="table-scroll"><table><thead><tr><th scope="col">Máximo de consulta</th><th scope="col">Máximo de reserva</th><th scope="col">Solicitud con 6 libres</th><th scope="col">Consulta</th><th scope="col">Reserva</th></tr></thead><tbody><tr><td>3</td><td>3</td><td>4</td><td>False</td><td>False</td></tr><tr><td>5</td><td>3</td><td>4</td><td>True</td><td>False</td></tr><tr><td>5</td><td>5</td><td>4</td><td>True</td><td>True</td></tr></tbody></table></div>
+<h3>Una regla compartida</h3><p>Podemos separar la obtención de los cupos libres de la condición de negocio. La función solicitud_valida expresará los dos requisitos de la solicitud, utilizando una constante que identifica el máximo acordado. consultar aplica esa función sin modificar el registro; reservar la utiliza antes de actualizar los cupos reservados.</p><pre><code class="language-python">MAXIMO_POR_SOLICITUD = 3
+
+
+def cupos_disponibles(taller):
+    return taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+
+
+def solicitud_valida(taller, cantidad):
+    return (1 &lt;= cantidad &lt;= MAXIMO_POR_SOLICITUD
+            and cantidad &lt;= cupos_disponibles(taller))
+
+
+def consultar(taller, cantidad):
+    return solicitud_valida(taller, cantidad)
+
+
+def reservar(taller, cantidad):
+    if not solicitud_valida(taller, cantidad):
+        return False
+    taller[&quot;reservados&quot;] += cantidad
+    return True</code></pre>
+<pre><code class="language-python">taller = {&quot;capacidad&quot;: 8, &quot;reservados&quot;: 2}
+
+print(&quot;Consulta:&quot;, consultar(taller, 4))
+print(&quot;Reservada:&quot;, reservar(taller, 4))
+print(&quot;Reservados:&quot;, taller[&quot;reservados&quot;])</code></pre>
+<div class="terminal-output">Consulta: False
+Reservada: False
+Reservados: 2</div>
+<p>Con el máximo original, la versión refactorizada se comporta de la misma manera que la versión duplicada coherente. Eliminar la duplicación no incorpora una nueva política. Si, de manera independiente, se aprueba el cambio del máximo de tres a cinco, modificamos la constante y repetimos las pruebas. Con la misma entrada, ahora obtenemos:</p><div class="terminal-output">Consulta: True
+Reservada: True
+Reservados: 6</div>
+<p>La restricción de capacidad continúa vigente, aunque el máximo permitido por solicitud haya aumentado. Separar estas reglas evita confundir el límite general de una solicitud con los cupos del taller concreto.</p><section class="simulator" id="sim-python-maintain-rule" aria-labelledby="prulechange-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="prulechange-main-title">Explorar el impacto de cambiar una regla</h3><p>Elige el máximo definido por el problema, los cupos libres y la cantidad solicitada. En la versión con reglas duplicadas puedes actualizar solo la consulta o actualizar ambas condiciones. Compara las respuestas y el estado final con la versión que usa una regla compartida. Prueba máximo 5, 6 cupos libres y cantidad 4, y luego cambia los cupos libres a 2.</p>
+<div class="loop-options"><div class="test-select"><label for="prulechange-limit">Nuevo máximo por solicitud</label><select id="prulechange-limit"><option value="5">5 (aumentar desde 3)</option><option value="2">2 (reducir desde 3)</option><option value="3">3 (sin cambio)</option></select></div><div class="test-select"><label for="prulechange-avail">Cupos libres inicialmente</label><select id="prulechange-avail"><option value="6">6</option><option value="4">4</option><option value="2">2</option><option value="0">0</option></select></div><div class="test-select"><label for="prulechange-qty">Cantidad solicitada</label><select id="prulechange-qty"><option value="4">4</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="6">6</option><option value="0">0</option><option value="-1">-1</option></select></div><div class="test-select"><label for="prulechange-change">Cambios en el código duplicado</label><select id="prulechange-change"><option value="one">Actualizar solo consultar</option><option value="both">Actualizar ambas condiciones</option></select></div></div><div class="contrast quality-compare"><div><div class="file-preview"><p class="label">Regla repetida</p><div id="prulechange-duplicate-code" class="terminal-output file-content" aria-label="Regla repetida">—</div></div></div><div><div class="file-preview"><p class="label">Regla compartida</p><div id="prulechange-shared-code" class="terminal-output file-content" aria-label="Regla compartida">—</div></div></div></div><div class="trace-controls"><button class="primary-button" type="button" id="prulechange-run">Comprobar las operaciones</button><button class="reset-button" type="button" id="prulechange-reset">Reiniciar</button></div><div class="memory-grid suite-metrics"><div class="memory-cell"><span class="memory-label">Capacidad de ambos registros</span><span class="memory-value" id="prulechange-capacity">—</span></div><div class="memory-cell"><span class="memory-label">Reservados inicialmente</span><span class="memory-value" id="prulechange-before">—</span></div><div class="memory-cell"><span class="memory-label">Decisión esperada</span><span class="memory-value" id="prulechange-expected">—</span></div></div><div class="table-scroll"><table aria-label="Comparación de las reglas de consulta y reserva" class="test-cases"><thead><tr><th scope="col">Diseño</th><th scope="col">Consulta</th><th scope="col">Retorno de reservar</th><th scope="col">Reservados finales</th><th scope="col">Cumple ambas reglas</th></tr></thead><tbody id="prulechange-table"></tbody></table></div><div class="status" id="prulechange-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript de las funciones seleccionadas, no ejecución real de Python. Ambos diseños parten de copias independientes de un taller de capacidad 8 con los cupos libres elegidos. La regla esperada se determina con los límites seleccionados del problema; la consulta no modifica el estado. El máximo compartido se cambia una sola vez. Cambiar una selección reinicia el resultado.</p></section>
+<p>No toda repetición debe convertirse en una función. Si dos expresiones se parecen, pero representan reglas conceptualmente distintas que podrían cambiar de manera independiente, reunirlas puede introducir una dependencia incorrecta. Compartir código tiene sentido cuando comparten el mismo propósito o contrato. En nuestro ejemplo sabemos que consultar y reservar deben evaluar exactamente la misma regla de solicitud.</p><h2 id="c56-7">56.7. Separar responsabilidades y hacer visibles los efectos</h2>
+<p>La descomposición que trabajamos en los capítulos 48 a 52 ayuda a la mantenibilidad. Una función no necesita realizar todas las tareas que aparecen relacionadas en el enunciado. Es útil distinguir la responsabilidad de obtener datos, aplicar reglas, presentar resultados y guardar información.</p>
+<p>Por ejemplo, resumir_disponibilidad calcula valores para el catálogo. El cálculo no necesita saber si los resultados se mostrarán en la consola, se guardarán en un archivo o se utilizarán desde otro programa. Podemos separar la presentación sin cambiar la consulta.</p><pre><code class="language-python">def resumir_disponibilidad(talleres):
+    disponibles = 0
+    completos = 0
+
+    for taller in talleres:
+        cupos_libres = taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+        disponibles += cupos_libres
+
+        if cupos_libres == 0:
+            completos += 1
+
+    return disponibles, completos
+
+def presentar_resumen(talleres):
+    disponibles, completos = resumir_disponibilidad(talleres)
+    print(&quot;Cupos disponibles:&quot;, disponibles)
+    print(&quot;Talleres completos:&quot;, completos)
+
+
+talleres = [
+    {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2},
+    {&quot;codigo&quot;: &quot;T02&quot;, &quot;capacidad&quot;: 3, &quot;reservados&quot;: 0},
+    {&quot;codigo&quot;: &quot;T03&quot;, &quot;capacidad&quot;: 2, &quot;reservados&quot;: 2}
+]
+presentar_resumen(talleres)</code></pre>
+<div class="terminal-output">Cupos disponibles: 5
+Talleres completos: 1</div>
+<p>La función de consulta puede probarse directamente comparando el retorno con una tupla esperada. La función de presentación usa el retorno para construir mensajes. No es necesario analizar la salida de print cada vez que queremos comprobar el cálculo.</p>
+<div class="module-map"><div class="module-main"><strong>Programa principal</strong><span>Coordina las operaciones y decide cuándo guardar</span></div><div class="module-connector" aria-hidden="true">↓</div><div class="module-branches"><div><strong>Entrada y presentación</strong><code>pedir_cantidad()</code><span>Convierte entradas y muestra mensajes.</span></div><div><strong>Operaciones de negocio</strong><code>solicitud_valida()</code><code>reservar()</code><span>Aplica reglas a los registros.</span></div><div><strong>Persistencia</strong><code>cargar_catalogo()</code><code>guardar_catalogo()</code><span>Valida, interpreta y conserva documentos.</span></div></div></div>
+<p>El diagrama representa responsabilidades, no un requisito de crear tres archivos para todos los problemas. Una solución pequeña puede agruparlas en un archivo mediante funciones. Con un catálogo persistente, el módulo de operaciones y el módulo de almacenamiento pueden mantenerse separados como hicimos en el capítulo 54. El programa principal coordina las decisiones; no es conveniente que una función de cálculo guarde archivos por sorpresa.</p><div class="table-scroll"><table><thead><tr><th scope="col">Contrato</th><th scope="col">Cómo comprobarlo</th><th scope="col">Por qué ayuda</th></tr></thead><tbody><tr><td>Consulta sin mutación</td><td>El retorno es correcto y el catálogo permanece igual.</td><td>Puede llamarse varias veces sin cambiar el problema.</td></tr><tr><td>Operación que modifica un registro</td><td>Verificar retorno y estado final en aceptación o rechazo.</td><td>Permite controlar cuándo se producen cambios.</td></tr><tr><td>Guardado explícito</td><td>Comprobar confirmación y recuperación del documento.</td><td>Hace visible el momento en que se conserva información.</td></tr><tr><td>Entrada convertida previamente</td><td>Entregar argumentos del tipo requerido.</td><td>Evita repetir la conversión en todos los módulos.</td></tr></tbody></table></div>
+<p>Cuando una función modifica objetos mutables recibidos como argumentos, conviene que esa característica quede clara en su nombre y contrato. La decisión de devolver un objeto nuevo o modificar el original depende del problema. Lo importante es mantener una expectativa coherente en quienes llaman a la función. Evita depender de variables globales que cambian de forma poco visible; las funciones con argumentos y retornos explícitos suelen ser más sencillas de probar.</p><h2 id="c56-8">56.8. Escribir comentarios y documentación que aporten significado</h2>
+<p>Los comentarios no son un sustituto de nombres informativos o una organización clara. Un comentario debe ayudar a comprender algo que no se deduce fácilmente del código: una restricción del problema, una decisión de diseño, una situación particular o una consecuencia que debe conservarse.</p>
+<div class="contrast"><div><h3>Repetición de la instrucción</h3><pre><code class="language-python"># Sumar uno a reservados
+reservados += 1</code></pre>
+</div><div><h3>Explicación de la regla</h3><pre><code class="language-python"># La reserva ya fue validada.
+# Actualizar únicamente después de confirmar los cupos.
+taller[&quot;reservados&quot;] += cantidad</code></pre>
+</div></div>
+<p>En el segundo fragmento el comentario se refiere a una precondición del bloque y al orden que evita un cambio inválido. Si más adelante cambia esa parte del programa, también debemos comprobar que el comentario siga siendo verdadero. Un comentario desactualizado puede resultar más confuso que no tenerlo.</p>
+<h3>Documentar el contrato de una función</h3><p>Python permite colocar una cadena de documentación (docstring) como primera instrucción del cuerpo de una función. Es distinta de un comentario con #; el lenguaje puede asociarla a la función como documentación y herramientas como help pueden mostrarla. Usualmente se escribe entre comillas triples. Su propósito es describir qué hace la función, qué datos recibe, qué devuelve y qué efectos relevantes produce.</p><pre><code class="language-python">def reservar(taller, cantidad):
+    &quot;&quot;&quot;Reserva cupos de un taller ya validado.
+
+    Retorna True y actualiza reservados si la solicitud es válida.
+    Retorna False sin modificar el taller si no es válida.
+    La cantidad recibida debe ser un entero.
+    &quot;&quot;&quot;
+    if not solicitud_valida(taller, cantidad):
+        return False
+    taller[&quot;reservados&quot;] += cantidad
+    return True</code></pre>
+<p>La función anterior utiliza solicitud_valida definida en la sección 56.6. La cadena documenta el contrato: recibe un taller de esquema conocido y una cantidad entera, retorna un booleano y solo modifica el objeto al aceptar. No explica cómo está implementada cada condición, porque esa información ya se encuentra en las funciones.</p>
+<p>Podemos consultar su documentación desde el intérprete después de definirla o importarla con <code>help(reservar)</code>. La docstring no aplica por sí misma las reglas ni impide que se entregue una cantidad de otro tipo. Las condiciones, las validaciones previas y las pruebas siguen siendo necesarias.</p>
+<h3>Documentar una carpeta de trabajo</h3><p>En programas con varios archivos es útil mantener un archivo README que describa el propósito del programa, las instrucciones para ejecutarlo, los archivos principales, el formato de los datos y cómo efectuar pruebas. En un programa que necesita un catálogo JSON, especifica si el archivo puede faltar la primera vez, cómo se crea y qué operaciones lo modifican. Documenta información que otra persona necesitaría para utilizar o mantener el programa sin tener que adivinarla.</p><h2 id="c56-9">56.9. Mejorar el código de manera incremental</h2>
+<p>La refactorización resulta más segura cuando primero definimos las condiciones que deben mantenerse. Podemos utilizar el conjunto de pruebas desarrollado en el capítulo anterior. En vez de reorganizar todos los módulos a la vez, realizamos un cambio comprensible, ejecutamos las pruebas relevantes y comparamos los resultados.</p>
+<div class="debug-process"><div><b>1. Establecer el contrato</b><p>Determinar qué acepta, retorna y modifica la función.</p></div><div><b>2. Conservar una referencia de comportamiento</b><p>Preparar pruebas de casos normales, límites y estados vacíos.</p></div><div><b>3. Realizar un cambio pequeño</b><p>Renombrar variables, expresar una condición equivalente o extraer una responsabilidad.</p></div><div><b>4. Volver a ejecutar las pruebas</b><p>Comprobar retornos, efectos y colaboración entre partes.</p></div><div><b>5. Repetir o corregir</b><p>Si hay una diferencia inesperada, investigarla antes de avanzar.</p></div></div>
+<h3>Pruebas que sirven para ambas implementaciones</h3><p>Guarda una de las dos funciones resumir_disponibilidad de la sección 56.5 en un archivo resumen.py. Este programa de comprobación sirve tanto para la implementación inicial como para la reorganizada. Cambia la implementación sin modificar los resultados esperados de las pruebas.</p><pre><code class="language-python">from resumen import resumir_disponibilidad
+
+casos = [
+    ([], (0, 0)),
+    ([{&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2}], (2, 0)),
+    ([{&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 4}], (0, 1)),
+    ([{&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 0, &quot;reservados&quot;: 0}], (0, 1)),
+    ([
+        {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2},
+        {&quot;codigo&quot;: &quot;T02&quot;, &quot;capacidad&quot;: 3, &quot;reservados&quot;: 0},
+        {&quot;codigo&quot;: &quot;T03&quot;, &quot;capacidad&quot;: 2, &quot;reservados&quot;: 2}
+    ], (5, 1))
+]
+
+for talleres, esperado in casos:
+    original = []
+    for taller in talleres:
+        original.append(taller.copy())
+
+    resultado = resumir_disponibilidad(talleres)
+    assert resultado == esperado
+    assert type(resultado) is tuple
+    assert talleres == original
+
+print(&quot;Comportamiento conservado&quot;)</code></pre>
+<div class="terminal-output">Comportamiento conservado</div>
+<p>Las copias independientes de los diccionarios planos permiten comparar el estado anterior y posterior a la consulta. Recordemos que copiar solamente la lista exterior no copiaría los diccionarios interiores. La prueba comprueba también que se retorna una tupla, no solamente valores que podrían mostrarse del mismo modo en consola.</p>
+<p>Si ambas versiones cumplen estas expectativas, podemos reconocer que se conservó el comportamiento comprobado. Para un cambio mayor tendríamos que preparar casos adicionales y comprobar la colaboración con otras funciones. Las pruebas no reemplazan el razonamiento sobre equivalencia, pero permiten encontrar regresiones rápidamente.</p>
+<h3>Diferenciar mantenimiento de una modificación de requisitos</h3><p>En la sección 56.6 primero centralizamos una regla de máximo 3 sin alterar su resultado; luego consideramos un cambio del máximo a 5. Son dos tareas diferentes. En la primera las pruebas deben permanecer iguales. En la segunda, los resultados esperados que dependen de la nueva regla deben revisarse según el requerimiento aprobado; por ejemplo, antes la cantidad 4 era inválida y después puede ser válida si hay cupos suficientes. Las demás restricciones y contratos deben mantenerse.</p><div class="table-scroll"><table><thead><tr><th scope="col">Cambio</th><th scope="col">¿Cambia el comportamiento requerido?</th><th scope="col">Cómo verificarlo</th></tr></thead><tbody><tr><td>Renombrar a por disponibles</td><td>No</td><td>Repetir pruebas con las mismas expectativas.</td></tr><tr><td>Unificar dos recorridos en uno</td><td>No</td><td>Conservar el retorno y la colección.</td></tr><tr><td>Centralizar máximo 3</td><td>No</td><td>Comprobar que consultar y reservar conservan su decisión.</td></tr><tr><td>Cambiar máximo de 3 a 5</td><td>Sí, por un requerimiento nuevo</td><td>Actualizar explícitamente expectativas afectadas; conservar las demás.</td></tr><tr><td>Reparar actualización antes de validar</td><td>Sí, corrige un defecto</td><td>El caso que fallaba debe pasar; repetir los casos válidos.</td></tr></tbody></table></div>
+<p>Registrar por separado las correcciones, las refactorizaciones y los cambios de requerimiento facilita comprender por qué se modificó el programa. También ayuda a identificar qué pruebas deben conservarse y cuáles deben incorporar una expectativa nueva.</p><h2 id="c56-10">56.10. Revisar el código antes de darlo por terminado</h2>
+<p>No existe una única estructura ideal para todos los programas. El tamaño de la solución, los cambios previstos y las posibilidades de reutilización influyen en las decisiones. Una función muy pequeña puede resultar más clara si permanece junto a las operaciones relacionadas; separarla en múltiples módulos sin un propósito concreto puede dificultar el seguimiento.</p>
+<p>Antes de considerar terminada una solución, podemos utilizar una lista de revisión como guía para estudiarla. No se trata de una evaluación ni de añadir características al programa, sino de verificar que los elementos ya implementados sean coherentes.</p><div class="table-scroll"><table><thead><tr><th scope="col">Aspecto</th><th scope="col">Preguntas de revisión</th></tr></thead><tbody><tr><td>Propósito y reglas</td><td>¿Puedo explicar el problema, los requisitos y los resultados de la solución?</td></tr><tr><td>Nombres</td><td>¿Identifican los datos, unidades y operaciones que representan? ¿Evitan ambigüedades?</td></tr><tr><td>Condiciones</td><td>¿Se reconocen los rangos, las relaciones y los caminos de rechazo? ¿Se comprueban los límites?</td></tr><tr><td>Ciclos</td><td>¿Está claro qué se recorre, qué se acumula y cuándo termina?</td></tr><tr><td>Estado</td><td>¿Las operaciones rechazadas dejan el estado esperado? ¿Se conoce cuándo se modifica un objeto?</td></tr><tr><td>Funciones</td><td>¿Cada función tiene un propósito claro y un contrato comprensible?</td></tr><tr><td>Reglas repetidas</td><td>¿Hay una misma restricción escrita en varios lugares que puedan quedar incoherentes?</td></tr><tr><td>Archivos</td><td>¿Se distingue una carga válida, un error de lectura y un guardado confirmado? ¿El código evita reemplazos indebidos?</td></tr><tr><td>Pruebas</td><td>¿Se pueden repetir los casos sin depender de datos reales o de otros casos?</td></tr><tr><td>Documentación</td><td>¿Las explicaciones coinciden con la implementación y explican las decisiones relevantes?</td></tr></tbody></table></div>
+<h3>Errores frecuentes al intentar mejorar una solución</h3><div class="table-scroll"><table><thead><tr><th scope="col">Error</th><th scope="col">Alternativa</th></tr></thead><tbody><tr><td>Hacer el código más corto a cualquier costo</td><td>Preferir instrucciones que expresen claramente las reglas.</td></tr><tr><td>Cambiar el formato y el flujo sin distinguirlos</td><td>Aplicar cambios pequeños y verificar la indentación y el comportamiento.</td></tr><tr><td>Agregar comentarios en todas las líneas</td><td>Documentar el propósito y las decisiones que no resultan evidentes.</td></tr><tr><td>Generalizar antes de conocer la necesidad</td><td>Extraer funciones o módulos cuando exista una responsabilidad coherente.</td></tr><tr><td>Convertir todas las variables en globales</td><td>Entregar los datos necesarios como argumentos y retornar resultados.</td></tr><tr><td>Repetir una regla para evitar una llamada</td><td>Compartir la regla cuando tenga el mismo significado y contrato.</td></tr><tr><td>Modificar reglas para hacer pasar una prueba</td><td>Revisar el enunciado y localizar el defecto; no ajustar expectativas por conveniencia.</td></tr><tr><td>Refactorizar y cambiar requerimientos simultáneamente</td><td>Separar los cambios y repetir las pruebas relevantes.</td></tr></tbody></table></div>
+<p>Las herramientas y convenciones pueden ayudar a uniformar el formato y detectar algunos defectos, pero ninguna sustituye la comprensión del problema. Lo que buscamos al aprender fundamentos es poder leer una solución, explicar por qué funciona, anticipar qué ocurrirá al modificarla y comprobar que conserva las reglas establecidas.</p><section class="summary" aria-labelledby="c56-resumen"><h2 id="c56-resumen">Síntesis del capítulo</h2><ul><li>La corrección, legibilidad, mantenibilidad y comprobabilidad son dimensiones complementarias de la calidad.</li><li>Los nombres, espacios, indentación y agrupación de instrucciones ayudan a comunicar el significado del código.</li><li>Las condiciones deben expresar las reglas de manera clara y conservar los caminos de ejecución necesarios.</li><li>Refactorizar es mejorar la estructura de una solución manteniendo su comportamiento esperado.</li><li>Una regla compartida reduce el riesgo de incoherencias cuando cambia un requerimiento; no se deben reunir reglas distintas solo porque se parecen.</li><li>Las funciones deben tener un propósito, un contrato y efectos reconocibles; los comentarios explican decisiones que el código no comunica por sí solo.</li><li>Las pruebas repetibles permiten verificar una mejora y detectar regresiones. Las refactorizaciones, correcciones y nuevas reglas deben distinguirse.</li></ul></section>
+<p>En el capítulo final de esta parte reuniremos los conocimientos desarrollados para analizar un problema, diseñar una solución integradora, implementar sus responsabilidades y comprobar su funcionamiento de forma sistemática.</p><nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-55">← Capítulo 55 · Depuración y pruebas de programas en Python</a><a href="#inicio">Volver al índice →</a></nav>
+</article>

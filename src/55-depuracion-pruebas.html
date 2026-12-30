@@ -1,0 +1,257 @@
+<article class="view chapter" id="capitulo-55" data-view="capitulo-55" aria-labelledby="titulo-55">
+<header class="chapter-header"><p class="eyebrow">Parte III · Capítulo 55</p><h1 id="titulo-55">Depuración y pruebas de programas en Python</h1><p class="intro">Aprender a investigar errores a partir de evidencias, seguir el estado de un programa y diseñar casos de prueba repetibles que comprueben resultados, restricciones y efectos sobre los datos.</p></header>
+<h2 id="c55-1">55.1. Comprobar, investigar y corregir</h2>
+<p>En el capítulo 22 aprendimos a comprobar algoritmos mediante casos de prueba y seguimiento del estado. Ahora podemos aplicar esa misma metodología a programas Python que utilizan funciones, estructuras de datos, módulos y archivos. Un programa que termina sin mostrar una excepción no necesariamente es correcto. Puede calcular un valor equivocado, rechazar una solicitud válida, alterar una colección cuando no corresponde o recuperar información distinta de la que guardó.</p>
+<p>Programar y comprobar son procesos relacionados. Antes de decidir si un resultado es correcto, necesitamos saber qué debería ocurrir según el problema. Cuando existe una diferencia entre el comportamiento observado y el esperado, necesitamos identificar dónde y por qué aparece.</p>
+<div class="callout"><strong>Idea central:</strong> una prueba permite descubrir una diferencia entre lo esperado y lo observado. La depuración permite localizar, explicar y corregir la causa de esa diferencia. Después de corregir, debemos volver a comprobar la solución.</div><div class="table-scroll"><table><thead><tr><th scope="col">Concepto</th><th scope="col">Pregunta principal</th><th scope="col">Ejemplo</th></tr></thead><tbody><tr><td>Validación</td><td>¿Los datos cumplen las restricciones?</td><td>Una reserva debe ser una cantidad entera positiva.</td></tr><tr><td>Prueba</td><td>¿El programa cumple la regla en este caso?</td><td>Con dos cupos libres, solicitar tres debe rechazarse sin cambios.</td></tr><tr><td>Depuración</td><td>¿Qué instrucción provoca la diferencia?</td><td>Se modificó el diccionario antes de comprobar la capacidad.</td></tr><tr><td>Corrección</td><td>¿Qué cambio elimina la causa?</td><td>Calcular el nuevo total antes de modificar el registro.</td></tr><tr><td>Regresión</td><td>¿El cambio rompió un comportamiento que antes funcionaba?</td><td>Repetir reservas válidas, exactas y rechazadas después de corregir.</td></tr></tbody></table></div>
+<p>Una validación forma parte del programa que utiliza el usuario. Una prueba es una comprobación deliberada del comportamiento de ese programa. Un bloque try/except puede controlar un error previsto, pero no sustituye una condición de negocio ni demuestra que la solución sea correcta.</p>
+<div class="debug-process"><div><b>1. Reproducir</b><p>Conservar la entrada, el estado inicial y el resultado incorrecto.</p></div><div><b>2. Comparar</b><p>Expresar con precisión lo que debería suceder.</p></div><div><b>3. Localizar</b><p>Reducir el caso y seguir las instrucciones hasta la primera diferencia.</p></div><div><b>4. Corregir</b><p>Modificar la causa, no únicamente el mensaje o el síntoma final.</p></div><div><b>5. Verificar</b><p>Repetir el caso fallido y los demás casos relevantes.</p></div></div><h2 id="c55-2">55.2. Interpretar los mensajes de error</h2>
+<p>Cuando Python detecta una excepción no controlada, muestra información que ayuda a localizarla. En el capítulo 39 estudiamos los tipos de excepciones y su tratamiento. Durante la depuración, el mensaje de error no es algo que debamos ocultar inmediatamente: contiene evidencia sobre el recorrido que produjo el problema.</p>
+<p>Observa este programa. El registro tiene dos claves, pero la función usa un nombre de clave que no existe.</p><pre><code class="language-python">def disponibilidad(taller):
+    return taller[&quot;capacidad&quot;] - taller[&quot;reservas&quot;]
+
+registro = {&quot;capacidad&quot;: 4, &quot;reservados&quot;: 2}
+print(disponibilidad(registro))</code></pre>
+<p>Al ejecutarlo, aparecerá un mensaje semejante al siguiente (la ruta y los detalles de señalización pueden variar según el entorno y la versión de Python):</p><div class="terminal-output">Traceback (most recent call last):
+  File &quot;principal.py&quot;, line 5, in &lt;module&gt;
+    print(disponibilidad(registro))
+  File &quot;principal.py&quot;, line 2, in disponibilidad
+    return taller[&quot;capacidad&quot;] - taller[&quot;reservas&quot;]
+KeyError: &#x27;reservas&#x27; </div>
+<p>El traceback muestra las llamadas que condujeron a la excepción. En el ejemplo, el programa principal llama a disponibilidad en la línea 5 y, dentro de esa función, el intento de acceder a la clave reservas falla en la línea 2. El último mensaje indica el tipo de excepción y la clave requerida. Se debe revisar tanto la instrucción que falla como los datos que recibió.</p><div class="table-scroll"><table><thead><tr><th scope="col">Parte del diagnóstico</th><th scope="col">Qué investigar</th></tr></thead><tbody><tr><td>KeyError: reservas</td><td>¿Existe esa clave? ¿Se escribió su nombre igual que en el esquema?</td></tr><tr><td>Línea en disponibilidad</td><td>¿Qué expresión intenta acceder a la clave?</td></tr><tr><td>Línea en el programa principal</td><td>¿Qué objeto se entregó a la función?</td></tr><tr><td>Estado antes del error</td><td>¿Qué claves y valores tenía realmente el diccionario?</td></tr></tbody></table></div>
+<p>En este caso el contrato dice que el registro contiene la clave reservados. No corresponde utilizar .get() con cero como valor predeterminado para ocultar el error: eso introduciría una disponibilidad incorrecta si falta una clave obligatoria. La solución aquí consiste en utilizar el nombre acordado:</p><pre><code class="language-python">def disponibilidad(taller):
+    return taller[&quot;capacidad&quot;] - taller[&quot;reservados&quot;]
+
+registro = {&quot;capacidad&quot;: 4, &quot;reservados&quot;: 2}
+print(disponibilidad(registro))</code></pre>
+<div class="terminal-output">2</div>
+<p>En un caso distinto, si los datos llegaron desde un archivo y el esquema no es confiable, correspondería validar el catálogo al cargarlo, como en el capítulo anterior. El tipo de excepción orienta la búsqueda, pero determinar la causa exige entender cómo se generaron esos datos.</p>
+<div class="callout"><strong>Antes de agregar un except:</strong> determina si el error representa una situación prevista que el programa debe manejar (por ejemplo, un archivo inexistente), o una falla de la implementación que debe corregirse (por ejemplo, una clave obligatoria mal escrita).</div><h2 id="c55-3">55.3. Reproducir el problema con un caso pequeño</h2>
+<p>Los errores de lógica son más difíciles de identificar porque a menudo no producen un traceback. Supongamos que estamos investigando las operaciones del catálogo de talleres de los capítulos 51–54. Vamos a aislar la regla de reserva utilizando un solo registro, sin menú, lectura de datos ni persistencia. Esto reduce los lugares en los que puede originarse la diferencia.</p>
+<p>La función recibirá un diccionario que ya fue validado: capacidad y reservados son enteros, y se cumple 0 ≤ reservados ≤ capacidad. El parámetro cantidad también es un entero convertido previamente. La regla establece que una solicitud positiva puede aceptarse si no supera los cupos disponibles. Si se rechaza, el diccionario debe quedar exactamente como estaba.</p><div class="table-scroll"><table><thead><tr><th scope="col">Estado inicial</th><th scope="col">Solicitud</th><th scope="col">Retorno esperado</th><th scope="col">Estado esperado</th></tr></thead><tbody><tr><td>Capacidad 4, reservados 2</td><td>3</td><td>False</td><td>Reservados 2 (sin cambios)</td></tr><tr><td>Capacidad 4, reservados 2</td><td>2</td><td>True</td><td>Reservados 4 (completo)</td></tr></tbody></table></div>
+<h3>Una implementación que parece razonable</h3><p>Considera esta primera versión. Valida la cantidad, modifica el registro y luego comprueba que el total no sobrepase la capacidad.</p><pre><code class="language-python">def reservar(taller, cantidad):
+    if cantidad &lt;= 0:
+        return False
+    taller[&quot;reservados&quot;] += cantidad
+    if taller[&quot;reservados&quot;] &gt; taller[&quot;capacidad&quot;]:
+        return False
+    return True
+
+taller = {&quot;capacidad&quot;: 4, &quot;reservados&quot;: 2}
+resultado = reservar(taller, 3)
+print(&quot;Aceptada:&quot;, resultado)
+print(&quot;Reservados:&quot;, taller[&quot;reservados&quot;])</code></pre>
+<div class="terminal-output">Aceptada: False
+Reservados: 5</div>
+<p>El retorno es correcto: la reserva se rechaza. Sin embargo, el registro se modificó y el total supera la capacidad. Si solo inspeccionáramos el mensaje de rechazo, no detectaríamos que la colección quedó en un estado incoherente. En una aplicación con persistencia, un guardado posterior podría conservar ese estado incorrecto.</p>
+<div class="contrast"><div><h3>Esperado</h3><p>Retorno <code>False</code></p><p>Reservados: <strong>2</strong></p><p>El registro se conserva.</p></div><div><h3>Observado</h3><p>Retorno <code>False</code></p><p>Reservados: <strong>5</strong></p><p>Se modificó un registro que debía permanecer intacto.</p></div></div>
+<p>El caso de reproducción es suficiente para investigar una interacción entre la regla de negocio y la mutación del diccionario. No necesitamos ejecutar el programa completo ni crear más talleres para demostrar la falla.</p><h2 id="c55-4">55.4. Seguir la ejecución y encontrar la primera diferencia</h2>
+<p>Para comprender el recorrido, podemos construir una traza manual. Las tablas de seguimiento que utilizamos con PSeInt siguen siendo útiles: anotamos una instrucción, los valores relevantes antes y después y una observación sobre la regla que se está aplicando.</p><div class="table-scroll"><table><thead><tr><th scope="col">Instrucción o condición</th><th scope="col">Reservados antes</th><th scope="col">Reservados después</th><th scope="col">Observación</th></tr></thead><tbody><tr><td>cantidad &lt;= 0</td><td>2</td><td>2</td><td>False; se continúa.</td></tr><tr><td>taller[&quot;reservados&quot;] += cantidad</td><td>2</td><td>5</td><td>El estado cambia antes de validar la capacidad.</td></tr><tr><td>taller[&quot;reservados&quot;] &gt; taller[&quot;capacidad&quot;]</td><td>5</td><td>5</td><td>True; el total es inválido.</td></tr><tr><td>return False</td><td>5</td><td>5</td><td>El rechazo no deshace la asignación anterior.</td></tr></tbody></table></div>
+<p>El problema comienza en la actualización, no en la instrucción return. Devolver False no revierte automáticamente los cambios efectuados sobre un objeto mutable. Recordemos el capítulo 50: una función puede modificar el mismo diccionario al que hace referencia el programa que la llamó.</p>
+<h3>Mensajes temporales de diagnóstico</h3><p>Podemos insertar llamadas a print para comprobar nuestra hipótesis, mostrando valores junto a una etiqueta que permita reconocer el momento de ejecución. Esta técnica resulta útil si todavía no conocemos un depurador visual o si necesitamos observar varios puntos de ejecución.</p><pre><code class="language-python">def reservar(taller, cantidad):
+    if cantidad &lt;= 0:
+        return False
+    print(&quot;Antes:&quot;, taller[&quot;reservados&quot;])
+    taller[&quot;reservados&quot;] += cantidad
+    print(&quot;Después:&quot;, taller[&quot;reservados&quot;])
+    print(&quot;Capacidad:&quot;, taller[&quot;capacidad&quot;])
+    if taller[&quot;reservados&quot;] &gt; taller[&quot;capacidad&quot;]:
+        print(&quot;Se rechazará la solicitud&quot;)
+        return False
+    return True
+
+taller = {&quot;capacidad&quot;: 4, &quot;reservados&quot;: 2}
+resultado = reservar(taller, 3)
+print(&quot;Retorno:&quot;, resultado)
+print(&quot;Estado final:&quot;, taller[&quot;reservados&quot;])</code></pre>
+<div class="terminal-output">Antes: 2
+Después: 5
+Capacidad: 4
+Se rechazará la solicitud
+Retorno: False
+Estado final: 5</div>
+<p>La salida confirma que el valor pasó de 2 a 5 antes del rechazo. Colocar mensajes indiscriminadamente puede dificultar la lectura; selecciona variables relacionadas con la hipótesis. Una vez explicado el problema, retira estos prints temporales o sepáralos de la salida normal. Evita imprimir datos privados o grandes colecciones completas cuando no son necesarios.</p>
+<h3>Utilizar un depurador</h3><p>Un depurador permite suspender temporalmente la ejecución y examinar el programa. Muchos entornos de desarrollo incluyen controles con nombres en inglés o equivalentes traducidos. Aunque su interfaz cambie, los conceptos son semejantes.</p><div class="table-scroll"><table><thead><tr><th scope="col">Herramienta</th><th scope="col">Qué permite hacer</th><th scope="col">Aplicación a la reserva</th></tr></thead><tbody><tr><td>Punto de interrupción (breakpoint)</td><td>Pausar cuando se alcanza una instrucción.</td><td>Detenerse antes de modificar reservados.</td></tr><tr><td>Continuar (continue/resume)</td><td>Reanudar hasta otro punto de interrupción o el término.</td><td>Avanzar hasta la siguiente reserva.</td></tr><tr><td>Paso sobre (step over)</td><td>Ejecutar la siguiente instrucción sin entrar en sus llamadas.</td><td>Ejecutar una asignación y observar el valor nuevo.</td></tr><tr><td>Paso dentro (step into)</td><td>Entrar en la función que se invoca, cuando es posible.</td><td>Pasar de la llamada a reservar al cuerpo de esa función.</td></tr><tr><td>Paso fuera (step out)</td><td>Continuar hasta salir de la función actual.</td><td>Volver al código que llamó reservar.</td></tr><tr><td>Variables y expresiones observadas</td><td>Examinar el estado local y expresiones de interés.</td><td>Observar cantidad, taller[&quot;reservados&quot;] y capacidad.</td></tr></tbody></table></div>
+<p>Al pausar antes de una línea, la instrucción destacada normalmente aún no se ha ejecutado. Después de avanzar, vuelve a observar las variables y la rama tomada. Si inspeccionas una expresión en el depurador, procura que no produzca cambios por sí misma: llamar una función de modificación desde la consola del depurador puede alterar el caso que intentas investigar.</p>
+<p>No es necesario modificar el programa para utilizar puntos de interrupción configurados en un editor. El objetivo no es aprender botones de un entorno particular, sino relacionar cada condición, asignación y llamada con los cambios de estado que produce.</p><h2 id="c55-5">55.5. Corregir la causa sin introducir otro error</h2>
+<p>La operación debe validar primero y modificar después. Calcularemos el nuevo total en una variable local. Solo si el valor es admisible se actualizará el diccionario. De esa manera, cualquier rechazo conserva el estado inicial.</p><pre><code class="language-python">def reservar(taller, cantidad):
+    if cantidad &lt;= 0:
+        return False
+    nuevo_total = taller[&quot;reservados&quot;] + cantidad
+    if nuevo_total &gt; taller[&quot;capacidad&quot;]:
+        return False
+    taller[&quot;reservados&quot;] = nuevo_total
+    return True
+
+taller = {&quot;capacidad&quot;: 4, &quot;reservados&quot;: 2}
+resultado = reservar(taller, 3)
+print(&quot;Aceptada:&quot;, resultado)
+print(&quot;Reservados:&quot;, taller[&quot;reservados&quot;])</code></pre>
+<div class="terminal-output">Aceptada: False
+Reservados: 2</div>
+<p>Esta modificación resuelve el problema observado. Pero al corregir una condición podríamos cometer un segundo error: escribir <code>nuevo_total &gt;= taller["capacidad"]</code>. Con ese operador se rechaza también una reserva que completa exactamente la capacidad. Esa situación sí es válida.</p><pre><code class="language-python">def reservar(taller, cantidad):
+    if cantidad &lt;= 0:
+        return False
+    nuevo_total = taller[&quot;reservados&quot;] + cantidad
+    if nuevo_total &gt;= taller[&quot;capacidad&quot;]:
+        return False
+    taller[&quot;reservados&quot;] = nuevo_total
+    return True
+
+taller = {&quot;capacidad&quot;: 4, &quot;reservados&quot;: 2}
+resultado = reservar(taller, 2)
+print(&quot;Aceptada:&quot;, resultado)
+print(&quot;Reservados:&quot;, taller[&quot;reservados&quot;])</code></pre>
+<div class="terminal-output">Aceptada: False
+Reservados: 2</div>
+<p>Comparar el estado resultante con la regla permite distinguir dos defectos diferentes: el primero cambia el registro cuando no debe; el segundo no cambia el registro cuando sí corresponde. Una única prueba de exceso no distinguiría la versión corregida de la versión con error de límite.</p><section class="simulator" id="sim-python-debug-reservation" aria-labelledby="pdebugreserve-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="pdebugreserve-main-title">Seguir una reserva con tres versiones de la función</h3><p>Selecciona la versión, un estado inicial y la cantidad. Avanza instrucción por instrucción para detectar cuándo cambia el registro. Usa primero 2 reservados y una solicitud de 3 en un taller de capacidad 4; luego cambia la cantidad a 2 y compara las tres versiones.</p>
+<div class="loop-options"><div class="test-select"><label for="pdebugreserve-variant">Implementación</label><select id="pdebugreserve-variant"><option value="mutation">Actualización antes de validar</option><option value="boundary">Error de límite (&gt;=)</option><option value="fixed">Versión corregida (&gt;)</option></select></div><div class="test-select"><label for="pdebugreserve-state">Estado inicial</label><select id="pdebugreserve-state"><option value="partial">Capacidad 4 · reservados 2</option><option value="empty">Capacidad 4 · reservados 0</option><option value="full">Capacidad 4 · reservados 4</option><option value="zero">Capacidad 0 · reservados 0</option></select></div><div class="test-select"><label for="pdebugreserve-qty">Cantidad a reservar</label><select id="pdebugreserve-qty"><option value="3">3</option><option value="2">2</option><option value="1">1</option><option value="0">0</option><option value="-1">-1</option><option value="4">4</option><option value="5">5</option></select></div></div><div class="trace-controls"><button type="button" class="reset-button" id="pdebugreserve-prev">Anterior</button><button type="button" class="primary-button" id="pdebugreserve-next">Siguiente paso</button><button type="button" class="reset-button" id="pdebugreserve-complete">Completar programa</button><button type="button" class="reset-button" id="pdebugreserve-reset">Reiniciar</button></div><div class="trace-grid"><div><p class="label">Código y recorrido</p><div class="for-code" id="pdebugreserve-code" aria-label="Código y línea activa"></div><div class="status" role="status"><strong id="pdebugreserve-title">Preparado</strong><br><span id="pdebugreserve-detail">Todavía no se ha iniciado el recorrido.</span></div></div><div><div class="memory-grid memory-pair scope-memory"><div class="memory-cell"><span class="memory-label">Capacidad</span><span class="memory-value" id="pdebugreserve-capacity">—</span></div><div class="memory-cell"><span class="memory-label">Cantidad</span><span class="memory-value" id="pdebugreserve-requested">—</span></div><div class="memory-cell"><span class="memory-label">Reservados iniciales</span><span class="memory-value" id="pdebugreserve-before">—</span></div><div class="memory-cell"><span class="memory-label">Reservados actuales</span><span class="memory-value" id="pdebugreserve-reserved">—</span></div><div class="memory-cell"><span class="memory-label">Nuevo total local</span><span class="memory-value" id="pdebugreserve-candidate">—</span></div><div class="memory-cell"><span class="memory-label">Retorno de la función</span><span class="memory-value" id="pdebugreserve-returned">—</span></div></div><p class="label">Salida de consola</p><div class="terminal-output trace-output" id="pdebugreserve-output" aria-live="polite">Todavía no hay salida.</div></div></div><div class="debug-result"><div><span>Resultado esperado (regla)</span><strong id="pdebugreserve-expected">—</strong></div><div><span>Resultado observado</span><strong id="pdebugreserve-observed">—</strong></div></div><div class="status" id="pdebugreserve-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación en JavaScript de los tres fragmentos de Python; no ejecuta Python. La línea resaltada muestra el paso representado y las variables muestran el estado resultante de ese paso. El objeto inicial siempre cumple el esquema; las cantidades ya son enteras. Cambiar una opción reconstruye el estado inicial.</p></section>
+<h2 id="c55-6">55.6. Diseñar casos de prueba a partir del problema</h2>
+<p>Una buena prueba parte de las reglas, no del código que queremos comprobar. Primero elegimos un estado inicial, una entrada y un resultado esperado. Después ejecutamos el programa y comparamos la salida y los efectos reales con esa expectativa. Si usamos la misma implementación para calcular el resultado esperado, podríamos repetir el mismo defecto en ambos lados de la comparación.</p>
+<p>Para la reserva podemos identificar grupos de casos que ejercitan comportamientos diferentes. No necesitamos ensayar todas las cantidades posibles para empezar, pero sí representar las restricciones y sus zonas de cambio.</p><div class="table-scroll"><table><thead><tr><th scope="col">Grupo</th><th scope="col">Propósito</th><th scope="col">Ejemplos</th></tr></thead><tbody><tr><td>Normal</td><td>Comprobar un recorrido habitual.</td><td>Reservar un cupo cuando quedan varios disponibles.</td></tr><tr><td>Límite</td><td>Comprobar puntos donde una decisión cambia.</td><td>Reservar el último cupo, excederlo por uno o pedir con capacidad cero.</td></tr><tr><td>Inválido</td><td>Comprobar que la entrada que incumple una regla se rechaza.</td><td>Solicitar cero o una cantidad negativa.</td></tr><tr><td>Estado</td><td>Comprobar que se mantiene una regla después de la operación.</td><td>Un rechazo no modifica reservados; una aceptación incrementa exactamente la cantidad.</td></tr><tr><td>Secuencia</td><td>Comprobar la interacción entre operaciones sucesivas.</td><td>Reservar el último cupo y rechazar una nueva solicitud posterior.</td></tr></tbody></table></div>
+<p>En nuestro contrato, la función recibe cantidades enteras. Una cadena como "dos" es un caso inválido para la entrada de la aplicación, pero no pertenece al contrato de esta función interna. Se debe diseñar además una prueba del componente que convierte y valida la entrada, en lugar de exigir a todas las funciones que procesen texto.</p>
+<h3>Tabla de casos definidos antes de ejecutar</h3><div class="table-scroll"><table><thead><tr><th scope="col">Caso</th><th scope="col">Capacidad</th><th scope="col">Reservados iniciales</th><th scope="col">Cantidad</th><th scope="col">Retorno esperado</th><th scope="col">Reservados esperados</th></tr></thead><tbody><tr><td>N1 · Reserva con espacio</td><td>4</td><td>1</td><td>1</td><td>True</td><td>2</td></tr><tr><td>N2 · Reserva desde cero</td><td>4</td><td>0</td><td>2</td><td>True</td><td>2</td></tr><tr><td>L1 · Cantidad mínima</td><td>4</td><td>2</td><td>1</td><td>True</td><td>3</td></tr><tr><td>L2 · Completar capacidad</td><td>4</td><td>2</td><td>2</td><td>True</td><td>4</td></tr><tr><td>L3 · Un cupo por encima</td><td>4</td><td>2</td><td>3</td><td>False</td><td>2</td></tr><tr><td>L4 · Taller lleno</td><td>4</td><td>4</td><td>1</td><td>False</td><td>4</td></tr><tr><td>L5 · Capacidad cero</td><td>0</td><td>0</td><td>1</td><td>False</td><td>0</td></tr><tr><td>I1 · Cantidad cero</td><td>4</td><td>2</td><td>0</td><td>False</td><td>2</td></tr><tr><td>I2 · Cantidad negativa</td><td>4</td><td>2</td><td>-1</td><td>False</td><td>2</td></tr></tbody></table></div>
+<p>Cada fila comienza con un diccionario nuevo. Si reutilizáramos el registro modificado por la fila anterior, el resultado de una prueba dependería del orden de las demás. En cambio, una prueba de secuencia debe declarar de manera expresa que conserva el estado entre operaciones, porque precisamente quiere comprobar esa interacción.</p>
+<div class="callout"><strong>Una prueba no comprueba solo el retorno:</strong> también hay que observar las variables o estructuras que pueden cambiar. Dos versiones pueden devolver exactamente el mismo booleano y dejar estados completamente diferentes.</div><section class="simulator" id="sim-python-test-reservation" aria-labelledby="ptestreserve-main-title"><p class="interactive-label">Recurso interactivo</p><h3 id="ptestreserve-main-title">Ejecutar un conjunto de casos de prueba</h3><p>Elige una implementación y un grupo de casos, o prueba todos. Ejecuta el conjunto y compara por separado el retorno y el estado final. Cambia a la versión con error de límite para descubrir por qué los casos habituales no son suficientes.</p>
+<div class="loop-options"><div class="test-select"><label for="ptestreserve-variant">Implementación</label><select id="ptestreserve-variant"><option value="mutation">Actualización antes de validar</option><option value="boundary">Error de límite (&gt;=)</option><option value="fixed">Versión corregida (&gt;)</option></select></div><div class="test-select"><label for="ptestreserve-group">Casos</label><select id="ptestreserve-group"><option value="all">Todos</option><option value="normal">Normales</option><option value="limite">Límites</option><option value="invalido">Inválidos</option></select></div></div><div class="file-preview"><p class="label">Función bajo prueba</p><div id="ptestreserve-code" class="terminal-output file-content" aria-label="Función bajo prueba">—</div></div><div class="trace-controls"><button class="primary-button" type="button" id="ptestreserve-run">Ejecutar casos</button><button class="reset-button" type="button" id="ptestreserve-reset">Reiniciar</button></div><div class="memory-grid suite-metrics"><div class="memory-cell"><span class="memory-label">Casos ejecutados</span><span class="memory-value" id="ptestreserve-count">—</span></div><div class="memory-cell"><span class="memory-label">Aprobados</span><span class="memory-value" id="ptestreserve-passed">—</span></div><div class="memory-cell"><span class="memory-label">Fallidos</span><span class="memory-value" id="ptestreserve-failed">—</span></div></div><div class="table-scroll"><table aria-label="Comparación de casos de prueba" class="test-cases"><thead><tr><th scope="col">Caso</th><th scope="col">Estado inicial (capacidad, reservados)</th><th scope="col">Cantidad</th><th scope="col">Esperado (retorno, estado)</th><th scope="col">Observado (retorno, estado)</th><th scope="col">Resultado</th></tr></thead><tbody id="ptestreserve-table"></tbody></table></div><div class="status" id="ptestreserve-verdict" role="status">Programa pendiente.</div><p class="hint">Simulación JavaScript de las funciones y de los casos escritos en el capítulo. Las expectativas son valores fijos definidos independientemente de la implementación. Cada caso crea un diccionario nuevo. Un caso falla si el retorno, el estado final o ambos difieren de lo esperado. No es un ejecutor de Python.</p></section>
+<h2 id="c55-7">55.7. Automatizar comprobaciones con assert</h2>
+<p>Cuando las comprobaciones deben repetirse, realizarlas manualmente puede consumir tiempo y provocar errores de observación. En Python podemos escribir programas que llaman a nuestras funciones y comparan los resultados sin necesidad de revisar cada salida a mano.</p>
+<p>La instrucción <code>assert condicion</code> comprueba una condición. En una ejecución normal, si la condición es verdadera el programa continúa; si es falsa, se produce AssertionError. De manera opcional podemos incluir un mensaje después de una coma para describir qué expectativa no se cumplió. Las aserciones son convenientes para expresar expectativas durante pruebas y desarrollo.</p><pre><code class="language-python">total = 2 + 2
+assert total == 4, &quot;El total debería ser 4&quot;
+assert total == 5, &quot;El total debería ser 5&quot;</code></pre>
+<div class="terminal-output">AssertionError: El total debería ser 5</div>
+<p>La primera aserción se cumple y continúa la ejecución. La segunda falla. En este recorte mostramos únicamente el mensaje final de la excepción. A diferencia de print, assert no se limita a mostrar un valor: comprueba explícitamente una proposición.</p>
+<p>Para probar la reserva por separado, guarda la versión corregida de la función en <code>reservas_prueba.py</code>. En un segundo archivo del mismo directorio, prueba_reservas.py, escribe el siguiente programa. No necesitamos POO ni bibliotecas adicionales.</p><div class="module-file"><p class="label">reservas_prueba.py</p><pre><code class="language-python">def reservar(taller, cantidad):
+    if cantidad &lt;= 0:
+        return False
+    nuevo_total = taller[&quot;reservados&quot;] + cantidad
+    if nuevo_total &gt; taller[&quot;capacidad&quot;]:
+        return False
+    taller[&quot;reservados&quot;] = nuevo_total
+    return True</code></pre>
+</div><div class="module-file"><p class="label">prueba_reservas.py</p><pre><code class="language-python">from reservas_prueba import reservar
+
+
+def probar_reserva(capacidad, inicial, cantidad,
+                   retorno_esperado, reservas_esperadas):
+    taller = {&quot;capacidad&quot;: capacidad, &quot;reservados&quot;: inicial}
+    resultado = reservar(taller, cantidad)
+
+    assert resultado is retorno_esperado, &quot;Retorno incorrecto&quot;
+    assert taller[&quot;reservados&quot;] == reservas_esperadas, &quot;Estado incorrecto&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    probar_reserva(4, 1, 1, True, 2)
+    probar_reserva(4, 2, 2, True, 4)
+    probar_reserva(4, 2, 3, False, 2)
+    probar_reserva(4, 2, 0, False, 2)
+    print(&quot;Las cuatro pruebas pasaron&quot;)</code></pre>
+</div><div class="terminal-output">Las cuatro pruebas pasaron</div>
+<p>La función probar_reserva construye su propio taller y recibe los valores esperados como argumentos. Comparamos el objeto retornado con el booleano esperado usando <code>is</code> para exigir que corresponda al valor booleano, no solamente a otro valor numérico equivalente. Luego comprobamos el estado del diccionario por separado.</p>
+<p>Si reemplazáramos reservar por la versión que modifica antes de validar, la tercera llamada fallaría con el mensaje Estado incorrecto. Si reemplazáramos reservar por la versión con &gt;=, fallaría la segunda llamada con Retorno incorrecto. Cuando una aserción falla sin ser controlada, la ejecución se detiene; en este ejemplo no se realizarían las pruebas posteriores.</p>
+<div class="callout"><strong>No confundir aserciones con validaciones necesarias:</strong> Python puede omitir las instrucciones assert al ejecutarse con optimización (por ejemplo, <code>python -O</code>). No utilices assert para rechazar entradas del usuario, proteger una regla de negocio ni realizar operaciones indispensables. Esas comprobaciones deben estar implementadas con condiciones, excepciones u otros mecanismos que formen parte del funcionamiento normal. Ejecuta estas pruebas sin optimización.</div>
+<h3>Obtener un resumen de varios casos</h3><p>También es posible recorrer una colección de casos con las estructuras que ya conocemos y mostrar tanto las diferencias como el total de casos aprobados. El siguiente ejemplo continúa probando los casos aunque alguno no cumpla su expectativa (si surge una excepción inesperada, se interrumpirá para investigarla).</p><pre><code class="language-python">from reservas_prueba import reservar
+
+casos = [
+    (&quot;Normal&quot;, 4, 1, 1, True, 2),
+    (&quot;Límite exacto&quot;, 4, 2, 2, True, 4),
+    (&quot;Exceso&quot;, 4, 2, 3, False, 2),
+    (&quot;Taller lleno&quot;, 4, 4, 1, False, 4),
+    (&quot;Cantidad cero&quot;, 4, 2, 0, False, 2),
+    (&quot;Cantidad negativa&quot;, 4, 2, -1, False, 2)
+]
+
+aprobadas = 0
+for nombre, capacidad, inicial, cantidad, ok, esperado in casos:
+    taller = {&quot;capacidad&quot;: capacidad, &quot;reservados&quot;: inicial}
+    resultado = reservar(taller, cantidad)
+
+    if resultado is ok and taller[&quot;reservados&quot;] == esperado:
+        print(nombre, &quot;OK&quot;)
+        aprobadas += 1
+    else:
+        print(nombre, &quot;FALLO&quot;, resultado, taller[&quot;reservados&quot;])
+
+print(&quot;Aprobadas:&quot;, aprobadas, &quot;de&quot;, len(casos))</code></pre>
+<div class="terminal-output">Normal OK
+Límite exacto OK
+Exceso OK
+Taller lleno OK
+Cantidad cero OK
+Cantidad negativa OK
+Aprobadas: 6 de 6</div>
+<p>La versión original informaría fallos en exceso y taller lleno porque sus estados cambian al rechazar las solicitudes. Cada fila del conjunto de pruebas incluye un resultado esperado independiente. A medida que una solución crece, herramientas de pruebas automatizadas de la biblioteca estándar, como unittest, permiten organizar y ejecutar casos de una forma más especializada. Por ahora nos interesa dominar el diseño y la lógica de las pruebas antes de aprender un framework.</p><h2 id="c55-8">55.8. Probar funciones, módulos y programas completos</h2>
+<p>Dividir una solución en responsabilidades permite comprobar partes pequeñas antes de estudiar sus interacciones. Una función que recibe argumentos y retorna un resultado sin depender de la consola es fácil de llamar desde un programa de pruebas. Una función que modifica objetos requiere comprobar además el estado posterior a la llamada.</p><div class="table-scroll"><table><thead><tr><th scope="col">Alcance</th><th scope="col">Qué se comprueba</th><th scope="col">Ejemplo</th></tr></thead><tbody><tr><td>Prueba unitaria</td><td>Una unidad pequeña en condiciones controladas.</td><td>reservar recibe un solo taller y una cantidad.</td></tr><tr><td>Prueba de integración</td><td>La colaboración entre distintas partes.</td><td>guardar_catalogo y cargar_catalogo intercambian información mediante un archivo JSON.</td></tr><tr><td>Prueba del programa completo</td><td>Un recorrido de uso que conecta entradas, operaciones y salidas.</td><td>Iniciar, recuperar el catálogo, reservar, guardar, terminar y recuperar nuevamente.</td></tr><tr><td>Prueba de regresión</td><td>Repetir una comprobación relevante después de cambiar el código.</td><td>Volver a comprobar el último cupo después de corregir un error de rechazo.</td></tr></tbody></table></div>
+<p>Estas categorías no son alternativas excluyentes. Una comprobación de regresión puede ser unitaria o de integración. Un programa puede superar pruebas unitarias y fallar al integrar dos módulos, por ejemplo si un componente devuelve un objeto distinto del que el otro espera. Las pruebas se complementan.</p>
+<h3>Comprobar la persistencia sin tocar archivos del usuario</h3><p>Vamos a utilizar las funciones cargar_catalogo y guardar_catalogo del capítulo 54. Guarda el módulo almacenamiento.py de ese capítulo junto al programa de prueba. La biblioteca estándar proporciona TemporaryDirectory, que prepara un directorio temporal y lo elimina al salir del bloque with. Path nos permite construir una ruta para el archivo de prueba dentro de ese directorio. Así no necesitamos cambiar ni borrar un catálogo real.</p><pre><code class="language-python">from pathlib import Path
+from tempfile import TemporaryDirectory
+from almacenamiento import cargar_catalogo, guardar_catalogo
+
+
+def probar_persistencia():
+    datos = [
+        {&quot;codigo&quot;: &quot;T01&quot;, &quot;capacidad&quot;: 4, &quot;reservados&quot;: 2}
+    ]
+
+    with TemporaryDirectory() as carpeta:
+        ruta = str(Path(carpeta) / &quot;talleres.json&quot;)
+
+        estado, cargados = cargar_catalogo(ruta)
+        assert estado == &quot;ausente&quot;
+        assert cargados is None
+
+        guardado = guardar_catalogo(ruta, datos, &quot;x&quot;)
+        assert guardado is True
+        estado, cargados = cargar_catalogo(ruta)
+        assert estado == &quot;ok&quot;
+        assert cargados == datos
+
+        # Un documento JSON válido, pero contrario al esquema.
+        archivo = Path(ruta)
+        archivo.write_text(&#x27;{&quot;codigo&quot;: &quot;T01&quot;}&#x27;, encoding=&quot;utf-8&quot;)
+        estado, cargados = cargar_catalogo(ruta)
+        assert estado == &quot;datos_invalidos&quot;
+        assert cargados is None
+
+        # El guardado debe rechazar datos incorrectos sin reemplazar.
+        contenido_previo = archivo.read_text(encoding=&quot;utf-8&quot;)
+        guardado = guardar_catalogo(ruta, [{}])
+        assert guardado is False
+        assert archivo.read_text(encoding=&quot;utf-8&quot;) == contenido_previo
+
+    print(&quot;Prueba de persistencia correcta&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    probar_persistencia()</code></pre>
+<div class="terminal-output">Prueba de persistencia correcta</div>
+<p>Esta prueba comprueba cuatro situaciones: un archivo ausente, creación y recuperación de un documento válido, rechazo de un documento que incumple el esquema y conservación del archivo cuando se rechaza un guardado. La escritura deliberada de datos incorrectos se realiza exclusivamente dentro de una carpeta temporal. El dato recuperado se compara con <strong>toda</strong> la colección esperada, no solo con la cantidad de registros.</p>
+<p>Observa que la llamada a guardar_catalogo se realiza fuera de assert y luego se comprueba su retorno. La aserción no contiene una operación de escritura necesaria para el recorrido. La prueba tampoco presupone que todo guardado funciona: comprueba la confirmación, la lectura posterior y el estado recuperado. Todavía no se han probado permisos, escritura interrumpida ni otras condiciones del sistema de archivos.</p><h2 id="c55-9">55.9. Probar cambios de estado y recorridos completos</h2>
+<p>Las pruebas anteriores reconstruyen el estado para cada caso. Si el problema consiste en conservar datos entre operaciones, definimos una prueba de secuencia con un único registro. Consideremos la función corregida y tres solicitudes consecutivas sobre un taller con capacidad 4 y dos plazas reservadas.</p><pre><code class="language-python">from reservas_prueba import reservar
+
+taller = {&quot;capacidad&quot;: 4, &quot;reservados&quot;: 2}
+
+resultado = reservar(taller, 1)
+assert resultado is True
+assert taller[&quot;reservados&quot;] == 3
+
+resultado = reservar(taller, 1)
+assert resultado is True
+assert taller[&quot;reservados&quot;] == 4
+
+resultado = reservar(taller, 1)
+assert resultado is False
+assert taller[&quot;reservados&quot;] == 4
+
+print(&quot;Secuencia correcta&quot;)</code></pre>
+<div class="terminal-output">Secuencia correcta</div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Momento</th><th scope="col">Entrada</th><th scope="col">Retorno esperado</th><th scope="col">Reservados esperados</th></tr></thead><tbody><tr><td>Inicio</td><td>—</td><td>—</td><td>2</td></tr><tr><td>Solicitud 1</td><td>1</td><td>True</td><td>3</td></tr><tr><td>Solicitud 2</td><td>1</td><td>True</td><td>4</td></tr><tr><td>Solicitud 3</td><td>1</td><td>False</td><td>4</td></tr></tbody></table></div>
+<p>Con el menú completo podemos hacer algo similar: establecer el catálogo inicial, anotar las opciones elegidas y los datos entregados, registrar los mensajes previstos, y comprobar el estado posterior. Si existe persistencia, cerrar y volver a abrir el programa debe recuperar aquello que se confirmó como guardado.</p>
+<p>Una prueba repetible tiene que controlar aquello que puede cambiar el resultado. Si utiliza números aleatorios, fija el resultado necesario o elige un caso controlado para examinar la lógica; si utiliza archivos, usa rutas de prueba; si utiliza varias operaciones, define el estado inicial. Un error que solo se produce en ciertas condiciones puede ser investigado si logramos reproducir esas condiciones.</p>
+<h3>Registrar el resultado de una investigación</h3><div class="table-scroll"><table><thead><tr><th scope="col">Campo</th><th scope="col">Ejemplo</th></tr></thead><tbody><tr><td>Caso</td><td>L3 · Superar por uno la disponibilidad.</td></tr><tr><td>Estado inicial</td><td>Capacidad 4, reservados 2.</td></tr><tr><td>Entrada</td><td>Cantidad 3.</td></tr><tr><td>Esperado</td><td>False; reservados continúa en 2.</td></tr><tr><td>Observado inicialmente</td><td>False; reservados termina en 5.</td></tr><tr><td>Causa</td><td>Actualización del diccionario antes de validar.</td></tr><tr><td>Cambio</td><td>Calcular nuevo_total; asignar después de validar.</td></tr><tr><td>Comprobación posterior</td><td>L3 aprobado; repetir L1–L5 e inválidos.</td></tr></tbody></table></div>
+<p>Este registro es útil cuando retomas un programa días después o colaboras con otra persona. Permite distinguir una conjetura de una causa comprobada y deja claro qué comportamiento debe conservarse.</p><h2 id="c55-10">55.10. Errores frecuentes al depurar y probar</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Error frecuente</th><th scope="col">Por qué dificulta resolver el problema</th><th scope="col">Estrategia</th></tr></thead><tbody><tr><td>Cambiar varias condiciones a la vez</td><td>No se identifica qué cambio fue relevante.</td><td>Formular una hipótesis; probar un cambio pequeño.</td></tr><tr><td>Probar solo datos habituales</td><td>Los defectos en rangos o estados extremos pueden quedar ocultos.</td><td>Incluir límites, inválidos y estados vacíos.</td></tr><tr><td>Confundir el mensaje con el resultado</td><td>El texto puede indicar rechazo aunque cambie el objeto.</td><td>Comprobar retorno y efectos por separado.</td></tr><tr><td>Capturar todas las excepciones para continuar</td><td>Oculta defectos que deberían investigarse.</td><td>Manejar de forma específica las situaciones previstas.</td></tr><tr><td>Calcular el esperado con la misma condición que se prueba</td><td>El mismo error puede aparecer en ambas partes.</td><td>Derivar expectativas del enunciado y escribirlas independientemente.</td></tr><tr><td>Usar el mismo estado en pruebas independientes</td><td>Los casos se contaminan entre sí.</td><td>Construir datos nuevos, salvo pruebas de secuencia.</td></tr><tr><td>Probar con información real</td><td>Una prueba puede escribir, alterar o borrar datos importantes.</td><td>Usar archivos temporales y datos ficticios.</td></tr><tr><td>Introducir llamadas con efectos en assert</td><td>Con optimización podrían omitirse.</td><td>Ejecutar las acciones fuera y comprobar sus resultados después.</td></tr><tr><td>Corregir únicamente el caso que falló</td><td>Una modificación puede producir una regresión en otros casos.</td><td>Repetir la suite de pruebas relevante.</td></tr></tbody></table></div>
+<p>Que todas las pruebas hayan pasado significa que las comprobaciones ejecutadas coincidieron con sus expectativas. No demuestra por sí solo la ausencia de errores en todas las entradas posibles. Aumentar la calidad de las pruebas significa elegir casos más informativos, controlar sus estados iniciales, comprobar las consecuencias relevantes y conservarlas para repetirlas cuando el programa cambie.</p><section class="summary" aria-labelledby="c55-resumen"><h2 id="c55-resumen">Síntesis del capítulo</h2><ul><li>Las pruebas comparan resultados y efectos reales con expectativas derivadas de las reglas del problema.</li><li>Un traceback ofrece evidencia sobre las llamadas, la instrucción y la excepción; no se debe ocultar un defecto de implementación con un manejador indiscriminado.</li><li>La depuración comienza reproduciendo un caso, siguiendo el estado y localizando la primera diferencia.</li><li>Las operaciones rechazadas deben conservar el estado cuando ese es su contrato. Corregir una condición exige volver a probar sus límites.</li><li>Las aserciones sirven para comprobar expectativas; no sustituyen las validaciones de funcionamiento.</li><li>Las pruebas unitarias, de integración, de secuencia y de regresión permiten comprobar aspectos complementarios de una solución.</li><li>Los datos de prueba deben ser independientes o mantener el estado de manera deliberada; los archivos importantes nunca deben utilizarse como archivos de ensayo.</li></ul></section>
+<p>En el siguiente capítulo utilizaremos estas pruebas como base para mejorar los nombres, dividir responsabilidades y reorganizar código sin alterar los comportamientos que ya hemos comprobado.</p><nav class="chapter-nav" aria-label="Navegación entre capítulos"><a href="#capitulo-54">← Capítulo 54 · Almacenamiento y recuperación de información con JSON</a><a href="#capitulo-56">Capítulo 56 · Buenas prácticas, legibilidad y mantenibilidad del código →</a></nav>
+</article>

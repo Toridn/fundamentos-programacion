@@ -83,5 +83,7 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 52: Módulos, importaciones y biblioteca estándar (seguimiento de importaciones y explorador de funciones estándar).
 - Capítulo 53: Lectura y escritura de archivos (laboratorio de modos y recorrido de registros de texto).
 - Capítulo 54: Almacenamiento y recuperación de información con JSON (seguimiento de conversiones y catálogo persistente).
+- Capítulo 55: Depuración y pruebas de programas en Python (seguimiento de errores de reserva y laboratorio de casos de prueba).
+- Capítulo 56: Buenas prácticas, legibilidad y mantenibilidad del código (comparador de refactorización y laboratorio de cambios de reglas).
 
 Los restantes capítulos, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.

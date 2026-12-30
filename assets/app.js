@@ -4632,5 +4632,167 @@
       loopVerdict('pjsonpersist',s.done?(s.changed?'Guardado confirmado en el archivo virtual.':'No se intentó escribir: el archivo inicial se conserva.'):s.saved==='Confirmado'?'Guardado confirmado.':'Observa cuándo se permite y cuándo se evita la escritura.',s.done&&s.changed,s.done&&!s.changed);
     });
   }
+  // Chapters 55–56: debug traces, fixed test expectations and controlled refactoring.
+  const debugReserveFunctions={"mutation":"def reservar(taller, cantidad):\n    if cantidad <= 0:\n        return False\n    taller[\"reservados\"] += cantidad\n    if taller[\"reservados\"] > taller[\"capacidad\"]:\n        return False\n    return True","boundary":"def reservar(taller, cantidad):\n    if cantidad <= 0:\n        return False\n    nuevo_total = taller[\"reservados\"] + cantidad\n    if nuevo_total >= taller[\"capacidad\"]:\n        return False\n    taller[\"reservados\"] = nuevo_total\n    return True","fixed":"def reservar(taller, cantidad):\n    if cantidad <= 0:\n        return False\n    nuevo_total = taller[\"reservados\"] + cantidad\n    if nuevo_total > taller[\"capacidad\"]:\n        return False\n    taller[\"reservados\"] = nuevo_total\n    return True"};
+  const reservationTests=[["N1","normal","Reserva con espacio",4,1,1,true,2],["N2","normal","Reserva desde cero",4,0,2,true,2],["L1","limite","Cantidad mínima",4,2,1,true,3],["L2","limite","Completar capacidad",4,2,2,true,4],["L3","limite","Un cupo por encima",4,2,3,false,2],["L4","limite","Taller lleno",4,4,1,false,4],["L5","limite","Capacidad cero",0,0,1,false,0],["I1","invalido","Cantidad cero",4,2,0,false,2],["I2","invalido","Cantidad negativa",4,2,-1,false,2]];
+  const refactorFunctions={"original":"def resumir_disponibilidad(talleres):\n    a = 0\n    b = 0\n    for t in talleres:\n        a = a + t[\"capacidad\"] - t[\"reservados\"]\n    for t in talleres:\n        if t[\"capacidad\"] - t[\"reservados\"] == 0:\n            b = b + 1\n    return a, b","refactor":"def resumir_disponibilidad(talleres):\n    disponibles = 0\n    completos = 0\n\n    for taller in talleres:\n        cupos_libres = taller[\"capacidad\"] - taller[\"reservados\"]\n        disponibles += cupos_libres\n\n        if cupos_libres == 0:\n            completos += 1\n\n    return disponibles, completos"};
+  const refactorCatalogs={"mixed":[{"codigo":"T01","capacidad":4,"reservados":2},{"codigo":"T02","capacidad":3,"reservados":0},{"codigo":"T03","capacidad":2,"reservados":2}],"empty":[],"full":[{"codigo":"T01","capacidad":4,"reservados":4},{"codigo":"T02","capacidad":3,"reservados":3}],"available":[{"codigo":"T01","capacidad":4,"reservados":0},{"codigo":"T02","capacidad":3,"reservados":1}],"zero":[{"codigo":"T01","capacidad":0,"reservados":0}]};
+  const duplicateRuleTemplate="def consultar(taller, cantidad):\n    libres = taller[\"capacidad\"] - taller[\"reservados\"]\n    return 1 <= cantidad <= 12345 and cantidad <= libres\n\n\ndef reservar(taller, cantidad):\n    libres = taller[\"capacidad\"] - taller[\"reservados\"]\n    if 1 <= cantidad <= 67890 and cantidad <= libres:\n        taller[\"reservados\"] += cantidad\n        return True\n    return False";
+  const sharedRuleTemplate="MAXIMO_POR_SOLICITUD = 12345\n\n\ndef cupos_disponibles(taller):\n    return taller[\"capacidad\"] - taller[\"reservados\"]\n\n\ndef solicitud_valida(taller, cantidad):\n    return (1 <= cantidad <= MAXIMO_POR_SOLICITUD\n            and cantidad <= cupos_disponibles(taller))\n\n\ndef consultar(taller, cantidad):\n    return solicitud_valida(taller, cantidad)\n\n\ndef reservar(taller, cantidad):\n    if not solicitud_valida(taller, cantidad):\n        return False\n    taller[\"reservados\"] += cantidad\n    return True";
+  const debugInitialStates={partial:[4,2],empty:[4,0],full:[4,4],zero:[0,0]};
+  function expectedReserve(capacity,initial,qty){
+    const accepted=qty>0&&qty<=capacity-initial;
+    return {accepted,reserved:initial+(accepted?qty:0)};
+  }
+  function debugReserveModel(variant,capacity,before,qty){
+    const lines=(debugReserveFunctions[variant]+'\n\ntaller = {"capacidad": '+capacity+', "reservados": '+before+'}\nresultado = reservar(taller, '+qty+')\nprint("Aceptada:", resultado)\nprint("Reservados:", taller["reservados"])').split('\n');
+    const line=t=>{const i=lines.indexOf(t);if(i<0)throw Error('Línea no encontrada: '+t);return i+1;};
+    const m=loopFrames({capacity,requested:qty,before,reserved:null,candidate:null,returned:null,expected:expectedReserve(capacity,before,qty)});
+    m.add(1,'Definir reservar','Se define la función; su cuerpo todavía no se ejecuta.');
+    m.add(lines.length-3,'Crear el diccionario','Se establece el registro inicial.',{reserved:before});
+    m.add(lines.length-2,'Llamar a reservar','Se entrega una referencia al diccionario y la cantidad.');
+    const invalid=qty<=0;
+    m.add(line('    if cantidad <= 0:'),'Comprobar cantidad positiva','cantidad <= 0 → '+logicText(invalid),{},null,invalid?[]:[3]);
+    let accepted;
+    if(invalid){
+      accepted=false;
+      m.add(3,'Rechazar cantidad','No se modifica el registro.',{returned:false},null,lines.slice(3,debugReserveFunctions[variant].split('\n').length).map((_,i)=>i+4));
+    }else if(variant==='mutation'){
+      m.add(line('    taller["reservados"] += cantidad'),'Modificar antes de validar','El diccionario cambia de '+before+' a '+(before+qty)+' antes de comprobar el límite.',{reserved:before+qty});
+      const over=m.s.reserved>capacity;
+      m.add(line('    if taller["reservados"] > taller["capacidad"]:'),'Comprobar capacidad','La condición es '+logicText(over)+'.',{},null,over?[]:[6]);
+      accepted=!over;
+      m.add(over?6:7,over?'Rechazar sin revertir':'Aceptar reserva',over?'El retorno False no deshace el cambio ya realizado.':'La modificación respeta la capacidad.',{returned:accepted},null,over?[7]:[]);
+    }else{
+      m.add(line('    nuevo_total = taller["reservados"] + cantidad'),'Calcular un candidato','La variable local recibe '+(before+qty)+'; el registro sigue intacto.',{candidate:before+qty});
+      const op=variant==='boundary'?'>=':'>',over=variant==='boundary'?m.s.candidate>=capacity:m.s.candidate>capacity;
+      m.add(line('    if nuevo_total '+op+' taller["capacidad"]:'),'Comprobar el límite',m.s.candidate+' '+op+' '+capacity+' → '+logicText(over),{},null,over?[]:[6]);
+      accepted=!over;
+      if(over){
+        m.add(6,'Rechazar sin modificar',variant==='boundary'&&m.s.candidate===capacity?'El límite exacto fue rechazado incorrectamente.':'El registro conserva su valor anterior.',{returned:false},null,[7,8]);
+      }else{
+        m.add(7,'Confirmar nuevo total','La asignación ocurre solo después de validar.',{reserved:m.s.candidate});
+        m.add(8,'Aceptar reserva','Se devuelve True.',{returned:true});
+      }
+    }
+    m.add(lines.length-2,'Regresar de la función','La llamada recibe '+logicText(accepted)+'; el objeto compartido conserva los cambios realizados.');
+    m.add(lines.length-1,'Mostrar retorno','Se muestra el booleano.',{},'Aceptada: '+logicText(accepted));
+    m.add(lines.length,'Mostrar estado final','Se comprueba también el diccionario.',{done:true},'Reservados: '+m.s.reserved);
+    return {lines,frames:m.frames};
+  }
+  function debugTestModel(variant,group){
+    const tests=reservationTests.filter(test=>group==='all'||test[1]===group);
+    return tests.map(([id,kind,name,capacity,initial,qty,accepted,reserved])=>{
+      const result=debugReserveModel(variant,capacity,initial,qty).frames.at(-1);
+      const returnOK=result.returned===accepted,stateOK=result.reserved===reserved;
+      return {id,kind,name,capacity,initial,qty,accepted,reserved,actualAccepted:result.returned,actualReserved:result.reserved,returnOK,stateOK,passed:returnOK&&stateOK};
+    });
+  }
+  const refactorExpected={mixed:[5,1],empty:[0,0],full:[0,2],available:[6,0],zero:[0,1]};
+  function refactorModel(dataset){
+    const input=refactorCatalogs[dataset],expected=refactorExpected[dataset];
+    const original=input.map(record=>({...record})),refactored=input.map(record=>({...record}));
+    let a=0,b=0,disponibles=0,completos=0;
+    const originalRows=[],refactorRows=[];
+    for(const t of original){
+      const libres=t.capacidad-t.reservados;
+      a+=libres;originalRows.push([1,t.codigo,libres,a,b]);
+    }
+    for(const t of original){
+      const libres=t.capacidad-t.reservados;
+      if(libres===0)b++;
+      originalRows.push([2,t.codigo,libres,a,b]);
+    }
+    for(const taller of refactored){
+      const libres=taller.capacidad-taller.reservados;
+      disponibles+=libres;if(libres===0)completos++;
+      refactorRows.push([1,taller.codigo,libres,disponibles,completos]);
+    }
+    return {input,expected,originalRows,refactorRows,originalResult:[a,b],refactorResult:[disponibles,completos],originalUnchanged:JSON.stringify(original)===JSON.stringify(input),refactorUnchanged:JSON.stringify(refactored)===JSON.stringify(input)};
+  }
+  function duplicatedRuleCode(limit,change){return duplicateRuleTemplate.replace('12345',String(limit)).replace('67890',String(change==='both'?limit:3));}
+  function sharedRuleCode(limit){return sharedRuleTemplate.replace('12345',String(limit));}
+  function maintainedRuleModel(limit,avail,qty,change){
+    const capacity=8,before=capacity-avail,expected=qty>0&&qty<=limit&&qty<=avail;
+    // Separate records reflect the fact that the two implementations run with the same initial data.
+    const dup={capacidad:capacity,reservados:before},shared={capacidad:capacity,reservados:before};
+    const dConsult=1<=qty&&qty<=limit&&qty<=dup.capacidad-dup.reservados;
+    const dAfterConsult=dup.reservados;
+    const reserveLimit=change==='both'?limit:3,dReserve=1<=qty&&qty<=reserveLimit&&qty<=dup.capacidad-dup.reservados;
+    if(dReserve)dup.reservados+=qty;
+    const sValid=t=>1<=qty&&qty<=limit&&qty<=t.capacidad-t.reservados;
+    const sConsult=sValid(shared),sAfterConsult=shared.reservados,sReserve=sValid(shared);
+    if(sReserve)shared.reservados+=qty;
+    const expectedReserved=before+(expected?qty:0);
+    const rows=[
+      {label:'Regla repetida',consult:dConsult,afterConsult:dAfterConsult,reserve:dReserve,reserved:dup.reservados},
+      {label:'Regla compartida',consult:sConsult,afterConsult:sAfterConsult,reserve:sReserve,reserved:shared.reservados}
+    ].map(r=>({...r,passed:r.consult===expected&&r.afterConsult===before&&r.reserve===expected&&r.reserved===expectedReserved}));
+    return {capacity,before,expected,expectedReserved,rows,duplicate:duplicatedRuleCode(limit,change),shared:sharedRuleCode(limit)};
+  }
+  const reservePair=(accepted,reserved)=>'('+logicText(accepted)+', '+reserved+')';
+  const qualityTuple=values=>'('+values.join(', ')+')';
+  if($('#sim-python-debug-reservation')){
+    const variant=$('#pdebugreserve-variant'),state=$('#pdebugreserve-state'),qty=$('#pdebugreserve-qty');
+    installLoopFrames('pdebugreserve',()=>debugReserveModel(variant.value,...debugInitialStates[state.value],Number(qty.value)),[variant,state,qty],s=>{
+      loopMemory('pdebugreserve',s,['capacity','requested','before','reserved','candidate','returned']);
+      $('#pdebugreserve-expected').textContent=reservePair(s.expected.accepted,s.expected.reserved);
+      $('#pdebugreserve-observed').textContent=s.returned===null?'Pendiente':reservePair(s.returned,s.reserved);
+      const returnOK=s.returned===s.expected.accepted,stateOK=s.reserved===s.expected.reserved;
+      loopVerdict('pdebugreserve',s.done?(returnOK&&stateOK?'La prueba coincide: retorno y estado correctos.':'Diferencia en '+(!returnOK&&!stateOK?'retorno y estado final':!returnOK?'el retorno':'el estado final')+'.'):'Observa el estado después de cada instrucción.',s.done&&returnOK&&stateOK,s.done&&!(returnOK&&stateOK));
+    });
+  }
+  if($('#sim-python-test-reservation')){
+    const variant=$('#ptestreserve-variant'),group=$('#ptestreserve-group');
+    function render(run=false){
+      const cases=debugTestModel(variant.value,group.value),body=$('#ptestreserve-table');body.replaceChildren();
+      $('#ptestreserve-code').textContent=debugReserveFunctions[variant.value];
+      const passed=cases.filter(c=>c.passed).length;
+      loopMemory('ptestreserve',{count:run?cases.length:0,passed:run?passed:0,failed:run?cases.length-passed:0},['count','passed','failed']);
+      cases.forEach(c=>{
+        const verdict=c.passed?'OK':!c.returnOK&&!c.stateOK?'Fallo: retorno y estado':!c.returnOK?'Fallo: retorno':'Fallo: estado';
+        appendLogicRow(body,[c.id+' · '+c.name,qualityTuple([c.capacity,c.initial]),c.qty,reservePair(c.accepted,c.reserved),run?reservePair(c.actualAccepted,c.actualReserved):'Pendiente',run?verdict:'—'],false,run&&!c.passed);
+      });
+      loopVerdict('ptestreserve',run?(passed===cases.length?'Todos los casos seleccionados coinciden con lo esperado. Esto no demuestra que el programa sea correcto para todos los casos posibles.':(cases.length-passed)+' caso(s) difieren de las expectativas. Revisa qué parte del resultado no coincide.'):'Selecciona los casos y ejecuta la comparación.',run&&passed===cases.length,run&&passed!==cases.length);
+    }
+    [variant,group].forEach(el=>el.addEventListener('change',()=>render()));
+    $('#ptestreserve-run').addEventListener('click',()=>render(true));$('#ptestreserve-reset').addEventListener('click',()=>render());render();
+  }
+  if($('#sim-python-refactoring')){
+    const dataset=$('#prefactor-dataset');
+    function render(run=false){
+      const m=refactorModel(dataset.value);
+      $('#prefactor-dataset-view').textContent=JSON.stringify(m.input,null,2);
+      $('#prefactor-original-code').textContent=refactorFunctions.original;
+      $('#prefactor-refactor-code').textContent=refactorFunctions.refactor;
+      for(const mode of ['original','refactor']){
+        const body=$('#prefactor-'+mode+'-table');body.replaceChildren();
+        const rows=m[mode+'Rows'];
+        if(run&&rows.length)rows.forEach((row,i)=>appendLogicRow(body,row,i===rows.length-1));
+        else appendLogicRow(body,[run?'Sin visitas':'Pendiente','—','—','—','—'],false);
+        $('#prefactor-'+mode+'-visits').textContent=run?String(rows.length):'—';
+        $('#prefactor-'+mode+'-result').textContent=run?qualityTuple(m[mode+'Result']):'—';
+      }
+      $('#prefactor-expected').textContent='Resultado esperado: '+qualityTuple(m.expected)+' · Catálogo sin cambios.';
+      const ok=JSON.stringify(m.originalResult)===JSON.stringify(m.expected)&&JSON.stringify(m.refactorResult)===JSON.stringify(m.expected)&&m.originalUnchanged&&m.refactorUnchanged;
+      loopVerdict('prefactor',run?(ok?'Ambas versiones retornan lo esperado y mantienen el catálogo. Visitas a registros: '+m.originalRows.length+' y '+m.refactorRows.length+'.':'Se detectó una diferencia que requiere investigación.'):'Ejecuta la comparación para observar el recorrido y el retorno.',run&&ok,run&&!ok);
+    }
+    dataset.addEventListener('change',()=>render());$('#prefactor-run').addEventListener('click',()=>render(true));$('#prefactor-reset').addEventListener('click',()=>render());render();
+  }
+  if($('#sim-python-maintain-rule')){
+    const limit=$('#prulechange-limit'),avail=$('#prulechange-avail'),qty=$('#prulechange-qty'),change=$('#prulechange-change');
+    function render(run=false){
+      const m=maintainedRuleModel(Number(limit.value),Number(avail.value),Number(qty.value),change.value),body=$('#prulechange-table');
+      $('#prulechange-duplicate-code').textContent=m.duplicate;$('#prulechange-shared-code').textContent=m.shared;
+      loopMemory('prulechange',{capacity:m.capacity,before:m.before,expected:logicText(m.expected)},['capacity','before','expected']);
+      body.replaceChildren();
+      m.rows.forEach(r=>appendLogicRow(body,[r.label,run?logicText(r.consult):'Pendiente',run?logicText(r.reserve):'Pendiente',run?r.reserved:'—',run?(r.passed?'Sí':'No'):'—'],false,run&&!r.passed));
+      const ok=m.rows.every(r=>r.passed);
+      loopVerdict('prulechange',run?(ok?'Ambos diseños coinciden con el requerimiento en este caso. La versión compartida solo necesita cambiar una constante.':'La versión duplicada no aplica uniformemente el requerimiento en este caso. Comprueba las dos condiciones y el estado que resulta.'):'Comprueba si la consulta y la reserva respetan la regla seleccionada.',run&&ok,run&&!ok);
+    }
+    [limit,avail,qty,change].forEach(el=>el.addEventListener('change',()=>render()));
+    $('#prulechange-run').addEventListener('click',()=>render(true));$('#prulechange-reset').addEventListener('click',()=>render());render();
+  }
+
   navigate();
 })();
