@@ -32,7 +32,10 @@
     toc.replaceChildren();
     printButton.hidden = view.id === 'inicio';
     if (view.id === 'inicio') return;
-    const header = document.createElement('p'); header.textContent = 'En este capítulo'; toc.appendChild(header);
+    const isChapter = view.classList.contains('chapter');
+    const header = document.createElement('p'); header.textContent = isChapter ? 'En este capítulo' : 'En este apartado'; toc.appendChild(header);
+    toc.parentElement.setAttribute('aria-label', header.textContent);
+    printButton.textContent = isChapter ? 'Imprimir capítulo' : 'Imprimir apartado';
     $$('h2[id]',view).forEach(h => { const link = document.createElement('a'); link.href = '#'+h.id; link.textContent = h.textContent; toc.appendChild(link); });
   }
   function navigate() {
@@ -64,7 +67,7 @@
   printButton.addEventListener('click', () => window.print());
   // Search the actual text of every section, including chapters not currently displayed.
   const norm = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  const index = $$('.chapter').flatMap(ch => {
+  const index = $$('.chapter, .resources-view').flatMap(ch => {
     const name = $('h1',ch).textContent;
     return $$('h2[id]', ch).map(h => {
       let text = h.textContent;

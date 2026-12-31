@@ -4,7 +4,7 @@
 
 Este manual educativo público en español es un material de estudio autónomo y progresivo, no un programa de una asignatura, institución, evaluación o nivel particular. La lógica de resolución de problemas es el objetivo de aprendizaje; PSeInt y Python son medios para desarrollarla. Python será el lenguaje de implementación central, preparando al estudiante para transferir sus aprendizajes a otros lenguajes.
 
-La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y los capítulos 23–57 de la Parte III están incorporados a main. **La ruta conceptual acordada de 57 capítulos está completa.** La siguiente entrega corresponde al apartado independiente de bibliografía y recursos de interés, según lo acordado; después quedarán pendientes el cuaderno de ejercicios y el solucionario por separado. Confirmar siempre el estado del repositorio antes de continuar.
+La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y los capítulos 23–57 de la Parte III están incorporados a main. **La ruta conceptual acordada de 57 capítulos está completa.** El apartado independiente de bibliografía y recursos de interés está preparado e incorporado a esta entrega; quedan pendientes el cuaderno de ejercicios y el solucionario por separado, así como la revisión final y la decisión de licencia. Confirmar siempre el estado del repositorio antes de continuar.
 
 ## Ruta acordada para Python
 
@@ -73,7 +73,11 @@ Los títulos y el orden se han acordado como ruta de aprendizaje. Si al desarrol
 
 ## Bibliografía y recursos al cierre del manual
 
-Al finalizar la Parte III, incorporar una sección de bibliografía y enlaces de interés: documentación oficial, libros, páginas y recursos de aprendizaje de Python. Seleccionar materiales pertinentes a la ruta del manual, priorizar recursos accesibles y en español cuando sea posible, identificar el idioma y verificar la vigencia y disponibilidad de los enlaces. Incluir enlaces específicos dentro de los capítulos únicamente cuando sean pertinentes para comprender o aplicar el contenido; no añadir una sección de recursos de forma rutinaria. Los recursos oficiales ya incorporados pueden conservarse como referencia inmediata. Esta sección se desarrollará al final, no es un nuevo capítulo que altere la numeración acordada.
+Al finalizar la Parte III se ha incorporado una sección de bibliografía y enlaces de interés: documentación oficial, libros, páginas y recursos de aprendizaje de Python. Seleccionar materiales pertinentes a la ruta del manual, priorizar recursos accesibles y en español cuando sea posible, identificar el idioma y verificar la vigencia y disponibilidad de los enlaces. Incluir enlaces específicos dentro de los capítulos únicamente cuando sean pertinentes para comprender o aplicar el contenido; no añadir una sección de recursos de forma rutinaria. Los recursos oficiales ya incorporados pueden conservarse como referencia inmediata. La sección vive en `extras/recursos.html`, con identificador `recursos`, y se integra en la plantilla desde el marcador EXTRAS. Es una vista independiente con acceso desde la portada, índice lateral, búsqueda y cierre del capítulo 57, e impresión con las URL bibliográficas visibles. Los enlaces y metadatos se revisaron el 30 de diciembre de 2026. No es un nuevo capítulo que altere la numeración acordada.
+
+## Licencia y revisión final
+
+El propietario confirma que el proyecto será público y desea incorporar licencia. Antes de añadir archivos de licencia, acordar qué reutilizaciones se autorizan, si se requieren obras derivadas bajo la misma licencia, si se permite uso comercial, la atribución y el alcance diferenciado del material educativo y del código. No aplicar una licencia sin confirmar estas decisiones. Revisar también el cuaderno de ejercicios, solucionario y presentación final.
 
 ## Flujo de trabajo técnico
 

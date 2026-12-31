@@ -4,17 +4,18 @@ Manual educativo digital para aprender programación desde cero, con una ruta qu
 
 ## Lectura
 
-Cuando GitHub Pages esté habilitado, el manual se podrá consultar en `https://toridn.github.io/fundamentos-programacion/`.
+El manual se consulta en [Fundamentos de Programación](https://toridn.github.io/fundamentos-programacion/).
 
 También se puede abrir el archivo `index.html` en un navegador directamente. No requiere cuenta, conexión a un servicio de IA, servidor ni dependencias de JavaScript externas.
 
 ## Estructura del proyecto
 
 - `src/`: contenido de cada capítulo (HTML editable).
+- `extras/`: apartados complementarios no numerados, independientes de los capítulos.
 - `template.html`: estructura, portada y navegación del manual.
 - `assets/styles.css`: presentación, adaptación móvil, tema oscuro y estilos de impresión.
 - `assets/app.js`: navegación, buscador, copia de código y simuladores.
-- `build.py`: genera el `index.html` publicado a partir de la plantilla y los capítulos, y versiona los recursos CSS y JavaScript según su contenido para evitar cargar versiones desactualizadas.
+- `build.py`: genera el `index.html` publicado a partir de la plantilla, los capítulos y los apartados complementarios, y versiona los recursos CSS y JavaScript según su contenido para evitar cargar versiones desactualizadas.
 - `index.html`: libro digital listo para publicar, generado a partir de los archivos anteriores.
 
 ## Modificar el manual
@@ -87,4 +88,8 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 - Capítulo 56: Buenas prácticas, legibilidad y mantenibilidad del código (comparador de refactorización y laboratorio de cambios de reglas).
 - Capítulo 57: Diseño y desarrollo de una solución integradora (arranque y recuperación, y sesión completa de catálogo persistente).
 
-La ruta de 57 capítulos queda completa. La bibliografía y los enlaces de interés, el cuaderno de ejercicios y el solucionario se incorporarán posteriormente. La licencia de reutilización del material se definirá por el propietario antes de asignarla.
+La ruta de 57 capítulos queda completa. El apartado independiente [Bibliografía y recursos de interés](https://toridn.github.io/fundamentos-programacion/#recursos) reúne fuentes oficiales, libros, tutoriales, herramientas y plataformas de práctica. No altera la numeración de los capítulos. Quedan pendientes el cuaderno de ejercicios y el solucionario.
+
+## Licencia
+
+El repositorio y la lectura del manual son públicos. El propietario ha solicitado incorporar una licencia; queda pendiente acordar sus términos, el alcance del contenido educativo y del código, la atribución y las condiciones de reutilización. La visibilidad pública no equivale a otorgar una licencia abierta de reutilización.
