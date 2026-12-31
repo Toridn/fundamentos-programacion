@@ -4,7 +4,7 @@
 
 Este manual educativo público en español es un material de estudio autónomo y progresivo, no un programa de una asignatura, institución, evaluación o nivel particular. La lógica de resolución de problemas es el objetivo de aprendizaje; PSeInt y Python son medios para desarrollarla. Python será el lenguaje de implementación central, preparando al estudiante para transferir sus aprendizajes a otros lenguajes.
 
-La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y los capítulos 23–57 de la Parte III están incorporados a main. **La ruta conceptual acordada de 57 capítulos está completa.** El apartado independiente de bibliografía y recursos de interés está preparado e incorporado a esta entrega; quedan pendientes el cuaderno de ejercicios y el solucionario por separado, así como la revisión final y la decisión de licencia. Confirmar siempre el estado del repositorio antes de continuar.
+La Parte I (capítulos 1–4), la Parte II (capítulos 5–22, PSeInt) y los capítulos 23–57 de la Parte III están incorporados a main. **La ruta conceptual acordada de 57 capítulos está completa.** El apartado independiente de bibliografía y recursos de interés está preparado e incorporado a esta entrega; quedan pendientes el cuaderno de ejercicios y el solucionario por separado, así como la revisión final y mejoras complementarias. Confirmar siempre el estado del repositorio antes de continuar.
 
 ## Ruta acordada para Python
 
@@ -77,7 +77,7 @@ Al finalizar la Parte III se ha incorporado una sección de bibliografía y enla
 
 ## Licencia y revisión final
 
-El propietario confirma que el proyecto será público y desea incorporar licencia. Antes de añadir archivos de licencia, acordar qué reutilizaciones se autorizan, si se requieren obras derivadas bajo la misma licencia, si se permite uso comercial, la atribución y el alcance diferenciado del material educativo y del código. No aplicar una licencia sin confirmar estas decisiones. Revisar también el cuaderno de ejercicios, solucionario y presentación final.
+El propietario ha confirmado la licencia **CC BY-NC-SA 4.0** para las contribuciones educativas originales sobre las que el proyecto tenga derechos suficientes. Se reconoce a David Azúa Ulloa como impulsor y responsable de la dirección pedagógica y desarrollo, y se declara el uso significativo de IA generativa. No se concede una licencia de software separada para la implementación técnica; los recursos externos y derechos de terceros quedan excluidos. El manual es una iniciativa independiente y gratuita, sin referencias institucionales. El archivo `LICENSE` contiene el texto legal íntegro y el README delimita su alcance. La vista `extras/acerca.html` reúne propósito, transparencia, aviso sobre posibles errores, licencia y canal de correcciones por GitHub Issues; el pie del sitio contiene atribución y licencia, también al imprimir. Conservar estas condiciones al añadir contenidos y comprobar que las nuevas contribuciones puedan licenciarse. Revisar también el cuaderno de ejercicios, solucionario y presentación final.
 
 ## Flujo de trabajo técnico
 

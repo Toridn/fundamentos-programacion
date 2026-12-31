@@ -67,7 +67,7 @@
   printButton.addEventListener('click', () => window.print());
   // Search the actual text of every section, including chapters not currently displayed.
   const norm = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  const index = $$('.chapter, .resources-view').flatMap(ch => {
+  const index = $$('.chapter, .resources-view, .about-view').flatMap(ch => {
     const name = $('h1',ch).textContent;
     return $$('h2[id]', ch).map(h => {
       let text = h.textContent;

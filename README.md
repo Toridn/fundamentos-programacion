@@ -90,6 +90,20 @@ Publicación recomendada: GitHub Pages desde la rama `main` y la carpeta `/ (roo
 
 La ruta de 57 capítulos queda completa. El apartado independiente [Bibliografía y recursos de interés](https://toridn.github.io/fundamentos-programacion/#recursos) reúne fuentes oficiales, libros, tutoriales, herramientas y plataformas de práctica. No altera la numeración de los capítulos. Quedan pendientes el cuaderno de ejercicios y el solucionario.
 
+## Acerca del proyecto
+
+Iniciativa educativa personal, gratuita e independiente, impulsada por **David Azúa Ulloa**, responsable de su dirección pedagógica y desarrollo. El manual se elaboró con apoyo significativo de IA generativa (ChatGPT), incluida la creación y revisión de contenidos, ejemplos, recursos interactivos, código y documentación. Los materiales pueden contener errores o imprecisiones; se recomienda contrastarlos con la documentación oficial y comprobar los ejemplos.
+
+[Acerca del proyecto](https://toridn.github.io/fundamentos-programacion/#acerca) · [Informar un error o sugerencia](https://github.com/Toridn/fundamentos-programacion/issues/new)
+
 ## Licencia
 
-El repositorio y la lectura del manual son públicos. El propietario ha solicitado incorporar una licencia; queda pendiente acordar sus términos, el alcance del contenido educativo y del código, la atribución y las condiciones de reutilización. La visibilidad pública no equivale a otorgar una licencia abierta de reutilización.
+Los contenidos educativos originales del manual se ofrecen bajo **Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)**, únicamente en la medida en que el proyecto disponga de derechos para licenciarlos. Se permite compartir y adaptar esos contenidos con fines no comerciales, con atribución, enlace a la licencia, indicación de cambios y, al redistribuir adaptaciones, la misma licencia o una compatible admitida por sus términos.
+
+- [Resumen de la licencia en español](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es)
+- [Texto legal en español](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.es)
+- [LICENSE](LICENSE): texto legal íntegro de CC BY-NC-SA 4.0.
+
+**Alcance:** explicaciones, ejemplos, ejercicios, materiales y presentación didáctica originales, tanto en las fuentes como en la versión publicada. No incluye recursos de terceros, marcas, materiales sujetos a otras condiciones, ni la implementación técnica del sitio como software (HTML estructural, CSS, JavaScript y herramientas de compilación). La publicación del repositorio no concede una licencia de software adicional. Los derechos no concedidos expresamente quedan reservados cuando corresponda. Esto no restringe las ideas, conocimientos, expresiones no protegidas ni los desarrollos independientes, ni impide estudiar o ejecutar los ejemplos didácticos.
+
+**Atribución sugerida:** *Fundamentos de Programación* (dirección pedagógica: David Azúa Ulloa), [manual en línea](https://toridn.github.io/fundamentos-programacion/), CC BY-NC-SA 4.0. Indicar cualquier modificación realizada.

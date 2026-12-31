@@ -560,3 +560,21 @@ html[data-theme=dark]{--bg:#111820;--surface:#1a2530;--soft:#202d39;--ink:#e7edf
   .resource-entry h3 a[href^="https://"]::after{content:" (" attr(href) ")";display:block;font-size:9pt;font-weight:400;color:#333;overflow-wrap:anywhere}
   .resource-entry p,.resource-note{color:#333}
 }
+
+
+/* Información del proyecto y licencia. */
+.about-view h2{scroll-margin-top:calc(var(--header) + 18px)}
+.license-panel{border:1px solid var(--border);border-radius:10px;background:var(--accent-soft);padding:16px 18px;margin:12px 0;overflow-wrap:anywhere}
+.license-panel strong{display:block;font-size:1.05rem;color:var(--ink)}
+.license-panel p{margin:.25rem 0 .65rem;color:var(--muted)}
+.issue-link{display:inline-block;text-decoration:none;max-width:100%;white-space:normal}
+.page-footer{display:grid;gap:4px;overflow-wrap:anywhere}
+.print-source{display:none}
+@media print{
+  .about-view h2{font-size:16pt;break-after:avoid}
+  .license-panel{break-inside:avoid;background:#fff}
+  .page-footer{display:block!important;font-size:9pt;line-height:1.45;break-inside:avoid;border-top:1px solid #bbb;margin-top:14pt;padding:6pt 0;color:#333}
+  .page-footer > span{display:block}
+  .page-footer .footer-about{display:none}
+  .page-footer .print-source{display:block;overflow-wrap:anywhere}
+}
